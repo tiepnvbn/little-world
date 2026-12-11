@@ -1,0 +1,86 @@
+import type { AgeGroup } from "@/game-engine/types";
+import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
+
+export const NUMBER_WORDS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"];
+
+export const ITEMS = [
+  { emoji: "🍎", name: "quả táo" },
+  { emoji: "🐟", name: "con cá" },
+  { emoji: "⭐", name: "ngôi sao" },
+  { emoji: "🎈", name: "quả bóng bay" },
+  { emoji: "🐥", name: "chú gà con" },
+  { emoji: "🌸", name: "bông hoa" },
+  { emoji: "🚗", name: "chiếc ô tô" },
+  { emoji: "🦋", name: "con bướm" },
+  { emoji: "🍌", name: "quả chuối" },
+  { emoji: "🐞", name: "con bọ rùa" },
+];
+
+export interface CountConfig {
+  min: number;
+  max: number;
+  options: number;
+  rounds: number;
+  /** Probability of an addition round (a + b). */
+  addition: number;
+}
+
+export function countConfig(age: AgeGroup): CountConfig {
+  switch (age) {
+    case 2:
+      return { min: 1, max: 3, options: 2, rounds: 5, addition: 0 };
+    case 3:
+      return { min: 1, max: 5, options: 3, rounds: 6, addition: 0 };
+    case 4:
+      return { min: 3, max: 10, options: 3, rounds: 6, addition: 0 };
+    default:
+      return { min: 3, max: 10, options: 4, rounds: 8, addition: 0.5 };
+  }
+}
+
+export interface CountRound {
+  item: number; // index into ITEMS
+  /** Group sizes: one group for counting, two for addition. */
+  groups: number[];
+  answer: number;
+  options: number[];
+}
+
+export function makeOptions(answer: number, count: number, min: number, max: number, rng: Rng = Math.random): number[] {
+  const lo = Math.max(1, min);
+  const pool: number[] = [];
+  for (let v = lo; v <= Math.max(max, answer); v++) if (v !== answer) pool.push(v);
+  // Prefer near neighbours so the choice is meaningful but not tricky.
+  pool.sort((a, b) => Math.abs(a - answer) - Math.abs(b - answer) || rng() - 0.5);
+  const distractors = pool.slice(0, Math.max(0, count - 1));
+  return shuffle([answer, ...distractors], rng).sort((a, b) => a - b);
+}
+
+export function buildCountRounds(cfg: CountConfig, rng: Rng = Math.random): CountRound[] {
+  const rounds: CountRound[] = [];
+  let lastAnswer = -1;
+  for (let i = 0; i < cfg.rounds; i++) {
+    const item = ITEMS.indexOf(pick(ITEMS, rng));
+    let groups: number[];
+    if (rng() < cfg.addition) {
+      const a = randInt(1, Math.min(5, cfg.max - 1), rng);
+      const b = randInt(1, Math.min(5, cfg.max - a), rng);
+      groups = [a, b];
+    } else {
+      let n: number;
+      do n = randInt(cfg.min, cfg.max, rng);
+      while (n === lastAnswer && cfg.max > cfg.min);
+      groups = [n];
+    }
+    const answer = groups.reduce((s, x) => s + x, 0);
+    lastAnswer = answer;
+    rounds.push({ item, groups, answer, options: makeOptions(answer, cfg.options, cfg.min, cfg.max, rng) });
+  }
+  return rounds;
+}
+
+export function countStars(mistakes: number, rounds: number) {
+  if (mistakes <= rounds * 0.2) return 3;
+  if (mistakes <= rounds * 0.6) return 2;
+  return 1;
+}

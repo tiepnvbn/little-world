@@ -1,0 +1,132 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { GameProps } from "@/game-engine/types";
+import { usePausableTimers } from "@/game-engine/lifecycle";
+import { useRoundGame } from "@/game-engine/useRoundGame";
+import { playSfx, speak } from "@/game-engine/audio";
+import { Draggable } from "@/components/kids-ui/Draggable";
+import { RoundDots } from "@/components/kids-ui/RoundDots";
+import { buildBoards, puzzleConfig, puzzleStars } from "./logic";
+import { shapeById } from "./shapes";
+
+const ACCENT = "#3FB466";
+
+function ShapeSvg({ id, mode, hint }: { id: string; mode: "piece" | "slot" | "filled"; hint?: boolean }) {
+  const s = shapeById(id);
+  return (
+    <svg viewBox="-4 -4 108 108" className="h-full w-full" aria-hidden>
+      {mode === "slot" ? (
+        <path
+          d={s.d}
+          fill={hint ? `${s.color}33` : "#e2e8f0"}
+          stroke={hint ? s.color : "#94a3b8"}
+          strokeWidth="4"
+          strokeDasharray="10 7"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path d={s.d} fill={s.color} stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}
+
+export default function ShapePuzzle({ age, paused, savedState, api, reducedMotion }: GameProps) {
+  const cfg = useMemo(() => puzzleConfig(age), [age]);
+  const timers = usePausableTimers(paused);
+  const { round: board, index, total, done, next, addMistake } = useRoundGame({
+    build: () => buildBoards(cfg),
+    savedState,
+    api,
+    starsFor: puzzleStars,
+  });
+  const [placed, setPlaced] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [justPlaced, setJustPlaced] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (paused || done) return;
+    const t = setTimeout(() => void speak("Kéo các hình vào đúng chỗ nhé!"), 350);
+    return () => clearTimeout(t);
+  }, [index, paused, done]);
+
+  const attempt = (piece: string, slot: string | null) => {
+    if (paused || !slot || placed.includes(piece)) return;
+    if (piece === slot) {
+      const nowPlaced = [...placed, piece];
+      setPlaced(nowPlaced);
+      setSelected(null);
+      setJustPlaced(piece);
+      playSfx("snap");
+      api.correct({ shape: piece });
+      void speak(`${shapeById(piece).name}!`);
+      if (nowPlaced.length === board.slots.length) {
+        timers.schedule(() => {
+          playSfx("correct");
+          void speak("Hoàn thành rồi! Giỏi quá!");
+        }, 900);
+        timers.schedule(() => {
+          setPlaced([]);
+          setJustPlaced(null);
+          next();
+        }, 2600);
+      }
+    } else {
+      setWrong(slot);
+      addMistake();
+      api.incorrect({ shape: piece, slot });
+      void speak(`Chỗ này là ${shapeById(slot).name}. Thử chỗ khác nhé!`);
+      timers.schedule(() => setWrong(null), 600);
+    }
+  };
+
+  const slotSize = board.slots.length <= 3 ? "h-[24dvh] w-[24dvh]" : "h-[19dvh] w-[19dvh]";
+
+  return (
+    <div className="flex h-full flex-col items-center gap-3 px-4 pb-4">
+      <RoundDots total={total} done={index} accent={ACCENT} />
+      <div className="flex w-full max-w-5xl flex-1 flex-wrap items-center justify-center gap-4 rounded-[2rem] bg-white/60 p-4 shadow-inner sm:gap-8">
+        {board.slots.map((id) => {
+          const filled = placed.includes(id);
+          return (
+            <button
+              key={`${index}-${id}`}
+              type="button"
+              data-drop={id}
+              aria-label={`Chỗ của ${shapeById(id).name}`}
+              onClick={() => selected && attempt(selected, id)}
+              className={`${slotSize} ${!reducedMotion && wrong === id ? "animate-wiggle" : ""} ${
+                !reducedMotion && justPlaced === id ? "animate-bounce-in" : ""
+              }`}
+            >
+              <ShapeSvg id={id} mode={filled ? "filled" : "slot"} hint={cfg.colorHint} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex min-h-[22dvh] w-full max-w-5xl flex-wrap items-center justify-center gap-4 sm:gap-8">
+        {board.tray.map((id) =>
+          placed.includes(id) ? (
+            <div key={`${index}-${id}`} className="h-[17dvh] w-[17dvh]" />
+          ) : (
+            <Draggable
+              key={`${index}-${id}`}
+              label={shapeById(id).name}
+              onDrop={(slot) => attempt(id, slot)}
+              onTap={() => {
+                playSfx("tap");
+                setSelected((s) => (s === id ? null : id));
+                void speak(shapeById(id).name);
+              }}
+              className={`h-[17dvh] w-[17dvh] rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
+            >
+              <ShapeSvg id={id} mode="piece" />
+            </Draggable>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
