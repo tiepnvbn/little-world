@@ -5,6 +5,7 @@ import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
 import { playClip, speak } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { animalById, animalConfig, buildAnimalRounds, starsFor } from "./logic";
@@ -25,10 +26,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
 
   const playPrompt = useCallback(async () => {
     if (answer.clip && (await playClip(answer.clip))) return;
-    const prompt = cfg.nameHint
-      ? `${answer.sound}! ${answer.name} kêu ${answer.sound}. ${answer.name} đâu nhỉ?`
-      : `${answer.sound}! Con nào kêu ${answer.sound}?`;
-    await speak(prompt);
+    await speak(P.animalPrompt(answer, cfg.nameHint));
   }, [answer, cfg.nameHint]);
 
   // Ask the question at the start of each round (and again after resume).
@@ -44,7 +42,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
     if (id === round.answer) {
       setPicked({ id, ok: true });
       api.correct({ animal: id });
-      void speak(`Đúng rồi! ${a.name} kêu ${a.sound}!`);
+      void speak(P.animalCorrect(a));
       timers.schedule(() => {
         setPicked(null);
         next();
@@ -53,7 +51,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
       setPicked({ id, ok: false });
       addMistake();
       api.incorrect({ animal: id, expected: round.answer });
-      void speak(`Đây là ${a.name}. Thử lại nhé!`);
+      void speak(P.animalWrong(a));
       timers.schedule(() => setPicked((p) => (p?.ok ? p : null)), 700);
     }
   };

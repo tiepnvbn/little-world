@@ -5,6 +5,7 @@ import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
 import { playSfx, speak } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { ITEMS, NUMBER_WORDS, buildCountRounds, countConfig, countStars } from "./logic";
@@ -38,11 +39,9 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
   const prompt = useCallback(() => {
     if (isAdd) {
       const [a, b] = round.groups;
-      void speak(
-        `Có ${NUMBER_WORDS[a]} ${item.name}, thêm ${NUMBER_WORDS[b]} ${item.name}. Có tất cả bao nhiêu ${item.name}?`,
-      );
+      void speak(P.addPrompt(item.name, a, b));
     } else {
-      void speak(`Có bao nhiêu ${item.name}? Chạm vào từng ${item.name} để đếm nhé!`);
+      void speak(P.countPrompt(item.name));
     }
   }, [isAdd, round, item]);
 
@@ -57,7 +56,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     const count = tapped.length + 1;
     setTapped((t) => [...t, k]);
     playSfx("pop");
-    void speak(NUMBER_WORDS[count] ?? String(count));
+    void speak(P.number(count));
   };
 
   const choose = (n: number) => {
@@ -65,7 +64,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     if (n === round.answer) {
       setPicked({ n, ok: true });
       api.correct({ answer: n });
-      void speak(`Đúng rồi! Có ${NUMBER_WORDS[n]} ${item.name}!`);
+      void speak(P.countCorrect(item.name, n));
       timers.schedule(() => {
         setPicked(null);
         setTapped([]);
@@ -75,7 +74,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
       setPicked({ n, ok: false });
       addMistake();
       api.incorrect({ answer: n, expected: round.answer });
-      void speak(`Chưa đúng rồi. Mình cùng đếm lại nhé!`);
+      void speak(P.countWrong);
       timers.schedule(() => {
         setTapped([]);
         setPicked((p) => (p?.ok ? p : null));

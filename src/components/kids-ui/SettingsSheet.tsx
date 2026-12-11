@@ -6,7 +6,9 @@ import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
 import { updateSettings, useSettings, type MotionPref } from "@/game-engine/settings";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
-import { hasVietnameseVoice, speak, unlockAudio } from "@/game-engine/audio";
+import { speak, unlockAudio } from "@/game-engine/audio";
+import { VOICES, type VoiceGender } from "@/voice/catalog";
+import { P } from "@/voice/phrases";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -46,7 +48,6 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const s = useSettings();
   const progress = useProgress(s.child.id);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [voiceOk] = useState(() => hasVietnameseVoice());
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Cài đặt cho bố mẹ">
@@ -84,22 +85,32 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Row label="Giọng đọc hướng dẫn">
           <Chip active={s.voice} onClick={() => updateSettings({ voice: true })}>Bật</Chip>
           <Chip active={!s.voice} onClick={() => updateSettings({ voice: false })}>Tắt</Chip>
+        </Row>
+
+        <Row label="Giọng đọc">
+          {(Object.keys(VOICES) as VoiceGender[]).map((g) => (
+            <Chip
+              key={g}
+              active={s.voiceGender === g}
+              onClick={() => {
+                unlockAudio();
+                updateSettings({ voiceGender: g, voice: true });
+                void speak(P.sample);
+              }}
+            >
+              {VOICES[g].label}
+            </Chip>
+          ))}
           <Chip
             active={false}
             onClick={() => {
               unlockAudio();
-              void speak("Xin chào! Mình là Gấu Nhỏ.");
+              void speak(P.sample);
             }}
           >
             Nghe thử
           </Chip>
         </Row>
-        {!voiceOk && (
-          <p className="-mt-2 pb-2 text-sm text-amber-700">
-            Máy chưa có giọng đọc tiếng Việt. Trên Android: Cài đặt → Quản lý chung → Chuyển văn bản thành giọng nói →
-            cài gói tiếng Việt của Google.
-          </p>
-        )}
 
         <Row label="Chuyển động">
           {(

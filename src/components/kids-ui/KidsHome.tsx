@@ -6,6 +6,7 @@ import { CATEGORY_LABELS, GAMES, isRecommended, sortForAge } from "@/game-engine
 import { useProgress } from "@/game-engine/progress";
 import { useReducedMotion, useSettings } from "@/game-engine/settings";
 import { playSfx, speak, unlockAudio } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { preloadAllGames } from "@/game-engine/loaders";
 import { Mascot } from "./Mascot";
 import { SoundToggle } from "./SoundToggle";
@@ -32,7 +33,8 @@ export function KidsHome() {
   const greet = () => {
     unlockAudio();
     playSfx("pop");
-    void speak(`Chào ${settings.child.nickname}! Hôm nay mình chơi gì nào?`);
+    // The recording says "bé"; the bubble shows the nickname.
+    void speak(P.greeting);
   };
 
   return (
@@ -64,7 +66,7 @@ export function KidsHome() {
                   onClick={() => {
                     unlockAudio();
                     playSfx("pop");
-                    void speak(g.title);
+                    void speak(P.gameTitle(g.title));
                   }}
                   className="kid-card relative flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-[2rem] border-4 border-white p-4 shadow-lg"
                   style={{ background: g.theme.bg }}

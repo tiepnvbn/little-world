@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { useGameLifecycle } from "@/game-engine/lifecycle";
 import { playSfx, speak } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { LINE_WIDTH, TEMPLATES } from "./templates";
 import { floodFill, hexToRgb } from "./floodFill";
 import { addToGallery, getGallery, type SavedDrawing } from "./gallery";
@@ -152,7 +153,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
 
 
   useEffect(() => {
-    const t = setTimeout(() => void speak("Chọn màu rồi vẽ thật đẹp nhé!"), 400);
+    const t = setTimeout(() => void speak(P.drawIntro), 400);
     return () => clearTimeout(t);
   }, []);
 
@@ -271,7 +272,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   const clear = () => {
     if (!confirmClear) {
       setConfirmClear(true);
-      void speak("Chạm lần nữa để xóa hết nhé");
+      void speak(P.drawClearConfirm);
       setTimeout(() => setConfirmClear(false), 3000);
       return;
     }
@@ -431,7 +432,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
                     playSfx("pop");
                     setTemplate(t.id);
                     setPanel(null);
-                    void speak(t.name);
+                    void speak(P.templateName(t.name));
                     dirty.current = true;
                     scheduleSave();
                   }}

@@ -1,0 +1,82 @@
+import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
+import { COLORS, OBJECTS } from "@/games/color-matching/data";
+import { ITEMS, NUMBER_WORDS } from "@/games/counting/logic";
+import { SHAPES } from "@/games/puzzles/shapes";
+import { TEMPLATES } from "@/games/drawing/templates";
+import { GAMES } from "@/game-engine/registry";
+import { normalizePhrase } from "./phrases-core";
+
+/**
+ * Every sentence the app says out loud.
+ *
+ * Voice lines are pre-recorded with VieNeu-TTS (see scripts/voice/), one file
+ * per sentence per voice. To keep the recordings complete, games build their
+ * sentences only through the functions below, and `allPhrases()` enumerates
+ * every possible output. After adding or changing a phrase, run
+ * `npm run voice:phrases` then `npm run voice:generate`.
+ */
+
+export const P = {
+  greeting: "Chào bé! Hôm nay mình chơi gì nào?",
+  sample: "Xin chào! Mình là Gấu Nhỏ.",
+  gameDone: "Giỏi quá! Bé làm được rồi!",
+  gameTitle: (title: string) => title,
+
+  animalPrompt: (a: Pick<Animal, "name" | "sound">, nameHint: boolean) =>
+    nameHint ? `${a.sound}! ${a.name} kêu ${a.sound}. ${a.name} đâu nhỉ?` : `${a.sound}! Con nào kêu ${a.sound}?`,
+  animalCorrect: (a: Pick<Animal, "name" | "sound">) => `Đúng rồi! ${a.name} kêu ${a.sound}!`,
+  animalWrong: (a: Pick<Animal, "name">) => `Đây là ${a.name}. Thử lại nhé!`,
+
+  colorPrompt: (colorName: string, objectName: string | null) =>
+    `${objectName ? `${objectName} màu ${colorName}` : `Quả bóng màu ${colorName}`}. Bỏ vào giỏ màu ${colorName} nhé!`,
+  colorCorrect: (colorName: string) => `Đúng rồi! Màu ${colorName}!`,
+  colorWrong: (colorName: string) => `Đây là màu ${colorName}. Thử lại nhé!`,
+
+  countPrompt: (item: string) => `Có bao nhiêu ${item}? Chạm vào từng ${item} để đếm nhé!`,
+  addPrompt: (item: string, a: number, b: number) =>
+    `Có ${NUMBER_WORDS[a]} ${item}, thêm ${NUMBER_WORDS[b]} ${item}. Có tất cả bao nhiêu ${item}?`,
+  number: (n: number) => NUMBER_WORDS[n] ?? String(n),
+  countCorrect: (item: string, n: number) => `Đúng rồi! Có ${NUMBER_WORDS[n]} ${item}!`,
+  countWrong: "Chưa đúng rồi. Mình cùng đếm lại nhé!",
+
+  puzzleIntro: "Kéo các hình vào đúng chỗ nhé!",
+  shapeName: (name: string) => `${name}!`,
+  shapeLabel: (name: string) => name,
+  puzzleDone: "Hoàn thành rồi! Giỏi quá!",
+  puzzleWrong: (name: string) => `Chỗ này là ${name}. Thử chỗ khác nhé!`,
+
+  drawIntro: "Chọn màu rồi vẽ thật đẹp nhé!",
+  drawClearConfirm: "Chạm lần nữa để xóa hết nhé",
+  templateName: (name: string) => name,
+} as const;
+
+/** Largest addend used by the counting game (see buildCountRounds). */
+const MAX_ADDEND = 5;
+const MAX_COUNT = 10;
+
+export function allPhrases(): string[] {
+  const out: string[] = [P.greeting, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm];
+  for (const g of GAMES) out.push(P.gameTitle(g.title));
+  for (const a of ANIMALS) {
+    out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
+  }
+  for (const c of COLORS) {
+    out.push(P.colorPrompt(c.name, null), P.colorCorrect(c.name), P.colorWrong(c.name));
+  }
+  for (const o of OBJECTS) {
+    const c = COLORS.find((x) => x.id === o.color);
+    if (c) out.push(P.colorPrompt(c.name, o.name));
+  }
+  for (let n = 1; n <= MAX_COUNT; n++) out.push(P.number(n));
+  for (const { name } of ITEMS) {
+    out.push(P.countPrompt(name));
+    for (let n = 1; n <= MAX_COUNT; n++) out.push(P.countCorrect(name, n));
+    for (let a = 1; a <= MAX_ADDEND; a++)
+      for (let b = 1; b <= MAX_ADDEND && a + b <= MAX_COUNT; b++) out.push(P.addPrompt(name, a, b));
+  }
+  for (const s of SHAPES) out.push(P.shapeName(s.name), P.shapeLabel(s.name), P.puzzleWrong(s.name));
+  for (const t of TEMPLATES) out.push(P.templateName(t.name));
+  return [...new Set(out.map(normalizePhrase))];
+}
+
+export { clipId, normalizePhrase } from "./phrases-core";
