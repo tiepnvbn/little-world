@@ -1,0 +1,234 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getGame } from "./registry";
+import { GAME_COMPONENTS } from "./loaders";
+import { LifecycleContext, createLifecycleBus } from "./lifecycle";
+import { useReducedMotion, useSettings } from "./settings";
+import { getProgress, updateGameProgress } from "./progress";
+import { trackEvent } from "./events";
+import { playSfx, speak, stopSpeech, unlockAudio } from "./audio";
+import type { CompleteResult, GameApi, GameEventType } from "./types";
+import { Celebration } from "@/components/kids-ui/Celebration";
+import { SoundToggle } from "@/components/kids-ui/SoundToggle";
+import { Mascot } from "@/components/kids-ui/Mascot";
+
+/**
+ * Hosts one game: owns the session (start/pause/resume/destroy), tracks
+ * active play time, persists progress and shows pause / celebration screens.
+ */
+export function GameContainer({ gameId }: { gameId: string }) {
+  const game = getGame(gameId)!;
+  const Game = GAME_COMPONENTS[gameId];
+  const settings = useSettings();
+  const reducedMotion = useReducedMotion();
+  const childId = settings.child.id;
+  const age = settings.child.age;
+
+  const [paused, setPaused] = useState(false);
+  const [playId, setPlayId] = useState(0);
+  const [result, setResult] = useState<CompleteResult | null>(null);
+  // Saved state is read once, on first mount, so a resumed game continues.
+  const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
+
+  const bus = useMemo(() => createLifecycleBus(), []);
+  const activeSince = useRef<number | null>(null);
+  const level = useRef(1);
+
+  const track = useCallback(
+    (event: GameEventType, extra: { level?: number; durationSeconds?: number; detail?: Record<string, unknown> } = {}) =>
+      trackEvent({ childId, gameId, event, ...extra }),
+    [childId, gameId],
+  );
+
+  /** Moves accumulated active seconds into progress. */
+  const flushTime = useCallback(() => {
+    if (activeSince.current == null) return 0;
+    const secs = Math.round((Date.now() - activeSince.current) / 1000);
+    activeSince.current = null;
+    if (secs > 0) {
+      updateGameProgress(childId, gameId, (p) => ({ ...p, activeSeconds: p.activeSeconds + secs }));
+    }
+    return secs;
+  }, [childId, gameId]);
+
+  // --- Session: start on mount / replay, destroy on unmount -----------------
+  useEffect(() => {
+    activeSince.current = Date.now();
+    level.current = 1;
+    updateGameProgress(childId, gameId, (p) => ({
+      ...p,
+      plays: p.plays + 1,
+      lastPlayedAt: new Date().toISOString(),
+    }));
+    track("game_started");
+    bus.emit("onStart");
+    return () => {
+      const secs = flushTime();
+      track("game_exited", { durationSeconds: secs });
+      bus.emit("onDestroy");
+      stopSpeech();
+    };
+  }, [playId, bus, childId, gameId, flushTime, track]);
+
+  const pause = useCallback(() => {
+    setPaused((was) => {
+      if (was) return was;
+      flushTime();
+      track("game_paused");
+      bus.emit("onPause");
+      stopSpeech();
+      return true;
+    });
+  }, [bus, flushTime, track]);
+
+  const resume = useCallback(() => {
+    unlockAudio();
+    setPaused((was) => {
+      if (!was) return was;
+      activeSince.current = Date.now();
+      track("game_resumed");
+      bus.emit("onResume");
+      return false;
+    });
+  }, [bus, track]);
+
+  // Auto-pause when the tablet sleeps or the app goes to background.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === "hidden") pause();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", pause);
+    };
+  }, [pause]);
+
+  const api: GameApi = useMemo(
+    () => ({
+      correct(detail) {
+        playSfx("correct");
+        track("answer_correct", { level: level.current, detail });
+      },
+      incorrect(detail) {
+        playSfx("wrong");
+        track("answer_incorrect", { level: level.current, detail });
+      },
+      levelComplete(l) {
+        level.current = l + 1;
+        track("level_completed", { level: l });
+      },
+      complete(r) {
+        const secs = flushTime();
+        const stars = Math.max(1, Math.min(3, Math.round(r.stars)));
+        updateGameProgress(childId, gameId, (p) => ({
+          ...p,
+          completions: p.completions + 1,
+          bestStars: Math.max(p.bestStars, stars),
+          savedState: undefined,
+        }));
+        track("game_completed", { level: level.current, durationSeconds: secs });
+        playSfx("tada");
+        setResult({ stars });
+        void speak("Giỏi quá! Bé làm được rồi!");
+      },
+      saveState(state) {
+        updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
+      },
+      clearState() {
+        updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: undefined }));
+      },
+      speak: (text: string) => speak(text),
+    }),
+    [childId, gameId, flushTime, track],
+  );
+
+  const replay = () => {
+    unlockAudio();
+    playSfx("pop");
+    setResult(null);
+    setPaused(false);
+    setPlayId((n) => n + 1);
+  };
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden" style={{ background: game.theme.bg }}>
+      <header className="flex shrink-0 items-center gap-3 px-3 py-2 sm:px-5 sm:py-3">
+        <Link
+          href="/"
+          aria-label="Về nhà"
+          onClick={() => playSfx("tap")}
+          className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
+        >
+          🏠
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-center text-2xl font-extrabold text-slate-700 sm:text-3xl">
+          {game.title}
+        </h1>
+        <SoundToggle />
+        <button
+          type="button"
+          aria-label="Tạm dừng"
+          onClick={() => {
+            playSfx("tap");
+            pause();
+          }}
+          className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
+        >
+          ⏸️
+        </button>
+      </header>
+
+      <main className="relative min-h-0 flex-1">
+        <LifecycleContext.Provider value={bus}>
+          <Game
+            key={playId}
+            age={age}
+            paused={paused || result != null}
+            reducedMotion={reducedMotion}
+            playId={playId}
+            savedState={playId === 0 ? initialSaved : undefined}
+            api={api}
+          />
+        </LifecycleContext.Provider>
+
+        {paused && result == null && (
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-white/80 backdrop-blur-sm">
+            <Mascot size={140} mood="sleepy" />
+            <p className="text-3xl font-extrabold text-slate-700">Tạm dừng</p>
+            <div className="flex gap-6">
+              <button
+                type="button"
+                onClick={resume}
+                aria-label="Chơi tiếp"
+                className="kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg"
+                style={{ background: game.theme.accent }}
+              >
+                ▶
+              </button>
+              <Link
+                href="/"
+                aria-label="Về nhà"
+                className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg"
+              >
+                🏠
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {result && (
+          <Celebration
+            stars={result.stars}
+            accent={game.theme.accent}
+            reducedMotion={reducedMotion}
+            onReplay={replay}
+          />
+        )}
+      </main>
+    </div>
+  );
+}

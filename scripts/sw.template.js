@@ -1,0 +1,127 @@
+/* Little World service worker. Generated from scripts/sw.template.js — do not edit public/sw.js. */
+const VERSION = "__VERSION__";
+const CACHE = `lw-${VERSION}`;
+const PAGES = __PAGES__;
+const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+
+const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
+// Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js".
+const CHUNK_RE = /static\/chunks\/[A-Za-z0-9_\-./]+\.(?:js|css)/g;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await Promise.all(STATIC.map((u) => cache.add(new Request(u, { cache: "reload" })).catch(() => {})));
+      const assets = new Set();
+      for (const page of PAGES) {
+        try {
+          const res = await fetch(page, { cache: "reload" });
+          if (!res.ok) continue;
+          const html = await res.clone().text();
+          await cache.put(page, res);
+          for (const m of html.matchAll(ASSET_RE)) assets.add(m[0]);
+        } catch {
+          /* offline during install: runtime caching will fill in */
+        }
+      }
+      // Crawl JS chunks for lazily loaded chunks (games are code-split).
+      const queue = [...assets].filter((u) => u.endsWith(".js"));
+      while (queue.length && assets.size < 400) {
+        const u = queue.shift();
+        try {
+          const res = await fetch(u);
+          if (!res.ok) continue;
+          const js = await res.clone().text();
+          await cache.put(u, res);
+          for (const m of js.matchAll(CHUNK_RE)) {
+            const next = `/_next/${m[0]}`;
+            if (!assets.has(next)) {
+              assets.add(next);
+              if (next.endsWith(".js")) queue.push(next);
+            }
+          }
+        } catch {
+          /* ignore */
+        }
+      }
+      await Promise.all(
+        [...assets].map(async (u) => {
+          if (!(await cache.match(u))) await cache.add(u).catch(() => {});
+        }),
+      );
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith("lw-") && k !== CACHE).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })(),
+  );
+});
+
+async function cacheFirst(req) {
+  const cached = await caches.match(req);
+  if (cached) return cached;
+  const res = await fetch(req);
+  if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+  return res;
+}
+
+async function networkFirst(req, fallbackKey) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res.ok) cache.put(fallbackKey ?? req, res.clone());
+    return res;
+  } catch (err) {
+    const cached = (await cache.match(fallbackKey ?? req, { ignoreSearch: true })) ?? (await cache.match(req));
+    if (cached) return cached;
+    if (req.mode === "navigate") {
+      const home = await cache.match("/");
+      if (home) return home;
+    }
+    throw err;
+  }
+}
+
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(req);
+  const network = fetch(req)
+    .then((res) => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => cached);
+  return cached ?? network;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+  if (req.mode === "navigate") {
+    // Cache by path so "/games/x?y" still works offline.
+    event.respondWith(networkFirst(req, url.pathname));
+    return;
+  }
+  if (req.headers.get("RSC") === "1" || url.searchParams.has("_rsc")) {
+    // Client-side navigation payloads. If offline and not cached, Next.js
+    // falls back to a full navigation, which the cached HTML then serves.
+    event.respondWith(networkFirst(req));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(req));
+});

@@ -1,0 +1,67 @@
+# Little World – Thế giới của bé
+
+PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi). Không quảng cáo, không link ra ngoài, giao diện tiếng Việt, chạm lớn, chạy tốt trên tablet Android 8–11 inch và chơi được khi không có mạng.
+
+## Đã có trong bản này
+
+- **Kids Zone**: màn hình chính pastel, linh vật Gấu Nhỏ chào bé, nút bật/tắt âm thanh, thẻ game lớn có nhãn “Hợp với bé” theo độ tuổi, nhãn “Chơi tiếp” khi đang chơi dở.
+- **5 game chơi được**, độ khó tự điều chỉnh theo tuổi (2 / 3 / 4 / 5+):
+  - 🐶 **Tiếng kêu con vật** – nghe tiếng kêu, chạm đúng con vật (2→6 lựa chọn).
+  - 🎈 **Ghép màu** – kéo (hoặc chạm) bóng bay / đồ vật vào giỏ cùng màu.
+  - 🍎 **Đếm số vui** – chạm để đếm (đọc to “một, hai, ba…”), chọn số đúng; 2 tuổi đếm 1–3, 3 tuổi 1–5, 4 tuổi đến 10, 5+ có phép cộng.
+  - 🔺 **Ghép hình** – kéo hình khối vào đúng chỗ (có gợi ý màu cho bé nhỏ).
+  - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
+- **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
+- **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
+- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc, giảm chuyển động, xem thống kê, xóa tiến trình.
+- **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
+- Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
+
+## Chưa làm (để sau)
+
+Đăng nhập phụ huynh (Supabase Auth), gia đình & mời bố/mẹ, nhiều hồ sơ trẻ, Parent Dashboard, giới hạn thời gian chơi/nhắc nghỉ, đồng bộ dữ liệu. Code đã chừa chỗ: `ChildProfile.id`, tiến trình lưu theo `childId`, `services/sync/sync-adapter.ts`.
+
+## Chạy local
+
+Cần Node.js ≥ 20.9.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npm run typecheck
+npm test
+npm run build && npm start   # bản production (có service worker)
+```
+
+Service worker chỉ đăng ký ở bản production. `public/sw.js` được sinh tự động bởi `scripts/build-sw.mjs` trước `dev`/`build`.
+
+## Deploy lên Vercel
+
+1. Vào vercel.com → **Add New → Project** → chọn repo `little-world`.
+2. Framework: Next.js (tự nhận). Không cần biến môi trường.
+3. Deploy. Mở link trên tablet bằng Chrome → menu ⋮ → **Thêm vào màn hình chính** để cài như app (toàn màn hình).
+
+Gợi ý tablet: bật **Ghim ứng dụng** (Cài đặt → Bảo mật → Ghim cửa sổ) hoặc Samsung Kids / Google Family Link để bé không thoát ra ngoài. PWA tự nó không khóa được tablet.
+
+Giọng đọc: nếu không nghe thấy hướng dẫn, cài gói giọng tiếng Việt của Google trong Cài đặt → Chuyển văn bản thành giọng nói.
+
+## Cấu trúc
+
+```
+src/
+  app/                    # routes: / (Kids Zone), /games/[gameId], manifest
+  game-engine/            # registry, loaders, GameContainer, lifecycle, audio, settings, progress, events
+  games/<game>/           # mỗi game: logic.ts (thuần, có test) + component
+  components/kids-ui/     # design system cho trẻ: Mascot, Draggable, Celebration…
+  services/storage|sync/  # localStorage, hợp đồng đồng bộ (Supabase sau)
+scripts/                  # sinh service worker, sinh icon
+docs/ASSETS.md            # danh sách asset thật cần bổ sung
+```
+
+### Thêm một game mới
+
+1. Thêm metadata vào `GAMES` trong `src/game-engine/registry.ts`.
+2. Tạo `src/games/<id>/MyGame.tsx` nhận `GameProps` (`age`, `paused`, `savedState`, `api`).
+3. Đăng ký component trong `src/game-engine/loaders.tsx`.
+4. Gọi `api.correct()`, `api.incorrect()`, `api.saveState()`, `api.complete({ stars })`; dùng `usePausableTimers` / `useGameLifecycle` để tôn trọng tạm dừng.
