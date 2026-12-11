@@ -1,5 +1,5 @@
 import voices from "./voices.json";
-import phrases from "./phrases.generated.json";
+import generated from "./phrases.generated.json";
 import { clipId } from "./phrases-core";
 
 export type VoiceGender = "female" | "male";
@@ -15,10 +15,18 @@ export interface VoiceInfo {
 export const VOICES: Record<VoiceGender, VoiceInfo> = voices;
 
 /** Every phrase that has a recording (written by `npm run voice:phrases`). */
-export const PHRASES: readonly string[] = phrases;
+export const PHRASES: readonly string[] = generated.phrases;
 
-export const KNOWN_CLIPS: ReadonlySet<string> = new Set(PHRASES.map(clipId));
+/** Greeting clips for listed nicknames; downloaded only for the child's own name. */
+export const NAME_PHRASES: readonly string[] = generated.names;
 
-export function voiceClipPaths(gender: VoiceGender): string[] {
-  return PHRASES.map((p) => `/voice/${VOICES[gender].dir}/${clipId(p)}.mp3`);
+export const KNOWN_CLIPS: ReadonlySet<string> = new Set([...PHRASES, ...NAME_PHRASES].map(clipId));
+
+export function clipPath(gender: VoiceGender, text: string): string {
+  return `/voice/${VOICES[gender].dir}/${clipId(text)}.mp3`;
+}
+
+/** Clips to keep offline: every instruction, plus the given extra lines (e.g. the child's name). */
+export function voiceClipPaths(gender: VoiceGender, extra: string[] = []): string[] {
+  return [...PHRASES, ...extra].map((p) => clipPath(gender, p));
 }

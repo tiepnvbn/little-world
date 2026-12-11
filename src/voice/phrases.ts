@@ -5,6 +5,7 @@ import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
+import { uniqueNicknames } from "./names";
 
 /**
  * Every sentence the app says out loud.
@@ -18,6 +19,11 @@ import { normalizePhrase } from "./phrases-core";
 
 export const P = {
   greeting: "Chào bé! Hôm nay mình chơi gì nào?",
+  /** Greeting split in parts so the child's name can go in the middle. */
+  hello: "Chào",
+  /** Whole greeting per listed nickname: the name sounds clearer inside a full sentence. */
+  helloName: (name: string) => `Chào ${name}! Hôm nay mình chơi gì nào?`,
+  greetingRest: "Hôm nay mình chơi gì nào?",
   sample: "Xin chào! Mình là Gấu Nhỏ.",
   gameDone: "Giỏi quá! Bé làm được rồi!",
   gameTitle: (title: string) => title,
@@ -50,12 +56,17 @@ export const P = {
   templateName: (name: string) => name,
 } as const;
 
+/** Greeting for every listed nickname. Fetched on demand, not precached. */
+export function allNamePhrases(): string[] {
+  return [...new Set(uniqueNicknames().map((n) => normalizePhrase(P.helloName(n))))];
+}
+
 /** Largest addend used by the counting game (see buildCountRounds). */
 const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));

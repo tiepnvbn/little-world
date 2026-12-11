@@ -8,6 +8,14 @@ Mọi câu Gấu Nhỏ nói đều là file mp3 tạo sẵn bằng [VieNeu-TTS](
 - Mỗi câu một file `<id>.mp3` (mono, 24 kHz, 40 kbps, đã cắt khoảng lặng, chuẩn hoá âm lượng, đọc chậm 8%).
   `id` là mã băm FNV-1a của câu (`clipId` trong `src/voice/phrases-core.ts`).
 
+## Lời chào theo tên bé
+
+`src/voice/names.ts` có danh sách tên gọi phổ biến (Chip, Bin, Bống, Na, Mít...). Mỗi tên có sẵn một câu
+"Chào <tên>! Hôm nay mình chơi gì nào?" cho cả hai giọng. App chỉ tải câu của đúng tên bé, không tải hết.
+Tên ngoài danh sách: bố mẹ ghi âm tên bé trong phần cài đặt (lưu trong IndexedDB trên máy), app ghép
+"Chào" + ghi âm + "Hôm nay mình chơi gì nào?". Không có ghi âm thì đọc "Chào bé!".
+Thêm tên: sửa `NICKNAMES`, rồi chạy hai lệnh ở dưới.
+
 ## Thêm hoặc sửa câu
 
 1. Mọi câu nói nằm trong `src/voice/phrases.ts` (đối tượng `P`). Game chỉ được gọi `speak(P.xxx(...))`,

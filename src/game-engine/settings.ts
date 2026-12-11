@@ -17,8 +17,9 @@ export interface ChildProfile {
 
 export interface Settings {
   child: ChildProfile;
+  /** Sound effects (taps, correct/wrong chimes, animal clips). Independent of `voice`. */
   sound: boolean;
-  /** Spoken Vietnamese instructions (pre-recorded voice clips). */
+  /** Spoken Vietnamese instructions (pre-recorded voice clips). Independent of `sound`. */
   voice: boolean;
   /** Which recorded voice reads the instructions. */
   voiceGender: VoiceGender;
