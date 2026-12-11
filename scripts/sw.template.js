@@ -1,6 +1,8 @@
 /* Little World service worker. Generated from scripts/sw.template.js — do not edit public/sw.js. */
 const VERSION = "__VERSION__";
 const CACHE = `lw-${VERSION}`;
+// Voice clips live in their own cache so app updates don't re-download them.
+const VOICE_CACHE = "lw-voice";
 const PAGES = __PAGES__;
 const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
@@ -59,19 +61,41 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k.startsWith("lw-") && k !== CACHE).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith("lw-") && k !== CACHE && k !== VOICE_CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
     })(),
   );
 });
 
-async function cacheFirst(req) {
+async function cacheFirst(req, cacheName = CACHE) {
   const cached = await caches.match(req);
   if (cached) return cached;
   const res = await fetch(req);
-  if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+  if (res.ok) (await caches.open(cacheName)).put(req, res.clone());
   return res;
 }
+
+// The page asks us to download the chosen voice for offline play and to drop
+// clips that are no longer used (old phrases or a replaced speaker).
+async function warmVoice({ urls, keep }) {
+  const cache = await caches.open(VOICE_CACHE);
+  const keepSet = new Set(keep);
+  for (const req of await cache.keys()) {
+    if (!keepSet.has(new URL(req.url).pathname)) await cache.delete(req);
+  }
+  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const missing = urls.filter((u) => !have.has(u));
+  for (let i = 0; i < missing.length; i += 6) {
+    await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).catch(() => {})));
+  }
+}
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data && data.type === "warm-voice" && Array.isArray(data.urls) && Array.isArray(data.keep)) {
+    event.waitUntil(warmVoice(data));
+  }
+});
 
 async function networkFirst(req, fallbackKey) {
   const cache = await caches.open(CACHE);
@@ -108,6 +132,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname.startsWith("/voice/")) {
+    event.respondWith(cacheFirst(req, VOICE_CACHE));
+    return;
+  }
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(cacheFirst(req));
     return;

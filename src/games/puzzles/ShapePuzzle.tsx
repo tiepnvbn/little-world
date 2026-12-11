@@ -5,6 +5,7 @@ import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
 import { playSfx, speak } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { buildBoards, puzzleConfig, puzzleStars } from "./logic";
@@ -48,7 +49,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
 
   useEffect(() => {
     if (paused || done) return;
-    const t = setTimeout(() => void speak("Kéo các hình vào đúng chỗ nhé!"), 350);
+    const t = setTimeout(() => void speak(P.puzzleIntro), 350);
     return () => clearTimeout(t);
   }, [index, paused, done]);
 
@@ -61,11 +62,11 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
       setJustPlaced(piece);
       playSfx("snap");
       api.correct({ shape: piece });
-      void speak(`${shapeById(piece).name}!`);
+      void speak(P.shapeName(shapeById(piece).name));
       if (nowPlaced.length === board.slots.length) {
         timers.schedule(() => {
           playSfx("correct");
-          void speak("Hoàn thành rồi! Giỏi quá!");
+          void speak(P.puzzleDone);
         }, 900);
         timers.schedule(() => {
           setPlaced([]);
@@ -77,7 +78,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
       setWrong(slot);
       addMistake();
       api.incorrect({ shape: piece, slot });
-      void speak(`Chỗ này là ${shapeById(slot).name}. Thử chỗ khác nhé!`);
+      void speak(P.puzzleWrong(shapeById(slot).name));
       timers.schedule(() => setWrong(null), 600);
     }
   };
@@ -118,7 +119,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
               onTap={() => {
                 playSfx("tap");
                 setSelected((s) => (s === id ? null : id));
-                void speak(shapeById(id).name);
+                void speak(P.shapeLabel(shapeById(id).name));
               }}
               className={`h-[17dvh] w-[17dvh] rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
             >

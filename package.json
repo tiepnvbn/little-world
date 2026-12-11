@@ -11,7 +11,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "voice:phrases": "node scripts/voice/export-phrases.mjs",
+    "voice:generate": "python scripts/voice/generate.py"
   },
   "dependencies": {
     "next": "16.5.1",

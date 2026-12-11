@@ -5,6 +5,7 @@ import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
 import { playSfx, speak } from "@/game-engine/audio";
+import { P } from "@/voice/phrases";
 import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
@@ -46,8 +47,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
   const color = colorById(round.color);
 
   const prompt = useCallback(() => {
-    const what = round.object ? `${round.object.name} màu ${color.name}` : `Quả bóng màu ${color.name}`;
-    void speak(`${what}. Bỏ vào giỏ màu ${color.name} nhé!`);
+    void speak(P.colorPrompt(color.name, round.object?.name ?? null));
   }, [round, color]);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
     if (basket === round.color) {
       setResult({ basket, ok: true });
       api.correct({ color: basket });
-      void speak(`Đúng rồi! Màu ${color.name}!`);
+      void speak(P.colorCorrect(color.name));
       timers.schedule(() => {
         setResult(null);
         next();
@@ -70,7 +70,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
       setResult({ basket, ok: false });
       addMistake();
       api.incorrect({ color: basket, expected: round.color });
-      void speak(`Đây là màu ${colorById(basket).name}. Thử lại nhé!`);
+      void speak(P.colorWrong(colorById(basket).name));
       timers.schedule(() => setResult((r) => (r?.ok ? r : null)), 700);
     }
   };

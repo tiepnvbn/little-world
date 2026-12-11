@@ -13,7 +13,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
-- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc, giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam), giảm chuyển động, xem thống kê, xóa tiến trình.
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 
@@ -44,7 +44,7 @@ Service worker chỉ đăng ký ở bản production. `public/sw.js` được si
 
 Gợi ý tablet: bật **Ghim ứng dụng** (Cài đặt → Bảo mật → Ghim cửa sổ) hoặc Samsung Kids / Google Family Link để bé không thoát ra ngoài. PWA tự nó không khóa được tablet.
 
-Giọng đọc: nếu không nghe thấy hướng dẫn, cài gói giọng tiếng Việt của Google trong Cài đặt → Chuyển văn bản thành giọng nói.
+Giọng đọc: mọi câu hướng dẫn là file mp3 có sẵn trong `public/voice/` (tạo bằng VieNeu-TTS), không phụ thuộc giọng đọc của máy và vẫn chạy offline. Thêm hoặc sửa câu: xem [scripts/voice/README.md](scripts/voice/README.md).
 
 ## Cấu trúc
 

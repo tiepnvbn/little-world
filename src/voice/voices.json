@@ -1,0 +1,4 @@
+{
+  "female": { "dir": "ngoc-huyen", "speaker": "Ngọc Huyền", "label": "Nữ" },
+  "male": { "dir": "thien-minh", "speaker": "Thiện Minh", "label": "Nam" }
+}

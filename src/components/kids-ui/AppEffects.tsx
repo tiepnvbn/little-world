@@ -2,14 +2,17 @@
 
 import { useEffect } from "react";
 import { unlockAudio } from "@/game-engine/audio";
-import { useReducedMotion } from "@/game-engine/settings";
+import { useReducedMotion, useSettings } from "@/game-engine/settings";
+import { VOICES, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
- * preference onto <html>, and register the service worker in production.
+ * preference onto <html>, register the service worker in production and
+ * have it download the chosen voice for offline play.
  */
 export function AppEffects() {
   const reduce = useReducedMotion();
+  const { voice, voiceGender } = useSettings();
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduce ? "true" : "false";
@@ -27,6 +30,20 @@ export function AppEffects() {
       /* offline support is best-effort */
     });
   }, []);
+
+  useEffect(() => {
+    // Download the chosen voice in the background so prompts work offline.
+    if (process.env.NODE_ENV !== "production" || !voice || !("serviceWorker" in navigator)) return;
+    let cancelled = false;
+    void navigator.serviceWorker.ready.then((reg) => {
+      if (cancelled || !reg.active) return;
+      const keep = (Object.keys(VOICES) as VoiceGender[]).flatMap(voiceClipPaths);
+      reg.active.postMessage({ type: "warm-voice", urls: voiceClipPaths(voiceGender), keep });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [voice, voiceGender]);
 
   return null;
 }

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
 import type { AgeGroup } from "./types";
+import type { VoiceGender } from "@/voice/catalog";
 
 export type MotionPref = "system" | "reduce" | "full";
 
@@ -17,8 +18,10 @@ export interface ChildProfile {
 export interface Settings {
   child: ChildProfile;
   sound: boolean;
-  /** Spoken Vietnamese instructions (speechSynthesis). */
+  /** Spoken Vietnamese instructions (pre-recorded voice clips). */
   voice: boolean;
+  /** Which recorded voice reads the instructions. */
+  voiceGender: VoiceGender;
   motion: MotionPref;
 }
 
@@ -26,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   child: { id: "local-child", nickname: "Bé", avatar: "🐻", age: 3 },
   sound: true,
   voice: true,
+  voiceGender: "female",
   motion: "system",
 };
 

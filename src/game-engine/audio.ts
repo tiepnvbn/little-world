@@ -1,23 +1,27 @@
 "use client";
 
 import { getSettings } from "./settings";
+import type { VoiceGender } from "@/voice/catalog";
+import { clipId } from "@/voice/phrases-core";
+import { KNOWN_CLIPS, VOICES } from "@/voice/catalog";
 
 /**
  * AudioManager: tiny synthesized sound effects (Web Audio, no asset files)
- * and Vietnamese voice prompts (speechSynthesis, vi-VN).
+ * and Vietnamese voice prompts from pre-recorded clips in /public/voice
+ * (generated with VieNeu-TTS, see scripts/voice/README.md).
  *
  * Browsers block audio until a user gesture, so the AudioContext is created
  * lazily and resumed on the first pointer event (see `unlockAudio`).
  *
- * These are legal placeholders. Real recorded voice lines and animal sounds
- * can be dropped into /public/sounds and played with `playClip`.
+ * Real animal recordings can be dropped into /public/sounds and played with
+ * `playClip`.
  */
 
 export type Sfx = "tap" | "pop" | "correct" | "wrong" | "tada" | "snap" | "whoosh";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let viVoice: SpeechSynthesisVoice | null | undefined;
+let voiceGain: GainNode | null = null;
 
 function audioCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -30,6 +34,9 @@ function audioCtx(): AudioContext | null {
     master = ctx.createGain();
     master.gain.value = 0.35; // keep it gentle for small ears
     master.connect(ctx.destination);
+    voiceGain = ctx.createGain();
+    voiceGain.gain.value = 0.9;
+    voiceGain.connect(ctx.destination);
   }
   return ctx;
 }
@@ -37,10 +44,6 @@ function audioCtx(): AudioContext | null {
 export function unlockAudio() {
   const c = audioCtx();
   if (c && c.state === "suspended") void c.resume();
-  // Warm up voices list (async on Chrome).
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.getVoices();
-  }
 }
 
 function tone(
@@ -102,53 +105,97 @@ export function playSfx(name: Sfx) {
   }
 }
 
-function pickViVoice(): SpeechSynthesisVoice | null {
-  if (viVoice !== undefined && viVoice !== null) return viVoice;
-  const voices = window.speechSynthesis.getVoices();
-  if (voices.length === 0) return null; // not loaded yet, try again next time
-  viVoice =
-    voices.find((v) => v.lang?.toLowerCase() === "vi-vn") ??
-    voices.find((v) => v.lang?.toLowerCase().startsWith("vi")) ??
-    null;
-  return viVoice;
+/** URL of the recorded clip for `text` in the chosen voice, or null if none exists. */
+export function voiceClipUrl(text: string, gender: VoiceGender = getSettings().voiceGender): string | null {
+  const id = clipId(text);
+  if (!KNOWN_CLIPS.has(id)) return null;
+  return `/voice/${VOICES[gender].dir}/${id}.mp3`;
 }
 
-export function hasVietnameseVoice(): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  return !!pickViVoice();
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+
+function loadBuffer(url: string): Promise<AudioBuffer | null> {
+  let p = buffers.get(url);
+  if (!p) {
+    const c = audioCtx();
+    p = !c
+      ? Promise.resolve(null)
+      : fetch(url)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+          .then((data) => c.decodeAudioData(data))
+          .catch(() => {
+            buffers.delete(url); // allow a retry once back online
+            return null;
+          });
+    buffers.set(url, p);
+    // Keep memory bounded: decoded PCM is much larger than the mp3.
+    if (buffers.size > 60) buffers.delete(buffers.keys().next().value as string);
+  }
+  return p;
 }
 
-/** Speak Vietnamese text. Resolves when finished (or quickly if muted). */
-export function speak(text: string, opts: { rate?: number; pitch?: number } = {}): Promise<void> {
+/** Warm the decode cache for lines that are about to be spoken. */
+export function preloadSpeech(texts: string[]) {
   const s = getSettings();
-  if (!s.sound || !s.voice) return Promise.resolve();
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return Promise.resolve();
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "vi-VN";
-    const v = pickViVoice();
-    if (v) u.voice = v;
-    u.rate = opts.rate ?? 0.9;
-    u.pitch = opts.pitch ?? 1.15;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
+  if (!s.sound || !s.voice) return;
+  for (const t of texts) {
+    const url = voiceClipUrl(t);
+    if (url) void loadBuffer(url);
+  }
+}
+
+let current: { source: AudioBufferSourceNode; done: () => void } | null = null;
+let speakToken = 0;
+
+/**
+ * Speak a Vietnamese line using the pre-recorded voice clip (female or male,
+ * per settings). Resolves when finished, or right away if muted. Lines without
+ * a recording are skipped silently (a test keeps the recordings complete).
+ */
+export async function speak(text: string): Promise<void> {
+  const s = getSettings();
+  if (!s.sound || !s.voice) return;
+  stopSpeech();
+  const url = voiceClipUrl(text, s.voiceGender);
+  if (!url) {
+    if (process.env.NODE_ENV !== "production") console.warn(`[voice] no recording for: "${text}"`);
+    return;
+  }
+  const token = ++speakToken;
+  const buf = await loadBuffer(url);
+  const c = audioCtx();
+  if (!buf || !c || !voiceGain || token !== speakToken) return;
+  if (c.state === "suspended") await c.resume().catch(() => {});
+  await new Promise<void>((resolve) => {
+    const source = c.createBufferSource();
+    source.buffer = buf;
+    source.connect(voiceGain!);
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      if (current?.source === source) current = null;
       resolve();
     };
-    u.onend = finish;
-    u.onerror = finish;
-    // Safety net: some engines never fire onend.
-    setTimeout(finish, 800 + text.length * 120);
-    synth.speak(u);
+    source.onended = done;
+    current = { source, done };
+    source.start();
+    // Safety net if the context gets suspended mid-line.
+    setTimeout(done, buf.duration * 1000 + 1500);
   });
 }
 
 export function stopSpeech() {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+  speakToken++;
+  if (current) {
+    const { source, done } = current;
+    current = null;
+    try {
+      source.stop();
+    } catch {
+      /* already stopped */
+    }
+    done();
   }
 }
 

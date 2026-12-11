@@ -9,6 +9,7 @@ import { useReducedMotion, useSettings } from "./settings";
 import { getProgress, updateGameProgress } from "./progress";
 import { trackEvent } from "./events";
 import { playSfx, speak, stopSpeech, unlockAudio } from "./audio";
+import { P } from "@/voice/phrases";
 import type { CompleteResult, GameApi, GameEventType } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
@@ -133,7 +134,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
         track("game_completed", { level: level.current, durationSeconds: secs });
         playSfx("tada");
         setResult({ stars });
-        void speak("Giỏi quá! Bé làm được rồi!");
+        void speak(P.gameDone);
       },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
