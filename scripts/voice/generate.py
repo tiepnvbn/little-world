@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the app's voice clips with VieNeu-TTS.
 
-Reads every phrase from src/voice/phrases.generated.json and the speakers from
+Reads every phrase (and the per-nickname greetings) from src/voice/phrases.generated.json and the speakers from
 src/voice/voices.json, then writes one small mp3 per phrase per voice to
 public/voice/<dir>/<id>.mp3. Existing clips are kept unless --force is given,
 so adding a phrase only records the new lines. Clips that no longer match any
@@ -89,7 +89,8 @@ def main() -> int:
         print("Install VieNeu-TTS first: pip install vieneu soundfile", file=sys.stderr)
         return 1
 
-    phrases: list[str] = json.loads(PHRASES.read_text("utf-8"))
+    data = json.loads(PHRASES.read_text("utf-8"))
+    phrases: list[str] = data["phrases"] + data["names"]
     voices: dict = json.loads(VOICES.read_text("utf-8"))
     selected = args.voice or list(voices)
 

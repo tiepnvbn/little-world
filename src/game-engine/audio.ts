@@ -137,7 +137,7 @@ function loadBuffer(url: string): Promise<AudioBuffer | null> {
 /** Warm the decode cache for lines that are about to be spoken. */
 export function preloadSpeech(texts: string[]) {
   const s = getSettings();
-  if (!s.sound || !s.voice) return;
+  if (!s.voice) return;
   for (const t of texts) {
     const url = voiceClipUrl(t);
     if (url) void loadBuffer(url);
@@ -147,26 +147,8 @@ export function preloadSpeech(texts: string[]) {
 let current: { source: AudioBufferSourceNode; done: () => void } | null = null;
 let speakToken = 0;
 
-/**
- * Speak a Vietnamese line using the pre-recorded voice clip (female or male,
- * per settings). Resolves when finished, or right away if muted. Lines without
- * a recording are skipped silently (a test keeps the recordings complete).
- */
-export async function speak(text: string): Promise<void> {
-  const s = getSettings();
-  if (!s.sound || !s.voice) return;
-  stopSpeech();
-  const url = voiceClipUrl(text, s.voiceGender);
-  if (!url) {
-    if (process.env.NODE_ENV !== "production") console.warn(`[voice] no recording for: "${text}"`);
-    return;
-  }
-  const token = ++speakToken;
-  const buf = await loadBuffer(url);
-  const c = audioCtx();
-  if (!buf || !c || !voiceGain || token !== speakToken) return;
-  if (c.state === "suspended") await c.resume().catch(() => {});
-  await new Promise<void>((resolve) => {
+function playBuffer(c: AudioContext, buf: AudioBuffer): Promise<void> {
+  return new Promise<void>((resolve) => {
     const source = c.createBufferSource();
     source.buffer = buf;
     source.connect(voiceGain!);
@@ -183,6 +165,84 @@ export async function speak(text: string): Promise<void> {
     // Safety net if the context gets suspended mid-line.
     setTimeout(done, buf.duration * 1000 + 1500);
   });
+}
+
+const blobBuffers = new WeakMap<Blob, Promise<AudioBuffer | null>>();
+
+/** Decode a home recording, trim the silence around it and even out its loudness. */
+function decodeBlob(blob: Blob): Promise<AudioBuffer | null> {
+  let p = blobBuffers.get(blob);
+  if (!p) {
+    const c = audioCtx();
+    p = !c
+      ? Promise.resolve(null)
+      : blob
+          .arrayBuffer()
+          .then((data) => c.decodeAudioData(data))
+          .then((buf) => trimAndNormalize(c, buf))
+          .catch(() => null);
+    blobBuffers.set(blob, p);
+  }
+  return p;
+}
+
+function trimAndNormalize(c: AudioContext, buf: AudioBuffer): AudioBuffer {
+  const data = buf.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+  if (peak < 0.01) return buf;
+  const threshold = peak * 0.08;
+  let start = 0;
+  let end = data.length - 1;
+  while (start < end && Math.abs(data[start]) < threshold) start++;
+  while (end > start && Math.abs(data[end]) < threshold) end--;
+  const pad = Math.floor(buf.sampleRate * 0.06);
+  start = Math.max(0, start - pad);
+  end = Math.min(data.length, end + pad);
+  const out = c.createBuffer(1, end - start, buf.sampleRate);
+  const gain = Math.min(4, 0.85 / peak);
+  const dst = out.getChannelData(0);
+  for (let i = 0; i < dst.length; i++) dst[i] = data[start + i] * gain;
+  return out;
+}
+
+/** A line to speak: a phrase with a recording, or raw audio (e.g. a parent's recording). */
+export type SpeechPart = string | Blob;
+
+/**
+ * Speak Vietnamese using the pre-recorded voice clips (female or male, per
+ * settings), one part after another. Resolves when finished, or right away if
+ * the voice is off. Phrases without a recording are skipped (a test keeps the
+ * recordings complete).
+ */
+export async function speakParts(parts: SpeechPart[]): Promise<void> {
+  const s = getSettings();
+  if (!s.voice) return;
+  stopSpeech();
+  const token = ++speakToken;
+  const loads = parts.map((part) => {
+    if (typeof part !== "string") return decodeBlob(part);
+    const url = voiceClipUrl(part, s.voiceGender);
+    if (!url) {
+      if (process.env.NODE_ENV !== "production") console.warn(`[voice] no recording for: "${part}"`);
+      return Promise.resolve(null);
+    }
+    return loadBuffer(url);
+  });
+  const c = audioCtx();
+  if (!c || !voiceGain) return;
+  for (const load of loads) {
+    const buf = await load;
+    if (token !== speakToken) return;
+    if (!buf) continue;
+    if (c.state === "suspended") await c.resume().catch(() => {});
+    await playBuffer(c, buf);
+    if (token !== speakToken) return;
+  }
+}
+
+export function speak(text: string): Promise<void> {
+  return speakParts([text]);
 }
 
 export function stopSpeech() {

@@ -9,6 +9,7 @@ import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speak, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
 import { P } from "@/voice/phrases";
+import { NameRecorder } from "./NameRecorder";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -68,6 +69,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             aria-label="Tên gọi của bé"
           />
         </Row>
+        <NameRecorder childId={s.child.id} nickname={s.child.nickname} />
 
         <Row label="Độ tuổi (điều chỉnh độ khó)">
           {AGE_GROUPS.map((a) => (
@@ -77,7 +79,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           ))}
         </Row>
 
-        <Row label="Âm thanh">
+        <Row label="Âm thanh hiệu ứng (đúng, sai, chạm)">
           <Chip active={s.sound} onClick={() => updateSettings({ sound: true })}>Bật</Chip>
           <Chip active={!s.sound} onClick={() => updateSettings({ sound: false })}>Tắt</Chip>
         </Row>

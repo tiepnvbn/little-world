@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { unlockAudio } from "@/game-engine/audio";
 import { useReducedMotion, useSettings } from "@/game-engine/settings";
 import { VOICES, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
+import { knownNickname } from "@/voice/names";
+import { P } from "@/voice/phrases";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
@@ -12,7 +14,8 @@ import { VOICES, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
  */
 export function AppEffects() {
   const reduce = useReducedMotion();
-  const { voice, voiceGender } = useSettings();
+  const { voice, voiceGender, child } = useSettings();
+  const known = knownNickname(child.nickname);
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduce ? "true" : "false";
@@ -37,13 +40,15 @@ export function AppEffects() {
     let cancelled = false;
     void navigator.serviceWorker.ready.then((reg) => {
       if (cancelled || !reg.active) return;
-      const keep = (Object.keys(VOICES) as VoiceGender[]).flatMap(voiceClipPaths);
-      reg.active.postMessage({ type: "warm-voice", urls: voiceClipPaths(voiceGender), keep });
+      // Also keep the greeting for the child's own name, if it is a listed nickname.
+      const extra = known ? [P.helloName(known)] : [];
+      const keep = (Object.keys(VOICES) as VoiceGender[]).flatMap((g) => voiceClipPaths(g, extra));
+      reg.active.postMessage({ type: "warm-voice", urls: voiceClipPaths(voiceGender, extra), keep });
     });
     return () => {
       cancelled = true;
     };
-  }, [voice, voiceGender]);
+  }, [voice, voiceGender, known]);
 
   return null;
 }

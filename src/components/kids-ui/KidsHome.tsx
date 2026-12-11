@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { CATEGORY_LABELS, GAMES, isRecommended, sortForAge } from "@/game-engine/registry";
 import { useProgress } from "@/game-engine/progress";
 import { useReducedMotion, useSettings } from "@/game-engine/settings";
-import { playSfx, speak, unlockAudio } from "@/game-engine/audio";
+import { playSfx, speak, speakParts, unlockAudio } from "@/game-engine/audio";
+import { useNameRecording } from "@/services/storage/name-recording";
+import { greetingParts } from "@/voice/greeting";
 import { P } from "@/voice/phrases";
 import { preloadAllGames } from "@/game-engine/loaders";
 import { Mascot } from "./Mascot";
@@ -17,6 +19,7 @@ export function KidsHome() {
   const settings = useSettings();
   const reduce = useReducedMotion();
   const progress = useProgress(settings.child.id);
+  const nameRecording = useNameRecording(settings.child.id);
   const [showSettings, setShowSettings] = useState(false);
   const age = settings.child.age;
   const games = sortForAge(GAMES, age);
@@ -33,8 +36,7 @@ export function KidsHome() {
   const greet = () => {
     unlockAudio();
     playSfx("pop");
-    // The recording says "bé"; the bubble shows the nickname.
-    void speak(P.greeting);
+    void speakParts(greetingParts(settings.child.nickname, nameRecording));
   };
 
   return (
