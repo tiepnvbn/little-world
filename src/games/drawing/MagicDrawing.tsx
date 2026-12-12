@@ -52,7 +52,7 @@ function ToolBtn({
     }}
     aria-label={label}
     aria-pressed={active}
-    className={`kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl shadow sm:h-16 sm:w-16 ${
+    className={`kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl shadow sm:h-16 sm:w-16 sm:text-3xl short:h-11 short:w-11 short:text-2xl ${
       active ? "bg-violet-200 ring-4 ring-violet-400" : "bg-white"
     }`}
   >
@@ -313,7 +313,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-2 px-3 pb-3">
+    <div className="flex h-full flex-col gap-2 px-3 pb-3 short:flex-row short:pb-2">
       <div ref={wrapRef} className="relative min-h-0 flex-1 overflow-hidden rounded-[1.5rem] border-4 border-white bg-white shadow-lg">
         <canvas
           ref={canvasRef}
@@ -331,8 +331,8 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         )}
       </div>
 
-      {/* colours */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1">
+      {/* colours: under the canvas, or a column on its left when the phone is sideways */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1 short:order-first short:grid short:grid-cols-2 short:content-start short:gap-1.5 short:overflow-y-auto short:px-0">
         {PALETTE.map((c) => (
           <button
             key={c}
@@ -343,13 +343,13 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
               setColor(c);
               if (tool === "eraser" || tool === "rainbow" || tool === "stamp") setTool("brush");
             }}
-            className={`kid-btn h-12 w-12 shrink-0 rounded-full border-4 shadow sm:h-14 sm:w-14 ${
+            className={`kid-btn h-11 w-11 shrink-0 rounded-full border-4 shadow sm:h-14 sm:w-14 short:h-10 short:w-10 ${
               color === c && tool !== "eraser" && tool !== "rainbow" ? "border-slate-700" : "border-white"
             }`}
             style={{ background: c }}
           />
         ))}
-        <span className="mx-1 h-10 w-px shrink-0 bg-slate-300" />
+        <span className="mx-1 h-10 w-px shrink-0 bg-slate-300 short:hidden" />
         {SIZES.map((s, i) => (
           <button
             key={s}
@@ -359,7 +359,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
               playSfx("tap");
               setSize(i);
             }}
-            className={`kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white shadow sm:h-14 sm:w-14 ${
+            className={`kid-btn grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow sm:h-14 sm:w-14 short:h-10 short:w-10 ${
               size === i ? "ring-4 ring-violet-400" : ""
             }`}
           >
@@ -368,8 +368,8 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         ))}
       </div>
 
-      {/* tools */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1">
+      {/* tools: under the colours, or a column on the right when the phone is sideways */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1 short:grid short:grid-cols-2 short:content-start short:gap-1.5 short:overflow-y-auto short:px-0">
         <ToolBtn label="Bút vẽ" active={tool === "brush"} onClick={() => setTool("brush")}>🖌️</ToolBtn>
         <ToolBtn label="Bút cầu vồng" active={tool === "rainbow"} onClick={() => setTool("rainbow")}>🌈</ToolBtn>
         <ToolBtn label="Đổ màu" active={tool === "bucket"} onClick={() => setTool("bucket")}>🪣</ToolBtn>
@@ -388,7 +388,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         <ToolBtn label={confirmClear ? "Chạm lần nữa để xóa" : "Xóa hết"} active={confirmClear} onClick={clear}>
           🗑️
         </ToolBtn>
-        <span className="mx-1 h-10 w-px shrink-0 bg-slate-300" />
+        <span className="mx-1 h-10 w-px shrink-0 bg-slate-300 short:hidden" />
         <ToolBtn label="Chọn tranh tô màu" onClick={() => setPanel("templates")}>{tpl.icon}</ToolBtn>
         <ToolBtn
           label="Tủ tranh"
@@ -403,14 +403,14 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
           type="button"
           onClick={finish}
           aria-label="Xong"
-          className="kid-btn ml-auto grid h-14 shrink-0 place-items-center rounded-2xl bg-green-500 px-5 text-2xl font-extrabold text-white shadow sm:h-16"
+          className="kid-btn ml-auto grid h-12 shrink-0 place-items-center rounded-2xl bg-green-500 px-4 text-xl font-extrabold text-white shadow sm:h-16 sm:px-5 sm:text-2xl short:col-span-2 short:ml-0 short:h-11 short:px-2 short:text-lg"
         >
           ✓ Xong
         </button>
       </div>
 
       {panel && (
-        <div className="absolute inset-0 z-20 flex flex-col gap-4 bg-white/90 p-6 backdrop-blur-sm" role="dialog">
+        <div className="absolute inset-0 z-20 flex flex-col gap-4 bg-white/90 p-4 backdrop-blur-sm sm:p-6 short:p-3" role="dialog">
           <div className="flex items-center justify-between">
             <p className="text-2xl font-extrabold text-slate-700">{panel === "templates" ? "Chọn tranh" : "Tủ tranh của bé"}</p>
             <button
@@ -423,7 +423,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
             </button>
           </div>
           {panel === "templates" ? (
-            <div className="grid grid-cols-3 gap-4 overflow-y-auto">
+            <div className="grid grid-cols-3 gap-3 overflow-y-auto sm:gap-4 lg:grid-cols-4 short:grid-cols-5">
               {TEMPLATES.map((t) => (
                 <button
                   key={t.id}
@@ -454,7 +454,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
           ) : gallery.length === 0 ? (
             <p className="text-xl text-slate-500">Chưa có tranh nào. Vẽ xong bấm ✓ để cất tranh vào đây nhé!</p>
           ) : (
-            <div className="grid grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4 short:grid-cols-4">
               {gallery.map((g) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={g.id} src={g.dataUrl} alt="Tranh của bé" className="w-full rounded-2xl border-4 border-white shadow-md" />

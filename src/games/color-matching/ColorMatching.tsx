@@ -78,9 +78,9 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
   const solved = result?.ok;
 
   return (
-    <div className="flex h-full flex-col items-center gap-3 px-4 pb-6">
+    <div className="flex h-full flex-col items-center gap-2 px-3 pb-4 sm:gap-3 sm:px-4 sm:pb-6 short:pb-2">
       <RoundDots total={total} done={index} accent={ACCENT} />
-      <div className="flex w-full max-w-4xl flex-1 items-center justify-center gap-6">
+      <div className="flex min-h-0 w-full max-w-4xl flex-1 items-center justify-center gap-4 sm:gap-6">
         <SpeakerButton onClick={prompt} accent={ACCENT} />
         {!solved && (
           <Draggable
@@ -91,19 +91,19 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               playSfx("pop");
               prompt();
             }}
-            className="grid h-[28dvh] w-[28dvh] place-items-center rounded-full"
+            className="grid size-[min(28dvh,45vw,18rem)] place-items-center rounded-full"
           >
             {round.object ? (
-              <span className="text-[min(22dvh,9rem)] leading-none drop-shadow-lg">{round.object.emoji}</span>
+              <span className="text-[min(22dvh,36vw,9rem)] leading-none drop-shadow-lg">{round.object.emoji}</span>
             ) : (
               <Balloon hex={color.hex} />
             )}
           </Draggable>
         )}
-        {solved && <div className="h-[28dvh] w-[28dvh]" />}
+        {solved && <div className="size-[min(28dvh,45vw,18rem)]" />}
       </div>
-      <p className="text-center text-lg font-bold text-slate-500">Kéo vào giỏ hoặc chạm vào giỏ cùng màu</p>
-      <div className="flex w-full max-w-5xl flex-wrap items-end justify-center gap-3 sm:gap-6">
+      <p className="text-center text-base font-bold text-slate-500 sm:text-lg short:hidden">Kéo vào giỏ hoặc chạm vào giỏ cùng màu</p>
+      <div className="flex w-full max-w-5xl shrink-0 items-end justify-center gap-2 sm:gap-6">
         {round.baskets.map((id) => {
           const c = colorById(id);
           const r = result?.basket === id ? result : null;
@@ -114,7 +114,8 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               data-drop={id}
               aria-label={`Giỏ màu ${c.name}`}
               onClick={() => drop(id)}
-              className={`kid-btn relative h-[20dvh] max-h-40 w-[22dvh] max-w-48 ${
+              style={{ "--n": round.baskets.length } as React.CSSProperties}
+              className={`kid-btn relative aspect-[6/5] w-[min(22dvh,calc((100vw_-_1.5rem)/var(--n)_-_0.5rem),12rem)] ${
                 !reducedMotion && r && !r.ok ? "animate-wiggle" : ""
               } ${!reducedMotion && r?.ok ? "animate-bounce-in" : ""}`}
             >

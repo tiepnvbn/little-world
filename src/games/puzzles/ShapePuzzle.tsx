@@ -83,12 +83,14 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
     }
   };
 
-  const slotSize = board.slots.length <= 3 ? "h-[24dvh] w-[24dvh]" : "h-[19dvh] w-[19dvh]";
+  // Shapes shrink with whichever side of the screen is tighter.
+  const slotSize = board.slots.length <= 3 ? "size-[min(24dvh,27vw,15rem)]" : "size-[min(19dvh,20vw,12rem)]";
+  const pieceSize = board.slots.length <= 3 ? "size-[min(17dvh,26vw,11rem)]" : "size-[min(15dvh,17vw,10rem)]";
 
   return (
-    <div className="flex h-full flex-col items-center gap-3 px-4 pb-4">
+    <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4">
       <RoundDots total={total} done={index} accent={ACCENT} />
-      <div className="flex w-full max-w-5xl flex-1 flex-wrap items-center justify-center gap-4 rounded-[2rem] bg-white/60 p-4 shadow-inner sm:gap-8">
+      <div className="flex min-h-0 w-full max-w-5xl flex-1 flex-wrap content-center items-center justify-center gap-3 rounded-[2rem] bg-white/60 p-3 shadow-inner sm:gap-8 sm:p-4">
         {board.slots.map((id) => {
           const filled = placed.includes(id);
           return (
@@ -107,10 +109,10 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
           );
         })}
       </div>
-      <div className="flex min-h-[22dvh] w-full max-w-5xl flex-wrap items-center justify-center gap-4 sm:gap-8">
+      <div className="flex w-full max-w-5xl shrink-0 flex-wrap items-center justify-center gap-3 sm:gap-8">
         {board.tray.map((id) =>
           placed.includes(id) ? (
-            <div key={`${index}-${id}`} className="h-[17dvh] w-[17dvh]" />
+            <div key={`${index}-${id}`} className={pieceSize} />
           ) : (
             <Draggable
               key={`${index}-${id}`}
@@ -121,7 +123,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
                 setSelected((s) => (s === id ? null : id));
                 void speak(P.shapeLabel(shapeById(id).name));
               }}
-              className={`h-[17dvh] w-[17dvh] rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
+              className={`${pieceSize} rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
             >
               <ShapeSvg id={id} mode="piece" />
             </Draggable>
