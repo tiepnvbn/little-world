@@ -41,14 +41,14 @@ export function KidsHome() {
 
   return (
     <div className="min-h-dvh bg-[radial-gradient(circle_at_20%_0%,#FFF1C9_0,transparent_45%),radial-gradient(circle_at_100%_30%,#DDEBFF_0,transparent_40%),linear-gradient(#FFF8EE,#FDEFF6)]">
-      <header className="flex items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6">
+      <header className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
         <button type="button" onClick={greet} aria-label="Gấu Nhỏ chào bé" className="kid-btn shrink-0">
-          <Mascot size={96} className={reduce ? "" : "animate-bob"} />
+          <Mascot size={96} className={`h-18 w-18 sm:h-24 sm:w-24 short:h-16 short:w-16 ${reduce ? "" : "animate-bob"}`} />
         </button>
         <button
           type="button"
           onClick={greet}
-          className="relative min-w-0 flex-1 rounded-3xl bg-white px-5 py-3 text-left text-xl font-extrabold text-slate-700 shadow-md sm:text-2xl"
+          className="relative min-w-0 flex-1 rounded-3xl bg-white px-4 py-2.5 text-left text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:px-5 sm:py-3 sm:text-2xl short:py-2 short:text-xl"
         >
           <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
           Chào {settings.child.nickname}! Hôm nay mình chơi gì nào?
@@ -56,8 +56,9 @@ export function KidsHome() {
         <SoundToggle className="shrink-0" />
       </header>
 
-      <main className="px-4 py-6 sm:px-8">
-        <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+      <main className="mx-auto max-w-7xl 2xl:max-w-[96rem] px-4 py-5 sm:px-8 sm:py-6 short:py-3">
+        {/* 2 columns held upright, 3 sideways, all 5 in one row on wide screens. */}
+        <ul className="grid grid-cols-2 gap-3 sm:gap-6 landscape:grid-cols-3 lg:portrait:grid-cols-3 lg:landscape:grid-cols-5 short:gap-4">
           {games.map((g) => {
             const rec = isRecommended(g, age);
             const inProgress = progress[g.id]?.savedState != null;
@@ -70,14 +71,14 @@ export function KidsHome() {
                     playSfx("pop");
                     void speak(P.gameTitle(g.title));
                   }}
-                  className="kid-card relative flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-[2rem] border-4 border-white p-4 shadow-lg"
+                  className="kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4]"
                   style={{ background: g.theme.bg }}
                 >
-                  <span className="text-[clamp(3.5rem,11vw,7rem)] leading-none drop-shadow-sm" aria-hidden>
+                  <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
                     {g.icon}
                   </span>
-                  <span className="text-center text-xl font-extrabold text-slate-700 sm:text-2xl">{g.title}</span>
-                  <span className="flex gap-1 text-lg" aria-hidden>
+                  <span className="text-center text-[clamp(1rem,9cqw,1.75rem)] leading-tight font-extrabold text-slate-700">{g.title}</span>
+                  <span className="flex gap-1 text-base sm:text-lg" aria-hidden>
                     {g.categories.map((c) => (
                       <span key={c} title={CATEGORY_LABELS[c].label}>
                         {CATEGORY_LABELS[c].icon}
@@ -86,15 +87,15 @@ export function KidsHome() {
                   </span>
                   {rec && (
                     <span
-                      className="absolute top-3 left-3 rounded-full px-2 py-1 text-sm font-bold text-white"
+                      className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white @[13rem]:top-3 @[13rem]:left-3 @[13rem]:py-1 @[13rem]:text-sm"
                       style={{ background: g.theme.accent }}
                     >
-                      ⭐ Hợp với bé
+                      ⭐<span className="hidden @[11rem]:inline"> Hợp với bé</span>
                     </span>
                   )}
                   {inProgress && (
-                    <span className="absolute top-3 right-3 rounded-full bg-white px-2 py-1 text-sm font-bold text-slate-600">
-                      ▶ Chơi tiếp
+                    <span className="absolute top-2 right-2 rounded-full bg-white px-2 py-0.5 text-xs font-bold whitespace-nowrap text-slate-600 @[13rem]:top-3 @[13rem]:right-3 @[13rem]:py-1 @[13rem]:text-sm">
+                      ▶<span className="hidden @[11rem]:inline"> Chơi tiếp</span>
                     </span>
                   )}
                 </Link>
@@ -104,7 +105,7 @@ export function KidsHome() {
         </ul>
       </main>
 
-      <footer className="flex justify-end px-4 pb-6 sm:px-8">
+      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] justify-end px-4 pb-6 sm:px-8 short:pb-3">
         <ParentGate onOpen={() => setShowSettings(true)} />
       </footer>
 

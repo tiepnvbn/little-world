@@ -157,16 +157,16 @@ export function GameContainer({ gameId }: { gameId: string }) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden" style={{ background: game.theme.bg }}>
-      <header className="flex shrink-0 items-center gap-3 px-3 py-2 sm:px-5 sm:py-3">
+      <header className="flex shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 short:py-1.5">
         <Link
           href="/"
           aria-label="Về nhà"
           onClick={() => playSfx("tap")}
-          className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
+          className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
           🏠
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center text-2xl font-extrabold text-slate-700 sm:text-3xl">
+        <h1 className="min-w-0 flex-1 truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
           {game.title}
         </h1>
         <SoundToggle />
@@ -177,7 +177,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             playSfx("tap");
             pause();
           }}
-          className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
+          className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
           ⏸️
         </button>
@@ -197,15 +197,17 @@ export function GameContainer({ gameId }: { gameId: string }) {
         </LifecycleContext.Provider>
 
         {paused && result == null && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-white/80 backdrop-blur-sm">
-            <Mascot size={140} mood="sleepy" />
-            <p className="text-3xl font-extrabold text-slate-700">Tạm dừng</p>
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-white/80 backdrop-blur-sm short:flex-row short:gap-10">
+            <div className="flex flex-col items-center gap-4 short:gap-2">
+              <Mascot size={140} mood="sleepy" className="short:h-24 short:w-24" />
+              <p className="text-3xl font-extrabold text-slate-700">Tạm dừng</p>
+            </div>
             <div className="flex gap-6">
               <button
                 type="button"
                 onClick={resume}
                 aria-label="Chơi tiếp"
-                className="kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg"
+                className="kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg short:h-24 short:w-24"
                 style={{ background: game.theme.accent }}
               >
                 ▶
@@ -213,7 +215,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
               <Link
                 href="/"
                 aria-label="Về nhà"
-                className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg"
+                className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-24 short:w-24"
               >
                 🏠
               </Link>

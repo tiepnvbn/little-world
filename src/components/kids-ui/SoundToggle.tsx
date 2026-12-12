@@ -47,7 +47,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
           unlockAudio();
           setOpen((o) => !o);
         }}
-        className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
+        className="kid-btn grid h-14 w-14 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
       >
         {icon}
       </button>

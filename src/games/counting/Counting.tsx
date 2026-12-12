@@ -8,6 +8,7 @@ import { playSfx, speak } from "@/game-engine/audio";
 import { P } from "@/voice/phrases";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
+import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { ITEMS, NUMBER_WORDS, buildCountRounds, countConfig, countStars } from "./logic";
 
 const ACCENT = "#F2B705";
@@ -83,17 +84,28 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
   };
 
   let k = 0;
-  const size = round.answer <= 3 ? "text-[clamp(4rem,12vw,8rem)]" : round.answer <= 6 ? "text-[clamp(3rem,9vw,6rem)]" : "text-[clamp(2.5rem,7vw,4.5rem)]";
+  // Size the items from the space they actually get (phone, tablet or desktop).
+  const tiles = round.groups.reduce((a, b) => a + b, 0) + (isAdd ? 1 : 0);
+  const { ref: fitRef, size: tileSize } = useFitGrid<HTMLDivElement>(tiles, { gap: 24, max: 150 });
+  const emojiPx = Math.max(32, Math.round(tileSize * 0.78));
 
   return (
-    <div className="flex h-full flex-col items-center gap-3 px-4 pb-6">
+    <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:px-4 sm:pb-6 short:pb-3">
       <RoundDots total={total} done={index} accent={ACCENT} />
-      <div className="flex w-full max-w-5xl flex-1 items-center gap-4">
+      <div className="flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-3 short:flex-row short:gap-4">
+      <div className="flex min-h-0 w-full flex-1 items-center gap-3 sm:gap-4">
         <SpeakerButton onClick={prompt} accent={ACCENT} />
-        <div className="flex flex-1 flex-wrap items-center justify-center gap-4 rounded-[2rem] bg-white/70 p-4 shadow-inner">
+        <div
+          ref={fitRef}
+          className="flex h-full max-h-[34rem] min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-4 rounded-[2rem] bg-white/70 p-4 shadow-inner"
+        >
           {round.groups.map((g, gi) => (
             <div key={gi} className="flex items-center gap-4">
-              {gi > 0 && <span className="text-6xl font-extrabold text-amber-500">+</span>}
+              {gi > 0 && (
+                <span className="font-extrabold text-amber-500" style={{ fontSize: Math.min(64, emojiPx * 0.8) }}>
+                  +
+                </span>
+              )}
               <div className="flex max-w-[34rem] flex-wrap justify-center gap-2">
                 {Array.from({ length: g }, () => {
                   const id = k++;
@@ -104,7 +116,8 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
                       type="button"
                       aria-label={item.name}
                       onClick={() => tapItem(id)}
-                      className={`kid-btn relative leading-none ${size} ${order >= 0 ? "opacity-60" : ""} ${
+                      style={{ fontSize: emojiPx }}
+                      className={`kid-btn relative leading-none ${order >= 0 ? "opacity-60" : ""} ${
                         order >= 0 && !reducedMotion ? "animate-bounce-in" : ""
                       }`}
                     >
@@ -122,7 +135,10 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-4">
+      <div
+        className="flex shrink-0 justify-center gap-3 sm:gap-4 short:grid short:grid-cols-2 short:content-center"
+        style={{ "--n": round.options.length } as React.CSSProperties}
+      >
         {round.options.map((n) => {
           const p = picked?.n === n ? picked : null;
           return (
@@ -131,15 +147,16 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
               type="button"
               onClick={() => choose(n)}
               aria-label={`Số ${NUMBER_WORDS[n]}`}
-              className={`kid-btn flex h-28 w-28 flex-col items-center justify-center gap-1 rounded-3xl border-4 bg-white shadow-lg sm:h-32 sm:w-32 ${
+              className={`kid-btn flex size-[min(8rem,calc((100vw_-_2rem)/var(--n)_-_1rem),20dvh)] flex-col items-center justify-center gap-1 rounded-3xl border-4 bg-white shadow-lg short:size-[min(7.5rem,calc((100dvh_-_8.5rem)/2))] ${
                 p?.ok ? "border-green-400" : p ? "border-rose-300" : "border-white"
               } ${!reducedMotion && p && !p.ok ? "animate-wiggle" : ""}`}
             >
-              <span className="text-5xl font-extrabold text-slate-700 sm:text-6xl">{n}</span>
+              <span className="text-4xl font-extrabold text-slate-700 sm:text-6xl short:text-4xl">{n}</span>
               {n <= 5 && <Dots n={n} />}
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

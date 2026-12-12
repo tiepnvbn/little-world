@@ -8,6 +8,7 @@ import { playClip, speak } from "@/game-engine/audio";
 import { P } from "@/voice/phrases";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
+import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { animalById, animalConfig, buildAnimalRounds, starsFor } from "./logic";
 
 const ACCENT = "#FF8A5B";
@@ -56,19 +57,24 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
     }
   };
 
-  const cardSize =
-    round.options.length <= 4 ? "w-[min(22vw,40dvh)] min-w-36" : "w-[min(26vw,28dvh)] min-w-32";
+  const { ref: gridRef, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: 300 });
 
   return (
-    <div className="flex h-full flex-col items-center gap-4 px-4 pb-6">
-      <RoundDots total={total} done={index} accent={ACCENT} />
-      <div className="flex items-center gap-4">
-        <SpeakerButton onClick={() => void playPrompt()} accent={ACCENT} />
-        <div className="rounded-3xl bg-white px-6 py-3 text-2xl font-extrabold text-slate-700 shadow-md sm:text-3xl">
-          “{answer.sound}”
+    <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:gap-4 sm:px-4 sm:pb-6 short:flex-row short:gap-4 short:pb-3">
+      <div className="flex shrink-0 flex-col items-center gap-3 short:w-44 short:justify-center">
+        <RoundDots total={total} done={index} accent={ACCENT} />
+        <div className="flex items-center gap-3 sm:gap-4 short:flex-col">
+          <SpeakerButton onClick={() => void playPrompt()} accent={ACCENT} />
+          <div className="rounded-3xl bg-white px-5 py-2 text-center text-xl font-extrabold text-slate-700 shadow-md sm:px-6 sm:py-3 sm:text-3xl short:text-lg">
+            “{answer.sound}”
+          </div>
         </div>
       </div>
-      <div className="flex w-full max-w-5xl flex-1 flex-wrap content-center items-center justify-center gap-4 sm:gap-6">
+      <div ref={gridRef} className="grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
+        <div
+          className="grid gap-4"
+          style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}
+        >
         {round.options.map((id) => {
           const a = animalById(id);
           const state = picked?.id === id ? (picked.ok ? "ok" : "no") : null;
@@ -78,14 +84,18 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
               type="button"
               onClick={() => choose(id)}
               aria-label={a.name}
-              className={`kid-btn flex aspect-square ${cardSize} items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
+              style={{ width: size, height: size }}
+              className={`kid-btn flex items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
                 state === "ok" ? "border-green-400" : state === "no" ? "border-rose-300" : "border-white"
               } ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""} ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
             >
-              <span className="text-[clamp(4rem,14vw,9rem)] leading-none">{a.emoji}</span>
+              <span className="leading-none" style={{ fontSize: size * 0.6 }}>
+                {a.emoji}
+              </span>
             </button>
           );
         })}
+        </div>
       </div>
     </div>
   );
