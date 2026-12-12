@@ -12,7 +12,7 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
       vì các tên có sẵn là bản ghi tiếng Việt. Có thể thêm câu "Hi Chip!" cho các tên đọc được bằng giọng Anh.
 - [ ] **Chữ trên nút công cụ của trò Vẽ** (aria-label "Bút vẽ", "Cục tẩy"...) vẫn tiếng Việt ở chế độ English.
 - [ ] **Hiện từ tiếng Anh dưới hình** ở chế độ Song ngữ (ví dụ "dog" dưới 🐶) cho bé lớn đã nhận mặt chữ.
-- [ ] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~thêm 15 MB). Nếu máy yếu, chỉ tải các câu
+- [ ] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~10 MB mỗi giọng). Nếu máy yếu, chỉ tải các câu
       của bài học chữ cái khi ở chế độ Tiếng Việt.
 - [ ] **Thêm bài học tiếng Anh:** từ vựng theo chủ đề (con vật, màu sắc, số đếm, đồ vật trong nhà, cơ thể),
       chữ thường (a b c), ghép âm đơn giản (c-a-t → cat), trò "nghe từ, chọn hình".
