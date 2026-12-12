@@ -3,6 +3,7 @@ import { COLORS, OBJECTS } from "@/games/color-matching/data";
 import { ITEMS, NUMBER_WORDS } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
+import { LETTERS } from "@/games/alphabet/letters";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 import { uniqueNicknames } from "./names";
@@ -54,6 +55,14 @@ export const P = {
   drawIntro: "Chọn màu rồi vẽ thật đẹp nhé!",
   drawClearConfirm: "Chạm lần nữa để xóa hết nhé",
   templateName: (name: string) => name,
+
+  correct: "Đúng rồi!",
+  tryAgain: "Thử lại nhé!",
+  /** Vietnamese meaning of an English word (alphabet lessons). */
+  meaning: (vi: string) => vi,
+  abcIntro: "Chạm vào chữ cái để nghe nhé!",
+  findPrompt: "Bé tìm chữ cái này nhé!",
+  abcDone: "Bé thuộc bảng chữ cái rồi!",
 } as const;
 
 /** Greeting for every listed nickname. Fetched on demand, not precached. */
@@ -66,7 +75,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
@@ -87,6 +96,7 @@ export function allPhrases(): string[] {
   }
   for (const s of SHAPES) out.push(P.shapeName(s.name), P.shapeLabel(s.name), P.puzzleWrong(s.name));
   for (const t of TEMPLATES) out.push(P.templateName(t.name));
+  for (const l of LETTERS) out.push(P.meaning(l.vi));
   return [...new Set(out.map(normalizePhrase))];
 }
 

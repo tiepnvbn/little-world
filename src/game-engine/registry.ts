@@ -18,7 +18,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "animal-sounds",
     title: "Tiếng kêu con vật",
-    intro: "Nghe tiếng kêu và tìm con vật nhé!",
+    en: { title: "Animal Sounds" },
     icon: "🐶",
     theme: { bg: "#FFE4D6", accent: "#FF8A5B" },
     minAge: 2,
@@ -28,7 +28,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "color-matching",
     title: "Ghép màu",
-    intro: "Bỏ đồ vật vào giỏ cùng màu nhé!",
+    en: { title: "Color Match" },
     icon: "🎈",
     theme: { bg: "#E3F0FF", accent: "#4D8DF7" },
     minAge: 2,
@@ -38,7 +38,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "counting",
     title: "Đếm số vui",
-    intro: "Mình cùng đếm nào!",
+    en: { title: "Fun Counting" },
     icon: "🍎",
     theme: { bg: "#FFF6CC", accent: "#F2B705" },
     minAge: 3,
@@ -48,7 +48,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "shape-puzzle",
     title: "Ghép hình",
-    intro: "Kéo hình vào đúng chỗ nhé!",
+    en: { title: "Shape Puzzle" },
     icon: "🔺",
     theme: { bg: "#E2F7E8", accent: "#3FB466" },
     minAge: 3,
@@ -58,14 +58,41 @@ export const GAMES: GameDefinition[] = [
   {
     id: "drawing",
     title: "Vẽ phép thuật",
-    intro: "Mình cùng vẽ và tô màu nào!",
+    en: { title: "Magic Drawing" },
     icon: "🖍️",
     theme: { bg: "#F1E6FF", accent: "#9B5DE5" },
     minAge: 2,
     maxAge: 5,
     categories: ["creative"],
   },
+  {
+    id: "abc",
+    kind: "lesson",
+    title: "Bảng chữ cái",
+    en: { title: "ABC Letters" },
+    icon: "🔤",
+    theme: { bg: "#FFE9F3", accent: "#E8508F" },
+    minAge: 3,
+    maxAge: 5,
+    categories: ["language"],
+  },
+  {
+    id: "find-letter",
+    kind: "lesson",
+    title: "Tìm chữ cái",
+    en: { title: "Find the Letter" },
+    icon: "🔎",
+    theme: { bg: "#E0F7F4", accent: "#14A08E" },
+    minAge: 3,
+    maxAge: 5,
+    categories: ["language", "memory"],
+  },
 ];
+
+/** Title in the language the child sees (bilingual mode keeps Vietnamese). */
+export function gameTitle(game: GameDefinition, lang: "vi" | "en"): string {
+  return lang === "en" ? game.en.title : game.title;
+}
 
 export function getGame(id: string): GameDefinition | undefined {
   return GAMES.find((g) => g.id === id);

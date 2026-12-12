@@ -1,0 +1,4 @@
+{
+  "female": { "dir": "en-heart", "speaker": "af_heart", "label": "Nữ" },
+  "male": { "dir": "en-michael", "speaker": "am_michael", "label": "Nam" }
+}

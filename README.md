@@ -11,6 +11,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🍎 **Đếm số vui** – chạm để đếm (đọc to “một, hai, ba…”), chọn số đúng; 2 tuổi đếm 1–3, 3 tuổi 1–5, 4 tuổi đến 10, 5+ có phép cộng.
   - 🔺 **Ghép hình** – kéo hình khối vào đúng chỗ (có gợi ý màu cho bé nhỏ).
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
+- **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
+- **Học tiếng Anh** (mục riêng trên trang chủ):
+  - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ, âm của chữ và từ ví dụ ("A. a, a, apple!"), song ngữ đọc thêm nghĩa tiếng Việt.
+  - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý).
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam), giảm chuyển động, xem thống kê, xóa tiến trình.
@@ -18,6 +22,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 
 ## Chưa làm (để sau)
+
+Danh sách chi tiết: [docs/BACKLOG.md](docs/BACKLOG.md) (bài hát, video, thêm bài tiếng Anh...).
+
 
 Đăng nhập phụ huynh (Supabase Auth), gia đình & mời bố/mẹ, nhiều hồ sơ trẻ, Parent Dashboard, giới hạn thời gian chơi/nhắc nghỉ, đồng bộ dữ liệu. Code đã chừa chỗ: `ChildProfile.id`, tiến trình lưu theo `childId`, `services/sync/sync-adapter.ts`.
 
@@ -44,7 +51,7 @@ Service worker chỉ đăng ký ở bản production. `public/sw.js` được si
 
 Gợi ý tablet: bật **Ghim ứng dụng** (Cài đặt → Bảo mật → Ghim cửa sổ) hoặc Samsung Kids / Google Family Link để bé không thoát ra ngoài. PWA tự nó không khóa được tablet.
 
-Giọng đọc: mọi câu hướng dẫn là file mp3 có sẵn trong `public/voice/` (tạo bằng VieNeu-TTS), không phụ thuộc giọng đọc của máy và vẫn chạy offline. Thêm hoặc sửa câu: xem [scripts/voice/README.md](scripts/voice/README.md).
+Giọng đọc: mọi câu hướng dẫn là file mp3 có sẵn trong `public/voice/` (tiếng Việt tạo bằng VieNeu-TTS, tiếng Anh bằng Kokoro), không phụ thuộc giọng đọc của máy và vẫn chạy offline. Thêm hoặc sửa câu: xem [scripts/voice/README.md](scripts/voice/README.md).
 
 ## Cấu trúc
 

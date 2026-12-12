@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getGame } from "./registry";
+import { gameTitle, getGame } from "./registry";
 import { GAME_COMPONENTS } from "./loaders";
 import { LifecycleContext, createLifecycleBus } from "./lifecycle";
-import { useReducedMotion, useSettings } from "./settings";
+import { useI18n, useReducedMotion, useSettings } from "./settings";
 import { getProgress, updateGameProgress } from "./progress";
 import { trackEvent } from "./events";
-import { playSfx, speak, stopSpeech, unlockAudio } from "./audio";
-import { P } from "@/voice/phrases";
+import { playSfx, speak, speakParts, stopSpeech, unlockAudio } from "./audio";
 import type { CompleteResult, GameApi, GameEventType } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
@@ -24,6 +23,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const Game = GAME_COMPONENTS[gameId];
   const settings = useSettings();
   const reducedMotion = useReducedMotion();
+  const { t, ui, lang } = useI18n();
   const childId = settings.child.id;
   const age = settings.child.age;
 
@@ -134,7 +134,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
         track("game_completed", { level: level.current, durationSeconds: secs });
         playSfx("tada");
         setResult({ stars });
-        void speak(P.gameDone);
+        void speakParts(t.gameDone);
       },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
@@ -144,7 +144,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
       },
       speak: (text: string) => speak(text),
     }),
-    [childId, gameId, flushTime, track],
+    [childId, gameId, flushTime, track, t],
   );
 
   const replay = () => {
@@ -160,19 +160,19 @@ export function GameContainer({ gameId }: { gameId: string }) {
       <header className="flex shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 short:py-1.5">
         <Link
           href="/"
-          aria-label="Về nhà"
+          aria-label={ui.home}
           onClick={() => playSfx("tap")}
           className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
           🏠
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
-          {game.title}
+          {gameTitle(game, lang)}
         </h1>
         <SoundToggle />
         <button
           type="button"
-          aria-label="Tạm dừng"
+          aria-label={ui.pause}
           onClick={() => {
             playSfx("tap");
             pause();
@@ -200,13 +200,13 @@ export function GameContainer({ gameId }: { gameId: string }) {
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-white/80 backdrop-blur-sm short:flex-row short:gap-10">
             <div className="flex flex-col items-center gap-4 short:gap-2">
               <Mascot size={140} mood="sleepy" className="short:h-24 short:w-24" />
-              <p className="text-3xl font-extrabold text-slate-700">Tạm dừng</p>
+              <p className="text-3xl font-extrabold text-slate-700">{ui.paused}</p>
             </div>
             <div className="flex gap-6">
               <button
                 type="button"
                 onClick={resume}
-                aria-label="Chơi tiếp"
+                aria-label={ui.continue}
                 className="kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg short:h-24 short:w-24"
                 style={{ background: game.theme.accent }}
               >
@@ -214,7 +214,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
               </button>
               <Link
                 href="/"
-                aria-label="Về nhà"
+                aria-label={ui.home}
                 className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-24 short:w-24"
               >
                 🏠
@@ -229,6 +229,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             accent={game.theme.accent}
             reducedMotion={reducedMotion}
             onReplay={replay}
+            ui={ui}
           />
         )}
       </main>

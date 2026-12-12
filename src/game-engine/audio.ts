@@ -3,7 +3,8 @@
 import { getSettings } from "./settings";
 import type { VoiceGender } from "@/voice/catalog";
 import { clipId } from "@/voice/phrases-core";
-import { KNOWN_CLIPS, VOICES } from "@/voice/catalog";
+import { KNOWN_CLIPS, KNOWN_EN_CLIPS, VOICES_BY_LANG } from "@/voice/catalog";
+import type { Lang } from "@/i18n/lang";
 
 /**
  * AudioManager: tiny synthesized sound effects (Web Audio, no asset files)
@@ -106,10 +107,14 @@ export function playSfx(name: Sfx) {
 }
 
 /** URL of the recorded clip for `text` in the chosen voice, or null if none exists. */
-export function voiceClipUrl(text: string, gender: VoiceGender = getSettings().voiceGender): string | null {
+export function voiceClipUrl(
+  text: string,
+  gender: VoiceGender = getSettings().voiceGender,
+  lang: Lang = "vi",
+): string | null {
   const id = clipId(text);
-  if (!KNOWN_CLIPS.has(id)) return null;
-  return `/voice/${VOICES[gender].dir}/${id}.mp3`;
+  if (!(lang === "en" ? KNOWN_EN_CLIPS : KNOWN_CLIPS).has(id)) return null;
+  return `/voice/${VOICES_BY_LANG[lang][gender].dir}/${id}.mp3`;
 }
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
@@ -135,11 +140,12 @@ function loadBuffer(url: string): Promise<AudioBuffer | null> {
 }
 
 /** Warm the decode cache for lines that are about to be spoken. */
-export function preloadSpeech(texts: string[]) {
+export function preloadSpeech(parts: SpeechPart[]) {
   const s = getSettings();
   if (!s.voice) return;
-  for (const t of texts) {
-    const url = voiceClipUrl(t);
+  for (const p of parts) {
+    if (p instanceof Blob) continue;
+    const url = typeof p === "string" ? voiceClipUrl(p, s.voiceGender) : voiceClipUrl(p.text, s.voiceGender, p.lang);
     if (url) void loadBuffer(url);
   }
 }
@@ -206,11 +212,20 @@ function trimAndNormalize(c: AudioContext, buf: AudioBuffer): AudioBuffer {
   return out;
 }
 
-/** A line to speak: a phrase with a recording, or raw audio (e.g. a parent's recording). */
-export type SpeechPart = string | Blob;
+/** An English (or explicitly Vietnamese) line: `{ lang: "en", text: "Dog!" }`. */
+export interface Say {
+  lang: Lang;
+  text: string;
+}
 
 /**
- * Speak Vietnamese using the pre-recorded voice clips (female or male, per
+ * A line to speak: a Vietnamese phrase with a recording, a line tagged with its
+ * language, or raw audio (e.g. a parent's recording).
+ */
+export type SpeechPart = string | Say | Blob;
+
+/**
+ * Speak using the pre-recorded voice clips (Vietnamese or English) (female or male, per
  * settings), one part after another. Resolves when finished, or right away if
  * the voice is off. Phrases without a recording are skipped (a test keeps the
  * recordings complete).
@@ -221,10 +236,11 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
   stopSpeech();
   const token = ++speakToken;
   const loads = parts.map((part) => {
-    if (typeof part !== "string") return decodeBlob(part);
-    const url = voiceClipUrl(part, s.voiceGender);
+    if (part instanceof Blob) return decodeBlob(part);
+    const { text, lang } = typeof part === "string" ? { text: part, lang: "vi" as const } : part;
+    const url = voiceClipUrl(text, s.voiceGender, lang);
     if (!url) {
-      if (process.env.NODE_ENV !== "production") console.warn(`[voice] no recording for: "${part}"`);
+      if (process.env.NODE_ENV !== "production") console.warn(`[voice] no ${lang} recording for: "${text}"`);
       return Promise.resolve(null);
     }
     return loadBuffer(url);

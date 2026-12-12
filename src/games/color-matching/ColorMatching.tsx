@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
-import { playSfx, speak } from "@/game-engine/audio";
-import { P } from "@/voice/phrases";
+import { playSfx, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
 import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
@@ -38,6 +38,7 @@ function Basket({ hex, glow }: { hex: string; glow: boolean }) {
 
 export default function ColorMatching({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => colorConfig(age), [age]);
+  const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildColorRounds(cfg),
@@ -51,9 +52,14 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
   const objectId = round.object ? (round.object.id ?? OBJECTS.find((o) => o.name === round.object?.name)?.id) : undefined;
   const art = objectId ? <ObjectArt id={objectId} hex={color.hex} /> : <Balloon hex={color.hex} />;
 
+  // Look names up by id: rounds saved before English names existed carry only the Vietnamese name.
+  const object = objectId ? (OBJECTS.find((o) => o.id === objectId) ?? null) : null;
+  const colorLabel = lang === "en" ? color.en : color.name;
+
   const prompt = useCallback(() => {
-    void speak(P.colorPrompt(color.name, round.object?.name ?? null));
-  }, [round, color]);
+    const o = objectId ? (OBJECTS.find((x) => x.id === objectId) ?? null) : null;
+    void speakParts(t.colorPrompt(colorById(round.color), o));
+  }, [round.color, objectId, t]);
 
   useEffect(() => {
     if (paused || done) return;
@@ -66,7 +72,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
     if (basket === round.color) {
       setResult({ basket, ok: true });
       api.correct({ color: basket });
-      void speak(P.colorCorrect(color.name));
+      void speakParts(t.colorCorrect(color));
       timers.schedule(() => {
         setResult(null);
         next();
@@ -75,7 +81,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
       setResult({ basket, ok: false });
       addMistake();
       api.incorrect({ color: basket, expected: round.color });
-      void speak(P.colorWrong(colorById(basket).name));
+      void speakParts(t.colorWrong(colorById(basket)));
       timers.schedule(() => setResult((r) => (r?.ok ? r : null)), 700);
     }
   };
@@ -86,11 +92,11 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-4 sm:gap-3 sm:px-4 sm:pb-6 short:pb-2">
       <RoundDots total={total} done={index} accent={ACCENT} />
       <div className="flex min-h-0 w-full max-w-4xl flex-1 items-center justify-center gap-4 sm:gap-6">
-        <SpeakerButton onClick={prompt} accent={ACCENT} />
+        <SpeakerButton onClick={prompt} accent={ACCENT} label={ui.listen} />
         {!solved && (
           <Draggable
             key={index}
-            label={round.object ? round.object.name : `Quả bóng màu ${color.name}`}
+            label={object ? (lang === "en" ? object.en : object.name) : ui.balloon(colorLabel)}
             onDrop={drop}
             onTap={() => {
               playSfx("pop");
@@ -103,7 +109,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
         )}
         {solved && <div className="size-[min(26dvh,40vw,15rem)]" />}
       </div>
-      <p className="text-center text-base font-bold text-slate-500 sm:text-lg short:hidden">Kéo vào giỏ hoặc chạm vào giỏ cùng màu</p>
+      <p className="text-center text-base font-bold text-slate-500 sm:text-lg short:hidden">{ui.colorHint}</p>
       <div className="flex w-full max-w-5xl shrink-0 flex-wrap items-end justify-center gap-x-3 gap-y-5 pt-6 sm:gap-x-6">
         {round.baskets.map((id) => {
           const c = colorById(id);
@@ -113,7 +119,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               type="button"
               key={`${index}-${id}`}
               data-drop={id}
-              aria-label={`Giỏ màu ${c.name}`}
+              aria-label={ui.basket(lang === "en" ? c.en : c.name)}
               onClick={() => drop(id)}
               className={`kid-btn relative aspect-[6/5] w-[min(20dvh,29vw,11rem)] ${
                 !reducedMotion && r && !r.ok ? "animate-wiggle" : ""
