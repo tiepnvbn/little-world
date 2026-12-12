@@ -10,6 +10,8 @@ import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { buildColorRounds, colorById, colorConfig, colorStars } from "./logic";
+import { OBJECTS } from "./data";
+import { ObjectArt } from "./ObjectArt";
 
 const ACCENT = "#4D8DF7";
 
@@ -45,6 +47,9 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
   });
   const [result, setResult] = useState<{ basket: string; ok: boolean } | null>(null);
   const color = colorById(round.color);
+  // Rounds saved before objects had ids only carry the name.
+  const objectId = round.object ? (round.object.id ?? OBJECTS.find((o) => o.name === round.object?.name)?.id) : undefined;
+  const art = objectId ? <ObjectArt id={objectId} hex={color.hex} /> : <Balloon hex={color.hex} />;
 
   const prompt = useCallback(() => {
     void speak(P.colorPrompt(color.name, round.object?.name ?? null));
@@ -91,19 +96,15 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               playSfx("pop");
               prompt();
             }}
-            className="grid size-[min(28dvh,45vw,18rem)] place-items-center rounded-full"
+            className="grid size-[min(26dvh,40vw,15rem)] place-items-center rounded-full"
           >
-            {round.object ? (
-              <span className="text-[min(22dvh,36vw,9rem)] leading-none drop-shadow-lg">{round.object.emoji}</span>
-            ) : (
-              <Balloon hex={color.hex} />
-            )}
+            {art}
           </Draggable>
         )}
-        {solved && <div className="size-[min(28dvh,45vw,18rem)]" />}
+        {solved && <div className="size-[min(26dvh,40vw,15rem)]" />}
       </div>
       <p className="text-center text-base font-bold text-slate-500 sm:text-lg short:hidden">Kéo vào giỏ hoặc chạm vào giỏ cùng màu</p>
-      <div className="flex w-full max-w-5xl shrink-0 items-end justify-center gap-2 sm:gap-6">
+      <div className="flex w-full max-w-5xl shrink-0 flex-wrap items-end justify-center gap-x-3 gap-y-5 pt-6 sm:gap-x-6">
         {round.baskets.map((id) => {
           const c = colorById(id);
           const r = result?.basket === id ? result : null;
@@ -114,20 +115,12 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               data-drop={id}
               aria-label={`Giỏ màu ${c.name}`}
               onClick={() => drop(id)}
-              style={{ "--n": round.baskets.length } as React.CSSProperties}
-              className={`kid-btn relative aspect-[6/5] w-[min(22dvh,calc((100vw_-_1.5rem)/var(--n)_-_0.5rem),12rem)] ${
+              className={`kid-btn relative aspect-[6/5] w-[min(20dvh,29vw,11rem)] ${
                 !reducedMotion && r && !r.ok ? "animate-wiggle" : ""
               } ${!reducedMotion && r?.ok ? "animate-bounce-in" : ""}`}
             >
               <Basket hex={c.hex} glow={!!r?.ok} />
-              {r?.ok &&
-                (round.object ? (
-                  <span className="absolute inset-x-0 -top-6 text-center text-6xl">{round.object.emoji}</span>
-                ) : (
-                  <span className="absolute -top-10 left-1/2 h-20 w-16 -translate-x-1/2">
-                    <Balloon hex={color.hex} />
-                  </span>
-                ))}
+              {r?.ok && <span className="absolute -top-8 left-1/2 h-3/4 w-3/4 -translate-x-1/2">{art}</span>}
             </button>
           );
         })}

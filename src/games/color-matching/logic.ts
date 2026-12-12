@@ -24,8 +24,8 @@ export function colorConfig(age: AgeGroup): ColorConfig {
 
 export interface ColorRound {
   color: string;
-  /** Emoji of the object, or null for a plain balloon. */
-  object: { emoji: string; name: string } | null;
+  /** The object to sort (drawn by ObjectArt), or null for a plain balloon. */
+  object: { id: string; name: string } | null;
   baskets: string[];
 }
 
@@ -39,7 +39,7 @@ export function buildColorRounds(cfg: ColorConfig, rng: Rng = Math.random): Colo
       if (cfg.objects) {
         const o = pick(OBJECTS, rng);
         color = o.color;
-        object = { emoji: o.emoji, name: o.name };
+        object = { id: o.id, name: o.name };
       } else {
         color = pick(COLORS, rng).id;
       }

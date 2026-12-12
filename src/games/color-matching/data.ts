@@ -14,20 +14,24 @@ export const COLORS: KidColor[] = [
   { id: "pink", name: "hồng", hex: "#F472B6" },
 ];
 
-/** Real-world objects with a clear colour (for older kids). Emoji placeholders. */
-export const OBJECTS: { emoji: string; name: string; color: string }[] = [
-  { emoji: "🍎", name: "quả táo", color: "red" },
-  { emoji: "🍓", name: "quả dâu", color: "red" },
-  { emoji: "🍌", name: "quả chuối", color: "yellow" },
-  { emoji: "🌻", name: "bông hoa hướng dương", color: "yellow" },
-  { emoji: "🐳", name: "chú cá voi", color: "blue" },
-  { emoji: "🫐", name: "quả việt quất", color: "blue" },
-  { emoji: "🐸", name: "chú ếch", color: "green" },
-  { emoji: "🥦", name: "cây súp lơ xanh", color: "green" },
-  { emoji: "🍊", name: "quả cam", color: "orange" },
-  { emoji: "🥕", name: "củ cà rốt", color: "orange" },
-  { emoji: "🍇", name: "chùm nho", color: "purple" },
-  { emoji: "🍆", name: "quả cà tím", color: "purple" },
-  { emoji: "🌸", name: "bông hoa anh đào", color: "pink" },
-  { emoji: "🐷", name: "chú lợn", color: "pink" },
+/**
+ * Real-world objects with one clear colour (for older kids). Each is drawn by
+ * ObjectArt in the exact palette colour, so the picture always matches the
+ * colour the voice reads. Avoid objects whose colour is debatable (a
+ * blueberry is blue to some, purple to others).
+ */
+export const OBJECTS: { id: string; name: string; color: string }[] = [
+  { id: "apple", name: "quả táo", color: "red" },
+  { id: "strawberry", name: "quả dâu", color: "red" },
+  { id: "banana", name: "quả chuối", color: "yellow" },
+  { id: "sunflower", name: "bông hoa hướng dương", color: "yellow" },
+  { id: "whale", name: "chú cá voi", color: "blue" },
+  { id: "frog", name: "chú ếch", color: "green" },
+  { id: "broccoli", name: "cây súp lơ xanh", color: "green" },
+  { id: "orange", name: "quả cam", color: "orange" },
+  { id: "carrot", name: "củ cà rốt", color: "orange" },
+  { id: "grapes", name: "chùm nho", color: "purple" },
+  { id: "eggplant", name: "quả cà tím", color: "purple" },
+  { id: "blossom", name: "bông hoa anh đào", color: "pink" },
+  { id: "pig", name: "chú lợn", color: "pink" },
 ];
