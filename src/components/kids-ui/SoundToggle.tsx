@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { playSfx, speak, stopSpeech, unlockAudio } from "@/game-engine/audio";
-import { updateSettings, useSettings } from "@/game-engine/settings";
-import { P } from "@/voice/phrases";
+import { playSfx, speakParts, stopSpeech, unlockAudio } from "@/game-engine/audio";
+import { updateSettings, useI18n, useSettings } from "@/game-engine/settings";
 
 /**
  * Speaker button with a small panel to switch sound effects and the reading
@@ -11,6 +10,7 @@ import { P } from "@/voice/phrases";
  */
 export function SoundToggle({ className = "" }: { className?: string }) {
   const { sound, voice } = useSettings();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -34,7 +34,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
     unlockAudio();
     if (voice) stopSpeech();
     updateSettings({ voice: !voice });
-    if (!voice) setTimeout(() => void speak(P.sample), 0);
+    if (!voice) setTimeout(() => void speakParts(t.sample), 0);
   };
 
   return (

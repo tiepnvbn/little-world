@@ -1,4 +1,4 @@
-# Giọng đọc (VieNeu-TTS)
+# Giọng đọc (VieNeu-TTS cho tiếng Việt, Kokoro cho tiếng Anh)
 
 Mọi câu Gấu Nhỏ nói đều là file mp3 tạo sẵn bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS)
 (mã nguồn và mô hình v3 Turbo: giấy phép Apache 2.0). App chỉ phát file, nên giọng giống nhau trên mọi máy và chạy được offline.
@@ -39,3 +39,26 @@ Sửa `src/voice/voices.json` (`speaker` là tên giọng có sẵn của VieNeu
 Có thể thay bằng giọng người thật: ghi âm đè lên đúng tên file.
 
 File âm thanh do VieNeu-TTS tạo có gắn watermark âm thanh không nghe thấy (mặc định của thư viện) để nhận biết giọng nhân tạo.
+
+## Giọng tiếng Anh (Kokoro)
+
+Câu tiếng Anh (chế độ English, Song ngữ và các bài học tiếng Anh) do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)
+đọc, chạy qua [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (cả hai đều giấy phép Apache 2.0 / MIT, chạy trên CPU).
+
+- Giọng nữ: `af_heart` → `public/voice/en-heart/`
+- Giọng nam: `am_michael` → `public/voice/en-michael/`
+- Câu nói nằm trong `src/voice/phrases-en.ts` (đối tượng `E`, liệt kê bởi `allEnglishPhrases()`);
+  `src/voice/speech.ts` (`talk(mode)`) chọn câu Việt, câu Anh hay cả hai theo chế độ ngôn ngữ.
+- Chữ cái viết là `{name:A}` (tên chữ "ây") và `{sound:A}` (âm /æ/). Script đổi chúng thành phiên âm chính xác,
+  vì máy đọc chữ "A" đứng một mình thành mạo từ "ơ". Âm của từng chữ nằm trong `SOUNDS` ở `generate_en.py`.
+
+```bash
+pip install kokoro-onnx soundfile
+npm run voice:phrases
+npm run voice:generate:en                 # chỉ tạo câu còn thiếu (~1 giây mỗi câu trên CPU)
+python scripts/voice/generate_en.py --voice male --force   # tạo lại toàn bộ giọng nam
+python scripts/voice/generate_en.py --only "{sound:" --force   # làm lại các câu có âm chữ cái
+```
+
+Lần đầu script tải mô hình (~340 MB) về `~/.cache/little-world/kokoro`. Đổi giọng: sửa `src/voice/voices-en.json`
+(danh sách giọng: `af_*`, `am_*` là giọng Mỹ, `bf_*`, `bm_*` là giọng Anh), đổi `dir`, rồi chạy lại lệnh trên.

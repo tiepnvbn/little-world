@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
-import { playSfx, speak } from "@/game-engine/audio";
-import { P } from "@/voice/phrases";
+import { playSfx, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
-import { ITEMS, NUMBER_WORDS, buildCountRounds, countConfig, countStars } from "./logic";
+import { ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countConfig, countStars } from "./logic";
 
 const ACCENT = "#F2B705";
 
@@ -25,6 +25,7 @@ function Dots({ n }: { n: number }) {
 
 export default function Counting({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => countConfig(age), [age]);
+  const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildCountRounds(cfg),
@@ -40,11 +41,11 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
   const prompt = useCallback(() => {
     if (isAdd) {
       const [a, b] = round.groups;
-      void speak(P.addPrompt(item.name, a, b));
+      void speakParts(t.addPrompt(item, a, b));
     } else {
-      void speak(P.countPrompt(item.name));
+      void speakParts(t.countPrompt(item));
     }
-  }, [isAdd, round, item]);
+  }, [isAdd, round, item, t]);
 
   useEffect(() => {
     if (paused || done) return;
@@ -57,7 +58,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     const count = tapped.length + 1;
     setTapped((t) => [...t, k]);
     playSfx("pop");
-    void speak(P.number(count));
+    void speakParts(t.number(count));
   };
 
   const choose = (n: number) => {
@@ -65,7 +66,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     if (n === round.answer) {
       setPicked({ n, ok: true });
       api.correct({ answer: n });
-      void speak(P.countCorrect(item.name, n));
+      void speakParts(t.countCorrect(item, n));
       timers.schedule(() => {
         setPicked(null);
         setTapped([]);
@@ -75,7 +76,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
       setPicked({ n, ok: false });
       addMistake();
       api.incorrect({ answer: n, expected: round.answer });
-      void speak(P.countWrong);
+      void speakParts(t.countWrong);
       timers.schedule(() => {
         setTapped([]);
         setPicked((p) => (p?.ok ? p : null));
@@ -94,7 +95,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
       <RoundDots total={total} done={index} accent={ACCENT} />
       <div className="flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-3 short:flex-row short:gap-4">
       <div className="flex min-h-0 w-full flex-1 items-center gap-3 sm:gap-4">
-        <SpeakerButton onClick={prompt} accent={ACCENT} />
+        <SpeakerButton onClick={prompt} accent={ACCENT} label={ui.listen} />
         <div
           ref={fitRef}
           className="flex h-full max-h-[34rem] min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-4 rounded-[2rem] bg-white/70 p-4 shadow-inner"
@@ -114,7 +115,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
                     <button
                       key={`${index}-${id}`}
                       type="button"
-                      aria-label={item.name}
+                      aria-label={lang === "en" ? item.en : item.name}
                       onClick={() => tapItem(id)}
                       style={{ fontSize: emojiPx }}
                       className={`kid-btn relative leading-none ${order >= 0 ? "opacity-60" : ""} ${
@@ -146,7 +147,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
               key={`${index}-${n}`}
               type="button"
               onClick={() => choose(n)}
-              aria-label={`Số ${NUMBER_WORDS[n]}`}
+              aria-label={ui.number(lang === "en" ? NUMBER_WORDS_EN[n] : NUMBER_WORDS[n])}
               className={`kid-btn flex size-[min(8rem,calc((100vw_-_2rem)/var(--n)_-_1rem),20dvh)] flex-col items-center justify-center gap-1 rounded-3xl border-4 bg-white shadow-lg short:size-[min(7.5rem,calc((100dvh_-_8.5rem)/2))] ${
                 p?.ok ? "border-green-400" : p ? "border-rose-300" : "border-white"
               } ${!reducedMotion && p && !p.ok ? "animate-wiggle" : ""}`}

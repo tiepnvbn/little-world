@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
-import { playSfx, speak } from "@/game-engine/audio";
-import { P } from "@/voice/phrases";
+import { playSfx, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
 import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { buildBoards, puzzleConfig, puzzleStars } from "./logic";
@@ -35,6 +35,8 @@ function ShapeSvg({ id, mode, hint }: { id: string; mode: "piece" | "slot" | "fi
 
 export default function ShapePuzzle({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => puzzleConfig(age), [age]);
+  const { t, lang, ui } = useI18n();
+  const shapeLabel = (id: string) => (lang === "en" ? shapeById(id).en : shapeById(id).name);
   const timers = usePausableTimers(paused);
   const { round: board, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildBoards(cfg),
@@ -49,9 +51,9 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
 
   useEffect(() => {
     if (paused || done) return;
-    const t = setTimeout(() => void speak(P.puzzleIntro), 350);
-    return () => clearTimeout(t);
-  }, [index, paused, done]);
+    const timer = setTimeout(() => void speakParts(t.puzzleIntro), 350);
+    return () => clearTimeout(timer);
+  }, [index, paused, done, t]);
 
   const attempt = (piece: string, slot: string | null) => {
     if (paused || !slot || placed.includes(piece)) return;
@@ -62,11 +64,11 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
       setJustPlaced(piece);
       playSfx("snap");
       api.correct({ shape: piece });
-      void speak(P.shapeName(shapeById(piece).name));
+      void speakParts(t.shapeName(shapeById(piece)));
       if (nowPlaced.length === board.slots.length) {
         timers.schedule(() => {
           playSfx("correct");
-          void speak(P.puzzleDone);
+          void speakParts(t.puzzleDone);
         }, 900);
         timers.schedule(() => {
           setPlaced([]);
@@ -78,7 +80,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
       setWrong(slot);
       addMistake();
       api.incorrect({ shape: piece, slot });
-      void speak(P.puzzleWrong(shapeById(slot).name));
+      void speakParts(t.puzzleWrong(shapeById(slot)));
       timers.schedule(() => setWrong(null), 600);
     }
   };
@@ -98,7 +100,7 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
               key={`${index}-${id}`}
               type="button"
               data-drop={id}
-              aria-label={`Chỗ của ${shapeById(id).name}`}
+              aria-label={ui.slotOf(shapeLabel(id))}
               onClick={() => selected && attempt(selected, id)}
               className={`${slotSize} ${!reducedMotion && wrong === id ? "animate-wiggle" : ""} ${
                 !reducedMotion && justPlaced === id ? "animate-bounce-in" : ""
@@ -116,12 +118,12 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
           ) : (
             <Draggable
               key={`${index}-${id}`}
-              label={shapeById(id).name}
+              label={shapeLabel(id)}
               onDrop={(slot) => attempt(id, slot)}
               onTap={() => {
                 playSfx("tap");
                 setSelected((s) => (s === id ? null : id));
-                void speak(P.shapeLabel(shapeById(id).name));
+                void speakParts(t.shapeLabel(shapeById(id)));
               }}
               className={`${pieceSize} rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
             >

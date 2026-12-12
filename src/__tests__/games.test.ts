@@ -9,8 +9,9 @@ import { buildBoards, puzzleConfig } from "@/games/puzzles/logic";
 import { floodFill } from "@/games/drawing/floodFill";
 
 describe("registry", () => {
-  it("has the 5 MVP games with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "drawing"]);
+  it("has the 5 MVP games and the English lessons, with unique ids", () => {
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "drawing", "abc", "find-letter"]);
+    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter"]);
   });
   it("never hides games, only reorders", () => {
     for (const age of AGE_GROUPS) expect(sortForAge(GAMES, age)).toHaveLength(GAMES.length);
@@ -71,5 +72,30 @@ describe("floodFill", () => {
     floodFill(i, mask, 0, 0, [0, 0, 255]);
     expect(i.data[0]).toBe(0); // x=0 filled
     expect(i.data[4 * 4]).toBe(255); // x=4 untouched
+  });
+});
+
+describe("alphabet", () => {
+  it("has 26 letters in order, each with a picture word", async () => {
+    const { LETTERS } = await import("@/games/alphabet/letters");
+    expect(LETTERS.map((l) => l.id).join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    for (const l of LETTERS) expect(l.word.length).toBeGreaterThan(1);
+  });
+  it.each(AGE_GROUPS)("find-letter rounds for age %i contain the answer once", async (age) => {
+    const { buildFindRounds, findConfig } = await import("@/games/alphabet/logic");
+    const cfg = findConfig(age);
+    const rounds = buildFindRounds(cfg, seeded(age));
+    expect(rounds).toHaveLength(cfg.rounds);
+    rounds.forEach((r, i) => {
+      expect(r.options).toHaveLength(cfg.options);
+      expect(new Set(r.options).size).toBe(cfg.options);
+      expect(r.options.filter((o) => o === r.answer)).toHaveLength(1);
+      if (i > 0) expect(r.answer).not.toBe(rounds[i - 1].answer);
+    });
+  });
+  it("restores heard letters from saved state, ignoring junk", async () => {
+    const { heardFrom } = await import("@/games/alphabet/logic");
+    expect(heardFrom({ heard: ["A", "B", "zz", 3] })).toEqual(["A", "B"]);
+    expect(heardFrom(null)).toEqual([]);
   });
 });

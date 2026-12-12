@@ -1,19 +1,21 @@
 import type { AgeGroup } from "@/game-engine/types";
 import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
 
+export const NUMBER_WORDS_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
 export const NUMBER_WORDS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"];
 
 export const ITEMS = [
-  { emoji: "🍎", name: "quả táo" },
-  { emoji: "🐟", name: "con cá" },
-  { emoji: "⭐", name: "ngôi sao" },
-  { emoji: "🎈", name: "quả bóng bay" },
-  { emoji: "🐥", name: "chú gà con" },
-  { emoji: "🌸", name: "bông hoa" },
-  { emoji: "🚗", name: "chiếc ô tô" },
-  { emoji: "🦋", name: "con bướm" },
-  { emoji: "🍌", name: "quả chuối" },
-  { emoji: "🐞", name: "con bọ rùa" },
+  { emoji: "🍎", name: "quả táo", en: "apple", enPlural: "apples" },
+  { emoji: "🐟", name: "con cá", en: "fish", enPlural: "fish" },
+  { emoji: "⭐", name: "ngôi sao", en: "star", enPlural: "stars" },
+  { emoji: "🎈", name: "quả bóng bay", en: "balloon", enPlural: "balloons" },
+  { emoji: "🐥", name: "chú gà con", en: "chick", enPlural: "chicks" },
+  { emoji: "🌸", name: "bông hoa", en: "flower", enPlural: "flowers" },
+  { emoji: "🚗", name: "chiếc ô tô", en: "car", enPlural: "cars" },
+  { emoji: "🦋", name: "con bướm", en: "butterfly", enPlural: "butterflies" },
+  { emoji: "🍌", name: "quả chuối", en: "banana", enPlural: "bananas" },
+  { emoji: "🐞", name: "con bọ rùa", en: "ladybug", enPlural: "ladybugs" },
 ];
 
 export interface CountConfig {

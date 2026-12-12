@@ -21,8 +21,10 @@ export interface GameDefinition {
   id: string;
   /** Vietnamese title shown and read aloud to the child. */
   title: string;
-  /** Short spoken intro played when the game opens. */
-  intro: string;
+  /** English title, shown and read in English mode. */
+  en: { title: string };
+  /** "lesson" cards are listed under "Học tiếng Anh" on the home screen. */
+  kind?: "game" | "lesson";
   /** Emoji used as placeholder artwork on the home card. */
   icon: string;
   /** Pastel background + accent colours for the card. */

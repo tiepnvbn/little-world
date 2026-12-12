@@ -1,0 +1,110 @@
+import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
+import { COLORS, OBJECTS } from "@/games/color-matching/data";
+import { ITEMS, NUMBER_WORDS_EN } from "@/games/counting/logic";
+import { SHAPES } from "@/games/puzzles/shapes";
+import { TEMPLATES } from "@/games/drawing/templates";
+import { LETTERS, type Letter } from "@/games/alphabet/letters";
+import { GAMES } from "@/game-engine/registry";
+import { normalizePhrase } from "./phrases-core";
+
+/**
+ * Every English sentence the app says, read by an English voice (Kokoro TTS,
+ * see scripts/voice/generate_en.py). Same rules as the Vietnamese `P`: games
+ * only speak lines built here, and `allEnglishPhrases()` lists every output.
+ *
+ * `{name:A}` / `{sound:A}` are spelled out as exact phonemes by the generator.
+ */
+
+type Item = (typeof ITEMS)[number];
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const num = (n: number) => NUMBER_WORDS_EN[n] ?? String(n);
+const countOf = (item: Item, n: number) => `${num(n)} ${n === 1 ? item.en : item.enPlural}`;
+
+export const name = (l: Pick<Letter, "id">) => `{name:${l.id}}`;
+const sound = (l: Pick<Letter, "id">) => `{sound:${l.id}}`;
+/** "A is for apple!", or "Fox ends with X!" when the word does not start with the letter. */
+const example = (l: Letter) =>
+  l.word.toUpperCase().startsWith(l.id) ? `${name(l)} is for ${l.word}!` : `${cap(l.word)} ends with ${name(l)}!`;
+
+export const E = {
+  greeting: "Hello! What shall we play today?",
+  hello: "Hi",
+  greetingRest: "What shall we play today?",
+  sample: "Hello! I'm Little Bear.",
+  gameDone: "Great job! You did it!",
+  greatJob: "Great job!",
+  gameTitle: (title: string) => title,
+  /** A single word being learned, said on its own: "Dog!" */
+  word: (w: string) => `${cap(w)}!`,
+
+  animalPrompt: (a: Pick<Animal, "en">, nameHint: boolean) =>
+    nameHint
+      ? `${cap(a.en.sound)}! The ${a.en.name} says ${a.en.sound}. Where is the ${a.en.name}?`
+      : `${cap(a.en.sound)}! Who says ${a.en.sound}?`,
+  animalCorrect: (a: Pick<Animal, "en">) => `Yes! The ${a.en.name} says ${a.en.sound}!`,
+  animalWrong: (a: Pick<Animal, "en">) => `That's the ${a.en.name}. Try again!`,
+
+  colorPrompt: (color: string, object: string | null) =>
+    `${object ? `The ${object} is ${color}.` : `A ${color} balloon.`} Put it in the ${color} basket!`,
+  colorCorrect: (color: string) => `Yes! ${cap(color)}!`,
+  colorWrong: (color: string) => `That's ${color}. Try again!`,
+
+  countPrompt: (item: Item) => `How many ${item.enPlural}? Tap each one to count!`,
+  addPrompt: (item: Item, a: number, b: number) =>
+    `${cap(countOf(item, a))}, and ${num(b)} more. How many ${item.enPlural} altogether?`,
+  number: (n: number) => num(n),
+  countCorrect: (item: Item, n: number) => `Yes! ${cap(countOf(item, n))}!`,
+  countWrong: "Not quite. Let's count again!",
+
+  puzzleIntro: "Drag the shapes to the right places!",
+  shapeName: (shape: string) => `${cap(shape)}!`,
+  puzzleDone: "All done! Well done!",
+  puzzleWrong: (shape: string) => `This spot is for the ${shape}. Try another one!`,
+
+  drawIntro: "Pick a color and draw something beautiful!",
+  drawClearConfirm: "Tap again to clear everything",
+  templateName: (n: string) => n,
+
+  abcIntro: "Tap a letter to hear it!",
+  /** "A. a, a, apple!": letter name, its sound twice, then the picture word. */
+  letterTap: (l: Letter) => `${name(l)}. ${sound(l)}, ${sound(l)}, ${l.word}!`,
+  letterName: (l: Pick<Letter, "id">) => `${name(l)}.`,
+  letterExample: (l: Letter) => example(l),
+  findPrompt: (l: Pick<Letter, "id">) => `Find the letter ${name(l)}!`,
+  findCorrect: (l: Letter) => `Yes! ${example(l)}`,
+  findWrong: (l: Pick<Letter, "id">) => `That's ${name(l)}. Try again!`,
+  abcDone: "You know your ABC!",
+} as const;
+
+const MAX_ADDEND = 5;
+const MAX_COUNT = 10;
+
+export function allEnglishPhrases(): string[] {
+  const out: string[] = [
+    E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
+  ];
+  for (const g of GAMES) out.push(E.gameTitle(g.en.title));
+  for (const a of ANIMALS) {
+    out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name));
+  }
+  for (const c of COLORS) out.push(E.colorPrompt(c.en, null), E.colorCorrect(c.en), E.colorWrong(c.en), E.word(c.en));
+  for (const o of OBJECTS) {
+    const c = COLORS.find((x) => x.id === o.color);
+    if (c) out.push(E.colorPrompt(c.en, o.en));
+  }
+  for (let n = 1; n <= MAX_COUNT; n++) out.push(E.number(n));
+  for (const item of ITEMS) {
+    out.push(E.countPrompt(item));
+    for (let n = 1; n <= MAX_COUNT; n++) out.push(E.countCorrect(item, n));
+    for (let a = 1; a <= MAX_ADDEND; a++)
+      for (let b = 1; b <= MAX_ADDEND && a + b <= MAX_COUNT; b++) out.push(E.addPrompt(item, a, b));
+  }
+  for (const s of SHAPES) out.push(E.shapeName(s.en), E.puzzleWrong(s.en));
+  for (const t of TEMPLATES) out.push(E.templateName(t.en));
+  for (const l of LETTERS) {
+    out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
+  }
+  return [...new Set(out.map(normalizePhrase))];
+}

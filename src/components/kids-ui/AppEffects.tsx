@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { unlockAudio } from "@/game-engine/audio";
 import { useReducedMotion, useSettings } from "@/game-engine/settings";
-import { VOICES, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
+import { EN_VOICES, VOICES, englishClipPaths, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
 import { knownNickname } from "@/voice/names";
 import { P } from "@/voice/phrases";
 
@@ -14,7 +14,7 @@ import { P } from "@/voice/phrases";
  */
 export function AppEffects() {
   const reduce = useReducedMotion();
-  const { voice, voiceGender, child } = useSettings();
+  const { voice, voiceGender, child, language } = useSettings();
   const known = knownNickname(child.nickname);
 
   useEffect(() => {
@@ -42,13 +42,16 @@ export function AppEffects() {
       if (cancelled || !reg.active) return;
       // Also keep the greeting for the child's own name, if it is a listed nickname.
       const extra = known ? [P.helloName(known)] : [];
-      const keep = (Object.keys(VOICES) as VoiceGender[]).flatMap((g) => voiceClipPaths(g, extra));
-      reg.active.postMessage({ type: "warm-voice", urls: voiceClipPaths(voiceGender, extra), keep });
+      // English clips are used by the English lessons in every mode, and by every game in en / bi.
+      const genders = Object.keys(VOICES) as VoiceGender[];
+      const keep = [...genders.flatMap((g) => voiceClipPaths(g, extra)), ...(Object.keys(EN_VOICES) as VoiceGender[]).flatMap(englishClipPaths)];
+      const urls = [...(language === "en" ? [] : voiceClipPaths(voiceGender, extra)), ...englishClipPaths(voiceGender)];
+      reg.active.postMessage({ type: "warm-voice", urls, keep });
     });
     return () => {
       cancelled = true;
     };
-  }, [voice, voiceGender, known]);
+  }, [voice, voiceGender, known, language]);
 
   return null;
 }

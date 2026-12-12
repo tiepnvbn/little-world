@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { useGameLifecycle } from "@/game-engine/lifecycle";
-import { playSfx, speak } from "@/game-engine/audio";
-import { P } from "@/voice/phrases";
+import { playSfx, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
 import { LINE_WIDTH, TEMPLATES } from "./templates";
 import { floodFill, hexToRgb } from "./floodFill";
 import { addToGallery, getGallery, type SavedDrawing } from "./gallery";
@@ -73,6 +73,8 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [template, setTemplate] = useState<string>(() => (isSaved(savedState) ? savedState.template : "blank"));
+  const { t: say, lang } = useI18n();
+  const en = lang === "en";
   const [tool, setTool] = useState<Tool>("brush");
   const [color, setColor] = useState(PALETTE[0]);
   const [size, setSize] = useState(1);
@@ -153,8 +155,10 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
 
 
   useEffect(() => {
-    const t = setTimeout(() => void speak(P.drawIntro), 400);
+    const t = setTimeout(() => void speakParts(say.drawIntro), 400);
     return () => clearTimeout(t);
+    // Only on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- persistence ------------------------------------------------------------
@@ -272,7 +276,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   const clear = () => {
     if (!confirmClear) {
       setConfirmClear(true);
-      void speak(P.drawClearConfirm);
+      void speakParts(say.drawClearConfirm);
       setTimeout(() => setConfirmClear(false), 3000);
       return;
     }
@@ -402,17 +406,17 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         <button
           type="button"
           onClick={finish}
-          aria-label="Xong"
+          aria-label={en ? "Done" : "Xong"}
           className="kid-btn ml-auto grid h-12 shrink-0 place-items-center rounded-2xl bg-green-500 px-4 text-xl font-extrabold text-white shadow sm:h-16 sm:px-5 sm:text-2xl short:col-span-2 short:ml-0 short:h-11 short:px-2 short:text-lg"
         >
-          ✓ Xong
+          ✓ {en ? "Done" : "Xong"}
         </button>
       </div>
 
       {panel && (
         <div className="absolute inset-0 z-20 flex flex-col gap-4 bg-white/90 p-4 backdrop-blur-sm sm:p-6 short:p-3" role="dialog">
           <div className="flex items-center justify-between">
-            <p className="text-2xl font-extrabold text-slate-700">{panel === "templates" ? "Chọn tranh" : "Tủ tranh của bé"}</p>
+            <p className="text-2xl font-extrabold text-slate-700">{panel === "templates" ? (en ? "Pick a picture" : "Chọn tranh") : en ? "My pictures" : "Tủ tranh của bé"}</p>
             <button
               type="button"
               aria-label="Đóng"
@@ -432,7 +436,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
                     playSfx("pop");
                     setTemplate(t.id);
                     setPanel(null);
-                    void speak(P.templateName(t.name));
+                    void speakParts(say.templateName(t));
                     dirty.current = true;
                     scheduleSave();
                   }}
@@ -447,12 +451,12 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
                   ) : (
                     <span className="text-6xl">{t.icon}</span>
                   )}
-                  <span className="text-lg font-bold text-slate-600">{t.name}</span>
+                  <span className="text-lg font-bold text-slate-600">{en ? t.en : t.name}</span>
                 </button>
               ))}
             </div>
           ) : gallery.length === 0 ? (
-            <p className="text-xl text-slate-500">Chưa có tranh nào. Vẽ xong bấm ✓ để cất tranh vào đây nhé!</p>
+            <p className="text-xl text-slate-500">{en ? "No pictures yet. Tap ✓ when you finish a drawing to keep it here!" : "Chưa có tranh nào. Vẽ xong bấm ✓ để cất tranh vào đây nhé!"}</p>
           ) : (
             <div className="grid grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4 short:grid-cols-4">
               {gallery.map((g) => (

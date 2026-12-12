@@ -4,11 +4,12 @@ import { useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
-import { updateSettings, useSettings, type MotionPref } from "@/game-engine/settings";
+import { updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
-import { speak, unlockAudio } from "@/game-engine/audio";
+import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
-import { P } from "@/voice/phrases";
+import { LANG_MODES } from "@/i18n/lang";
+import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
 
 function ageLabel(a: AgeGroup) {
@@ -47,6 +48,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 /** Simple settings for parents (behind ParentGate). Full Parent Zone comes later. */
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const s = useSettings();
+  const { t } = useI18n();
   const progress = useProgress(s.child.id);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -84,6 +86,23 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <Chip active={!s.sound} onClick={() => updateSettings({ sound: false })}>Tắt</Chip>
         </Row>
 
+        <Row label="Ngôn ngữ cho bé">
+          {LANG_MODES.map((m) => (
+            <Chip
+              key={m.id}
+              active={s.language === m.id}
+              onClick={() => {
+                unlockAudio();
+                updateSettings({ language: m.id });
+                void speakParts(talk(m.id).sample);
+              }}
+            >
+              {m.label}
+            </Chip>
+          ))}
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">{LANG_MODES.find((m) => m.id === s.language)?.hint}</p>
+
         <Row label="Giọng đọc hướng dẫn">
           <Chip active={s.voice} onClick={() => updateSettings({ voice: true })}>Bật</Chip>
           <Chip active={!s.voice} onClick={() => updateSettings({ voice: false })}>Tắt</Chip>
@@ -97,7 +116,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 unlockAudio();
                 updateSettings({ voiceGender: g, voice: true });
-                void speak(P.sample);
+                void speakParts(t.sample);
               }}
             >
               {VOICES[g].label}
@@ -107,7 +126,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             active={false}
             onClick={() => {
               unlockAudio();
-              void speak(P.sample);
+              void speakParts(t.sample);
             }}
           >
             Nghe thử

@@ -1,9 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
 import type { AgeGroup } from "./types";
 import type { VoiceGender } from "@/voice/catalog";
+import { textLang, type LangMode } from "@/i18n/lang";
+import { ui } from "@/i18n/ui";
+import { talk } from "@/voice/speech";
 
 export type MotionPref = "system" | "reduce" | "full";
 
@@ -23,6 +26,8 @@ export interface Settings {
   voice: boolean;
   /** Which recorded voice reads the instructions. */
   voiceGender: VoiceGender;
+  /** Vietnamese, English or bilingual (Vietnamese instructions + English words). */
+  language: LangMode;
   motion: MotionPref;
 }
 
@@ -31,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   voice: true,
   voiceGender: "female",
+  language: "vi",
   motion: "system",
 };
 
@@ -85,4 +91,15 @@ export function useReducedMotion(): boolean {
   if (motion === "reduce") return true;
   if (motion === "full") return false;
   return systemReduce;
+}
+
+/** The parent's language choice (vi / en / bi). */
+export function useLangMode(): LangMode {
+  return useSettings().language;
+}
+
+/** Voice lines and on-screen text for the current language mode. */
+export function useI18n() {
+  const mode = useLangMode();
+  return useMemo(() => ({ mode, t: talk(mode), ui: ui(textLang(mode)), lang: textLang(mode) }), [mode]);
 }

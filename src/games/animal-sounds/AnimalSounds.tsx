@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
-import { playClip, speak } from "@/game-engine/audio";
-import { P } from "@/voice/phrases";
+import { playClip, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
@@ -15,6 +15,7 @@ const ACCENT = "#FF8A5B";
 
 export default function AnimalSounds({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => animalConfig(age), [age]);
+  const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildAnimalRounds(cfg),
@@ -27,8 +28,8 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
 
   const playPrompt = useCallback(async () => {
     if (answer.clip && (await playClip(answer.clip))) return;
-    await speak(P.animalPrompt(answer, cfg.nameHint));
-  }, [answer, cfg.nameHint]);
+    await speakParts(t.animalPrompt(answer, cfg.nameHint));
+  }, [answer, cfg.nameHint, t]);
 
   // Ask the question at the start of each round (and again after resume).
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
     if (id === round.answer) {
       setPicked({ id, ok: true });
       api.correct({ animal: id });
-      void speak(P.animalCorrect(a));
+      void speakParts(t.animalCorrect(a));
       timers.schedule(() => {
         setPicked(null);
         next();
@@ -52,7 +53,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
       setPicked({ id, ok: false });
       addMistake();
       api.incorrect({ animal: id, expected: round.answer });
-      void speak(P.animalWrong(a));
+      void speakParts(t.animalWrong(a));
       timers.schedule(() => setPicked((p) => (p?.ok ? p : null)), 700);
     }
   };
@@ -64,9 +65,9 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
       <div className="flex shrink-0 flex-col items-center gap-3 short:w-44 short:justify-center">
         <RoundDots total={total} done={index} accent={ACCENT} />
         <div className="flex items-center gap-3 sm:gap-4 short:flex-col">
-          <SpeakerButton onClick={() => void playPrompt()} accent={ACCENT} />
+          <SpeakerButton onClick={() => void playPrompt()} accent={ACCENT} label={ui.listen} />
           <div className="rounded-3xl bg-white px-5 py-2 text-center text-xl font-extrabold text-slate-700 shadow-md sm:px-6 sm:py-3 sm:text-3xl short:text-lg">
-            “{answer.sound}”
+            “{lang === "en" ? answer.en.sound : answer.sound}”
           </div>
         </div>
       </div>
@@ -83,7 +84,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
               key={`${index}-${id}`}
               type="button"
               onClick={() => choose(id)}
-              aria-label={a.name}
+              aria-label={lang === "en" ? a.en.name : a.name}
               style={{ width: size, height: size }}
               className={`kid-btn flex items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
                 state === "ok" ? "border-green-400" : state === "no" ? "border-rose-300" : "border-white"
