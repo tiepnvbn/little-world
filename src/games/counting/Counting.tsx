@@ -25,7 +25,7 @@ function Dots({ n }: { n: number }) {
 
 export default function Counting({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => countConfig(age), [age]);
-  const { t, lang, ui } = useI18n();
+  const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildCountRounds(cfg),
@@ -154,6 +154,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
             >
               <span className="text-4xl font-extrabold text-slate-700 sm:text-6xl short:text-4xl">{n}</span>
               {n <= 5 && <Dots n={n} />}
+              {mode === "bi" && <span className="text-sm font-extrabold text-slate-500">{NUMBER_WORDS_EN[n]}</span>}
             </button>
           );
         })}

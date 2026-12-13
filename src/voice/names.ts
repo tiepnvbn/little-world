@@ -20,6 +20,17 @@ export const NICKNAMES = [
   "Nhi", "Ngố", "Tít", "Xíu Mại", "Bánh Mì", "Bánh Bò", "Su Kem", "Thóc", "Tũn Tũn", "Ủn", "Ỉn",
 ] as const;
 
+/**
+ * Listed nicknames that read naturally in English, so English mode can greet
+ * the child by name ("Hi Chip!"). Vietnamese names would sound wrong in an
+ * English voice, so they are left out.
+ */
+export const ENGLISH_NICKNAMES = [
+  "Chip", "Bin", "Bon", "Bo", "Ken", "Kin", "Kiki", "Lucky", "Mimi", "Milo", "Min", "Mon", "Mochi", "Nana",
+  "Pin", "Poppy", "Pudding", "Panda", "Sushi", "Sam", "Tom", "Tony", "Tin", "Kitty", "Lily", "Mint", "Cherry",
+  "Kiwi", "Zin", "Kun", "Kim", "Lu", "Su",
+].filter((n) => (NICKNAMES as readonly string[]).includes(n));
+
 export function normalizeName(name: string): string {
   return name.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("vi");
 }

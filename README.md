@@ -17,7 +17,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):
   - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ, âm của chữ và từ ví dụ ("A. a, a, apple!"), song ngữ đọc thêm nghĩa tiếng Việt.
-  - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý).
+  - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý, bé lớn có thêm chữ thường).
+  - 🃏 **Thẻ từ vựng** – 6 chủ đề (con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật), chạm hình để nghe từ tiếng Anh và nghĩa tiếng Việt.
+  - 👂 **Nghe và chọn hình** – nghe từ tiếng Anh, chạm đúng hình.
+  - 🧱 **Ghép âm** – nghe từng âm "c, a, t" rồi chọn hình "cat" (bé 4–5 tuổi).
+  - 🎵 **Hát cùng bé** – 5 bài hát dân gian tiếng Anh: tiếng đàn chơi giai điệu, chữ sáng lên theo nhịp để hát theo.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.

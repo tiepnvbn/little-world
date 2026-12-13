@@ -4,6 +4,10 @@ import { ITEMS, NUMBER_WORDS_EN } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS, type Letter } from "@/games/alphabet/letters";
+import { TOPICS, type Word } from "@/games/english/vocab";
+import { BLEND_WORDS } from "@/games/english/blend";
+import { SONGS } from "@/games/songs/songs";
+import { ENGLISH_NICKNAMES } from "./names";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 
@@ -82,6 +86,21 @@ export const E = {
   findCorrect: (l: Letter) => `Yes! ${example(l)}`,
   findWrong: (l: Pick<Letter, "id">) => `That's ${name(l)}. Try again!`,
   abcDone: "You know your ABC!",
+  findLower: (l: Pick<Letter, "id">) => `Find the small letter ${name(l)}!`,
+  letterSound: (letter: string) => `{sound:${letter}}.`,
+
+  vocabIntro: "Tap a picture to hear the word!",
+  /** "Find the dog!", or "Find red!" for colours and numbers. */
+  vocabFind: (w: Pick<Word, "en" | "hex" | "digit">) => `Find ${w.hex || w.digit ? "" : "the "}${w.en}!`,
+  vocabCorrect: (w: Pick<Word, "en">) => `Yes! ${cap(w.en)}!`,
+  vocabWrong: (w: Pick<Word, "en">) => `${cap(w.en)}! Try again!`,
+
+  blendIntro: "Listen to the sounds and find the picture!",
+  /** "c, a, t. Cat!" with each letter's sound. */
+  blend: (word: string) => `${[...word.toUpperCase()].map((c) => `{sound:${c}}`).join(", ")}. ${cap(word)}!`,
+
+  songIntro: "Let's sing together!",
+  helloName: (n: string) => `Hi ${n}! What shall we play today?`,
 } as const;
 
 const MAX_ADDEND = 5;
@@ -115,5 +134,33 @@ export function allEnglishPhrases(): string[] {
   for (const l of LETTERS) {
     out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
   }
+  out.push(...allEnglishLessonPhrases());
   return [...new Set(out.map(normalizePhrase))];
+}
+
+/**
+ * English lines of the English lessons, which are used in every language mode.
+ * In Vietnamese mode only these are downloaded for offline play.
+ */
+export function allEnglishLessonPhrases(): string[] {
+  const out: string[] = [E.vocabIntro, E.blendIntro, E.songIntro, E.abcIntro, E.abcDone];
+  for (const g of GAMES) if (g.kind === "lesson") out.push(E.gameTitle(g.en.title));
+  for (const l of LETTERS) {
+    out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
+    out.push(E.findLower(l), E.letterSound(l.id));
+  }
+  for (const t of TOPICS) {
+    out.push(E.word(t.en));
+    for (const w of t.words) out.push(E.word(w.en), E.vocabFind(w), E.vocabCorrect(w), E.vocabWrong(w));
+  }
+  for (const b of BLEND_WORDS) {
+    out.push(E.blend(b.word), E.word(b.word), E.vocabCorrect({ en: b.word }), E.vocabWrong({ en: b.word }));
+  }
+  for (const s of SONGS) out.push(E.gameTitle(s.title));
+  return [...new Set(out.map(normalizePhrase))];
+}
+
+/** "Hi Chip! What shall we play today?" for nicknames an English voice can read. */
+export function allEnglishNamePhrases(): string[] {
+  return [...new Set(ENGLISH_NICKNAMES.map((n) => normalizePhrase(E.helloName(n))))];
 }

@@ -75,6 +75,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   const [template, setTemplate] = useState<string>(() => (isSaved(savedState) ? savedState.template : "blank"));
   const { t: say, lang } = useI18n();
   const en = lang === "en";
+  const L = (vi: string, english: string) => (en ? english : vi);
   const [tool, setTool] = useState<Tool>("brush");
   const [color, setColor] = useState(PALETTE[0]);
   const [size, setSize] = useState(1);
@@ -322,7 +323,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         <canvas
           ref={canvasRef}
           className="absolute inset-0 h-full w-full touch-none"
-          aria-label="Bảng vẽ"
+          aria-label={L("Bảng vẽ", "Drawing board")}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -341,7 +342,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
           <button
             key={c}
             type="button"
-            aria-label={`Màu ${c}`}
+            aria-label={en ? `Color ${c}` : `Màu ${c}`}
             onClick={() => {
               playSfx("tap");
               setColor(c);
@@ -358,7 +359,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
           <button
             key={s}
             type="button"
-            aria-label={["Nét nhỏ", "Nét vừa", "Nét to"][i]}
+            aria-label={(en ? ["Thin", "Medium", "Thick"] : ["Nét nhỏ", "Nét vừa", "Nét to"])[i]}
             onClick={() => {
               playSfx("tap");
               setSize(i);
@@ -374,11 +375,11 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
 
       {/* tools: under the colours, or a column on the right when the phone is sideways */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1 short:grid short:grid-cols-2 short:content-start short:gap-1.5 short:overflow-y-auto short:px-0">
-        <ToolBtn label="Bút vẽ" active={tool === "brush"} onClick={() => setTool("brush")}>🖌️</ToolBtn>
-        <ToolBtn label="Bút cầu vồng" active={tool === "rainbow"} onClick={() => setTool("rainbow")}>🌈</ToolBtn>
-        <ToolBtn label="Đổ màu" active={tool === "bucket"} onClick={() => setTool("bucket")}>🪣</ToolBtn>
+        <ToolBtn label={L("Bút vẽ", "Brush")} active={tool === "brush"} onClick={() => setTool("brush")}>🖌️</ToolBtn>
+        <ToolBtn label={L("Bút cầu vồng", "Rainbow brush")} active={tool === "rainbow"} onClick={() => setTool("rainbow")}>🌈</ToolBtn>
+        <ToolBtn label={L("Đổ màu", "Paint bucket")} active={tool === "bucket"} onClick={() => setTool("bucket")}>🪣</ToolBtn>
         <ToolBtn
-          label="Con dấu"
+          label={L("Con dấu", "Stamp")}
           active={tool === "stamp"}
           onClick={() => {
             if (tool === "stamp") setStamp((s) => (s + 1) % STAMPS.length);
@@ -387,15 +388,15 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         >
           {STAMPS[stamp]}
         </ToolBtn>
-        <ToolBtn label="Cục tẩy" active={tool === "eraser"} onClick={() => setTool("eraser")}>🧽</ToolBtn>
-        <ToolBtn label="Hoàn tác" onClick={undo}>↩️</ToolBtn>
-        <ToolBtn label={confirmClear ? "Chạm lần nữa để xóa" : "Xóa hết"} active={confirmClear} onClick={clear}>
+        <ToolBtn label={L("Cục tẩy", "Eraser")} active={tool === "eraser"} onClick={() => setTool("eraser")}>🧽</ToolBtn>
+        <ToolBtn label={L("Hoàn tác", "Undo")} onClick={undo}>↩️</ToolBtn>
+        <ToolBtn label={confirmClear ? L("Chạm lần nữa để xóa", "Tap again to clear") : L("Xóa hết", "Clear all")} active={confirmClear} onClick={clear}>
           🗑️
         </ToolBtn>
         <span className="mx-1 h-10 w-px shrink-0 bg-slate-300 short:hidden" />
-        <ToolBtn label="Chọn tranh tô màu" onClick={() => setPanel("templates")}>{tpl.icon}</ToolBtn>
+        <ToolBtn label={L("Chọn tranh tô màu", "Pick a picture to color")} onClick={() => setPanel("templates")}>{tpl.icon}</ToolBtn>
         <ToolBtn
-          label="Tủ tranh"
+          label={L("Tủ tranh", "My pictures")}
           onClick={() => {
             setGallery(getGallery());
             setPanel("gallery");
@@ -419,7 +420,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
             <p className="text-2xl font-extrabold text-slate-700">{panel === "templates" ? (en ? "Pick a picture" : "Chọn tranh") : en ? "My pictures" : "Tủ tranh của bé"}</p>
             <button
               type="button"
-              aria-label="Đóng"
+              aria-label={L("Đóng", "Close")}
               onClick={() => setPanel(null)}
               className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow"
             >
@@ -461,7 +462,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
             <div className="grid grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4 short:grid-cols-4">
               {gallery.map((g) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={g.id} src={g.dataUrl} alt="Tranh của bé" className="w-full rounded-2xl border-4 border-white shadow-md" />
+                <img key={g.id} src={g.dataUrl} alt={L("Tranh của bé", "My picture")} className="w-full rounded-2xl border-4 border-white shadow-md" />
               ))}
             </div>
           )}

@@ -4,6 +4,9 @@ import { ITEMS, NUMBER_WORDS } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS } from "@/games/alphabet/letters";
+import { TOPICS } from "@/games/english/vocab";
+import { BLEND_WORDS } from "@/games/english/blend";
+import { SONGS } from "@/games/songs/songs";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 import { uniqueNicknames } from "./names";
@@ -70,6 +73,11 @@ export const P = {
   abcIntro: "Chạm vào chữ cái để nghe nhé!",
   findPrompt: "Bé tìm chữ cái này nhé!",
   abcDone: "Bé thuộc bảng chữ cái rồi!",
+  findLower: "Bé tìm chữ thường này nhé!",
+  vocabIntro: "Chạm vào hình để nghe tiếng Anh nhé!",
+  vocabFind: "Bé hãy tìm",
+  blendIntro: "Bé nghe ghép âm rồi chọn hình đúng nhé!",
+  songIntro: "Mình cùng hát nào!",
 } as const;
 
 /** Greeting for every listed nickname. Fetched on demand, not precached. */
@@ -82,7 +90,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.findLower, P.vocabIntro, P.vocabFind, P.blendIntro, P.songIntro];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
@@ -105,6 +113,12 @@ export function allPhrases(): string[] {
   for (const s of SHAPES) out.push(P.shapeName(s.name), P.shapeLabel(s.name), P.puzzleWrong(s.name));
   for (const t of TEMPLATES) out.push(P.templateName(t.name));
   for (const l of LETTERS) out.push(P.meaning(l.vi));
+  for (const t of TOPICS) {
+    out.push(P.meaning(t.vi));
+    for (const w of t.words) out.push(P.meaning(w.vi));
+  }
+  for (const b of BLEND_WORDS) out.push(P.meaning(b.vi));
+  for (const s of SONGS) out.push(P.meaning(s.vi));
   return [...new Set(out.map(normalizePhrase))];
 }
 

@@ -6,6 +6,9 @@ import type { ITEMS } from "@/games/counting/logic";
 import type { Shape } from "@/games/puzzles/shapes";
 import type { DrawTemplate } from "@/games/drawing/templates";
 import type { Letter } from "@/games/alphabet/letters";
+import type { Topic, Word } from "@/games/english/vocab";
+import type { BlendWord } from "@/games/english/blend";
+import type { Song } from "@/games/songs/songs";
 import type { GameDefinition } from "@/game-engine/types";
 import { P } from "./phrases";
 import { E } from "./phrases-en";
@@ -81,6 +84,23 @@ export function talk(mode: LangMode) {
     findCorrect: (l: Letter) => pick([P.correct, en(E.letterExample(l))], [en(E.findCorrect(l))]),
     findWrong: (l: Letter) => pick([en(E.letterName(l)), P.tryAgain], [en(E.findWrong(l))]),
     abcDone: pick([P.abcDone], [en(E.abcDone)], [P.abcDone, en(E.abcDone)]),
+    findLowerPrompt: (l: Letter) => pick([P.findLower, en(E.letterName(l))], [en(E.findLower(l))]),
+    letterSound: (letter: string) => [en(E.letterSound(letter))] as Speech,
+
+    vocabIntro: pick([P.vocabIntro], [en(E.vocabIntro)]),
+    topic: (t: Topic) => pick([en(E.word(t.en)), P.meaning(t.vi)], [en(E.word(t.en))]),
+    wordTap: (w: Word) => pick([en(E.word(w.en)), P.meaning(w.vi)], [en(E.word(w.en))]),
+    vocabFind: (w: Word) => pick([P.vocabFind, en(E.word(w.en))], [en(E.vocabFind(w))]),
+    vocabCorrect: (w: Word) => pick([P.correct, en(E.word(w.en)), P.meaning(w.vi)], [en(E.vocabCorrect(w))]),
+    vocabWrong: (w: Word) => pick([en(E.word(w.en)), P.tryAgain], [en(E.vocabWrong(w))]),
+
+    blendIntro: pick([P.blendIntro], [en(E.blendIntro)]),
+    blend: (b: BlendWord) => [en(E.blend(b.word))] as Speech,
+    blendCorrect: (b: BlendWord) => pick([P.correct, en(E.word(b.word)), P.meaning(b.vi)], [en(E.vocabCorrect({ en: b.word }))]),
+    blendWrong: (b: BlendWord) => pick([en(E.word(b.word)), P.tryAgain], [en(E.vocabWrong({ en: b.word }))]),
+
+    songIntro: pick([P.songIntro], [en(E.songIntro)]),
+    songTitle: (s: Song) => pick([P.meaning(s.vi)], [en(E.gameTitle(s.title))], [P.meaning(s.vi), en(E.gameTitle(s.title))]),
   };
 }
 

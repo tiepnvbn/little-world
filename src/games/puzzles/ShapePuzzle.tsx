@@ -35,7 +35,7 @@ function ShapeSvg({ id, mode, hint }: { id: string; mode: "piece" | "slot" | "fi
 
 export default function ShapePuzzle({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => puzzleConfig(age), [age]);
-  const { t, lang, ui } = useI18n();
+  const { t, lang, ui, mode } = useI18n();
   const shapeLabel = (id: string) => (lang === "en" ? shapeById(id).en : shapeById(id).name);
   const timers = usePausableTimers(paused);
   const { round: board, index, total, done, next, addMistake } = useRoundGame({
@@ -125,9 +125,10 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
                 setSelected((s) => (s === id ? null : id));
                 void speakParts(t.shapeLabel(shapeById(id)));
               }}
-              className={`${pieceSize} rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
+              className={`${pieceSize} relative rounded-3xl ${selected === id ? "ring-8 ring-amber-300" : ""}`}
             >
               <ShapeSvg id={id} mode="piece" />
+              {mode === "bi" && <span className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 text-sm font-extrabold whitespace-nowrap text-slate-600 sm:text-base">{shapeById(id).en}</span>}
             </Draggable>
           ),
         )}

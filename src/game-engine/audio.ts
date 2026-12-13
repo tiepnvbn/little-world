@@ -107,6 +107,55 @@ export function playSfx(name: Sfx) {
   }
 }
 
+/**
+ * A music-box melody for the sing-along songs: notes are scheduled ahead on
+ * the audio clock. Silent when sound effects are off. Returns the clock time
+ * the first note starts at (or null without audio) and a stop function.
+ */
+export function playMelody(notes: { freq: number; start: number; dur: number }[]): { startAt: number | null; stop: () => void } {
+  const c = audioCtx();
+  if (!c || !master || !getSettings().sound) return { startAt: null, stop: () => {} };
+  if (c.state === "suspended") void c.resume();
+  const startAt = c.currentTime + 0.15;
+  const oscs: OscillatorNode[] = [];
+  for (const n of notes) {
+    const t0 = startAt + n.start;
+    const len = Math.max(0.12, n.dur * 0.92);
+    // A soft plucked tone: a triangle with a sine an octave up, quick attack, gentle decay.
+    for (const [type, mult, vol] of [["triangle", 1, 0.5], ["sine", 2, 0.12]] as const) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(n.freq * mult, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(vol * 0.35, t0 + len * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      osc.connect(g).connect(master);
+      osc.start(t0);
+      osc.stop(t0 + len + 0.05);
+      oscs.push(osc);
+    }
+  }
+  return {
+    startAt,
+    stop: () => {
+      for (const o of oscs) {
+        try {
+          o.stop();
+        } catch {
+          /* already stopped */
+        }
+      }
+    },
+  };
+}
+
+/** Current time of the audio clock, for syncing pictures with music. */
+export function audioNow(): number | null {
+  return ctx ? ctx.currentTime : null;
+}
+
 /** URL of the recorded clip for `text` in the chosen voice, or null if none exists. */
 export function voiceClipUrl(
   text: string,

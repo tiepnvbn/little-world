@@ -1,7 +1,7 @@
 import type { SpeechPart } from "@/game-engine/audio";
 import type { NameRecording } from "@/services/storage/name-recording";
 import type { LangMode } from "@/i18n/lang";
-import { knownNickname, normalizeName } from "./names";
+import { ENGLISH_NICKNAMES, knownNickname, normalizeName } from "./names";
 import { P } from "./phrases";
 import { E } from "./phrases-en";
 import { en } from "./speech";
@@ -17,14 +17,16 @@ export function nameVoice(nickname: string, recording: NameRecording | null): Na
 
 /**
  * "Chào <tên>! Hôm nay mình chơi gì nào?" with the best available name audio.
- * English: "Hi <recording>! What shall we play today?" (built-in names are
- * Vietnamese recordings, so English mode only uses a parent's recording).
+ * English: "Hi <recording>! What shall we play today?", or "Hi Chip! ..." for
+ * nicknames that read naturally in English (see ENGLISH_NICKNAMES).
  * Bilingual: the Vietnamese greeting, then "Hello!".
  */
 export function greetingParts(nickname: string, recording: NameRecording | null, mode: LangMode = "vi"): SpeechPart[] {
   const voice = nameVoice(nickname, recording);
   if (mode === "en") {
-    return voice === "recording" ? [en(E.hello), recording!.blob, en(E.greetingRest)] : [en(E.greeting)];
+    if (voice === "recording") return [en(E.hello), recording!.blob, en(E.greetingRest)];
+    const known = knownNickname(nickname);
+    return known && ENGLISH_NICKNAMES.includes(known) ? [en(E.helloName(known))] : [en(E.greeting)];
   }
   let parts: SpeechPart[];
   switch (voice) {

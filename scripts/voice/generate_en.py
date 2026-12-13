@@ -116,7 +116,8 @@ def main() -> int:
         print("Install Kokoro first: pip install kokoro-onnx soundfile", file=sys.stderr)
         return 1
 
-    phrases: list[str] = json.loads(PHRASES.read_text("utf-8"))["en"]
+    data = json.loads(PHRASES.read_text("utf-8"))
+    phrases: list[str] = data["en"] + data.get("enNames", [])
     voices: dict = json.loads(VOICES.read_text("utf-8"))
     selected = args.voice or list(voices)
 

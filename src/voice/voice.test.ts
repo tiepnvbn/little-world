@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allNamePhrases, allPhrases, clipId, P } from "./phrases";
 import { knownNickname } from "./names";
-import { EN_PHRASES, EN_VOICES, NAME_PHRASES, PHRASES, VOICES, type VoiceGender } from "./catalog";
-import { allEnglishPhrases, E } from "./phrases-en";
+import { EN_LESSON_PHRASES, EN_NAME_PHRASES, EN_PHRASES, EN_VOICES, NAME_PHRASES, PHRASES, VOICES, type VoiceGender } from "./catalog";
+import { allEnglishLessonPhrases, allEnglishNamePhrases, allEnglishPhrases, E } from "./phrases-en";
 import { talk } from "./speech";
 import { LETTERS } from "@/games/alphabet/letters";
 import { OBJECTS } from "@/games/color-matching/data";
@@ -16,25 +16,31 @@ describe("voice phrases", () => {
   const phrases = allPhrases();
   const names = allNamePhrases();
   const english = allEnglishPhrases();
+  const enLessons = allEnglishLessonPhrases();
+  const enNames = allEnglishNamePhrases();
+  const allEnglish = [...english, ...enNames];
   const everything = [...phrases, ...names];
 
   it("phrase list is up to date (run `npm run voice:phrases` after changing phrases)", () => {
     if (process.env.UPDATE_VOICE_PHRASES === "1") {
-      writeFileSync(generated, JSON.stringify({ phrases, names, en: english }, null, 2) + "\n");
+      writeFileSync(generated, JSON.stringify({ phrases, names, en: english, enLessons, enNames }, null, 2) + "\n");
     }
     const onDisk = JSON.parse(readFileSync(generated, "utf8"));
-    expect(onDisk).toEqual({ phrases, names, en: english });
+    expect(onDisk).toEqual({ phrases, names, en: english, enLessons, enNames });
     if (process.env.UPDATE_VOICE_PHRASES !== "1") {
       expect(PHRASES).toEqual(phrases);
       expect(NAME_PHRASES).toEqual(names);
       expect(EN_PHRASES).toEqual(english);
+      expect(EN_LESSON_PHRASES).toEqual(enLessons);
+      expect(EN_NAME_PHRASES).toEqual(enNames);
+      expect(enLessons.every((p) => english.includes(p))).toBe(true);
     }
   });
 
   it("clip ids never collide", () => {
     const ids = everything.map(clipId);
     expect(new Set(ids).size).toBe(ids.length);
-    const enIds = english.map(clipId);
+    const enIds = allEnglish.map(clipId);
     expect(new Set(enIds).size).toBe(enIds.length);
   });
 
@@ -77,7 +83,7 @@ describe("voice phrases", () => {
   it.each(Object.keys(EN_VOICES) as VoiceGender[])("every English phrase is recorded in the %s voice", (g) => {
     if (process.env.UPDATE_VOICE_PHRASES === "1") return;
     const dir = join(root, "public", "voice", EN_VOICES[g].dir);
-    const missing = english.filter((p) => {
+    const missing = allEnglish.filter((p) => {
       const f = join(dir, `${clipId(p)}.mp3`);
       return !existsSync(f) || statSync(f).size < 500;
     });

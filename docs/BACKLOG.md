@@ -8,21 +8,25 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
       (`SOUNDS` trong `scripts/voice/generate_en.py`). Cần bố mẹ / giáo viên nghe lại cả 26 chữ, chữ nào chưa chuẩn thì
       sửa phiên âm hoặc ghi âm người thật đè lên đúng file (`public/voice/en-*/`).
 - [ ] **Chọn giọng tiếng Anh cuối cùng.** Đang dùng `af_heart` (nữ) và `am_michael` (nam). Đổi trong `src/voice/voices-en.json`.
-- [ ] **Tên bé trong lời chào tiếng Anh.** Chế độ English chỉ chào "Hello!" (hoặc dùng ghi âm tên của bố mẹ),
+- [x] **Tên bé trong lời chào tiếng Anh.** Chế độ English chỉ chào "Hello!" (hoặc dùng ghi âm tên của bố mẹ),
       vì các tên có sẵn là bản ghi tiếng Việt. Có thể thêm câu "Hi Chip!" cho các tên đọc được bằng giọng Anh.
-- [ ] **Chữ trên nút công cụ của trò Vẽ** (aria-label "Bút vẽ", "Cục tẩy"...) vẫn tiếng Việt ở chế độ English.
-- [ ] **Hiện từ tiếng Anh dưới hình** ở chế độ Song ngữ (ví dụ "dog" dưới 🐶) cho bé lớn đã nhận mặt chữ.
-- [ ] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~10 MB mỗi giọng). Nếu máy yếu, chỉ tải các câu
+- [x] **Chữ trên nút công cụ của trò Vẽ** (aria-label "Bút vẽ", "Cục tẩy"...) vẫn tiếng Việt ở chế độ English.
+- [x] **Hiện từ tiếng Anh dưới hình** ở chế độ Song ngữ (ví dụ "dog" dưới 🐶) cho bé lớn đã nhận mặt chữ.
+- [x] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~10 MB mỗi giọng). Nếu máy yếu, chỉ tải các câu
       của bài học chữ cái khi ở chế độ Tiếng Việt.
-- [ ] **Thêm bài học tiếng Anh:** từ vựng theo chủ đề (con vật, màu sắc, số đếm, đồ vật trong nhà, cơ thể),
-      chữ thường (a b c), ghép âm đơn giản (c-a-t → cat), trò "nghe từ, chọn hình".
+- [x] **Thêm bài học tiếng Anh:** Thẻ từ vựng (6 chủ đề), Nghe và chọn hình, Ghép âm (c-a-t → cat),
+      chữ thường trong Tìm chữ cái (bé 4–5 tuổi).
+- [ ] **Thêm từ vựng / chủ đề** (quần áo, xe cộ, thời tiết, gia đình...) và câu ngắn ("I see a dog").
+- [ ] **Nghe duyệt âm ghép** trong bài Ghép âm (cùng phần phonics ở trên).
 - [ ] **Giọng Anh-Anh** (`bf_*`, `bm_*`) như một lựa chọn thêm cho bố mẹ.
 
 ## Bài hát và video
 
-- [ ] **Bài hát thiếu nhi tiếng Anh** (ABC Song, Twinkle Twinkle Little Star, Old MacDonald, Wheels on the Bus...):
-      chỉ dùng bài thuộc phạm vi công cộng (public domain), tự thu âm hoặc tự tạo nhạc nền và lời,
-      không lấy bản ghi của kênh khác. Màn hình hát theo: chữ to, chữ đang hát sáng lên.
+- [x] **Hát cùng bé (bản đầu):** 5 bài dân gian (Twinkle Twinkle, ABC Song, Mary Had a Little Lamb,
+      Row Row Row Your Boat, Old MacDonald) phát giai điệu bằng tiếng đàn tổng hợp, chữ sáng lên theo nhịp để bố mẹ và bé hát theo.
+- [ ] **Giọng hát thật** cho các bài trên: máy đọc (TTS) chưa hát được, cần người thu âm (bố mẹ, giáo viên)
+      hoặc thuê ca sĩ thu bài public domain; file đặt vào `public/songs/<id>.mp3` và đồng bộ chữ theo thời gian.
+- [ ] Thêm bài: Baa Baa Black Sheep, Humpty Dumpty, London Bridge, Head Shoulders Knees and Toes (kiểm tra bản quyền từng bài).
 - [ ] **Video:** cần quyết định nơi lưu (Vercel giới hạn dung lượng; có thể dùng Supabase Storage / Cloudflare R2),
       cách tải để xem offline (service worker chỉ nên tải video bé đã chọn), và không nhúng YouTube
       (có quảng cáo và link ra ngoài, trái với nguyên tắc của app).

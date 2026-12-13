@@ -38,7 +38,7 @@ function Basket({ hex, glow }: { hex: string; glow: boolean }) {
 
 export default function ColorMatching({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => colorConfig(age), [age]);
-  const { t, lang, ui } = useI18n();
+  const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildColorRounds(cfg),
@@ -126,6 +126,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
               } ${!reducedMotion && r?.ok ? "animate-bounce-in" : ""}`}
             >
               <Basket hex={c.hex} glow={!!r?.ok} />
+              {mode === "bi" && <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 text-sm font-extrabold whitespace-nowrap text-slate-600 sm:text-base">{c.en}</span>}
               {r?.ok && <span className="absolute -top-8 left-1/2 h-3/4 w-3/4 -translate-x-1/2">{art}</span>}
             </button>
           );
