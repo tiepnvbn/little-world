@@ -66,6 +66,13 @@ export const E = {
   drawClearConfirm: "Tap again to clear everything",
   templateName: (n: string) => n,
 
+  partIntro: "Which piece is missing? Tap the piece that fits!",
+  halvesPrompt: (object: string) => `Find the other half of the ${object}!`,
+  halvesCorrect: (object: string) => `Yes! The ${object}!`,
+  pieceIntro: "Which puzzle piece is missing? Find the one that fits!",
+  fits: "It fits! Well done!",
+  notFit: "Not quite. Try again!",
+
   abcIntro: "Tap a letter to hear it!",
   /** "A. a, a, apple!": letter name, its sound twice, then the picture word. */
   letterTap: (l: Letter) => `${name(l)}. ${sound(l)}, ${sound(l)}, ${l.word}!`,
@@ -84,6 +91,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
+    E.partIntro, E.pieceIntro, E.fits, E.notFit,
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const a of ANIMALS) {
@@ -93,6 +101,7 @@ export function allEnglishPhrases(): string[] {
   for (const o of OBJECTS) {
     const c = COLORS.find((x) => x.id === o.color);
     if (c) out.push(E.colorPrompt(c.en, o.en));
+    out.push(E.halvesPrompt(o.en), E.halvesCorrect(o.en), E.word(o.en));
   }
   for (let n = 1; n <= MAX_COUNT; n++) out.push(E.number(n));
   for (const item of ITEMS) {

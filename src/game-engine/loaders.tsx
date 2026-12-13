@@ -15,6 +15,9 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   "color-matching": dynamic(() => import("@/games/color-matching/ColorMatching"), { ssr: false, loading: () => <LoadingBear /> }),
   counting: dynamic(() => import("@/games/counting/Counting"), { ssr: false, loading: () => <LoadingBear /> }),
   "shape-puzzle": dynamic(() => import("@/games/puzzles/ShapePuzzle"), { ssr: false, loading: () => <LoadingBear /> }),
+  "missing-part": dynamic(() => import("@/games/picture-match/MissingPart"), { ssr: false, loading: () => <LoadingBear /> }),
+  "two-halves": dynamic(() => import("@/games/picture-match/TwoHalves"), { ssr: false, loading: () => <LoadingBear /> }),
+  "missing-piece": dynamic(() => import("@/games/picture-match/MissingPiece"), { ssr: false, loading: () => <LoadingBear /> }),
   drawing: dynamic(() => import("@/games/drawing/MagicDrawing"), { ssr: false, loading: () => <LoadingBear /> }),
   abc: dynamic(() => import("@/games/alphabet/AbcBoard"), { ssr: false, loading: () => <LoadingBear /> }),
   "find-letter": dynamic(() => import("@/games/alphabet/FindLetter"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -26,6 +29,9 @@ export function preloadAllGames() {
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");
   void import("@/games/puzzles/ShapePuzzle");
+  void import("@/games/picture-match/MissingPart");
+  void import("@/games/picture-match/TwoHalves");
+  void import("@/games/picture-match/MissingPiece");
   void import("@/games/drawing/MagicDrawing");
   void import("@/games/alphabet/AbcBoard");
   void import("@/games/alphabet/FindLetter");

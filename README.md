@@ -5,11 +5,14 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 ## Đã có trong bản này
 
 - **Kids Zone**: màn hình chính pastel, linh vật Gấu Nhỏ chào bé, nút bật/tắt âm thanh, thẻ game lớn có nhãn “Hợp với bé” theo độ tuổi, nhãn “Chơi tiếp” khi đang chơi dở.
-- **5 game chơi được**, độ khó tự điều chỉnh theo tuổi (2 / 3 / 4 / 5+):
+- **8 game chơi được**, độ khó tự điều chỉnh theo tuổi (2 / 3 / 4 / 5+):
   - 🐶 **Tiếng kêu con vật** – nghe tiếng kêu, chạm đúng con vật (2→6 lựa chọn).
   - 🎈 **Ghép màu** – kéo (hoặc chạm) bóng bay / đồ vật vào giỏ cùng màu.
   - 🍎 **Đếm số vui** – chạm để đếm (đọc to “một, hai, ba…”), chọn số đúng; 2 tuổi đếm 1–3, 3 tuổi 1–5, 4 tuổi đến 10, 5+ có phép cộng.
   - 🔺 **Ghép hình** – kéo hình khối vào đúng chỗ (có gợi ý màu cho bé nhỏ).
+  - 🍕 **Ghép phần còn thiếu** – bánh pizza / bánh kem / dưa hấu / quả cam bị cắt mất một miếng, chọn miếng vừa khít (2 tuổi: nửa hay một phần tư → 5+: đến một phần tám).
+  - 🍎 **Ghép hai nửa** – nhìn nửa hình, tìm nửa còn lại (4 tuổi trở lên có cả cắt ngang trên/dưới).
+  - 🧩 **Mảnh ghép còn thiếu** – bức tranh chia 2×2 (5+ chia 3×3) thiếu một mảnh, chọn mảnh đúng; bé lớn có mảnh nhiễu cắt từ chính bức tranh đó.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):

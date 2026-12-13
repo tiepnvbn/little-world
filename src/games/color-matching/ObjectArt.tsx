@@ -173,11 +173,33 @@ const ART: Record<string, Art> = {
 
 export const OBJECT_ART_IDS = Object.keys(ART);
 
-export function ObjectArt({ id, hex, className = "h-full w-full" }: { id: string; hex: string; className?: string }) {
+export function ObjectArt({
+  id,
+  hex,
+  className = "h-full w-full",
+  viewBox = "0 0 100 100",
+}: {
+  id: string;
+  hex: string;
+  className?: string;
+  /** Crop to part of the 100×100 drawing (the halves game shows one half). */
+  viewBox?: string;
+}) {
   const art = ART[id];
   if (!art) return null;
   return (
-    <svg viewBox="0 0 100 100" className={`drop-shadow-md ${className}`} aria-hidden>
+    <svg viewBox={viewBox} className={`drop-shadow-md ${className}`} aria-hidden>
+      {art(hex)}
+    </svg>
+  );
+}
+
+/** The drawing placed inside another SVG, in a `size`×`size` box at x, y. */
+export function ObjectArtAt({ id, hex, x, y, size }: { id: string; hex: string; x: number; y: number; size: number }) {
+  const art = ART[id];
+  if (!art) return null;
+  return (
+    <svg x={x} y={y} width={size} height={size} viewBox="0 0 100 100" overflow="visible">
       {art(hex)}
     </svg>
   );

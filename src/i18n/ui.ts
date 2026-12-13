@@ -22,6 +22,10 @@ const STRINGS = {
     number: (n: string) => `Số ${n}`,
     abcHint: "Chạm vào chữ cái để nghe",
     findHint: "Nghe và chạm vào chữ cái đúng",
+    sliceOf: (n: number) => (n === 2 ? "Một nửa" : `Một phần ${n}`),
+    halfOf: (o: string) => `Nửa ${o}`,
+    piece: (n: number) => `Mảnh ghép số ${n}`,
+    gap: "Chỗ còn thiếu",
   },
   en: {
     hello: (name: string) => `Hi ${name}! What shall we play today?`,
@@ -43,6 +47,10 @@ const STRINGS = {
     number: (n: string) => `Number ${n}`,
     abcHint: "Tap a letter to hear it",
     findHint: "Listen and tap the right letter",
+    sliceOf: (n: number) => (n === 2 ? "One half" : n === 4 ? "One quarter" : `One ${["", "", "", "third", "", "", "sixth", "", "eighth"][n]}`),
+    halfOf: (o: string) => `Half of the ${o}`,
+    piece: (n: number) => `Piece number ${n}`,
+    gap: "Missing part",
   },
 } as const;
 
