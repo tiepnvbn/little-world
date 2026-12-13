@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
-import { updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
+import { VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
@@ -131,6 +131,22 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           >
             Nghe thử
           </Chip>
+        </Row>
+
+        <Row label="Tốc độ đọc">
+          {VOICE_SPEEDS.map((v) => (
+            <Chip
+              key={v.value}
+              active={s.voiceSpeed === v.value}
+              onClick={() => {
+                unlockAudio();
+                updateSettings({ voiceSpeed: v.value, voice: true });
+                void speakParts(t.sample);
+              }}
+            >
+              {v.label}
+            </Chip>
+          ))}
         </Row>
 
         <Row label="Chuyển động">

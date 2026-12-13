@@ -10,6 +10,13 @@ import { talk } from "@/voice/speech";
 
 export type MotionPref = "system" | "reduce" | "full";
 
+export type VoiceSpeed = 0.75 | 0.85 | 1;
+export const VOICE_SPEEDS: { value: VoiceSpeed; label: string }[] = [
+  { value: 0.75, label: "Chậm" },
+  { value: 0.85, label: "Vừa" },
+  { value: 1, label: "Bình thường" },
+];
+
 export interface ChildProfile {
   /** Local id for now; becomes the Supabase `children.id` later. */
   id: string;
@@ -28,6 +35,8 @@ export interface Settings {
   voiceGender: VoiceGender;
   /** Vietnamese, English or bilingual (Vietnamese instructions + English words). */
   language: LangMode;
+  /** Reading speed of the voice: 1 = as recorded, lower = slower (pitch is kept). */
+  voiceSpeed: VoiceSpeed;
   motion: MotionPref;
 }
 
@@ -37,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voice: true,
   voiceGender: "female",
   language: "vi",
+  voiceSpeed: 0.85,
   motion: "system",
 };
 
