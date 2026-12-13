@@ -7,10 +7,20 @@ import { buildColorRounds, colorConfig } from "@/games/color-matching/logic";
 import { buildCountRounds, countConfig, makeOptions } from "@/games/counting/logic";
 import { buildBoards, puzzleConfig } from "@/games/puzzles/logic";
 import { floodFill } from "@/games/drawing/floodFill";
+import {
+  buildHalvesRounds,
+  buildPieceRounds,
+  buildSliceRounds,
+  halvesConfig,
+  objectById,
+  pieceConfig,
+  sliceConfig,
+} from "@/games/picture-match/logic";
+import { sliceFrame, wedgeBox } from "@/games/picture-match/PieArt";
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "drawing", "abc", "find-letter"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter"]);
     expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter"]);
   });
   it("never hides games, only reorders", () => {
@@ -43,6 +53,38 @@ describe.each(AGE_GROUPS)("age %i", (age) => {
       expect(r.answer).toBeLessThanOrEqual(cfg.max);
       expect(r.options).toContain(r.answer);
       expect(new Set(r.options).size).toBe(r.options.length);
+    }
+  });
+  it("missing-slice choices have distinct sizes and include the answer", () => {
+    const cfg = sliceConfig(age);
+    const rounds = buildSliceRounds(cfg, seeded(age));
+    expect(rounds).toHaveLength(cfg.rounds);
+    for (const r of rounds) {
+      expect(r.options).toHaveLength(cfg.options);
+      expect(new Set(r.options).size).toBe(cfg.options);
+      expect(r.options.filter((n) => n === r.slices)).toHaveLength(1);
+      expect(r.missing).toBeGreaterThanOrEqual(0);
+      expect(r.missing).toBeLessThan(r.slices);
+    }
+  });
+  it("two-halves choices are distinct; young kids never see two of one colour", () => {
+    const cfg = halvesConfig(age);
+    for (const r of buildHalvesRounds(cfg, seeded(age))) {
+      expect(r.options).toHaveLength(cfg.options);
+      expect(new Set(r.options).size).toBe(cfg.options);
+      expect(r.options).toContain(r.object);
+      if (cfg.distinctColors) expect(new Set(r.options.map((id) => objectById(id).color)).size).toBe(cfg.options);
+      if (!cfg.horizontal) expect(r.split).toBe("v");
+    }
+  });
+  it("missing-piece choices are distinct and include the missing piece once", () => {
+    const cfg = pieceConfig(age);
+    for (const r of buildPieceRounds(cfg, seeded(age))) {
+      const keys = r.options.map((p) => `${p.scene}:${p.cell}`);
+      expect(keys).toHaveLength(cfg.options);
+      expect(new Set(keys).size).toBe(cfg.options);
+      expect(keys).toContain(`${r.scene}:${r.missing}`);
+      expect(r.options.filter((p) => p.scene === r.scene)).toHaveLength(1 + cfg.samePicture);
     }
   });
   it("puzzle boards use each shape once", () => {
@@ -97,5 +139,15 @@ describe("alphabet", () => {
     const { heardFrom } = await import("@/games/alphabet/logic");
     expect(heardFrom({ heard: ["A", "B", "zz", 3] })).toEqual(["A", "B"]);
     expect(heardFrom(null)).toEqual([]);
+  });
+});
+
+describe("pie slices", () => {
+  it("a quarter from 12 o'clock fills the top-right box", () => {
+    const [x, y, w, h] = wedgeBox(0, 90);
+    expect([x, y, w, h].map(Math.round)).toEqual([50, 4, 46, 46]);
+  });
+  it("the shared frame fits the biggest slice offered", () => {
+    expect(sliceFrame(0, [2, 4])).toBeGreaterThan(wedgeBox(0, 180)[3]);
   });
 });

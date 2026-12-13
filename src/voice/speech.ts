@@ -67,6 +67,13 @@ export function talk(mode: LangMode) {
     templateName: (t: DrawTemplate) =>
       pick([P.templateName(t.name)], [en(E.templateName(t.en))], [P.templateName(t.name), en(E.templateName(t.en))]),
 
+    partIntro: pick([P.partIntro], [en(E.partIntro)]),
+    halvesPrompt: (o: { name: string; en: string }) => withWord(P.halvesPrompt(o.name), E.halvesPrompt(o.en), o.en),
+    halvesCorrect: (o: { name: string; en: string }) => withWord(P.halvesCorrect(o.name), E.halvesCorrect(o.en), o.en),
+    pieceIntro: pick([P.pieceIntro], [en(E.pieceIntro)]),
+    fits: pick([P.fits], [en(E.fits)], [P.fits, en(E.greatJob)]),
+    notFit: pick([P.notFit], [en(E.notFit)]),
+
     // English lessons: the letters are always English; instructions follow the mode.
     abcIntro: pick([P.abcIntro], [en(E.abcIntro)]),
     letterTap: (l: Letter) => pick([en(E.letterTap(l)), P.meaning(l.vi)], [en(E.letterTap(l))]),

@@ -56,6 +56,13 @@ export const P = {
   drawClearConfirm: "Chạm lần nữa để xóa hết nhé",
   templateName: (name: string) => name,
 
+  partIntro: "Miếng nào còn thiếu? Chạm vào miếng vừa khít nhé!",
+  halvesPrompt: (object: string) => `Tìm nửa còn lại của ${object} nhé!`,
+  halvesCorrect: (object: string) => `Đúng rồi! Đây là ${object}!`,
+  pieceIntro: "Mảnh ghép nào còn thiếu? Tìm mảnh vừa khít nhé!",
+  fits: "Vừa khít rồi! Giỏi quá!",
+  notFit: "Chưa vừa rồi. Thử lại nhé!",
+
   correct: "Đúng rồi!",
   tryAgain: "Thử lại nhé!",
   /** Vietnamese meaning of an English word (alphabet lessons). */
@@ -75,7 +82,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
@@ -86,6 +93,7 @@ export function allPhrases(): string[] {
   for (const o of OBJECTS) {
     const c = COLORS.find((x) => x.id === o.color);
     if (c) out.push(P.colorPrompt(c.name, o.name));
+    out.push(P.halvesPrompt(o.name), P.halvesCorrect(o.name));
   }
   for (let n = 1; n <= MAX_COUNT; n++) out.push(P.number(n));
   for (const { name } of ITEMS) {
