@@ -17,7 +17,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý).
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
-- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam), giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 

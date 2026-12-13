@@ -5,6 +5,7 @@ import type { VoiceGender } from "@/voice/catalog";
 import { clipId } from "@/voice/phrases-core";
 import { KNOWN_CLIPS, KNOWN_EN_CLIPS, VOICES_BY_LANG } from "@/voice/catalog";
 import type { Lang } from "@/i18n/lang";
+import { timeStretch } from "./timeStretch";
 
 /**
  * AudioManager: tiny synthesized sound effects (Web Audio, no asset files)
@@ -150,6 +151,23 @@ export function preloadSpeech(parts: SpeechPart[]) {
   }
 }
 
+const slowed = new WeakMap<AudioBuffer, Map<number, AudioBuffer>>();
+
+/** The clip at the parent's chosen reading speed (stretched once, then cached). */
+function atSpeed(c: AudioContext, buf: AudioBuffer, rate: number): AudioBuffer {
+  if (rate >= 0.999) return buf;
+  let byRate = slowed.get(buf);
+  if (!byRate) slowed.set(buf, (byRate = new Map()));
+  let out = byRate.get(rate);
+  if (!out) {
+    const data = timeStretch(buf.getChannelData(0), rate, buf.sampleRate);
+    out = c.createBuffer(1, data.length, buf.sampleRate);
+    out.getChannelData(0).set(data);
+    byRate.set(rate, out);
+  }
+  return out;
+}
+
 let current: { source: AudioBufferSourceNode; done: () => void } | null = null;
 let speakToken = 0;
 
@@ -252,7 +270,7 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
     if (token !== speakToken) return;
     if (!buf) continue;
     if (c.state === "suspended") await c.resume().catch(() => {});
-    await playBuffer(c, buf);
+    await playBuffer(c, atSpeed(c, buf, s.voiceSpeed));
     if (token !== speakToken) return;
   }
 }
