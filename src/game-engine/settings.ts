@@ -38,6 +38,8 @@ export interface Settings {
   /** Reading speed of the voice: 1 = as recorded, lower = slower (pitch is kept). */
   voiceSpeed: VoiceSpeed;
   motion: MotionPref;
+  /** A parent went through the first-run setup (name, age, language). */
+  onboarded: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "vi",
   voiceSpeed: 0.85,
   motion: "system",
+  onboarded: false,
 };
 
 const KEY = "settings";
@@ -57,6 +60,8 @@ function normalize(s: Partial<Settings> | null | undefined): Settings {
     ...DEFAULT_SETTINGS,
     ...s,
     child: { ...DEFAULT_SETTINGS.child, ...(s?.child ?? {}) },
+    // Families who saved settings before the first-run setup existed skip it.
+    onboarded: s?.onboarded ?? s != null,
   };
 }
 
@@ -78,7 +83,9 @@ export function updateSettings(patch: Partial<Omit<Settings, "child">> & { child
 }
 
 const subscribe = (cb: () => void) => subscribeKey(KEY, cb);
-const getServer = () => DEFAULT_SETTINGS;
+// The server (and the precached page) render the home screen; first-run setup appears once on the device.
+const SERVER_SETTINGS: Settings = { ...DEFAULT_SETTINGS, onboarded: true };
+const getServer = () => SERVER_SETTINGS;
 
 export function useSettings(): Settings {
   return useSyncExternalStore(subscribe, getSettings, getServer);
