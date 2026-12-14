@@ -35,6 +35,8 @@ SR = 24000
 BPM = 92
 BEAT = 60 / BPM
 VOICE = "af_heart"
+# --chant: speak each letter on the beat (clearer) instead of singing it.
+CHANT = "--chant" in sys.argv
 
 NOTE = {"C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "G4": 392.00, "A4": 440.00}
 # Chord per 2-beat bar.
@@ -83,8 +85,21 @@ def speak(tts: Kokoro, text: str) -> np.ndarray:
     return a[max(idx[0] - 240, 0) : idx[-1] + 480] if len(idx) else a
 
 
+def chant(tts: Kokoro, text: str, notes: list[tuple[str, float]]) -> np.ndarray:
+    """The syllable spoken naturally, squeezed only if longer than its notes."""
+    x = speak(tts, text)
+    room = sum(b for _, b in notes) * BEAT * 0.95
+    if len(x) / SR > room:
+        import librosa
+
+        x = librosa.effects.time_stretch(x, rate=len(x) / SR / room)
+    return x
+
+
 def sing(tts: Kokoro, text: str, notes: list[tuple[str, float]]) -> np.ndarray:
     """The syllable at the notes' pitch, stretched to their total length."""
+    if CHANT:
+        return chant(tts, text, notes)
     x = speak(tts, text)
     period = 5.0  # ms per WORLD frame
     f0, t = pw.harvest(x, SR, frame_period=period, f0_floor=80, f0_ceil=600)
@@ -164,7 +179,7 @@ def main() -> int:
             at = t
     for n in CHORDS["C"]:
         add(music, tone(LOW[n], 3 * BEAT, 0.10, 1.2), at)
-    mix = voice / (np.max(np.abs(voice)) + 1e-9) * 0.8 + music
+    mix = voice / (np.max(np.abs(voice)) + 1e-9) * (0.95 if CHANT else 0.8) + music * (0.8 if CHANT else 1)
     mix = mix[: int((at + 3 * BEAT) * SR)]
     mix /= np.max(np.abs(mix)) / 0.89
 
