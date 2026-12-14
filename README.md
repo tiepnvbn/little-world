@@ -43,6 +43,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     vẽ tranh, đánh trống, chơi cầu trượt, xích đu rồi chào cô ra về (2–3 tuổi 5 việc, từ 4 tuổi 8 việc).
     Kịch bản: `src/games/roleplay/school/script.ts`. Hai bài nhập vai dùng chung khung `src/games/roleplay/day/RolePlayDay.tsx`;
     thêm một ngày mới chỉ cần viết một `DayScript` và thêm vào `DAY_SCRIPTS`.
+  - 🧺 **Một ngày ở công viên** (nhập vai, 9 việc với mẹ: vịt, ếch, thuyền, hoa, bướm, tưới cây, ăn trưa, chơi với chó, đạp xe về)
+    và 👩‍⚕️ **Đi khám bác sĩ** (7 việc: đeo khẩu trang, ngắm bể cá, cân, nhiệt kế, nghe tim, đo mắt, nhận thuốc; không có kim tiêm).
+    Kịch bản: `src/games/roleplay/park/script.ts`, `src/games/roleplay/doctor/script.ts`.
   - 🛍️ **Đi siêu thị cùng mẹ** (nhập vai, bản thử) – bé chọn nhân vật (trai / gái, màu áo, lưu trên máy), mẹ đưa
     danh sách 2–3 món bằng hình; bé chạm sàn để nhân vật đi, chạm món đồ để bỏ vào xe đẩy; ra quầy thanh toán nói chuyện
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng

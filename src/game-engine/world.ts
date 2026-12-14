@@ -27,8 +27,8 @@ export const PLACES: Place[] = [
   { id: "market", title: "Siêu thị", en: "The Supermarket", icon: "🛒", theme: { bg: "#FFF3E0", accent: "#EF6C00" }, learn: "supermarket", find: "supermarket", play: "shopping-trip" },
   { id: "body", title: "Cơ thể của bé", en: "My Body", icon: "🧒", theme: { bg: "#FFF0E0", accent: "#F28C38" }, learn: "body-parts", find: "body-parts", free: true },
   { id: "school", title: "Trường mầm non", en: "Kindergarten", icon: "🏫", theme: { bg: "#E3F2FD", accent: "#1E88E5" }, learn: "kindergarten", find: "kindergarten", play: "school-day" },
-  { id: "park", title: "Công viên", en: "The Park", icon: "🌳", theme: { bg: "#F1F8E9", accent: "#7CB342" }, learn: "park", find: "park" },
-  { id: "doctor", title: "Phòng khám", en: "The Doctor", icon: "🩺", theme: { bg: "#FCE4EC", accent: "#D81B60" }, learn: "clinic", find: "clinic" },
+  { id: "park", title: "Công viên", en: "The Park", icon: "🌳", theme: { bg: "#F1F8E9", accent: "#7CB342" }, learn: "park", find: "park", play: "park-day" },
+  { id: "doctor", title: "Phòng khám", en: "The Doctor", icon: "🩺", theme: { bg: "#FCE4EC", accent: "#D81B60" }, learn: "clinic", find: "clinic", play: "doctor-visit" },
 ];
 
 export type Layer = "learn" | "find" | "play";

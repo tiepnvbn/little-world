@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { ROOM_BUILDERS } from "@/games/vocab/home/rooms";
 import { SCHOOL_BUILDERS } from "@/games/vocab/school/school";
+import { PARK_BUILDERS } from "@/games/vocab/park/park";
+import { DOCTOR_BUILDERS } from "@/games/vocab/doctor/doctor";
 import { dayStars, stepsFor } from "./script";
 import { DAY_SCRIPTS } from "./scripts";
 import { HOME_DAY } from "../home/script";
 import { SCHOOL_DAY } from "../school/script";
+import { PARK_DAY } from "../park/script";
+import { DOCTOR_DAY } from "../doctor/script";
 
-const BUILDERS = { home: ROOM_BUILDERS, school: SCHOOL_BUILDERS } as Record<string, Record<string, unknown>>;
+const BUILDERS = { home: ROOM_BUILDERS, school: SCHOOL_BUILDERS, park: PARK_BUILDERS, doctor: DOCTOR_BUILDERS } as Record<string, Record<string, unknown>>;
 
 describe("role-play days", () => {
   it("asks only for things that are in the place", () => {
@@ -20,7 +24,7 @@ describe("role-play days", () => {
   });
 
   it("keeps the same start and end at every age, shorter for little ones", () => {
-    for (const [script, first, last] of [[HOME_DAY, "hug", "sleep"], [SCHOOL_DAY, "bag", "home"]] as const) {
+    for (const [script, first, last] of [[HOME_DAY, "hug", "sleep"], [SCHOOL_DAY, "bag", "home"], [PARK_DAY, "duck", "bike"], [DOCTOR_DAY, "mask", "medicine"]] as const) {
       for (const age of [2, 3, 4, 5] as const) {
         const day = stepsFor(script, age);
         expect(day[0].id).toBe(first);

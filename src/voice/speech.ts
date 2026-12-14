@@ -114,6 +114,8 @@ export function talk(mode: LangMode) {
     // Role-play days. The grown-up always speaks English in a female voice.
     dayIntro: pick([P.dayIntro], [en(E.dayIntro)]),
     schoolDayIntro: pick([P.schoolDayIntro], [en(E.schoolDayIntro)]),
+    parkDayIntro: pick([P.parkDayIntro], [en(E.parkDayIntro)]),
+    doctorDayIntro: pick([P.doctorDayIntro], [en(E.doctorDayIntro)]),
     dayStep: (d: DayStep, w: VocabWord): Speech => {
       const guide: Say = { lang: "en", text: E.dayLine(d.en), voice: "female" };
       return pick([P.dayLine(d.vi), en(E.word(w.en))], [guide], [P.dayLine(d.vi), guide]);
