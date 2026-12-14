@@ -63,7 +63,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   để bé không sợ. Code: `src/games/vocab/doctor/`, từ vựng ở `DOCTOR` trong `src/games/vocab/words.ts`.
 - **Miễn phí và gói Thế giới đầy đủ**: miễn phí mãi mãi Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé. Các nơi khác
   (hiện là Siêu thị, Trường mầm non, Công viên và Phòng khám) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
-  Bố mẹ giữ nút "Bố mẹ" 2 giây (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
+  Bố mẹ bấm nút "Bố mẹ" và trả lời một phép nhân (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
   Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
   Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).
   Nơi nào miễn phí: cờ `free` trong `src/game-engine/world.ts`.
@@ -73,7 +73,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
-- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Cài đặt cho bố mẹ** (bấm nút “Bố mẹ” rồi trả lời một phép nhân như 7 × 6, bé không làm được): báo cáo **Tuần này của bé**
+  (số phút mỗi ngày, trò chơi nhiều nhất, các từ tiếng Anh đã gặp và từ mới, chữ cái đã nhận ra), **giới hạn thời gian chơi mỗi ngày**
+  (15–60 phút; hết giờ Gấu Nhỏ nhắc bé nghỉ, bố mẹ trả lời phép tính để cho thêm 10 phút), tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 

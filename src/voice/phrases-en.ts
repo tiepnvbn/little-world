@@ -102,6 +102,7 @@ export const E = {
   vocabFindDone: "You found them all! Great job!",
   yes: "Yes!",
 
+  restTime: "That's enough play for today! Let's rest our eyes. See you tomorrow!",
   placeSoon: "Coming soon! See you there!",
   placeLocked: "Ask Mum or Dad to open this place!",
   dayIntro: "Let's spend a day at home with Mum! Listen, then tap the right thing.",
@@ -151,7 +152,7 @@ export function allEnglishPhrases(): string[] {
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const pl of PLACES) out.push(E.gameTitle(pl.en));
-  out.push(E.placeSoon, E.placeLocked);
+  out.push(E.placeSoon, E.placeLocked, E.restTime);
   for (const a of ANIMALS) {
     out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name));
   }

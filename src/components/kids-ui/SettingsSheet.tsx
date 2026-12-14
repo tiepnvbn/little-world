@@ -4,7 +4,9 @@ import { useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
-import { VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
+import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
+import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
+import { WeekReport, minutes } from "./WeekReport";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
@@ -16,11 +18,6 @@ import { usePremium } from "@/services/premium/premium";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
-}
-
-function fmtMinutes(secs: number) {
-  if (secs < 60) return `${secs} giây`;
-  return `${Math.round(secs / 60)} phút`;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -55,6 +52,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [unlock, setUnlock] = useState(false);
   const premium = usePremium();
+  const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Cài đặt cho bố mẹ">
@@ -65,6 +63,19 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             Xong
           </button>
         </div>
+
+        <WeekReport childId={s.child.id} />
+
+        <Row label="Giới hạn thời gian chơi mỗi ngày">
+          {DAILY_LIMITS.map((m) => (
+            <Chip key={m} active={s.dailyLimit === m} onClick={() => updateSettings({ dailyLimit: m })}>
+              {m ? `${m} phút` : "Không giới hạn"}
+            </Chip>
+          ))}
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Hôm nay bé đã chơi {minutes(today)}. Hết giờ, Gấu Nhỏ sẽ nhắc bé nghỉ; bố mẹ có thể cho thêm 10 phút.
+        </p>
 
         <Row label="Gói Thế giới đầy đủ">
           {premium?.unlocked ? (
@@ -178,7 +189,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </Row>
 
         <div className="py-4">
-          <h3 className="mb-2 font-semibold text-slate-700">Bé đã chơi (lưu trên máy này)</h3>
+          <h3 className="mb-2 font-semibold text-slate-700">Từng trò (từ trước đến nay, lưu trên máy này)</h3>
           <ul className="grid gap-1 text-sm text-slate-600">
             {GAMES.map((g) => {
               const p = progress[g.id];
@@ -188,7 +199,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                     {g.icon} {g.title}
                   </span>
                   <span>
-                    {p ? `${p.plays} lần · xong ${p.completions} · ${fmtMinutes(p.activeSeconds)}` : "Chưa chơi"}
+                    {p ? `${p.plays} lần · xong ${p.completions} · ${minutes(p.activeSeconds)}` : "Chưa chơi"}
                   </span>
                 </li>
               );
@@ -208,6 +219,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={() => {
                     resetProgress(s.child.id);
+                    clearActivity(s.child.id);
                     clearEvents();
                     setConfirmReset(false);
                   }}
@@ -224,8 +236,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           )}
         </div>
         <p className="pt-4 text-xs text-slate-400">
-          Đăng nhập phụ huynh, quản lý gia đình và giới hạn thời gian chơi sẽ có ở phiên bản sau. Hiện tại mọi dữ liệu chỉ
-          lưu trên máy này.
+          Mọi dữ liệu của bé (thời gian chơi, từ đã học) chỉ lưu trên máy này, không gửi đi đâu. Đăng nhập phụ huynh sẽ có ở
+          phiên bản sau.
         </p>
       </div>
       {unlock && <UnlockSheet onClose={() => setUnlock(false)} />}

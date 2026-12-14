@@ -8,6 +8,8 @@ import { LifecycleContext, createLifecycleBus } from "./lifecycle";
 import { useI18n, useReducedMotion, useSettings } from "./settings";
 import { getProgress, updateGameProgress } from "./progress";
 import { trackEvent } from "./events";
+import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
+import { ParentCheck } from "@/components/kids-ui/ParentGate";
 import { playSfx, speak, speakParts, stopSpeech, unlockAudio } from "./audio";
 import type { CompleteResult, GameApi, GameEventType } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
@@ -50,6 +52,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
     activeSince.current = null;
     if (secs > 0) {
       updateGameProgress(childId, gameId, (p) => ({ ...p, activeSeconds: p.activeSeconds + secs }));
+      recordPlayTime(childId, gameId, secs);
     }
     return secs;
   }, [childId, gameId]);
@@ -113,6 +116,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
       correct(detail) {
         playSfx("correct");
         track("answer_correct", { level: level.current, detail });
+        recordLearned(childId, detail);
       },
       incorrect(detail) {
         playSfx("wrong");
@@ -146,6 +150,37 @@ export function GameContainer({ gameId }: { gameId: string }) {
     }),
     [childId, gameId, flushTime, track, t],
   );
+
+  // --- Daily play limit: when today's time is up, the bear says it is time to rest.
+  const [resting, setResting] = useState(false);
+  const [askParent, setAskParent] = useState(false);
+  const limit = settings.dailyLimit;
+  useEffect(() => {
+    if (!limit || paused || resting || result) return;
+    const check = () => {
+      const live = activeSince.current == null ? 0 : (Date.now() - activeSince.current) / 1000;
+      if (secondsLeft(getActivity(childId), limit, new Date()) - live > 0) return;
+      flushTime();
+      bus.emit("onPause");
+      stopSpeech();
+      setResting(true);
+      void speakParts(t.restTime);
+    };
+    const first = setTimeout(check, 500);
+    const every = setInterval(check, 10000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(every);
+    };
+  }, [limit, paused, resting, result, childId, bus, flushTime, t]);
+
+  const moreTime = () => {
+    giveBonus(childId, 10 * 60);
+    setAskParent(false);
+    setResting(false);
+    activeSince.current = Date.now();
+    bus.emit("onResume");
+  };
 
   const replay = () => {
     unlockAudio();
@@ -188,7 +223,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
           <Game
             key={playId}
             age={age}
-            paused={paused || result != null}
+            paused={paused || resting || result != null}
             reducedMotion={reducedMotion}
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
@@ -196,7 +231,25 @@ export function GameContainer({ gameId }: { gameId: string }) {
           />
         </LifecycleContext.Provider>
 
-        {paused && result == null && (
+        {resting && (
+          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-white/90 px-6 text-center backdrop-blur-sm short:gap-3">
+            <Mascot size={150} mood="sleepy" className="short:h-24 short:w-24" />
+            <p className="max-w-md text-2xl font-extrabold text-slate-700 sm:text-3xl">{ui.restTitle}</p>
+            <Link
+              href="/"
+              aria-label={ui.home}
+              className="kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg"
+            >
+              🏠
+            </Link>
+            <button type="button" onClick={() => setAskParent(true)} className="min-h-11 rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm">
+              ⚙️ Bố mẹ: cho thêm 10 phút
+            </button>
+          </div>
+        )}
+        {askParent && <ParentCheck title="Cho bé chơi thêm 10 phút?" onPass={moreTime} onCancel={() => setAskParent(false)} />}
+
+        {paused && !resting && result == null && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-white/80 backdrop-blur-sm short:flex-row short:gap-10">
             <div className="flex flex-col items-center gap-4 short:gap-2">
               <Mascot size={140} mood="sleepy" className="short:h-24 short:w-24" />
