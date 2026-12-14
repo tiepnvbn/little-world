@@ -78,6 +78,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - **Cài đặt cho bố mẹ** (bấm nút “Bố mẹ” rồi trả lời một phép nhân như 7 × 6, bé không làm được): báo cáo **Tuần này của bé**
   (số phút mỗi ngày, trò chơi nhiều nhất, các từ tiếng Anh đã gặp và từ mới, chữ cái đã nhận ra), **giới hạn thời gian chơi mỗi ngày**
   (15–60 phút; hết giờ Gấu Nhỏ nhắc bé nghỉ, bố mẹ trả lời phép tính để cho thêm 10 phút), tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Quyền riêng tư**: trang `/privacy` (Chính sách riêng tư) và `/terms` (Điều khoản), tiếng Việt kèm bản tiếng Anh; nút **Xoá toàn bộ dữ liệu** trong Cài đặt cho bố mẹ xoá mọi thứ của bé trên máy (localStorage và bản ghi tên trong IndexedDB). Email liên hệ đặt ở `CONTACT_EMAIL` trong `src/components/legal/LegalPage.tsx`.
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 

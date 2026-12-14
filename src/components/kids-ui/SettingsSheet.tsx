@@ -15,6 +15,7 @@ import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
 import { usePremium } from "@/services/premium/premium";
+import { wipeAllData } from "@/services/storage/wipe";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -51,6 +52,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const progress = useProgress(s.child.id);
   const [confirmReset, setConfirmReset] = useState(false);
   const [unlock, setUnlock] = useState(false);
+  const [confirmWipe, setConfirmWipe] = useState(false);
   const premium = usePremium();
   const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
 
@@ -235,10 +237,46 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </button>
           )}
         </div>
-        <p className="pt-4 text-xs text-slate-400">
-          Mọi dữ liệu của bé (thời gian chơi, từ đã học) chỉ lưu trên máy này, không gửi đi đâu. Đăng nhập phụ huynh sẽ có ở
-          phiên bản sau.
-        </p>
+        <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+          <p className="text-sm font-bold text-slate-700">Dữ liệu và quyền riêng tư</p>
+          <p className="pt-1 text-xs leading-relaxed text-slate-500">
+            Mọi dữ liệu của bé (tên gọi, tiến trình, tranh vẽ, bản ghi tên) chỉ lưu trên máy này, không gửi đi đâu.
+          </p>
+          {confirmWipe ? (
+            <div className="pt-3">
+              <p className="text-sm text-slate-700">
+                Xoá hết tên gọi, cài đặt, tiến trình, tranh vẽ và bản ghi tên trên máy này? Nếu đã mở Gói Thế giới bằng mã, bạn cần nhập lại mã.
+              </p>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setConfirmWipe(false)} className="min-h-11 rounded-full bg-white px-4 text-sm font-bold">
+                  Không
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await wipeAllData();
+                    window.location.replace("/");
+                  }}
+                  className="min-h-11 rounded-full bg-rose-600 px-4 text-sm font-bold text-white"
+                >
+                  Xoá toàn bộ
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 pt-3 text-sm font-bold">
+              <button type="button" onClick={() => setConfirmWipe(true)} className="min-h-11 rounded-full bg-rose-50 px-4 text-rose-700">
+                Xoá toàn bộ dữ liệu
+              </button>
+              <a href="/privacy" target="_blank" className="text-sky-700 underline">
+                Chính sách riêng tư
+              </a>
+              <a href="/terms" target="_blank" className="text-sky-700 underline">
+                Điều khoản
+              </a>
+            </div>
+          )}
+        </div>
       </div>
       {unlock && <UnlockSheet onClose={() => setUnlock(false)} />}
     </div>

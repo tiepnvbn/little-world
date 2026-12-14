@@ -153,7 +153,12 @@ export function Onboarding() {
           </section>
         )}
 
-        <p className="text-xs text-slate-400">Mọi thông tin chỉ lưu trên máy này. Không quảng cáo, không đường link ra ngoài.</p>
+        <p className="text-xs text-slate-400">
+          Mọi thông tin chỉ lưu trên máy này. Không quảng cáo, không đường link ra ngoài.{" "}
+          <a href="/privacy" target="_blank" className="underline">
+            Chính sách riêng tư
+          </a>
+        </p>
 
         <div className="flex gap-2">
           {step > 0 && (
