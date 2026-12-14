@@ -6,6 +6,7 @@ import { LAYERS, PLACES, layerHref, placeTitle, type Layer, type Place } from "@
 import { getGame } from "@/game-engine/registry";
 import { useI18n } from "@/game-engine/settings";
 import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
+import { usePremium } from "@/services/premium/premium";
 
 const LAYER_ICON: Record<Layer, string> = { learn: "👂", find: "🔎", play: "🎭" };
 
@@ -17,6 +18,8 @@ const LAYER_ICON: Record<Layer, string> = { learn: "👂", find: "🔎", play: "
 export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
   const { t, ui, mode } = useI18n();
   const [open, setOpen] = useState<Place | null>(null);
+  const premium = usePremium();
+  const locked = (pl: Place) => !pl.free && !pl.soon && premium?.unlocked !== true;
 
   const choose = (pl: Place) => {
     unlockAudio();
@@ -56,6 +59,11 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 <span className="px-1 text-center text-[clamp(0.75rem,10cqw,1.35rem)] leading-tight font-extrabold text-slate-700">
                   {placeTitle(pl, mode)}
                 </span>
+                {locked(pl) && (
+                  <span className="absolute -top-1 right-1 text-xl sm:text-2xl" aria-hidden>
+                    🔒
+                  </span>
+                )}
                 {pl.soon && (
                   <span className="absolute -top-1 right-0 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-500 shadow-sm sm:text-sm">
                     {ui.soon}
@@ -112,8 +120,9 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                     }}
                     className="kid-card flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.5rem] border-4 border-white bg-white shadow-lg"
                   >
-                    <span className="text-5xl sm:text-6xl" aria-hidden>
+                    <span className="relative text-5xl sm:text-6xl" aria-hidden>
                       {l === "play" ? game.icon : LAYER_ICON[l]}
+                      {locked(open) && <span className="absolute -right-3 -bottom-1 text-2xl">🔒</span>}
                     </span>
                     <span className="text-center text-base leading-tight font-extrabold text-slate-700 sm:text-xl">{layerLabel(l)}</span>
                   </Link>

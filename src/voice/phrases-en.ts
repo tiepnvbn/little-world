@@ -97,6 +97,7 @@ export const E = {
   yes: "Yes!",
 
   placeSoon: "Coming soon! See you there!",
+  placeLocked: "Ask Mum or Dad to open this place!",
   dayIntro: "Let's spend a day at home with Mum! Listen, then tap the right thing.",
   /** Mum's request for one step of the day (from the script). */
   dayLine: (en: string) => en,
@@ -142,7 +143,7 @@ export function allEnglishPhrases(): string[] {
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const pl of PLACES) out.push(E.gameTitle(pl.en));
-  out.push(E.placeSoon);
+  out.push(E.placeSoon, E.placeLocked);
   for (const a of ANIMALS) {
     out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name));
   }
