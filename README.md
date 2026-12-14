@@ -44,6 +44,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
     hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
     👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
+- **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé; Trường mầm non, Công viên,
+  Phòng khám hiện mờ "Sắp có"). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
+  🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
+  `PLACES` trong `src/game-engine/world.ts` (bài nào đã gắn vào bản đồ thì không hiện lại ở dưới).
 - **Chuẩn bị lần đầu** (cho bố mẹ, khoảng 30 giây): lần đầu mở app sẽ hỏi tên gọi của bé (gợi ý tên có sẵn giọng đọc), độ tuổi,
   ngôn ngữ và giọng đọc, rồi Gấu Nhỏ chào bé. Máy đã lưu cài đặt từ trước thì bỏ qua bước này. Code: `src/components/kids-ui/Onboarding.tsx`.
 - **Tải giọng đọc có tiến trình**: service worker báo lại số câu đã tải; trang chủ hiện "Đang tải giọng đọc để chơi không cần mạng · 45%",

@@ -15,6 +15,8 @@ import { SoundToggle } from "./SoundToggle";
 import { ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
 import { Onboarding } from "./Onboarding";
+import { WorldMap } from "./WorldMap";
+import { WORLD_GAME_IDS } from "@/game-engine/world";
 import { VoiceStatus } from "./VoiceStatus";
 
 export function KidsHome() {
@@ -25,8 +27,10 @@ export function KidsHome() {
   const [showSettings, setShowSettings] = useState(false);
   const { t, ui, lang, mode } = useI18n();
   const age = settings.child.age;
-  const games = sortForAge(GAMES.filter((g) => g.kind !== "lesson"), age);
-  const lessons = GAMES.filter((g) => g.kind === "lesson");
+  // Lessons about a place live on the map; the rest are skill games or creative play.
+  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
+  const creative = corner.filter((g) => g.categories.includes("creative"));
+  const skills = sortForAge(corner.filter((g) => !g.categories.includes("creative")), age);
 
   useEffect(() => {
     // Warm game chunks so they are cached for offline play.
@@ -119,12 +123,18 @@ export function KidsHome() {
       </header>
 
       <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
-        {cardGrid(games)}
-        <section aria-label={ui.english} className="flex flex-col gap-3">
+        <WorldMap reducedMotion={reduce} />
+        <section aria-label={ui.skills} className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
-            <span aria-hidden>🇬🇧</span> {ui.english}
+            <span aria-hidden>🧩</span> {ui.skills}
           </h2>
-          {cardGrid(lessons)}
+          {cardGrid(skills)}
+        </section>
+        <section aria-label={ui.creative} className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
+            <span aria-hidden>🎨</span> {ui.creative}
+          </h2>
+          {cardGrid(creative)}
         </section>
       </main>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { startsInFind } from "@/game-engine/world";
 import { useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import type { SpeechPart } from "@/game-engine/audio";
@@ -45,7 +46,7 @@ export function SceneLesson({
   const scene = useRef<TapSceneHandle>(null);
   const [allWords] = useState(() => places.flatMap((r) => r.words));
   const [place, setPlace] = useState<SceneTopic>(() => placeFrom(savedState, places));
-  const [mode, setMode] = useState<LessonMode>("learn");
+  const [mode, setMode] = useState<LessonMode>(() => (startsInFind() ? "find" : "learn"));
   const { heard, current, learn } = useVocabLesson({
     active: mode === "learn",
     words: allWords,
