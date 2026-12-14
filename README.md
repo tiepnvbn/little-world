@@ -48,6 +48,12 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   Phòng khám hiện mờ "Sắp có"). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
   🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
   `PLACES` trong `src/game-engine/world.ts` (bài nào đã gắn vào bản đồ thì không hiện lại ở dưới).
+- **Miễn phí và gói Thế giới đầy đủ**: miễn phí mãi mãi Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé. Các nơi khác
+  (hiện là Siêu thị) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
+  Bố mẹ giữ nút "Bố mẹ" 2 giây (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
+  Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
+  Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).
+  Nơi nào miễn phí: cờ `free` trong `src/game-engine/world.ts`.
 - **Chuẩn bị lần đầu** (cho bố mẹ, khoảng 30 giây): lần đầu mở app sẽ hỏi tên gọi của bé (gợi ý tên có sẵn giọng đọc), độ tuổi,
   ngôn ngữ và giọng đọc, rồi Gấu Nhỏ chào bé. Máy đã lưu cài đặt từ trước thì bỏ qua bước này. Code: `src/components/kids-ui/Onboarding.tsx`.
 - **Tải giọng đọc có tiến trình**: service worker báo lại số câu đã tải; trang chủ hiện "Đang tải giọng đọc để chơi không cần mạng · 45%",

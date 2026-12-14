@@ -18,12 +18,14 @@ export interface Place {
   play?: string;
   /** Planned but not built yet: shown greyed, says "coming soon". */
   soon?: boolean;
+  /** Free for every family. Other places need the full "world" pack. */
+  free?: boolean;
 }
 
 export const PLACES: Place[] = [
-  { id: "home", title: "Nhà của bé", en: "My Home", icon: "🏠", theme: { bg: "#E8F5E9", accent: "#43A047" }, learn: "home-rooms", find: "home-rooms", play: "home-day" },
+  { id: "home", title: "Nhà của bé", en: "My Home", icon: "🏠", theme: { bg: "#E8F5E9", accent: "#43A047" }, learn: "home-rooms", find: "home-rooms", play: "home-day", free: true },
   { id: "market", title: "Siêu thị", en: "The Supermarket", icon: "🛒", theme: { bg: "#FFF3E0", accent: "#EF6C00" }, learn: "supermarket", find: "supermarket", play: "shopping-trip" },
-  { id: "body", title: "Cơ thể của bé", en: "My Body", icon: "🧒", theme: { bg: "#FFF0E0", accent: "#F28C38" }, learn: "body-parts", find: "body-parts" },
+  { id: "body", title: "Cơ thể của bé", en: "My Body", icon: "🧒", theme: { bg: "#FFF0E0", accent: "#F28C38" }, learn: "body-parts", find: "body-parts", free: true },
   { id: "school", title: "Trường mầm non", en: "Kindergarten", icon: "🏫", theme: { bg: "#E3F2FD", accent: "#1E88E5" }, soon: true },
   { id: "park", title: "Công viên", en: "The Park", icon: "🌳", theme: { bg: "#F1F8E9", accent: "#7CB342" }, soon: true },
   { id: "doctor", title: "Phòng khám", en: "The Doctor", icon: "🩺", theme: { bg: "#FCE4EC", accent: "#D81B60" }, soon: true },
@@ -50,4 +52,17 @@ export function placeTitle(place: Place, mode: LangMode): string {
 export function startsInFind(): boolean {
   if (typeof window === "undefined") return false;
   return new URLSearchParams(window.location.search).get("mode") === "find";
+}
+
+/**
+ * Free games: every skill and creative game, and the places marked free.
+ * Only lessons that belong to a paid place need the world pack.
+ */
+export function isGameFree(gameId: string): boolean {
+  return !PLACES.some((p) => !p.free && [p.learn, p.find, p.play].includes(gameId));
+}
+
+/** The place a game belongs to, if any. */
+export function placeOfGame(gameId: string): Place | undefined {
+  return PLACES.find((p) => [p.learn, p.find, p.play].includes(gameId));
 }

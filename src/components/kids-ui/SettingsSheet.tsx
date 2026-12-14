@@ -11,6 +11,8 @@ import { VOICES, type VoiceGender } from "@/voice/catalog";
 import { LANG_MODES } from "@/i18n/lang";
 import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
+import { UnlockSheet } from "./UnlockSheet";
+import { usePremium } from "@/services/premium/premium";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -51,6 +53,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const progress = useProgress(s.child.id);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [unlock, setUnlock] = useState(false);
+  const premium = usePremium();
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Cài đặt cho bố mẹ">
@@ -61,6 +65,16 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             Xong
           </button>
         </div>
+
+        <Row label="Gói Thế giới đầy đủ">
+          {premium?.unlocked ? (
+            <span className="font-semibold text-emerald-700">✓ Đã mở khóa</span>
+          ) : (
+            <Chip active={false} onClick={() => setUnlock(true)}>
+              Xem / nhập mã
+            </Chip>
+          )}
+        </Row>
 
         <Row label="Tên gọi của bé">
           <input
@@ -214,6 +228,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           lưu trên máy này.
         </p>
       </div>
+      {unlock && <UnlockSheet onClose={() => setUnlock(false)} />}
     </div>
   );
 }

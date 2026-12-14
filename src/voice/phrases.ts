@@ -86,6 +86,7 @@ export const P = {
 
   // Role-play: a day at home with mum (mum's own words are English).
   placeSoon: "Nơi này sắp mở cửa rồi, bé chờ nhé!",
+  placeLocked: "Nơi này cần bố mẹ mở khóa. Bé nhờ bố mẹ nhé!",
   dayIntro: "Mình cùng mẹ trải qua một ngày ở nhà nhé! Nghe mẹ nói rồi chạm vào đúng đồ vật.",
   /** One step of the day in Vietnamese (from the script). */
   dayLine: (vi: string) => vi,
@@ -114,7 +115,7 @@ export function allPhrases(): string[] {
   const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, ...DAY.map((d) => P.dayLine(d.vi)), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
-  out.push(P.placeSoon);
+  out.push(P.placeSoon, P.placeLocked);
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
   }
