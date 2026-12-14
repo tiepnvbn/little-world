@@ -14,6 +14,8 @@ import { Mascot } from "./Mascot";
 import { SoundToggle } from "./SoundToggle";
 import { ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
+import { Onboarding } from "./Onboarding";
+import { VoiceStatus } from "./VoiceStatus";
 
 export function KidsHome() {
   const settings = useSettings();
@@ -34,6 +36,8 @@ export function KidsHome() {
       if (!w.requestIdleCallback) clearTimeout(id);
     };
   }, []);
+
+  if (!settings.onboarded) return <Onboarding />;
 
   const greet = () => {
     unlockAudio();
@@ -124,7 +128,8 @@ export function KidsHome() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] justify-end px-4 pb-6 sm:px-8 short:pb-3">
+      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
+        <VoiceStatus className="mr-auto max-w-sm" />
         <ParentGate onOpen={() => setShowSettings(true)} />
       </footer>
 

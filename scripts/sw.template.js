@@ -77,7 +77,8 @@ async function cacheFirst(req, cacheName = CACHE) {
 
 // The page asks us to download the chosen voice for offline play and to drop
 // clips that are no longer used (old phrases or a replaced speaker).
-async function warmVoice({ urls, keep }) {
+async function warmVoice({ urls, keep }, client) {
+  const report = (done, total, finished = false) => client?.postMessage({ type: "voice-progress", done, total, finished });
   const cache = await caches.open(VOICE_CACHE);
   const keepSet = new Set(keep);
   for (const req of await cache.keys()) {
@@ -85,15 +86,23 @@ async function warmVoice({ urls, keep }) {
   }
   const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
   const missing = urls.filter((u) => !have.has(u));
+  // Progress counts every clip of the chosen voice, so a half-finished download resumes where it stopped.
+  const total = urls.length;
+  let done = total - missing.length;
+  report(done, total);
   for (let i = 0; i < missing.length; i += 6) {
-    await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).catch(() => {})));
+    const ok = await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).then(() => true, () => false)));
+    done += ok.filter(Boolean).length;
+    if (i % 60 === 0) report(done, total);
   }
+  // Fewer than total means some clips failed (offline); the page asks again next time.
+  report(done, total, true);
 }
 
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (data && data.type === "warm-voice" && Array.isArray(data.urls) && Array.isArray(data.keep)) {
-    event.waitUntil(warmVoice(data));
+    event.waitUntil(warmVoice(data, event.source));
   }
 });
 
