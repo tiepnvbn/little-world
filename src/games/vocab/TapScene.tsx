@@ -23,6 +23,13 @@ export interface TapModel {
   meshesOf(part: string): THREE.Mesh[];
   /** Called every frame (seconds since the last frame), for scenes that move. */
   update?(dt: number): void;
+  /**
+   * Lets the scene drive the camera (e.g. follow a character); return false to
+   * use the normal framing. Model points must go through `root.localToWorld`.
+   */
+  camera?(cam: THREE.PerspectiveCamera): boolean;
+  /** Swipes on a fixed view (pixels moved), e.g. to look around. */
+  onDrag?(dx: number, dy: number): void;
   dispose(): void;
 }
 
@@ -186,6 +193,7 @@ export function TapScene({
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
       camera.aspect = w / h;
+      camera.fov = FOV;
       const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       const dist = Math.max(view.fit[1] / 2 / tan, view.fit[0] / 2 / (tan * camera.aspect)) + 1;
       camera.position.set(0, center.y + Math.sin(view.elevation) * dist, center.z + Math.cos(view.elevation) * dist);
@@ -244,6 +252,7 @@ export function TapScene({
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_SLOP) drag.moved = true;
+      if (drag.moved && view.fixed) model.onDrag?.(e.clientX - drag.lastX, e.clientY - drag.lastY);
       if (drag.moved && !view.fixed) {
         const k = 7 / Math.max(300, box.clientWidth);
         const dx = (e.clientX - drag.lastX) * k;
@@ -281,12 +290,16 @@ export function TapScene({
     const screen = new THREE.Vector3();
     let raf = 0;
     let last = performance.now();
+    let customCamera = false;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (pausedRef.current) return;
       model.update?.(dt);
+      const custom = model.camera?.(camera) ?? false;
+      if (!custom && customCamera) fit();
+      customCamera = custom;
       if (targetYaw !== null) {
         const d = targetYaw - yaw;
         yaw += reducedMotion ? d : d * 0.12;

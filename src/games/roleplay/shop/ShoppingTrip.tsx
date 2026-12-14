@@ -7,7 +7,7 @@ import { getSettings, useI18n } from "@/game-engine/settings";
 import { playSfx, speakParts, type SpeechPart } from "@/game-engine/audio";
 import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapScene";
 import { hex, loadAvatar, lookOf, saveAvatar, SHIRTS, type Avatar } from "../avatar";
-import { createShopWorld } from "./shopWorld";
+import { createShopWorld, SHOP_VIEWS, type ShopView } from "./shopWorld";
 import {
   bagAnswer,
   buildShoppingList,
@@ -33,6 +33,24 @@ const VIEW: TapView = {
 };
 
 type Phase = "avatar" | "shop" | "checkout" | "talk" | "pay" | "done";
+
+const VIEW_KEY = "lw-shop-view";
+const VIEW_ICONS: Record<ShopView, { icon: string; vi: string; en: string }> = {
+  overview: { icon: "🗺️", vi: "Nhìn cả siêu thị", en: "See the whole shop" },
+  follow: { icon: "🎥", vi: "Đi theo bé", en: "Follow me" },
+  eyes: { icon: "👀", vi: "Nhìn bằng mắt bé", en: "Through my eyes" },
+};
+
+/** The parent's last choice, or "follow" on small screens (the whole shop is too small there). */
+function startView(): ShopView {
+  try {
+    const saved = localStorage.getItem(VIEW_KEY) as ShopView | null;
+    if (saved && SHOP_VIEWS.includes(saved)) return saved;
+  } catch {
+    /* ignore */
+  }
+  return Math.min(window.innerWidth, window.innerHeight) < 600 ? "follow" : "overview";
+}
 
 interface Saved {
   list: string[];
@@ -60,8 +78,9 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
   const [list] = useState<string[]>(() => resume?.list ?? buildShoppingList(age));
   const [got, setGot] = useState<string[]>(() => resume?.got ?? []);
   const [avatar, setAvatar] = useState<Avatar>(loadAvatar);
+  const [view, setView] = useState<ShopView>(startView);
   const [world] = useState(() => {
-    const w = createShopWorld(lookOf(avatar));
+    const w = createShopWorld(lookOf(avatar), view);
     (resume?.got ?? []).forEach((id) => w.addToCart(id));
     return w;
   });
@@ -76,6 +95,21 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
     alive.current = true;
     return () => void (alive.current = false);
   }, []);
+
+  // While choosing a character, look at it up close; then use the chosen view.
+  useEffect(() => {
+    world.setView(phase === "avatar" ? "follow" : view);
+  }, [world, phase, view]);
+
+  const chooseView = (v: ShopView) => {
+    playSfx("tap");
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const price = list.length;
   const kidVoice = () => getSettings().voiceGender;
@@ -281,6 +315,23 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
       </div>
 
       <TapScene ref={scene} build={world.build} view={VIEW} word={null} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
+        {phase !== "avatar" && phase !== "done" && (
+          <div className={`absolute flex flex-col gap-1 rounded-2xl bg-white/90 p-1 shadow-md ${phase === "talk" || phase === "pay" ? "top-24 right-3" : "top-3 right-3"}`}>
+            {SHOP_VIEWS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-label={showMeaning ? VIEW_ICONS[v].vi : VIEW_ICONS[v].en}
+                aria-pressed={view === v}
+                onClick={() => chooseView(v)}
+                className={`kid-btn grid size-11 place-items-center rounded-xl text-2xl sm:size-12 ${view === v ? "bg-amber-200" : "bg-transparent"}`}
+              >
+                {VIEW_ICONS[v].icon}
+              </button>
+            ))}
+          </div>
+        )}
+
         {phase === "avatar" && (
           <div className="absolute inset-x-3 bottom-3 flex flex-col items-center gap-3 rounded-3xl bg-white/95 p-3 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-[28rem] sm:-translate-x-1/2 short:w-auto short:flex-row short:gap-2 short:p-2">
             <div className="flex gap-3">
