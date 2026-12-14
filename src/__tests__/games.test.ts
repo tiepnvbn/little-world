@@ -21,8 +21,8 @@ import { buildShoppingList, COINS_ON_HAND, listSize, MAX_LIST, shopWord, TALK } 
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "shopping-trip"]);
-    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "shopping-trip"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "park", "shopping-trip"]);
+    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "park", "shopping-trip"]);
   });
   it("never hides games, only reorders", () => {
     for (const age of AGE_GROUPS) expect(sortForAge(GAMES, age)).toHaveLength(GAMES.length);

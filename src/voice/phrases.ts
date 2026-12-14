@@ -81,6 +81,8 @@ export const P = {
   marketDone: "Bé biết hết đồ trong siêu thị rồi!",
   schoolIntro: "Mình cùng đến trường mầm non nhé! Chạm vào đồ vật để nghe tên tiếng Anh.",
   schoolDone: "Bé biết hết đồ ở trường rồi!",
+  parkIntro: "Mình cùng ra công viên chơi nhé! Chạm vào mọi thứ để nghe tên tiếng Anh.",
+  parkDone: "Bé biết hết mọi thứ trong công viên rồi!",
   /** "Find it" game inside the picture-word lessons. */
   vocabFindIntro: "Mình chơi trò tìm đồ nhé! Nghe tên tiếng Anh rồi chạm vào đúng chỗ.",
   vocabFindLook: "Bé tìm xem ở đâu nhé:",
@@ -114,7 +116,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, ...DAY.map((d) => P.dayLine(d.vi)), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, ...DAY.map((d) => P.dayLine(d.vi)), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked);
