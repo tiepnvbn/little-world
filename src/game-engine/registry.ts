@@ -140,6 +140,17 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "world"],
   },
   {
+    id: "home-day",
+    kind: "lesson",
+    title: "Một ngày ở nhà",
+    en: { title: "A Day at Home" },
+    icon: "🌞",
+    theme: { bg: "#FFF8E1", accent: "#F9A825" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
+  {
     id: "supermarket",
     kind: "lesson",
     title: "Đi siêu thị",

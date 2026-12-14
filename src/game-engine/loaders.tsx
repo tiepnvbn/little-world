@@ -23,6 +23,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   "find-letter": dynamic(() => import("@/games/alphabet/FindLetter"), { ssr: false, loading: () => <LoadingBear /> }),
   "body-parts": dynamic(() => import("@/games/vocab/body/BodyParts"), { ssr: false, loading: () => <LoadingBear /> }),
   "home-rooms": dynamic(() => import("@/games/vocab/home/HomeRooms"), { ssr: false, loading: () => <LoadingBear /> }),
+  "home-day": dynamic(() => import("@/games/roleplay/home/DayAtHome"), { ssr: false, loading: () => <LoadingBear /> }),
   supermarket: dynamic(() => import("@/games/vocab/market/Supermarket"), { ssr: false, loading: () => <LoadingBear /> }),
   "shopping-trip": dynamic(() => import("@/games/roleplay/shop/ShoppingTrip"), { ssr: false, loading: () => <LoadingBear /> }),
 };
@@ -41,6 +42,7 @@ export function preloadAllGames() {
   void import("@/games/alphabet/FindLetter");
   void import("@/games/vocab/body/BodyParts");
   void import("@/games/vocab/home/HomeRooms");
+  void import("@/games/roleplay/home/DayAtHome");
   void import("@/games/vocab/market/Supermarket");
   void import("@/games/roleplay/shop/ShoppingTrip");
 }

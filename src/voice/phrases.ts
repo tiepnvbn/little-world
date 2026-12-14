@@ -5,6 +5,7 @@ import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS } from "@/games/alphabet/letters";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
+import { DAY } from "@/games/roleplay/home/script";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 import { uniqueNicknames } from "./names";
@@ -82,6 +83,11 @@ export const P = {
   vocabFindLook: "Bé tìm xem ở đâu nhé:",
   vocabFindDone: "Bé tìm đúng hết rồi! Giỏi quá!",
 
+  // Role-play: a day at home with mum (mum's own words are English).
+  dayIntro: "Mình cùng mẹ trải qua một ngày ở nhà nhé! Nghe mẹ nói rồi chạm vào đúng đồ vật.",
+  /** One step of the day in Vietnamese (from the script). */
+  dayLine: (vi: string) => vi,
+
   // Role-play: shopping with mum (the talk at the till is always English).
   shopPick: "Bé chọn bạn nhỏ của mình nhé!",
   shopIntro: "Mình cùng mẹ đi siêu thị nhé! Mẹ cần mua mấy món này.",
@@ -103,7 +109,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, ...DAY.map((d) => P.dayLine(d.vi)), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));
