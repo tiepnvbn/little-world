@@ -27,6 +27,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     bằng nút, vuốt để xoay phòng; chạm đồ vật để nghe tên tiếng Anh và nghĩa tiếng Việt. 32 đồ vật (sofa, TV, bed,
     teddy bear, fridge, stove, bathtub, toothbrush...). Phần xem 3D dùng chung: `src/games/vocab/TapScene.tsx`
     (xoay, chạm, đánh dấu, bong bóng chữ), `useVocabLesson.ts` (nghe, lưu tiến trình), `WordPanel.tsx`.
+  - 🛒 **Đi siêu thị** – 4 khu 3D: rau củ quả, đồ ăn, đồ chơi, quầy thanh toán; 30 từ (apple, banana, milk, eggs,
+    ice cream, toy car, kite, shopping cart, cashier, escalator...). Dùng chung `SceneLesson.tsx` với "Đồ vật trong nhà";
+    hình khối dựng cảnh trong `src/games/vocab/shapes.ts`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.

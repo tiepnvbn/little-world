@@ -89,6 +89,8 @@ export function talk(mode: LangMode) {
     bodyDone: pick([P.bodyDone], [en(E.bodyDone)], [P.bodyDone, en(E.bodyDone)]),
     homeIntro: pick([P.homeIntro], [en(E.homeIntro)]),
     homeDone: pick([P.homeDone], [en(E.homeDone)], [P.homeDone, en(E.homeDone)]),
+    marketIntro: pick([P.marketIntro], [en(E.marketIntro)]),
+    marketDone: pick([P.marketDone], [en(E.marketDone)], [P.marketDone, en(E.marketDone)]),
   };
 }
 

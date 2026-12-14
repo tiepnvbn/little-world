@@ -45,7 +45,7 @@ describe("voice phrases", () => {
       const t = talk(mode);
       const lines = [
         t.greeting, t.sample, t.gameDone, t.countWrong, t.puzzleIntro, t.puzzleDone, t.drawIntro, t.abcIntro, t.abcDone,
-        t.partIntro, t.pieceIntro, t.fits, t.notFit, t.bodyIntro, t.bodyDone, t.homeIntro, t.homeDone,
+        t.partIntro, t.pieceIntro, t.fits, t.notFit, t.bodyIntro, t.bodyDone, t.homeIntro, t.homeDone, t.marketIntro, t.marketDone,
         ...VOCAB_TOPICS.flatMap((topic) => topic.words.map((w) => t.vocabTap(w))),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
