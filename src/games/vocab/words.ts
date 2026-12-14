@@ -232,13 +232,62 @@ export const SCHOOL: SceneTopic[] = [
   },
 ];
 
-/** Place names, said when the child opens a room or a corner of the shop. */
-export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL].map((r) => r.name) };
+/** A sunny day at the park: the pond, the flower garden, a picnic. */
+export const PARK: SceneTopic[] = [
+  {
+    id: "pond",
+    name: { id: "pond", en: "pond", vi: "hồ nước" },
+    emoji: "🦆",
+    words: [
+      { id: "duck", en: "duck", vi: "con vịt" },
+      { id: "boat", en: "boat", vi: "con thuyền" },
+      { id: "bridge", en: "bridge", vi: "cây cầu" },
+      { id: "frog", en: "frog", vi: "con ếch" },
+      { id: "lotus", en: "lotus", vi: "hoa sen" },
+      { id: "turtle", en: "turtle", vi: "con rùa" },
+      { id: "rock", en: "rock", vi: "hòn đá" },
+      { id: "dragonfly", en: "dragonfly", vi: "con chuồn chuồn" },
+    ],
+  },
+  {
+    id: "garden",
+    name: { id: "flower-garden", en: "flower garden", vi: "vườn hoa" },
+    emoji: "🌷",
+    words: [
+      { id: "flower", en: "flower", vi: "bông hoa" },
+      { id: "butterfly", en: "butterfly", vi: "con bướm" },
+      { id: "bee", en: "bee", vi: "con ong" },
+      { id: "bird", en: "bird", vi: "con chim" },
+      { id: "snail", en: "snail", vi: "con ốc sên" },
+      { id: "mushroom", en: "mushroom", vi: "cây nấm" },
+      { id: "fountain", en: "fountain", vi: "đài phun nước" },
+      { id: "watering-can", en: "watering can", vi: "bình tưới" },
+    ],
+  },
+  {
+    id: "picnic",
+    name: { id: "picnic", en: "picnic", vi: "dã ngoại" },
+    emoji: "🧺",
+    words: [
+      { id: "picnic-basket", en: "picnic basket", vi: "giỏ dã ngoại" },
+      { id: "sandwich", en: "sandwich", vi: "bánh mì kẹp" },
+      { id: "dog", en: "dog", vi: "con chó" },
+      { id: "bicycle", en: "bicycle", vi: "xe đạp" },
+      { id: "scooter", en: "scooter", vi: "xe trượt" },
+      { id: "umbrella", en: "umbrella", vi: "cái ô" },
+      { id: "sun", en: "sun", vi: "mặt trời" },
+      { id: "cloud", en: "cloud", vi: "đám mây" },
+    ],
+  },
+];
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, PLACE_NAMES];
+/** Place names, said when the child opens a room or a corner of the shop. */
+export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL, ...PARK].map((r) => r.name) };
+
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, PLACE_NAMES];
 
 /** Topics whose things can be found in a 3D scene ("Find the nose!"). */
-export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL];
+export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK];
 
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);

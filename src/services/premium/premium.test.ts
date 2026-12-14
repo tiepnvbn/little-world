@@ -9,7 +9,7 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 describe("world pack", () => {
   it("keeps every skill, creative, home and body game free", () => {
     const paid = GAMES.filter((g) => !isGameFree(g.id)).map((g) => g.id);
-    expect(paid.sort()).toEqual(["kindergarten", "shopping-trip", "supermarket"]);
+    expect(paid.sort()).toEqual(["kindergarten", "park", "shopping-trip", "supermarket"]);
   });
 
   it("normalizes and hashes codes like the code script", async () => {

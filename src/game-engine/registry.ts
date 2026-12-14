@@ -173,6 +173,17 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "world"],
   },
   {
+    id: "park",
+    kind: "lesson",
+    title: "Công viên",
+    en: { title: "The Park" },
+    icon: "🌳",
+    theme: { bg: "#F1F8E9", accent: "#7CB342" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
+  {
     id: "shopping-trip",
     kind: "lesson",
     title: "Đi siêu thị cùng mẹ",

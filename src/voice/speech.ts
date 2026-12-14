@@ -100,6 +100,8 @@ export function talk(mode: LangMode) {
     marketDone: pick([P.marketDone], [en(E.marketDone)], [P.marketDone, en(E.marketDone)]),
     schoolIntro: pick([P.schoolIntro], [en(E.schoolIntro)]),
     schoolDone: pick([P.schoolDone], [en(E.schoolDone)], [P.schoolDone, en(E.schoolDone)]),
+    parkIntro: pick([P.parkIntro], [en(E.parkIntro)]),
+    parkDone: pick([P.parkDone], [en(E.parkDone)], [P.parkDone, en(E.parkDone)]),
     // "Find it" game in the picture-word lessons: the word is English, the rest follows the mode.
     vocabFindIntro: pick([P.vocabFindIntro], [en(E.vocabFindIntro)]),
     vocabFind: (w: VocabWord) => pick([P.vocabFindLook, en(E.word(w.en))], [en(E.vocabFind(w.en))]),
