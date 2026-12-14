@@ -25,7 +25,6 @@ const num = (n: number) => NUMBER_WORDS_EN[n] ?? String(n);
 const countOf = (item: Item, n: number) => `${num(n)} ${n === 1 ? item.en : item.enPlural}`;
 
 export const name = (l: Pick<Letter, "id">) => `{name:${l.id}}`;
-const sound = (l: Pick<Letter, "id">) => `{sound:${l.id}}`;
 /** "A is for apple!", or "Fox ends with X!" when the word does not start with the letter. */
 const example = (l: Letter) =>
   l.word.toUpperCase().startsWith(l.id) ? `${name(l)} is for ${l.word}!` : `${cap(l.word)} ends with ${name(l)}!`;
@@ -77,8 +76,8 @@ export const E = {
   notFit: "Not quite. Try again!",
 
   abcIntro: "Tap a letter to hear it!",
-  /** "A. a, a, apple!": letter name, its sound twice, then the picture word. */
-  letterTap: (l: Letter) => `${name(l)}. ${sound(l)}, ${sound(l)}, ${l.word}!`,
+  /** "A. apple!": the letter name, then the picture word. */
+  letterTap: (l: Letter) => `${name(l)}. ${l.word}!`,
   letterName: (l: Pick<Letter, "id">) => `${name(l)}.`,
   letterExample: (l: Letter) => example(l),
   findPrompt: (l: Pick<Letter, "id">) => `Find the letter ${name(l)}!`,

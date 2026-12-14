@@ -11,9 +11,11 @@ if (ids.length === 0) throw new Error("No games found in registry");
 
 const pages = ["/", ...ids.map((id) => `/games/${id}`)];
 // Real sound effects are small: precache them so they play offline from the start.
-const sounds = readdirSync(join(root, "public/sounds/animals"))
-  .filter((f) => f.endsWith(".mp3"))
-  .map((f) => `/sounds/animals/${f}`);
+const sounds = ["", "animals/"].flatMap((dir) =>
+  readdirSync(join(root, "public/sounds", dir))
+    .filter((f) => f.endsWith(".mp3"))
+    .map((f) => `/sounds/${dir}${f}`),
+);
 const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 8) || Date.now().toString(36);
 
 const out = readFileSync(join(root, "scripts/sw.template.js"), "utf8")

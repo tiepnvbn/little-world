@@ -77,7 +77,7 @@ describe("voice phrases", () => {
   it("spells letters with phoneme markers, never a bare letter", () => {
     expect(E.letterExample(LETTERS[0])).toBe("{name:A} is for apple!");
     expect(E.letterExample(LETTERS.find((l) => l.id === "X")!)).toBe("Fox ends with {name:X}!");
-    expect(english).toContain("{name:A}. {sound:A}, {sound:A}, apple!");
+    expect(english).toContain("{name:A}. apple!");
   });
 
   it("covers dynamic lines", () => {

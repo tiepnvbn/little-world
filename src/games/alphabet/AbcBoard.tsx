@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
-import { playSfx, speakParts } from "@/game-engine/audio";
-import { useI18n } from "@/game-engine/settings";
+import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
+import { getSettings, useI18n } from "@/game-engine/settings";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { LETTERS, TILE_COLORS, type Letter } from "./letters";
 import { heardFrom } from "./logic";
+import SONG from "./song.json";
+
+const SONG_URL = "/sounds/abc-song.mp3";
+
+/** The letter being sung at `time` seconds into the song, if any. */
+export function songLetterAt(time: number): string | null {
+  let cur: string | null = null;
+  for (const l of SONG.letters) if (l.at <= time) cur = l.letter;
+  const last = SONG.letters[SONG.letters.length - 1];
+  return cur && time < last.at + 1.6 ? cur : null;
+}
 
 /**
- * ABC board: tap a letter to hear its name, its sound and a picture word
- * ("A. a, a, apple!"). Finishes once every letter has been heard.
+ * ABC board: tap a letter to hear its name and a picture word ("A. apple!").
+ * The music tile after Z plays the ABC song and lights up each letter as it
+ * is sung. Finishes once every letter has been heard.
  */
 export default function AbcBoard({ paused, savedState, api, reducedMotion }: GameProps) {
   const { t, ui, mode } = useI18n();
@@ -19,6 +31,36 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
   const [heard, setHeard] = useState<string[]>(() => heardFrom(savedState));
   const [current, setCurrent] = useState<Letter | null>(null);
   const [finished, setFinished] = useState(false);
+  const [singing, setSinging] = useState<string | null | false>(false);
+  const song = useRef<HTMLAudioElement | null>(null);
+
+  const stopSong = () => {
+    song.current?.pause();
+    song.current = null;
+    setSinging(false);
+  };
+
+  const toggleSong = () => {
+    if (song.current) return stopSong();
+    if (!getSettings().sound) return;
+    stopSpeech();
+    const a = new Audio(SONG_URL);
+    a.volume = 0.9;
+    a.ontimeupdate = () => setSinging(songLetterAt(a.currentTime));
+    a.onended = stopSong;
+    song.current = a;
+    setSinging(null);
+    a.play().catch(stopSong);
+  };
+
+  // Pause with the game; stop when leaving the board.
+  useEffect(() => {
+    const a = song.current;
+    if (!a) return;
+    if (paused) a.pause();
+    else void a.play().catch(() => {});
+  }, [paused]);
+  useEffect(() => () => song.current?.pause(), []);
 
   useEffect(() => {
     if (paused) return;
@@ -30,6 +72,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
 
   const tap = (l: Letter) => {
     if (paused || finished) return;
+    if (song.current) stopSong();
     playSfx("pop");
     setCurrent(l);
     const next = heard.includes(l.id) ? heard : [...heard, l.id];
@@ -49,7 +92,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
     }
   };
 
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(LETTERS.length, { gap: 10, max: 150 });
+  const { ref, cols, size } = useFitGrid<HTMLDivElement>(LETTERS.length + 1, { gap: 10, max: 150 });
 
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row short:gap-4">
@@ -84,7 +127,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
         >
           {LETTERS.map((l, i) => {
             const done = heard.includes(l.id);
-            const active = current?.id === l.id;
+            const active = singing ? singing === l.id : singing === false && current?.id === l.id;
             return (
               <button
                 key={l.id}
@@ -108,6 +151,23 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={toggleSong}
+            aria-label={ui.abcSong}
+            aria-pressed={singing !== false}
+            style={{ width: size, height: size }}
+            className={`kid-btn flex flex-col items-center justify-center gap-1 rounded-2xl border-4 bg-gradient-to-br from-rose-400 via-amber-300 to-sky-400 text-white shadow-md ${
+              singing !== false ? "border-amber-300" : "border-white"
+            }`}
+          >
+            <span className="leading-none" style={{ fontSize: size * 0.4 }} aria-hidden>
+              {singing !== false ? "⏹️" : "🎵"}
+            </span>
+            <span className="font-extrabold leading-none drop-shadow" style={{ fontSize: Math.max(12, size * 0.14) }}>
+              ABC
+            </span>
+          </button>
         </div>
       </div>
     </div>
