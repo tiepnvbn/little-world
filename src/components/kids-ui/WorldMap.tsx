@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlaceArt } from "./PlaceArt";
 import { useState } from "react";
 import { LAYERS, PLACES, layerHref, placeTitle, type Layer, type Place } from "@/game-engine/world";
 import { getGame } from "@/game-engine/registry";
@@ -53,9 +54,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 }`}
                 style={{ background: pl.theme.bg }}
               >
-                <span className="text-[clamp(2rem,38cqw,5.5rem)] leading-none drop-shadow-sm" aria-hidden>
-                  {pl.icon}
-                </span>
+                <PlaceArt place={pl} className="h-[58%] w-[58%]" />
                 <span className="px-1 text-center text-[clamp(0.75rem,10cqw,1.35rem)] leading-tight font-extrabold text-slate-700">
                   {placeTitle(pl, mode)}
                 </span>
@@ -89,9 +88,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex w-full items-center gap-3">
-              <span className="text-5xl sm:text-6xl" aria-hidden>
-                {open.icon}
-              </span>
+              <PlaceArt place={open} className="h-16 w-16 sm:h-20 sm:w-20" />
               <h3 className="flex-1 text-2xl font-extrabold text-slate-700 sm:text-3xl">{placeTitle(open, mode)}</h3>
               <button
                 type="button"

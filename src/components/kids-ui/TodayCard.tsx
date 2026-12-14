@@ -10,6 +10,7 @@ import type { AgeGroup } from "@/game-engine/types";
 import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
 import { usePremium } from "@/services/premium/premium";
 import { dayKey } from "@/services/parent/activity";
+import { PlaceArt } from "./PlaceArt";
 
 const noop = () => () => {};
 /** Today's date as a string, only on the device (the server's clock and time zone differ). */
@@ -27,7 +28,6 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
   const date = new Date(y, m - 1, d);
   const pick = todayPick(date, age, (p) => !!p.free || !!premium?.unlocked);
 
-  const icon = pick.kind === "place" ? pick.place.icon : pick.game.icon;
   const title = pick.kind === "place" ? placeTitle(pick.place, lang) : gameTitle(pick.game, lang);
   const sub = pick.kind === "place" ? `${LAYER_ICON[pick.layer]} ${{ learn: ui.learnMode, find: ui.findMode, play: ui.playMode }[pick.layer]}` : null;
   const theme = pick.kind === "place" ? pick.place.theme : pick.game.theme;
@@ -44,9 +44,13 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
         className="kid-card flex items-center gap-4 rounded-[2rem] border-4 border-white px-4 py-3 shadow-lg sm:gap-6 sm:px-6 sm:py-4"
         style={{ background: theme.bg }}
       >
-        <span className={`text-6xl leading-none drop-shadow-sm sm:text-7xl ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
-          {icon}
-        </span>
+        {pick.kind === "place" ? (
+          <PlaceArt place={pick.place} className={`h-20 w-20 shrink-0 sm:h-24 sm:w-24 ${reducedMotion ? "" : "animate-bob"}`} />
+        ) : (
+          <span className={`text-6xl leading-none drop-shadow-sm sm:text-7xl ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
+            {pick.game.icon}
+          </span>
+        )}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-sm font-extrabold tracking-wide text-slate-500 uppercase sm:text-base">⭐ {ui.today}</span>
           <span className="truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">{title}</span>
