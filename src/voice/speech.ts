@@ -8,7 +8,7 @@ import type { DrawTemplate } from "@/games/drawing/templates";
 import type { Letter } from "@/games/alphabet/letters";
 import type { VocabWord } from "@/games/vocab/words";
 import type { CashierLine, ReplyId } from "@/games/roleplay/shop/script";
-import { homeWord, type DayReplyId, type DayStep, type MUM } from "@/games/roleplay/home/script";
+import type { DayStep } from "@/games/roleplay/day/script";
 import type { VoiceGender } from "./catalog";
 import type { GameDefinition } from "@/game-engine/types";
 import type { Place } from "@/game-engine/world";
@@ -111,14 +111,17 @@ export function talk(mode: LangMode) {
     vocabNotThis: (tapped: VocabWord) => pick([en(E.word(tapped.en)), P.tryAgain], [en(E.word(tapped.en)), en(E.notFit)]),
     vocabFindDone: pick([P.vocabFindDone], [en(E.vocabFindDone)], [P.vocabFindDone, en(E.vocabFindDone)]),
 
-    // Role-play: a day at home. Mum always speaks English in her own (female) voice.
+    // Role-play days. The grown-up always speaks English in a female voice.
     dayIntro: pick([P.dayIntro], [en(E.dayIntro)]),
-    dayStep: (d: DayStep): Speech => {
-      const mum: Say = { lang: "en", text: E.dayLine(d.en), voice: "female" };
-      return pick([P.dayLine(d.vi), en(E.word(homeWord(d.word).en))], [mum], [P.dayLine(d.vi), mum]);
+    schoolDayIntro: pick([P.schoolDayIntro], [en(E.schoolDayIntro)]),
+    dayStep: (d: DayStep, w: VocabWord): Speech => {
+      const guide: Say = { lang: "en", text: E.dayLine(d.en), voice: "female" };
+      return pick([P.dayLine(d.vi), en(E.word(w.en))], [guide], [P.dayLine(d.vi), guide]);
     },
-    mum: (line: keyof typeof MUM): Speech => [{ lang: "en", text: E.mum[line], voice: "female" }],
-    dayReply: (id: DayReplyId, voice: VoiceGender): Speech => [{ lang: "en", text: E.dayReply[id], voice }],
+    /** The grown-up's own words (mum, the teacher): always English, female voice. */
+    guide: (line: string): Speech => [{ lang: "en", text: E.dayLine(line), voice: "female" }],
+    /** The child's reply, in the child's chosen voice. */
+    kidSays: (line: string, voice: VoiceGender): Speech => [{ lang: "en", text: E.dayLine(line), voice }],
 
     // Role-play: shopping with mum. Mum's instructions follow the mode; the talk at the till is English.
     shopPick: pick([P.shopPick], [en(E.shopPick)]),
