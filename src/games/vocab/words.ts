@@ -183,13 +183,62 @@ export const MARKET: SceneTopic[] = [
   },
 ];
 
-/** Place names, said when the child opens a room or a corner of the shop. */
-export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET].map((r) => r.name) };
+/** A day at kindergarten: the classroom, art and music, the playground. */
+export const SCHOOL: SceneTopic[] = [
+  {
+    id: "classroom",
+    name: { id: "classroom", en: "classroom", vi: "lớp học" },
+    emoji: "🏫",
+    words: [
+      { id: "teacher", en: "teacher", vi: "cô giáo" },
+      { id: "board", en: "board", vi: "cái bảng" },
+      { id: "desk", en: "desk", vi: "bàn học" },
+      { id: "pencil", en: "pencil", vi: "bút chì" },
+      { id: "crayons", en: "crayons", vi: "bút sáp màu" },
+      { id: "scissors", en: "scissors", vi: "cái kéo" },
+      { id: "backpack", en: "backpack", vi: "cặp sách" },
+      { id: "globe", en: "globe", vi: "quả địa cầu" },
+    ],
+  },
+  {
+    id: "art-music",
+    name: { id: "art-and-music", en: "art and music", vi: "vẽ và âm nhạc" },
+    emoji: "🎨",
+    words: [
+      { id: "easel", en: "easel", vi: "giá vẽ" },
+      { id: "paint", en: "paint", vi: "màu vẽ" },
+      { id: "paintbrush", en: "paintbrush", vi: "cọ vẽ" },
+      { id: "paper", en: "paper", vi: "giấy" },
+      { id: "glue", en: "glue", vi: "hồ dán" },
+      { id: "piano", en: "piano", vi: "đàn piano" },
+      { id: "drum", en: "drum", vi: "cái trống" },
+      { id: "guitar", en: "guitar", vi: "đàn ghi ta" },
+    ],
+  },
+  {
+    id: "playground",
+    name: { id: "playground", en: "playground", vi: "sân chơi" },
+    emoji: "🛝",
+    words: [
+      { id: "slide", en: "slide", vi: "cầu trượt" },
+      { id: "swing", en: "swing", vi: "xích đu" },
+      { id: "seesaw", en: "seesaw", vi: "bập bênh" },
+      { id: "sandbox", en: "sandbox", vi: "hố cát" },
+      { id: "bucket", en: "bucket", vi: "cái xô" },
+      { id: "shovel", en: "shovel", vi: "cái xẻng" },
+      { id: "tree", en: "tree", vi: "cái cây" },
+      { id: "bench", en: "bench", vi: "ghế dài" },
+    ],
+  },
+];
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, PLACE_NAMES];
+/** Place names, said when the child opens a room or a corner of the shop. */
+export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL].map((r) => r.name) };
+
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, PLACE_NAMES];
 
 /** Topics whose things can be found in a 3D scene ("Find the nose!"). */
-export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET];
+export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL];
 
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);
