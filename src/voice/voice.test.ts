@@ -65,7 +65,7 @@ describe("voice phrases", () => {
         ...(["bagYes", "bagNo"] as const).map((l) => t.cashier(l, 2, "female")),
         ...TALK.flatMap((step) => ("replies" in step ? step.replies.map((r) => t.reply(r.id, "female")) : [])),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
-        ...LETTERS.flatMap((l) => [t.letterTap(l), t.letterSound(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
+        ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();
       for (const part of lines) {
         if (typeof part === "string") expect(known.vi.has(part), part).toBe(true);
@@ -78,7 +78,6 @@ describe("voice phrases", () => {
     expect(E.letterExample(LETTERS[0])).toBe("{name:A} is for apple!");
     expect(E.letterExample(LETTERS.find((l) => l.id === "X")!)).toBe("Fox ends with {name:X}!");
     expect(english).toContain("{name:A}. apple!");
-    expect(english).toContain("{sound:A}, {sound:A}, apple!");
   });
 
   it("covers dynamic lines", () => {

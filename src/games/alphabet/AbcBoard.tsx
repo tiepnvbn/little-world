@@ -11,7 +11,6 @@ import { heardFrom } from "./logic";
 
 /**
  * ABC board: tap a letter to hear its name and a picture word ("A. apple!").
- * The "Sound" button beside it plays the phonics sound ("a, a, apple!").
  * Finishes once every letter has been heard.
  */
 export default function AbcBoard({ paused, savedState, api, reducedMotion }: GameProps) {
@@ -70,17 +69,6 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
                 {mode !== "en" && ` · ${current.vi}`}
               </span>
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (paused) return;
-                playSfx("tap");
-                void speakParts(t.letterSound(current));
-              }}
-              className="kid-btn flex min-h-12 items-center gap-1 rounded-full bg-sky-500 px-4 text-lg font-extrabold text-white shadow"
-            >
-              <span aria-hidden>🔊</span> {ui.abcSound}
-            </button>
           </>
         ) : (
           <span className="text-lg font-bold text-slate-500 sm:text-xl">{ui.abcHint}</span>
