@@ -39,6 +39,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     (bé chọn câu "Good morning, Mum!"), ôm gấu bông, gấp chăn, đánh răng, lau mặt, lấy cốc và thìa ăn sáng, tưới cây, ngồi
     sofa đọc truyện, lên giường, rồi chúc ngủ ngon ("Good night, Mum!" / "I love you, Mum!"). Bé 2–3 tuổi làm 5 việc,
     từ 4 tuổi đủ 9 việc. Chế độ Việt / Song ngữ đọc thêm câu tiếng Việt. Kịch bản: `src/games/roleplay/home/script.ts`.
+  - 🎒 **Một ngày ở trường** (nhập vai) – cô giáo dẫn bé qua một ngày ở trường mầm non: chào cô, cất cặp, học bảng, tô màu,
+    vẽ tranh, đánh trống, chơi cầu trượt, xích đu rồi chào cô ra về (2–3 tuổi 5 việc, từ 4 tuổi 8 việc).
+    Kịch bản: `src/games/roleplay/school/script.ts`. Hai bài nhập vai dùng chung khung `src/games/roleplay/day/RolePlayDay.tsx`;
+    thêm một ngày mới chỉ cần viết một `DayScript` và thêm vào `DAY_SCRIPTS`.
   - 🛍️ **Đi siêu thị cùng mẹ** (nhập vai, bản thử) – bé chọn nhân vật (trai / gái, màu áo, lưu trên máy), mẹ đưa
     danh sách 2–3 món bằng hình; bé chạm sàn để nhân vật đi, chạm món đồ để bỏ vào xe đẩy; ra quầy thanh toán nói chuyện
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng

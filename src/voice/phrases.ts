@@ -5,7 +5,7 @@ import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS } from "@/games/alphabet/letters";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
-import { DAY } from "@/games/roleplay/home/script";
+import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
 import { PLACES } from "@/game-engine/world";
 import { normalizePhrase } from "./phrases-core";
@@ -90,10 +90,11 @@ export const P = {
   vocabFindLook: "Bé tìm xem ở đâu nhé:",
   vocabFindDone: "Bé tìm đúng hết rồi! Giỏi quá!",
 
-  // Role-play: a day at home with mum (mum's own words are English).
+  // Role-play days at home and at school (the grown-up's own words are English).
   placeSoon: "Nơi này sắp mở cửa rồi, bé chờ nhé!",
   placeLocked: "Nơi này cần bố mẹ mở khóa. Bé nhờ bố mẹ nhé!",
   dayIntro: "Mình cùng mẹ trải qua một ngày ở nhà nhé! Nghe mẹ nói rồi chạm vào đúng đồ vật.",
+  schoolDayIntro: "Mình cùng đi học ở trường mầm non nhé! Nghe cô giáo nói rồi chạm vào đúng đồ vật.",
   /** One step of the day in Vietnamese (from the script). */
   dayLine: (vi: string) => vi,
 
@@ -118,7 +119,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, ...DAY.map((d) => P.dayLine(d.vi)), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked);
