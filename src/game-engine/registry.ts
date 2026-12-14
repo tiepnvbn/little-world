@@ -117,6 +117,17 @@ export const GAMES: GameDefinition[] = [
     maxAge: 5,
     categories: ["language", "memory"],
   },
+  {
+    id: "body-parts",
+    kind: "lesson",
+    title: "Cơ thể của bé",
+    en: { title: "My Body" },
+    icon: "🧒",
+    theme: { bg: "#FFF0E0", accent: "#F28C38" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
 ];
 
 /** Title in the language the child sees (bilingual mode keeps Vietnamese). */

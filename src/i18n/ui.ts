@@ -26,6 +26,9 @@ const STRINGS = {
     halfOf: (o: string) => `Nửa ${o}`,
     piece: (n: number) => `Mảnh ghép số ${n}`,
     gap: "Chỗ còn thiếu",
+    bodyHint: "Chạm vào bạn nhỏ để nghe. Vuốt để xoay.",
+    turnLeft: "Xoay sang trái",
+    turnRight: "Xoay sang phải",
   },
   en: {
     hello: (name: string) => `Hi ${name}! What shall we play today?`,
@@ -51,6 +54,9 @@ const STRINGS = {
     halfOf: (o: string) => `Half of the ${o}`,
     piece: (n: number) => `Piece number ${n}`,
     gap: "Missing part",
+    bodyHint: "Tap the body to hear it. Swipe to turn.",
+    turnLeft: "Turn left",
+    turnRight: "Turn right",
   },
 } as const;
 
