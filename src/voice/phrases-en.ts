@@ -4,6 +4,7 @@ import { ITEMS, NUMBER_WORDS_EN } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS, type Letter } from "@/games/alphabet/letters";
+import { VOCAB_TOPICS } from "@/games/vocab/words";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 
@@ -82,6 +83,8 @@ export const E = {
   findCorrect: (l: Letter) => `Yes! ${example(l)}`,
   findWrong: (l: Pick<Letter, "id">) => `That's ${name(l)}. Try again!`,
   abcDone: "You know your ABC!",
+  bodyIntro: "Tap the body to hear its name! Swipe to turn around.",
+  bodyDone: "Well done! You know your body!",
 } as const;
 
 const MAX_ADDEND = 5;
@@ -91,7 +94,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone,
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const a of ANIMALS) {
@@ -115,5 +118,6 @@ export function allEnglishPhrases(): string[] {
   for (const l of LETTERS) {
     out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
   }
+  for (const topic of VOCAB_TOPICS) for (const w of topic.words) out.push(E.word(w.en));
   return [...new Set(out.map(normalizePhrase))];
 }

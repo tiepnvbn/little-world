@@ -8,6 +8,7 @@ import { allEnglishPhrases, E } from "./phrases-en";
 import { talk } from "./speech";
 import { LETTERS } from "@/games/alphabet/letters";
 import { OBJECTS } from "@/games/color-matching/data";
+import { VOCAB_TOPICS } from "@/games/vocab/words";
 
 const root = join(__dirname, "..", "..");
 const generated = join(__dirname, "phrases.generated.json");
@@ -44,7 +45,8 @@ describe("voice phrases", () => {
       const t = talk(mode);
       const lines = [
         t.greeting, t.sample, t.gameDone, t.countWrong, t.puzzleIntro, t.puzzleDone, t.drawIntro, t.abcIntro, t.abcDone,
-        t.partIntro, t.pieceIntro, t.fits, t.notFit,
+        t.partIntro, t.pieceIntro, t.fits, t.notFit, t.bodyIntro, t.bodyDone,
+        ...VOCAB_TOPICS.flatMap((topic) => topic.words.map((w) => t.vocabTap(w))),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();

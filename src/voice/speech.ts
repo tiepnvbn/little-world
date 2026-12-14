@@ -6,6 +6,7 @@ import type { ITEMS } from "@/games/counting/logic";
 import type { Shape } from "@/games/puzzles/shapes";
 import type { DrawTemplate } from "@/games/drawing/templates";
 import type { Letter } from "@/games/alphabet/letters";
+import type { VocabWord } from "@/games/vocab/words";
 import type { GameDefinition } from "@/game-engine/types";
 import { P } from "./phrases";
 import { E } from "./phrases-en";
@@ -81,6 +82,11 @@ export function talk(mode: LangMode) {
     findCorrect: (l: Letter) => pick([P.correct, en(E.letterExample(l))], [en(E.findCorrect(l))]),
     findWrong: (l: Letter) => pick([en(E.letterName(l)), P.tryAgain], [en(E.findWrong(l))]),
     abcDone: pick([P.abcDone], [en(E.abcDone)], [P.abcDone, en(E.abcDone)]),
+
+    // Picture-word lessons: the word is always English, then its meaning outside English mode.
+    vocabTap: (w: VocabWord) => pick([en(E.word(w.en)), P.meaning(w.vi)], [en(E.word(w.en))]),
+    bodyIntro: pick([P.bodyIntro], [en(E.bodyIntro)]),
+    bodyDone: pick([P.bodyDone], [en(E.bodyDone)], [P.bodyDone, en(E.bodyDone)]),
   };
 }
 

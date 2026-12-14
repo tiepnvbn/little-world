@@ -18,6 +18,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - **Học tiếng Anh** (mục riêng trên trang chủ):
   - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ, âm của chữ và từ ví dụ ("A. a, a, apple!"), song ngữ đọc thêm nghĩa tiếng Việt.
   - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý).
+  - 🧒 **Cơ thể của bé** – hình bạn nhỏ 3D (three.js) xoay 360° bằng cách vuốt hoặc nút ⟲ ⟳; chạm vào bộ phận nào
+    sẽ nghe tên tiếng Anh ("Nose!") và nghĩa tiếng Việt, chữ hiện ngay cạnh bộ phận. 23 từ: hair, head, face, eye,
+    eyebrow, ear, nose, mouth, cheek, neck, shoulder, arm, elbow, hand, finger, chest, tummy, back, bottom, leg,
+    knee, foot, toe. Hàng từ bên dưới: chạm vào từ thì hình tự xoay tới bộ phận đó. Chủ đề từ vựng nằm trong
+    `src/games/vocab/words.ts`, để sau thêm đồ vật trong nhà, siêu thị, khu vui chơi.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
