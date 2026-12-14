@@ -77,8 +77,10 @@ export const E = {
   notFit: "Not quite. Try again!",
 
   abcIntro: "Tap a letter to hear it!",
-  /** "A. a, a, apple!": letter name, its sound twice, then the picture word. */
-  letterTap: (l: Letter) => `${name(l)}. ${sound(l)}, ${sound(l)}, ${l.word}!`,
+  /** "A. apple!": the letter name, then the picture word. */
+  letterTap: (l: Letter) => `${name(l)}. ${l.word}!`,
+  /** "a, a, apple!": the letter's phonics sound, on the separate sound button. */
+  letterSound: (l: Letter) => `${sound(l)}, ${sound(l)}, ${l.word}!`,
   letterName: (l: Pick<Letter, "id">) => `${name(l)}.`,
   letterExample: (l: Letter) => example(l),
   findPrompt: (l: Pick<Letter, "id">) => `Find the letter ${name(l)}!`,
@@ -172,7 +174,7 @@ export function allEnglishPhrases(): string[] {
   for (const s of SHAPES) out.push(E.shapeName(s.en), E.puzzleWrong(s.en));
   for (const t of TEMPLATES) out.push(E.templateName(t.en));
   for (const l of LETTERS) {
-    out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
+    out.push(E.letterTap(l), E.letterSound(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
   }
   for (const topic of VOCAB_TOPICS) for (const w of topic.words) out.push(E.word(w.en));
   for (const topic of FIND_TOPICS) for (const w of topic.words) out.push(E.vocabFind(w.en));

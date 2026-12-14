@@ -86,6 +86,7 @@ export function talk(mode: LangMode) {
     // English lessons: the letters are always English; instructions follow the mode.
     abcIntro: pick([P.abcIntro], [en(E.abcIntro)]),
     letterTap: (l: Letter) => pick([en(E.letterTap(l)), P.meaning(l.vi)], [en(E.letterTap(l))]),
+    letterSound: (l: Letter) => pick([en(E.letterSound(l))], [en(E.letterSound(l))]),
     findPrompt: (l: Letter) => pick([P.findPrompt, en(E.letterName(l))], [en(E.findPrompt(l))]),
     findCorrect: (l: Letter) => pick([P.correct, en(E.letterExample(l))], [en(E.findCorrect(l))]),
     findWrong: (l: Letter) => pick([en(E.letterName(l)), P.tryAgain], [en(E.findWrong(l))]),
