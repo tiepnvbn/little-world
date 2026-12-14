@@ -94,6 +94,8 @@ export const P = {
   placeSoon: "Nơi này sắp mở cửa rồi, bé chờ nhé!",
   placeLocked: "Nơi này cần bố mẹ mở khóa. Bé nhờ bố mẹ nhé!",
   dayIntro: "Mình cùng mẹ trải qua một ngày ở nhà nhé! Nghe mẹ nói rồi chạm vào đúng đồ vật.",
+  parkDayIntro: "Mình cùng mẹ ra công viên chơi cả ngày nhé! Nghe mẹ nói rồi chạm vào đúng chỗ.",
+  doctorDayIntro: "Mình cùng đi khám bác sĩ nhé! Bác sĩ rất hiền. Nghe bác sĩ nói rồi chạm vào đúng đồ vật.",
   schoolDayIntro: "Mình cùng đi học ở trường mầm non nhé! Nghe cô giáo nói rồi chạm vào đúng đồ vật.",
   /** One step of the day in Vietnamese (from the script). */
   dayLine: (vi: string) => vi,
@@ -119,7 +121,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked);
