@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { TapModel } from "../TapScene";
 
 /**
  * A friendly cartoon child built from simple shapes (no model file, so it
@@ -15,18 +16,7 @@ export interface BodyPartMesh extends THREE.Mesh {
   userData: { part?: string; partAt?: PartAt; glow?: boolean };
 }
 
-export interface BodyModel {
-  root: THREE.Group;
-  /** Meshes that can be tapped. */
-  targets: THREE.Mesh[];
-  /** Where to point for each part (model space) and which way to face it (yaw, radians). */
-  anchors: Record<string, { point: THREE.Vector3; yaw: number }>;
-  /** Part id for a raycast hit. */
-  partOf(hit: THREE.Intersection): string | null;
-  /** Meshes that light up when a part is chosen. */
-  meshesOf(part: string): THREE.Mesh[];
-  dispose(): void;
-}
+export type BodyModel = TapModel;
 
 const SKIN = 0xffd2b0;
 const CHEEK = 0xff9aa8;

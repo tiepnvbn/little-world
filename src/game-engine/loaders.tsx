@@ -22,6 +22,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   abc: dynamic(() => import("@/games/alphabet/AbcBoard"), { ssr: false, loading: () => <LoadingBear /> }),
   "find-letter": dynamic(() => import("@/games/alphabet/FindLetter"), { ssr: false, loading: () => <LoadingBear /> }),
   "body-parts": dynamic(() => import("@/games/vocab/body/BodyParts"), { ssr: false, loading: () => <LoadingBear /> }),
+  "home-rooms": dynamic(() => import("@/games/vocab/home/HomeRooms"), { ssr: false, loading: () => <LoadingBear /> }),
 };
 
 /** Warm the chunks in idle time so every game works offline after one visit. */
@@ -37,4 +38,5 @@ export function preloadAllGames() {
   void import("@/games/alphabet/AbcBoard");
   void import("@/games/alphabet/FindLetter");
   void import("@/games/vocab/body/BodyParts");
+  void import("@/games/vocab/home/HomeRooms");
 }

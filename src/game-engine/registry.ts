@@ -128,6 +128,17 @@ export const GAMES: GameDefinition[] = [
     maxAge: 5,
     categories: ["language", "world"],
   },
+  {
+    id: "home-rooms",
+    kind: "lesson",
+    title: "Đồ vật trong nhà",
+    en: { title: "My Home" },
+    icon: "🏠",
+    theme: { bg: "#E8F5E9", accent: "#43A047" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
 ];
 
 /** Title in the language the child sees (bilingual mode keeps Vietnamese). */

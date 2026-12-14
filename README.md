@@ -22,7 +22,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     sẽ nghe tên tiếng Anh ("Nose!") và nghĩa tiếng Việt, chữ hiện ngay cạnh bộ phận. 23 từ: hair, head, face, eye,
     eyebrow, ear, nose, mouth, cheek, neck, shoulder, arm, elbow, hand, finger, chest, tummy, back, bottom, leg,
     knee, foot, toe. Hàng từ bên dưới: chạm vào từ thì hình tự xoay tới bộ phận đó. Chủ đề từ vựng nằm trong
-    `src/games/vocab/words.ts`, để sau thêm đồ vật trong nhà, siêu thị, khu vui chơi.
+    `src/games/vocab/words.ts`.
+  - 🏠 **Đồ vật trong nhà** – 4 phòng 3D kiểu nhà búp bê (phòng khách, phòng ngủ, nhà bếp, phòng tắm), chọn phòng
+    bằng nút, vuốt để xoay phòng; chạm đồ vật để nghe tên tiếng Anh và nghĩa tiếng Việt. 32 đồ vật (sofa, TV, bed,
+    teddy bear, fridge, stove, bathtub, toothbrush...). Phần xem 3D dùng chung: `src/games/vocab/TapScene.tsx`
+    (xoay, chạm, đánh dấu, bong bóng chữ), `useVocabLesson.ts` (nghe, lưu tiến trình), `WordPanel.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
