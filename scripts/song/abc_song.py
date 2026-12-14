@@ -37,6 +37,10 @@ BEAT = 60 / BPM
 VOICE = "af_heart"
 # --chant: speak each letter on the beat (clearer) instead of singing it.
 CHANT = "--chant" in sys.argv
+SPEAK_SPEED = 0.9
+# The plain spoken syllable is layered quietly under the sung one: it carries
+# the consonants, which the vocoder blurs, so every letter stays clear.
+SPOKEN_LAYER = 0.3
 
 NOTE = {"C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "G4": 392.00, "A4": 440.00}
 # Chord per 2-beat bar.
@@ -76,9 +80,9 @@ def speak(tts: Kokoro, text: str) -> np.ndarray:
     if text.startswith("{"):
         letter = text[1]
         ph = tts.tokenizer.phonemize(f"{letter}.", "en-us").strip(" .")
-        audio, sr = tts.create(ph, voice=VOICE, speed=1.0, is_phonemes=True)
+        audio, sr = tts.create(ph, voice=VOICE, speed=SPEAK_SPEED, is_phonemes=True)
     else:
-        audio, sr = tts.create(text, voice=VOICE, speed=1.0, lang="en-us")
+        audio, sr = tts.create(text, voice=VOICE, speed=SPEAK_SPEED, lang="en-us")
     assert sr == SR
     a = np.asarray(audio, dtype=np.float64)
     idx = np.where(np.abs(a) > 0.02)[0]
@@ -129,7 +133,11 @@ def sing(tts: Kokoro, text: str, notes: list[tuple[str, float]]) -> np.ndarray:
     target = np.convolve(np.pad(target, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="same")[k:-k]
     secs = np.arange(n) * period / 1000
     vib = 1 + 0.012 * np.sin(2 * np.pi * 5.5 * secs) * np.clip((secs - 0.25) / 0.2, 0, 1)
-    new_f0 = np.where(f0[idx] > 0, target * vib, 0.0)
+    # Keep a little of the spoken intonation so the word still sounds like itself.
+    src = f0[idx]
+    mean = np.exp(np.mean(np.log(src[src > 0]))) if np.any(src > 0) else 1.0
+    natural = np.where(src > 0, (src / mean) ** 0.1, 1.0)
+    new_f0 = np.where(src > 0, target * vib * natural, 0.0)
     y = pw.synthesize(np.ascontiguousarray(new_f0), np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap[idx]), SR, period)
     fade = min(len(y), int(0.03 * SR))
     y[-fade:] *= np.linspace(1, 0, fade)
@@ -170,6 +178,8 @@ def main() -> int:
                 add(music, tone(LOW[n], BEAT, 0.05, 0.4), bar + BEAT)
         for text, letter, notes in line:
             add(voice, sing(tts, text, notes), at)
+            if not CHANT:
+                add(voice, SPOKEN_LAYER * chant(tts, text, notes), at)
             t = at
             for note, beats in notes:
                 add(music, tone(NOTE[note] * 2, beats * BEAT, 0.06, 0.35), t)
@@ -179,7 +189,7 @@ def main() -> int:
             at = t
     for n in CHORDS["C"]:
         add(music, tone(LOW[n], 3 * BEAT, 0.10, 1.2), at)
-    mix = voice / (np.max(np.abs(voice)) + 1e-9) * (0.95 if CHANT else 0.8) + music * (0.8 if CHANT else 1)
+    mix = voice / (np.max(np.abs(voice)) + 1e-9) * 0.95 + music * 0.75
     mix = mix[: int((at + 3 * BEAT) * SR)]
     mix /= np.max(np.abs(mix)) / 0.89
 
