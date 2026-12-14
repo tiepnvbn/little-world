@@ -150,6 +150,17 @@ export const GAMES: GameDefinition[] = [
     maxAge: 5,
     categories: ["language", "world"],
   },
+  {
+    id: "shopping-trip",
+    kind: "lesson",
+    title: "Đi siêu thị cùng mẹ",
+    en: { title: "Shopping with Mum" },
+    icon: "🛍️",
+    theme: { bg: "#FCE4EC", accent: "#D81B60" },
+    minAge: 3,
+    maxAge: 5,
+    categories: ["language", "world", "math"],
+  },
 ];
 
 /** Title in the language the child sees (bilingual mode keeps Vietnamese). */

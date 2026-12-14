@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 import * as THREE from "three";
 
 /**
@@ -21,6 +21,8 @@ export interface TapModel {
   partOf(hit: THREE.Intersection): string | null;
   /** Meshes that light up when a part is chosen. */
   meshesOf(part: string): THREE.Mesh[];
+  /** Called every frame (seconds since the last frame), for scenes that move. */
+  update?(dt: number): void;
   dispose(): void;
 }
 
@@ -37,6 +39,10 @@ export interface TapView {
   startYaw?: number;
   /** How far one press of an arrow button turns, radians. */
   step: number;
+  /** The camera never turns (no swipe, no arrow buttons). */
+  fixed?: boolean;
+  /** Show the pulsing dot and glow on the tapped part (default true). */
+  markTaps?: boolean;
 }
 
 export interface TapSceneHandle {
@@ -95,6 +101,7 @@ export function TapScene({
   labels,
   onPart,
   ref,
+  children,
 }: {
   /** Builds the model; called again when this function changes (e.g. another room). */
   build: () => TapModel;
@@ -104,8 +111,11 @@ export function TapScene({
   paused: boolean;
   reducedMotion: boolean;
   labels: { turnLeft: string; turnRight: string };
-  onPart(part: string): void;
+  /** A part was tapped; `point` is where, in model space. */
+  onPart(part: string, point: THREE.Vector3): void;
   ref?: Ref<TapSceneHandle>;
+  /** Overlays drawn on top of the scene (dialogue, coins...). */
+  children?: ReactNode;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -234,7 +244,7 @@ export function TapScene({
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_SLOP) drag.moved = true;
-      if (drag.moved) {
+      if (drag.moved && !view.fixed) {
         const k = 7 / Math.max(300, box.clientWidth);
         const dx = (e.clientX - drag.lastX) * k;
         yaw = clampYaw(yaw + dx);
@@ -258,8 +268,9 @@ export function TapScene({
       if (!hit) return;
       const part = model.partOf(hit);
       if (!part) return;
-      api.current?.show(part, model.root.worldToLocal(hit.point.clone()));
-      onPartRef.current(part);
+      const point = model.root.worldToLocal(hit.point.clone());
+      if (view.markTaps !== false) api.current?.show(part, point);
+      onPartRef.current(part, point);
     };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
@@ -269,9 +280,13 @@ export function TapScene({
     // ---- Render loop -----------------------------------------------------------
     const screen = new THREE.Vector3();
     let raf = 0;
+    let last = performance.now();
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
       if (pausedRef.current) return;
+      model.update?.(dt);
       if (targetYaw !== null) {
         const d = targetYaw - yaw;
         yaw += reducedMotion ? d : d * 0.12;
@@ -336,12 +351,17 @@ export function TapScene({
           </span>
         )}
       </div>
-      <button type="button" aria-label={labels.turnLeft} onClick={() => api.current?.turn(-view.step)} className={`${turnBtn} absolute bottom-3 left-3`}>
-        ⟲
-      </button>
-      <button type="button" aria-label={labels.turnRight} onClick={() => api.current?.turn(view.step)} className={`${turnBtn} absolute right-3 bottom-3`}>
-        ⟳
-      </button>
+      {!view.fixed && (
+        <>
+          <button type="button" aria-label={labels.turnLeft} onClick={() => api.current?.turn(-view.step)} className={`${turnBtn} absolute bottom-3 left-3`}>
+            ⟲
+          </button>
+          <button type="button" aria-label={labels.turnRight} onClick={() => api.current?.turn(view.step)} className={`${turnBtn} absolute right-3 bottom-3`}>
+            ⟳
+          </button>
+        </>
+      )}
+      {children}
     </div>
   );
 }

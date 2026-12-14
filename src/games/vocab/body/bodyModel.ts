@@ -20,16 +20,28 @@ export type BodyModel = TapModel;
 
 const SKIN = 0xffd2b0;
 const CHEEK = 0xff9aa8;
-const HAIR = 0x6b4226;
-const SHIRT = 0x4d8df7;
-const SHORTS = 0xf2b705;
+const HAIR_DEFAULT = 0x6b4226;
+const SHIRT_DEFAULT = 0x4d8df7;
+const SHORTS_DEFAULT = 0xf2b705;
 const DARK = 0x3a2a22;
 const LIPS = 0xe2595f;
 
 const HEAD_Y = 1.85;
 const HEAD_R = 0.75;
 
-export function buildBody(): BodyModel {
+/** How the child's character looks (role-play games); the body lesson uses the defaults. */
+export interface BodyLook {
+  shirt?: number;
+  hair?: number;
+  shorts?: number;
+  /** Adds pigtails with bows. */
+  pigtails?: boolean;
+}
+
+export function buildBody(look: BodyLook = {}): BodyModel {
+  const SHIRT = look.shirt ?? SHIRT_DEFAULT;
+  const HAIR = look.hair ?? HAIR_DEFAULT;
+  const SHORTS = look.shorts ?? SHORTS_DEFAULT;
   const root = new THREE.Group();
   const targets: THREE.Mesh[] = [];
   const byPart = new Map<string, THREE.Mesh[]>();
@@ -110,6 +122,12 @@ export function buildBody(): BodyModel {
     // Cheeks.
     const cheek = add(new THREE.CircleGeometry(0.12, 20), CHEEK, "cheek", onHead(s * 0.43, HEAD_Y - 0.2, 0.004).toArray() as [number, number, number]);
     faceOut(cheek);
+  }
+  if (look.pigtails) {
+    for (const s of [-1, 1]) {
+      add(new THREE.SphereGeometry(0.24, 16, 12), HAIR, "hair", [s * 0.82, HEAD_Y + 0.05, -0.25], { scale: [0.8, 1.2, 0.8] });
+      add(new THREE.SphereGeometry(0.1, 12, 10), 0xff6fa8, "hair", [s * 0.72, HEAD_Y + 0.32, -0.2], { scale: [1.4, 0.8, 0.8] });
+    }
   }
   const nose = add(new THREE.SphereGeometry(0.08, 16, 12), 0xffb892, "nose", onHead(0, HEAD_Y - 0.1, -0.02).toArray() as [number, number, number]);
   nose.scale.set(1.1, 0.9, 1);

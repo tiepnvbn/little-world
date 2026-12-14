@@ -1,0 +1,380 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type * as THREE from "three";
+import type { GameProps } from "@/game-engine/types";
+import { getSettings, useI18n } from "@/game-engine/settings";
+import { playSfx, speakParts, type SpeechPart } from "@/game-engine/audio";
+import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapScene";
+import { hex, loadAvatar, lookOf, saveAvatar, SHIRTS, type Avatar } from "../avatar";
+import { createShopWorld } from "./shopWorld";
+import {
+  bagAnswer,
+  buildShoppingList,
+  COINS_ON_HAND,
+  SHOP_ITEMS,
+  shopEmoji,
+  shopWord,
+  TALK,
+  TALK_VI,
+  type Reply,
+} from "./script";
+import { E } from "@/voice/phrases-en";
+
+const VIEW: TapView = {
+  fit: [8.4, 5.4],
+  center: [0, 0.55, 0.1],
+  elevation: 0.62,
+  yawRange: [-0.22, -0.22],
+  startYaw: -0.22,
+  step: 0,
+  fixed: true,
+  markTaps: false,
+};
+
+type Phase = "avatar" | "shop" | "checkout" | "talk" | "pay" | "done";
+
+interface Saved {
+  list: string[];
+  got: string[];
+}
+
+function savedFrom(saved: unknown): Saved | null {
+  const s = saved as Partial<Saved> | null;
+  const ids = SHOP_ITEMS.map((i) => i.id);
+  if (!s || !Array.isArray(s.list) || !Array.isArray(s.got)) return null;
+  if (!s.list.length || !s.list.every((id) => ids.includes(id))) return null;
+  return { list: s.list, got: s.got.filter((id) => s.list!.includes(id)) };
+}
+
+/**
+ * Role-play "Đi siêu thị cùng mẹ / Shopping with Mum": pick your character,
+ * walk round the shop (tap the floor), put the things on mum's list in the
+ * cart (tap them), then go to the checkout, answer the cashier by tapping
+ * what to say, and pay by counting coins.
+ */
+export default function ShoppingTrip({ age, paused, savedState, api, reducedMotion }: GameProps) {
+  const { t, ui, mode } = useI18n();
+  const scene = useRef<TapSceneHandle>(null);
+  const [resume] = useState(() => savedFrom(savedState));
+  const [list] = useState<string[]>(() => resume?.list ?? buildShoppingList(age));
+  const [got, setGot] = useState<string[]>(() => resume?.got ?? []);
+  const [avatar, setAvatar] = useState<Avatar>(loadAvatar);
+  const [world] = useState(() => {
+    const w = createShopWorld(lookOf(avatar));
+    (resume?.got ?? []).forEach((id) => w.addToCart(id));
+    return w;
+  });
+  const [phase, setPhase] = useState<Phase>(resume ? (resume.got.length === resume.list.length ? "checkout" : "shop") : "avatar");
+  const [step, setStep] = useState(0);
+  const [replies, setReplies] = useState<Reply[] | null>(null);
+  const [said, setSaid] = useState<{ who: "cashier" | "kid"; key: keyof typeof TALK_VI; text: string } | null>(null);
+  const [paid, setPaid] = useState(0);
+  const busy = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
+
+  const price = list.length;
+  const kidVoice = () => getSettings().voiceGender;
+  const cashierVoice = () => (getSettings().voiceGender === "female" ? "male" : "female");
+  const showMeaning = mode !== "en";
+  /** Speaks, then tells whether the game is still open. Never waits more than 8 s (e.g. audio blocked). */
+  const say = (parts: SpeechPart[]) =>
+    Promise.race([speakParts(parts), new Promise<void>((r) => setTimeout(r, 8000))]).then(() => alive.current);
+
+  // Opening line, once.
+  useEffect(() => {
+    if (paused) return;
+    const timer = setTimeout(() => {
+      if (phase === "avatar") void say(t.shopPick);
+      else if (phase === "shop") void say(t.shopIntro(list.map(shopWord)));
+      else if (phase === "checkout") void say(t.shopGotAll);
+    }, 400);
+    return () => clearTimeout(timer);
+    // Only when opened or resumed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused]);
+
+  const chooseAvatar = (next: Avatar) => {
+    playSfx("tap");
+    setAvatar(next);
+    saveAvatar(next);
+    world.setLook(lookOf(next));
+  };
+
+  const startShopping = () => {
+    playSfx("whoosh");
+    setPhase("shop");
+    api.saveState({ list, got });
+    void say([...t.shopIntro(list.map(shopWord)), ...t.shopWalk]);
+  };
+
+  const take = (id: string) => {
+    const w = shopWord(id);
+    if (!list.includes(id)) {
+      playSfx("wrong");
+      void say(t.shopNotNeeded(w));
+      return;
+    }
+    if (got.includes(id)) {
+      void say(t.vocabTap(w));
+      return;
+    }
+    const next = [...got, id];
+    setGot(next);
+    world.addToCart(id);
+    playSfx("correct");
+    api.correct({ item: id });
+    api.saveState({ list, got: next });
+    if (next.length < list.length) {
+      void say(t.vocabTap(w));
+      return;
+    }
+    setPhase("checkout");
+    void say(t.vocabTap(w)).then((ok) => {
+      if (!ok) return;
+      scene.current?.show("checkout");
+      void say(t.shopGotAll);
+    });
+  };
+
+  // ---- The talk at the till --------------------------------------------------
+  const runStep = async (i: number) => {
+    const s = TALK[i];
+    if (!s) return;
+    setStep(i);
+    setReplies(null);
+    setSaid({ who: "cashier", key: s.cashier, text: s.cashier === "pay" ? E.payCoins(price) : E.cashier[s.cashier] });
+    if (!(await say(t.cashier(s.cashier, price, cashierVoice())))) return;
+    if ("replies" in s) {
+      setReplies(s.replies);
+      if (i === 0 && mode !== "en") void say(t.shopReplyHint);
+    } else if (s.action === "scan") {
+      for (const id of list) {
+        playSfx("snap");
+        if (!(await say(t.scanned(shopWord(id), cashierVoice())))) return;
+      }
+      void runStep(i + 1);
+    } else if (s.action === "pay") {
+      setPhase("pay");
+      void say(t.shopPayHint);
+    }
+  };
+
+  const goToCheckout = () => {
+    if (busy.current) return;
+    busy.current = true;
+    playSfx("whoosh");
+    world.walkToCheckout(() => {
+      busy.current = false;
+      setPhase("talk");
+      api.clearState();
+      void runStep(0);
+    });
+  };
+
+  const answer = async (r: Reply) => {
+    if (busy.current || paused) return;
+    busy.current = true;
+    playSfx("tap");
+    setReplies(null);
+    setSaid({ who: "kid", key: r.id, text: E.reply[r.id] });
+    api.correct({ reply: r.id });
+    const ok = await say(t.reply(r.id, kidVoice()));
+    busy.current = false;
+    if (!ok) return;
+    const s = TALK[step];
+    if (s.cashier === "bag") {
+      const line = bagAnswer(r.id);
+      setSaid({ who: "cashier", key: line, text: E.cashier[line] });
+      if (!(await say(t.cashier(line, price, cashierVoice())))) return;
+    }
+    if (step === TALK.length - 1) {
+      setPhase("done");
+      setSaid(null);
+      playSfx("tada");
+      await say(t.shopDone);
+      api.complete({ stars: 3 });
+    } else {
+      void runStep(step + 1);
+    }
+  };
+
+  const payCoin = () => {
+    if (phase !== "pay" || paid >= price || paused) return;
+    const n = paid + 1;
+    setPaid(n);
+    playSfx("pop");
+    void say(t.number(n)).then((ok) => {
+      if (!ok || n < price) return;
+      setPhase("talk");
+      void runStep(step + 1);
+    });
+  };
+
+  const onPart = (part: string, point: THREE.Vector3) => {
+    if (paused || phase === "avatar" || phase === "talk" || phase === "pay" || phase === "done") return;
+    if (busy.current) return;
+    if (part === "floor") {
+      playSfx("tap");
+      world.walkTo(point);
+    } else if (part === "checkout") {
+      if (phase === "checkout") goToCheckout();
+      else world.walkTo(point);
+    } else if (SHOP_ITEMS.some((i) => i.id === part)) {
+      playSfx("tap");
+      world.walkToItem(part, () => take(part));
+    }
+  };
+
+  const hint = (id: string) => {
+    if (paused || phase !== "shop") return;
+    scene.current?.show(id);
+    void say(t.vocabTap(shopWord(id)));
+  };
+
+  const bubble = "rounded-3xl bg-white px-4 py-2 shadow-lg";
+
+  return (
+    <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4">
+      {/* Mum's shopping list */}
+      <div className="flex w-full max-w-4xl shrink-0 items-center gap-2 rounded-3xl bg-white px-3 py-2 shadow-md short:py-1">
+        <span className="text-3xl" aria-hidden>
+          📝
+        </span>
+        <div className="flex flex-1 gap-2 overflow-x-auto">
+          {list.map((id) => {
+            const done = got.includes(id);
+            const w = shopWord(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => hint(id)}
+                className={`kid-btn flex shrink-0 items-center gap-1 rounded-2xl border-4 px-2 py-1 ${done ? "border-green-300 bg-green-50" : "border-amber-200 bg-amber-50"}`}
+              >
+                <span className="text-2xl sm:text-3xl" aria-hidden>
+                  {shopEmoji(id)}
+                </span>
+                <span className="text-left leading-tight">
+                  <span className="block text-base font-extrabold text-slate-700 sm:text-lg">{w.en}</span>
+                  {showMeaning && <span className="block text-xs font-bold text-slate-400 short:hidden">{w.vi}</span>}
+                </span>
+                {done && (
+                  <span className="text-xl text-green-600" aria-hidden>
+                    ✓
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-2xl" aria-hidden>
+          🛒
+        </span>
+        <span className="text-sm font-bold text-slate-400">
+          {got.length}/{list.length}
+        </span>
+      </div>
+
+      <TapScene ref={scene} build={world.build} view={VIEW} word={null} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
+        {phase === "avatar" && (
+          <div className="absolute inset-x-3 bottom-3 flex flex-col items-center gap-3 rounded-3xl bg-white/95 p-3 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-[28rem] sm:-translate-x-1/2 short:w-auto short:flex-row short:gap-2 short:p-2">
+            <div className="flex gap-3">
+              {(["boy", "girl"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-label={kind === "boy" ? "Bạn trai" : "Bạn gái"}
+                  onClick={() => chooseAvatar({ ...avatar, kind })}
+                  className={`kid-btn grid size-16 place-items-center rounded-2xl border-4 text-4xl sm:size-20 sm:text-5xl short:size-14 short:text-3xl ${avatar.kind === kind ? "border-amber-300 bg-amber-50" : "border-slate-100 bg-white"}`}
+                >
+                  {kind === "boy" ? "👦" : "👧"}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-3 short:gap-2">
+              {SHIRTS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-label="Màu áo"
+                  onClick={() => chooseAvatar({ ...avatar, shirt: c })}
+                  style={{ background: hex(c) }}
+                  className={`kid-btn size-11 rounded-full border-4 sm:size-12 short:size-10 ${avatar.shirt === c ? "border-amber-300" : "border-white"} shadow`}
+                />
+              ))}
+            </div>
+            <button type="button" onClick={startShopping} className="kid-btn rounded-full bg-orange-500 px-6 py-3 text-xl font-extrabold whitespace-nowrap text-white shadow-md short:px-4 short:text-lg">
+              ▶ {showMeaning ? "Đi siêu thị!" : "Let's go!"}
+            </button>
+          </div>
+        )}
+
+        {phase === "checkout" && (
+          <button
+            type="button"
+            onClick={goToCheckout}
+            className="kid-btn absolute bottom-3 left-1/2 -translate-x-1/2 animate-bounce rounded-full bg-indigo-500 px-5 py-3 text-lg font-extrabold whitespace-nowrap text-white shadow-lg"
+          >
+            🛒 {showMeaning ? "Ra quầy thanh toán" : "Go to the checkout"}
+          </button>
+        )}
+
+        {(phase === "talk" || phase === "pay") && said && (
+          <div className={`absolute top-3 max-w-[80%] ${said.who === "cashier" ? "right-3" : "left-3"} ${bubble}`}>
+            <span className="mr-1 text-2xl" aria-hidden>
+              {said.who === "cashier" ? "🧑‍💼" : avatar.kind === "boy" ? "👦" : "👧"}
+            </span>
+            <span className="text-lg font-extrabold text-slate-700 sm:text-xl">{said.text}</span>
+            {showMeaning && (
+              <span className="block text-sm font-bold text-slate-400">{said.key === "pay" ? `Của bé hết ${price} đồng xu nhé.` : TALK_VI[said.key]}</span>
+            )}
+          </div>
+        )}
+
+        {phase === "talk" && replies && (
+          <div className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-3">
+            {replies.map((r) => (
+              <button key={r.id} type="button" onClick={() => void answer(r)} className={`kid-btn flex items-center gap-2 border-4 border-sky-200 ${bubble}`}>
+                <span className="text-3xl" aria-hidden>
+                  {r.emoji}
+                </span>
+                <span className="text-left">
+                  <span className="block text-lg font-extrabold text-slate-700 sm:text-xl">{E.reply[r.id]}</span>
+                  {showMeaning && <span className="block text-xs font-bold text-slate-400">{TALK_VI[r.id]}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {phase === "pay" && (
+          <div className="absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+            <div className={`${bubble} text-lg font-extrabold text-slate-600`}>
+              {Array.from({ length: price }, (_, i) => (
+                <span key={i} className={`mx-0.5 inline-block size-7 rounded-full border-2 align-middle ${i < paid ? "border-amber-500 bg-amber-300" : "border-dashed border-slate-300"}`} />
+              ))}
+            </div>
+            <div className="flex gap-2">
+              {Array.from({ length: COINS_ON_HAND - paid }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label="Đồng xu"
+                  onClick={payCoin}
+                  className="kid-btn grid size-14 place-items-center rounded-full border-4 border-amber-500 bg-amber-300 text-xl font-extrabold text-amber-700 shadow-md sm:size-16"
+                >
+                  1
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </TapScene>
+    </div>
+  );
+}

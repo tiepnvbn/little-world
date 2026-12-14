@@ -17,11 +17,12 @@ import {
   sliceConfig,
 } from "@/games/picture-match/logic";
 import { sliceFrame, wedgeBox } from "@/games/picture-match/PieArt";
+import { buildShoppingList, COINS_ON_HAND, listSize, MAX_LIST, shopWord, TALK } from "@/games/roleplay/shop/script";
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms", "supermarket"]);
-    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "supermarket"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms", "supermarket", "shopping-trip"]);
+    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "supermarket", "shopping-trip"]);
   });
   it("never hides games, only reorders", () => {
     for (const age of AGE_GROUPS) expect(sortForAge(GAMES, age)).toHaveLength(GAMES.length);
@@ -149,5 +150,21 @@ describe("pie slices", () => {
   });
   it("the shared frame fits the biggest slice offered", () => {
     expect(sliceFrame(0, [2, 4])).toBeGreaterThan(wedgeBox(0, 180)[3]);
+  });
+});
+
+describe("shopping trip", () => {
+  it("lists distinct shop items, two for little ones and three for older children", () => {
+    for (const age of AGE_GROUPS) {
+      const list = buildShoppingList(age, seeded(age));
+      expect(list).toHaveLength(listSize(age));
+      expect(new Set(list).size).toBe(list.length);
+      expect(list.length).toBeLessThanOrEqual(MAX_LIST);
+      for (const id of list) expect(shopWord(id)).toBeDefined();
+    }
+  });
+  it("talk ends with a reply and always lets the child pay more coins than the price", () => {
+    expect("replies" in TALK[TALK.length - 1]).toBe(true);
+    expect(COINS_ON_HAND).toBeGreaterThan(MAX_LIST);
   });
 });
