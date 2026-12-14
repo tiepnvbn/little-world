@@ -51,6 +51,8 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
     hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
     👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
+- **Thẻ "Hôm nay chơi gì"** ở đầu trang chủ: mỗi tuần một *nơi của tuần* (xoay vòng các nơi bé mở được), các ngày lần lượt
+  Học từ → Tìm → Nhập vai, xen một ngày game kỹ năng hợp tuổi và một ngày Góc sáng tạo. Chạm một lần là vào chơi. Code: `src/game-engine/today.ts`.
 - **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên,
   Phòng khám). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
   🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
