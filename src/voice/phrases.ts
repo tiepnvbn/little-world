@@ -77,6 +77,16 @@ export const P = {
   homeDone: "Bé biết hết đồ vật trong nhà rồi!",
   marketIntro: "Mình cùng bố mẹ đi siêu thị nhé! Chạm vào đồ vật để nghe tên tiếng Anh.",
   marketDone: "Bé biết hết đồ trong siêu thị rồi!",
+
+  // Role-play: shopping with mum (the talk at the till is always English).
+  shopPick: "Bé chọn bạn nhỏ của mình nhé!",
+  shopIntro: "Mình cùng mẹ đi siêu thị nhé! Mẹ cần mua mấy món này.",
+  shopWalk: "Bé chạm vào sàn để đi, chạm vào món đồ để bỏ vào xe nhé!",
+  shopNotNeeded: "Mình không cần món này.",
+  shopGotAll: "Đủ đồ rồi! Mình ra quầy thanh toán nhé!",
+  shopReplyHint: "Bé chọn câu để trả lời nhé!",
+  shopPayHint: "Bé chạm vào đồng xu để trả tiền nhé!",
+  shopDone: "Giỏi quá! Bé đi siêu thị giỏi lắm!",
 } as const;
 
 /** Greeting for every listed nickname. Fetched on demand, not precached. */
@@ -89,7 +99,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));

@@ -7,6 +7,8 @@ import type { Shape } from "@/games/puzzles/shapes";
 import type { DrawTemplate } from "@/games/drawing/templates";
 import type { Letter } from "@/games/alphabet/letters";
 import type { VocabWord } from "@/games/vocab/words";
+import type { CashierLine, ReplyId } from "@/games/roleplay/shop/script";
+import type { VoiceGender } from "./catalog";
 import type { GameDefinition } from "@/game-engine/types";
 import { P } from "./phrases";
 import { E } from "./phrases-en";
@@ -91,6 +93,24 @@ export function talk(mode: LangMode) {
     homeDone: pick([P.homeDone], [en(E.homeDone)], [P.homeDone, en(E.homeDone)]),
     marketIntro: pick([P.marketIntro], [en(E.marketIntro)]),
     marketDone: pick([P.marketDone], [en(E.marketDone)], [P.marketDone, en(E.marketDone)]),
+
+    // Role-play: shopping with mum. Mum's instructions follow the mode; the talk at the till is English.
+    shopPick: pick([P.shopPick], [en(E.shopPick)]),
+    shopIntro: (items: VocabWord[]) => [...pick([P.shopIntro], [en(E.shopIntro)]), ...items.map((w) => en(E.word(w.en)))],
+    shopWalk: pick([P.shopWalk], [en(E.shopWalk)]),
+    shopNotNeeded: (w: VocabWord) => pick([en(E.word(w.en)), P.shopNotNeeded], [en(E.word(w.en)), en(E.shopNotNeeded)]),
+    shopGotAll: pick([P.shopGotAll], [en(E.shopGotAll)], [P.shopGotAll, en(E.shopGotAll)]),
+    shopReplyHint: pick([P.shopReplyHint], [en(E.shopReplyHint)]),
+    shopPayHint: pick([P.shopPayHint], [en(E.shopPayHint)]),
+    shopDone: pick([P.shopDone], [en(E.shopDone)], [P.shopDone, en(E.shopDone)]),
+    /** A line said by the cashier, in the cashier's voice. */
+    cashier: (line: CashierLine, price: number, voice: VoiceGender): Speech => [
+      { lang: "en", text: line === "pay" ? E.payCoins(price) : E.cashier[line], voice },
+    ],
+    /** What the child chose to say, in the child's voice. */
+    reply: (id: ReplyId, voice: VoiceGender): Speech => [{ lang: "en", text: E.reply[id], voice }],
+    /** An item word said by the cashier while scanning. */
+    scanned: (w: VocabWord, voice: VoiceGender): Speech => [{ lang: "en", text: E.word(w.en), voice }],
   };
 }
 

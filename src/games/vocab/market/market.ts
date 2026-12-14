@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { TapModel } from "../TapScene";
+import { tagPart } from "../TapScene";
 import { ball, box, cyl, DARK_WOOD, finish, mat, shell, thing, WHITE, WOOD, type V3 } from "../shapes";
 
 /**
@@ -11,7 +12,7 @@ import { ball, box, cyl, DARK_WOOD, finish, mat, shell, thing, WHITE, WOOD, type
 const SKIN = 0xffd2b0;
 
 /** Curved piece (banana, handle...) from a torus arc. */
-function arc(parent: THREE.Object3D, r: number, tube: number, angle: number, color: number, pos: V3, rot: V3 = [0, 0, 0]) {
+export function arc(parent: THREE.Object3D, r: number, tube: number, angle: number, color: number, pos: V3, rot: V3 = [0, 0, 0]) {
   const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 18, angle), mat(color));
   m.position.set(...pos);
   m.rotation.set(...rot);
@@ -19,7 +20,7 @@ function arc(parent: THREE.Object3D, r: number, tube: number, angle: number, col
   return m;
 }
 
-function cone(parent: THREE.Object3D, r: number, h: number, color: number, pos: V3, rot: V3 = [0, 0, 0]) {
+export function cone(parent: THREE.Object3D, r: number, h: number, color: number, pos: V3, rot: V3 = [0, 0, 0]) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), mat(color));
   m.position.set(...pos);
   m.rotation.set(...rot);
@@ -28,7 +29,7 @@ function cone(parent: THREE.Object3D, r: number, h: number, color: number, pos: 
 }
 
 /** An open wooden crate (not a word) whose inside floor is at y + 0.08. */
-function crate(root: THREE.Object3D, size: [number, number], at: V3) {
+export function crate(root: THREE.Object3D, size: [number, number], at: V3) {
   const [w, d] = size;
   box(root, [w, 0.08, d], WOOD, at);
   box(root, [w, 0.22, 0.05], DARK_WOOD, [at[0], at[1], at[2] - d / 2]);
@@ -52,6 +53,129 @@ function pile(g: THREE.Group, r: number, w: number, d: number, color: number, fl
   }
 }
 
+/** Artwork of things also used by the role-play games, each drawn around its own origin. */
+export const ART = {
+  apple: (g) => pile(g, 0.13, 1.0, 0.7, 0xe53935, 1, (p) => cyl(g, 0.012, 0.012, 0.06, 0x6d4c41, [p[0], p[1] + 0.11, p[2]])),
+  orange: (g) => pile(g, 0.14, 1.0, 0.7, 0xfb8c00),
+  banana: (g) => {
+    for (let i = 0; i < 3; i++) {
+      for (let k = 0; k < 4; k++) arc(g, 0.26, 0.045, 1.7, 0xffd54f, [-0.3 + i * 0.3, 0.12 + k * 0.035, -0.12 + k * 0.08], [Math.PI / 2, 0, 0.7 + k * 0.1]);
+      box(g, [0.05, 0.05, 0.12], 0x6d4c41, [-0.3 + i * 0.3 + 0.08, 0.12, 0.12]);
+    }
+  },
+  carrot: (g) => {
+    for (let i = 0; i < 6; i++) {
+      const x = -0.25 + (i % 3) * 0.25;
+      const y = 0.08 + Math.floor(i / 3) * 0.09;
+      const z = Math.floor(i / 3) * 0.05;
+      cone(g, 0.065, 0.5, 0xff7043, [x, y, z + 0.05], [Math.PI / 2, 0, 0]);
+      cone(g, 0.05, 0.16, 0x43a047, [x, y, z - 0.27], [-Math.PI / 2, 0, 0]);
+    }
+  },
+  tomato: (g) =>
+    pile(g, 0.11, 0.7, 1.0, 0xd32f2f, 0.8, (p) => ball(g, 0.04, 0x388e3c, [p[0], p[1] + 0.08, p[2]], [1, 0.3, 1])),
+  watermelon: (g) => {
+    for (const [x, z] of [[-0.3, -0.15], [0.32, 0.12]]) {
+      ball(g, 0.33, 0x2e7d32, [x, 0.3, z], [1.25, 0.95, 1]);
+      for (const s of [-0.12, 0.12]) ball(g, 0.335, 0x1b5e20, [x + s, 0.3, z], [0.12, 0.95, 1.01]);
+    }
+    const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 24, 1, false, 0, Math.PI), mat(0xef5350));
+    slice.rotation.set(Math.PI / 2, 0, 0);
+    slice.position.set(0.05, 0.75, 0);
+    g.add(slice);
+  },
+  milk: (g) => {
+    for (let i = 0; i < 3; i++) {
+      box(g, [0.22, 0.42, 0.2], WHITE, [i * 0.28, 0, 0]);
+      box(g, [0.22, 0.1, 0.2], 0x1e88e5, [i * 0.28, 0.3, 0.005]);
+      cone(g, 0.12, 0.1, WHITE, [i * 0.28, 0.47, 0], [0, Math.PI / 4, 0]);
+    }
+  },
+  juice: (g) => {
+    for (let i = 0; i < 3; i++) {
+      cyl(g, 0.09, 0.1, 0.4, [0xffa726, 0x9ccc65, 0xab47bc][i], [i * 0.26, 0, 0]);
+      cyl(g, 0.04, 0.06, 0.1, 0xffffff, [i * 0.26, 0.4, 0]);
+    }
+  },
+  cheese: (g) => {
+    for (let i = 0; i < 3; i++) {
+      const wedge = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 20, 1, false, 0, Math.PI / 3), mat(0xffca28));
+      wedge.position.set(-0.4 + i * 0.4, 0.13, 0.15);
+      wedge.rotation.y = Math.PI / 2 + i * 0.3;
+      g.add(wedge);
+      ball(g, 0.035, 0xf9a825, [-0.4 + i * 0.4 + 0.08, 0.2, 0.17]);
+    }
+  },
+  eggs: (g) => {
+    box(g, [0.75, 0.1, 0.36], 0xbcaaa4, [0, 0, 0]);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) ball(g, 0.07, 0xfff3e0, [-0.27 + i * 0.18, 0.15, -0.08 + j * 0.16], [1, 1.3, 1]);
+  },
+  bread: (g) => {
+    for (let i = 0; i < 4; i++) {
+      ball(g, 0.18, 0xd7a35f, [0, 0.12, -0.6 + i * 0.4], [1.2, 0.7, 1]);
+      for (const k of [-0.07, 0, 0.07]) box(g, [0.25, 0.02, 0.02], 0xb07a3a, [0, 0.235, -0.6 + i * 0.4 + k]);
+    }
+    ball(g, 0.1, 0xd7a35f, [0, 0.1, 1.0], [1, 0.8, 4]); // a long baguette
+  },
+  cookies: (g) => {
+    for (let i = 0; i < 4; i++) {
+      box(g, [0.45, 0.4, 0.3], [0xe53935, 0x1e88e5, 0xe53935, 0x1e88e5][i], [0, 0, -0.9 + i * 0.4]);
+      cyl(g, 0.09, 0.09, 0.02, 0x8d6e63, [0.23, 0.2, -0.9 + i * 0.4]).rotation.z = Math.PI / 2;
+    }
+    // A jar of cookies.
+    const jar = cyl(g, 0.2, 0.2, 0.42, 0xe1f5fe, [0, 0, 0.85]);
+    (jar.material as THREE.MeshLambertMaterial).transparent = true;
+    (jar.material as THREE.MeshLambertMaterial).opacity = 0.6;
+    for (let k = 0; k < 4; k++) cyl(g, 0.1, 0.1, 0.03, 0xa1887f, [0, 0.05 + k * 0.09, 0.85]);
+  },
+  cashRegister: (g) => {
+    box(g, [0.6, 0.25, 0.5], 0x546e7a, [0, 0, 0]);
+    box(g, [0.5, 0.06, 0.35], 0xcfd8dc, [0, 0.25, 0.05]);
+    const screen = box(g, [0.45, 0.3, 0.05], 0x263238, [0, 0.3, -0.18]);
+    screen.rotation.x = -0.3;
+    const glow = box(g, [0.38, 0.22, 0.02], 0x80deea, [0, 0.34, -0.15]);
+    glow.rotation.x = -0.3;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) box(g, [0.08, 0.03, 0.07], 0xffffff, [-0.12 + i * 0.12, 0.31, 0.0 + j * 0.09]);
+  },
+  cashier: (g) => {
+    cyl(g, 0.1, 0.1, 0.75, 0x37474f, [-0.12, 0, 0]);
+    cyl(g, 0.1, 0.1, 0.75, 0x37474f, [0.12, 0, 0]);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.4, 6, 16), mat(0xe53935));
+    torso.position.set(0, 1.05, 0);
+    g.add(torso);
+    box(g, [0.3, 0.3, 0.02], 0xffffff, [0, 0.85, 0.28]); // apron pocket
+    ball(g, 0.25, SKIN, [0, 1.62, 0]);
+    ball(g, 0.27, 0x5d4037, [0, 1.7, -0.05], [1, 0.8, 1]);
+    cyl(g, 0.28, 0.28, 0.08, 0xe53935, [0, 1.8, 0]); // cap
+    for (const s of [-1, 1]) {
+      ball(g, 0.03, 0x222222, [s * 0.08, 1.65, 0.23]);
+      const arm = cyl(g, 0.07, 0.07, 0.55, 0xe53935, [0, 0, 0]);
+      arm.position.set(s * 0.34, 1.05, 0.08);
+      arm.rotation.x = -0.5;
+      ball(g, 0.08, SKIN, [s * 0.34, 0.82, 0.25]);
+    }
+    arc(g, 0.08, 0.02, Math.PI, 0xc62828, [0, 1.55, 0.22], [0, 0, Math.PI]);
+  },
+  shoppingCart: (g) => {
+    const blue = 0x1e88e5;
+    box(g, [0.7, 0.05, 1.1], blue, [0, 0.45, 0]);
+    box(g, [0.7, 0.5, 0.04], blue, [0, 0.5, -0.53]);
+    box(g, [0.7, 0.5, 0.04], blue, [0, 0.5, 0.53]);
+    for (const x of [-0.35, 0.35]) box(g, [0.04, 0.5, 1.1], blue, [x, 0.5, 0]);
+    const handle = cyl(g, 0.035, 0.035, 0.8, 0xe53935, [0, 0, 0]);
+    handle.position.set(0, 1.08, 0.64);
+    handle.rotation.z = Math.PI / 2;
+    for (const x of [-0.3, 0.3]) box(g, [0.04, 0.6, 0.04], 0x90a4ae, [x, 0.5, 0.6]);
+    for (const x of [-0.28, 0.28])
+      for (const z of [-0.45, 0.45]) {
+        box(g, [0.04, 0.4, 0.04], 0x90a4ae, [x, 0.06, z]);
+        const w = cyl(g, 0.06, 0.06, 0.04, 0x212121, [0, 0, 0]);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(x, 0.06, z);
+      }
+  },
+} satisfies Record<string, (g: THREE.Group) => void>;
+
 export function buildProduce(): TapModel {
   const root = new THREE.Group();
   shell(root, 0xe8eee0, 0xfff3e0);
@@ -61,14 +185,9 @@ export function buildProduce(): TapModel {
   box(root, [5.0, 0.75, 0.95], WOOD, [0.3, 0, -2.0]);
   const backCrates: [string, number][] = [["apple", -1.6], ["orange", -0.4], ["banana", 0.8], ["grapes", 2.0]];
   for (const [, x] of backCrates) crate(root, [1.1, 0.8], [x, 0.75, -2.0]);
-  thing(root, "apple", (g) => pile(g, 0.13, 1.0, 0.7, 0xe53935, 1, (p) => cyl(g, 0.012, 0.012, 0.06, 0x6d4c41, [p[0], p[1] + 0.11, p[2]])), [-1.6, 0.83, -2.0]);
-  thing(root, "orange", (g) => pile(g, 0.14, 1.0, 0.7, 0xfb8c00), [-0.4, 0.83, -2.0]);
-  thing(root, "banana", (g) => {
-    for (let i = 0; i < 3; i++) {
-      for (let k = 0; k < 4; k++) arc(g, 0.26, 0.045, 1.7, 0xffd54f, [-0.3 + i * 0.3, 0.12 + k * 0.035, -0.12 + k * 0.08], [Math.PI / 2, 0, 0.7 + k * 0.1]);
-      box(g, [0.05, 0.05, 0.12], 0x6d4c41, [-0.3 + i * 0.3 + 0.08, 0.12, 0.12]);
-    }
-  }, [0.8, 0.83, -2.0]);
+  thing(root, "apple", ART.apple, [-1.6, 0.83, -2.0]);
+  thing(root, "orange", ART.orange, [-0.4, 0.83, -2.0]);
+  thing(root, "banana", ART.banana, [0.8, 0.83, -2.0]);
   thing(root, "grapes", (g) => {
     for (const cx of [-0.25, 0.25]) {
       for (let row = 0; row < 4; row++) {
@@ -83,17 +202,8 @@ export function buildProduce(): TapModel {
   // Stand along the left wall: carrots, tomatoes, cabbages.
   box(root, [0.95, 0.75, 3.6], WOOD, [-2.45, 0, 0.1]);
   for (const z of [-1.0, 0.2, 1.4]) crate(root, [0.8, 1.1], [-2.45, 0.75, z]);
-  thing(root, "carrot", (g) => {
-    for (let i = 0; i < 6; i++) {
-      const x = -0.25 + (i % 3) * 0.25;
-      const y = 0.08 + Math.floor(i / 3) * 0.09;
-      const z = Math.floor(i / 3) * 0.05;
-      cone(g, 0.065, 0.5, 0xff7043, [x, y, z + 0.05], [Math.PI / 2, 0, 0]);
-      cone(g, 0.05, 0.16, 0x43a047, [x, y, z - 0.27], [-Math.PI / 2, 0, 0]);
-    }
-  }, [-2.45, 0.83, -1.0]);
-  thing(root, "tomato", (g) =>
-    pile(g, 0.11, 0.7, 1.0, 0xd32f2f, 0.8, (p) => ball(g, 0.04, 0x388e3c, [p[0], p[1] + 0.08, p[2]], [1, 0.3, 1])), [-2.45, 0.83, 0.2]);
+  thing(root, "carrot", ART.carrot, [-2.45, 0.83, -1.0]);
+  thing(root, "tomato", ART.tomato, [-2.45, 0.83, 0.2]);
   thing(root, "cabbage", (g) => {
     for (const [x, z] of [[-0.18, -0.25], [0.18, 0.0], [-0.15, 0.28]]) {
       ball(g, 0.2, 0x9ccc65, [x, 0.2, z]);
@@ -103,16 +213,7 @@ export function buildProduce(): TapModel {
 
   // Watermelons in a low crate on the floor.
   crate(root, [1.4, 1.0], [1.6, 0, 1.2]);
-  thing(root, "watermelon", (g) => {
-    for (const [x, z] of [[-0.3, -0.15], [0.32, 0.12]]) {
-      ball(g, 0.33, 0x2e7d32, [x, 0.3, z], [1.25, 0.95, 1]);
-      for (const s of [-0.12, 0.12]) ball(g, 0.335, 0x1b5e20, [x + s, 0.3, z], [0.12, 0.95, 1.01]);
-    }
-    const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 24, 1, false, 0, Math.PI), mat(0xef5350));
-    slice.rotation.set(Math.PI / 2, 0, 0);
-    slice.position.set(0.05, 0.75, 0);
-    g.add(slice);
-  }, [1.6, 0.08, 1.2]);
+  thing(root, "watermelon", ART.watermelon, [1.6, 0.08, 1.2]);
 
   return finish(root);
 }
@@ -129,56 +230,18 @@ export function buildFood(): TapModel {
   box(root, [3.6, 0.55, 0.8], 0xb0bec5, [fx, 0, -2.05]);
   for (const y of [0.55, 1.25]) box(root, [3.6, 0.05, 0.75], 0xeceff1, [fx, y, -2.05]);
 
-  thing(root, "milk", (g) => {
-    for (let i = 0; i < 3; i++) {
-      box(g, [0.22, 0.42, 0.2], WHITE, [i * 0.28, 0, 0]);
-      box(g, [0.22, 0.1, 0.2], 0x1e88e5, [i * 0.28, 0.3, 0.005]);
-      cone(g, 0.12, 0.1, WHITE, [i * 0.28, 0.47, 0], [0, Math.PI / 4, 0]);
-    }
-  }, [fx - 1.45, 1.3, -2.0]);
-  thing(root, "juice", (g) => {
-    for (let i = 0; i < 3; i++) {
-      cyl(g, 0.09, 0.1, 0.4, [0xffa726, 0x9ccc65, 0xab47bc][i], [i * 0.26, 0, 0]);
-      cyl(g, 0.04, 0.06, 0.1, 0xffffff, [i * 0.26, 0.4, 0]);
-    }
-  }, [fx + 0.75, 1.3, -2.0]);
-  thing(root, "cheese", (g) => {
-    for (let i = 0; i < 3; i++) {
-      const wedge = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 20, 1, false, 0, Math.PI / 3), mat(0xffca28));
-      wedge.position.set(-0.4 + i * 0.4, 0.13, 0.15);
-      wedge.rotation.y = Math.PI / 2 + i * 0.3;
-      g.add(wedge);
-      ball(g, 0.035, 0xf9a825, [-0.4 + i * 0.4 + 0.08, 0.2, 0.17]);
-    }
-  }, [fx - 1.1, 0.6, -2.05]);
-  thing(root, "eggs", (g) => {
-    box(g, [0.75, 0.1, 0.36], 0xbcaaa4, [0, 0, 0]);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) ball(g, 0.07, 0xfff3e0, [-0.27 + i * 0.18, 0.15, -0.08 + j * 0.16], [1, 1.3, 1]);
-  }, [fx + 0.9, 0.6, -2.0]);
+  thing(root, "milk", ART.milk, [fx - 1.45, 1.3, -2.0]);
+  thing(root, "juice", ART.juice, [fx + 0.75, 1.3, -2.0]);
+  thing(root, "cheese", ART.cheese, [fx - 1.1, 0.6, -2.05]);
+  thing(root, "eggs", ART.eggs, [fx + 0.9, 0.6, -2.0]);
 
   // Bread and cookies on a wooden rack along the left wall.
   box(root, [0.7, 0.06, 3.2], WOOD, [-2.62, 0.5, 0.1]);
   box(root, [0.7, 0.06, 3.2], WOOD, [-2.62, 1.2, 0.1]);
   box(root, [0.7, 0.5, 3.2], DARK_WOOD, [-2.62, 0, 0.1]);
   for (const z of [-1.5, 1.7]) box(root, [0.7, 1.26, 0.06], DARK_WOOD, [-2.62, 0, z]);
-  thing(root, "bread", (g) => {
-    for (let i = 0; i < 4; i++) {
-      ball(g, 0.18, 0xd7a35f, [0, 0.12, -0.6 + i * 0.4], [1.2, 0.7, 1]);
-      for (const k of [-0.07, 0, 0.07]) box(g, [0.25, 0.02, 0.02], 0xb07a3a, [0, 0.235, -0.6 + i * 0.4 + k]);
-    }
-    ball(g, 0.1, 0xd7a35f, [0, 0.1, 1.0], [1, 0.8, 4]); // a long baguette
-  }, [-2.6, 1.26, 0.1]);
-  thing(root, "cookies", (g) => {
-    for (let i = 0; i < 4; i++) {
-      box(g, [0.45, 0.4, 0.3], [0xe53935, 0x1e88e5, 0xe53935, 0x1e88e5][i], [0, 0, -0.9 + i * 0.4]);
-      cyl(g, 0.09, 0.09, 0.02, 0x8d6e63, [0.23, 0.2, -0.9 + i * 0.4]).rotation.z = Math.PI / 2;
-    }
-    // A jar of cookies.
-    const jar = cyl(g, 0.2, 0.2, 0.42, 0xe1f5fe, [0, 0, 0.85]);
-    (jar.material as THREE.MeshLambertMaterial).transparent = true;
-    (jar.material as THREE.MeshLambertMaterial).opacity = 0.6;
-    for (let k = 0; k < 4; k++) cyl(g, 0.1, 0.1, 0.03, 0xa1887f, [0, 0.05 + k * 0.09, 0.85]);
-  }, [-2.55, 0.56, 0.1]);
+  thing(root, "bread", ART.bread, [-2.6, 1.26, 0.1]);
+  thing(root, "cookies", ART.cookies, [-2.55, 0.56, 0.1]);
 
   // Freezer chest with ice creams.
   box(root, [1.6, 0.8, 0.9], 0x81d4fa, [1.4, 0, 1.0]);
@@ -309,35 +372,9 @@ export function buildCheckout(): TapModel {
   box(root, [1.0, 0.9, 2.8], 0x5c6bc0, [0.8, 0, -0.5]);
   box(root, [0.75, 0.04, 1.8], 0x37474f, [0.8, 0.9, -0.05]);
 
-  thing(root, "cash-register", (g) => {
-    box(g, [0.6, 0.25, 0.5], 0x546e7a, [0, 0, 0]);
-    box(g, [0.5, 0.06, 0.35], 0xcfd8dc, [0, 0.25, 0.05]);
-    const screen = box(g, [0.45, 0.3, 0.05], 0x263238, [0, 0.3, -0.18]);
-    screen.rotation.x = -0.3;
-    const glow = box(g, [0.38, 0.22, 0.02], 0x80deea, [0, 0.34, -0.15]);
-    glow.rotation.x = -0.3;
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) box(g, [0.08, 0.03, 0.07], 0xffffff, [-0.12 + i * 0.12, 0.31, 0.0 + j * 0.09]);
-  }, [0.8, 0.9, -1.5]);
+  thing(root, "cash-register", ART.cashRegister, [0.8, 0.9, -1.5]);
 
-  thing(root, "cashier", (g) => {
-    cyl(g, 0.1, 0.1, 0.75, 0x37474f, [-0.12, 0, 0]);
-    cyl(g, 0.1, 0.1, 0.75, 0x37474f, [0.12, 0, 0]);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.4, 6, 16), mat(0xe53935));
-    torso.position.set(0, 1.05, 0);
-    g.add(torso);
-    box(g, [0.3, 0.3, 0.02], 0xffffff, [0, 0.85, 0.28]); // apron pocket
-    ball(g, 0.25, SKIN, [0, 1.62, 0]);
-    ball(g, 0.27, 0x5d4037, [0, 1.7, -0.05], [1, 0.8, 1]);
-    cyl(g, 0.28, 0.28, 0.08, 0xe53935, [0, 1.8, 0]); // cap
-    for (const s of [-1, 1]) {
-      ball(g, 0.03, 0x222222, [s * 0.08, 1.65, 0.23]);
-      const arm = cyl(g, 0.07, 0.07, 0.55, 0xe53935, [0, 0, 0]);
-      arm.position.set(s * 0.34, 1.05, 0.08);
-      arm.rotation.x = -0.5;
-      ball(g, 0.08, SKIN, [s * 0.34, 0.82, 0.25]);
-    }
-    arc(g, 0.08, 0.02, Math.PI, 0xc62828, [0, 1.55, 0.22], [0, 0, Math.PI]);
-  }, [1.75, 0, -1.2], -Math.PI / 3);
+  thing(root, "cashier", ART.cashier, [1.75, 0, -1.2], -Math.PI / 3);
 
   thing(root, "money", (g) => {
     for (let i = 0; i < 3; i++) box(g, [0.36, 0.015, 0.18], 0x66bb6a, [0, i * 0.016, i * 0.03], i * 0.2);
@@ -352,27 +389,12 @@ export function buildCheckout(): TapModel {
   }, [0.8, 0.94, 0.55]);
 
   // Shopping cart with some shopping inside.
-  thing(root, "shopping-cart", (g) => {
-    const blue = 0x1e88e5;
-    box(g, [0.7, 0.05, 1.1], blue, [0, 0.45, 0]);
-    box(g, [0.7, 0.5, 0.04], blue, [0, 0.5, -0.53]);
-    box(g, [0.7, 0.5, 0.04], blue, [0, 0.5, 0.53]);
-    for (const x of [-0.35, 0.35]) box(g, [0.04, 0.5, 1.1], blue, [x, 0.5, 0]);
-    const handle = cyl(g, 0.035, 0.035, 0.8, 0xe53935, [0, 0, 0]);
-    handle.position.set(0, 1.08, 0.64);
-    handle.rotation.z = Math.PI / 2;
-    for (const x of [-0.3, 0.3]) box(g, [0.04, 0.6, 0.04], 0x90a4ae, [x, 0.5, 0.6]);
-    for (const x of [-0.28, 0.28])
-      for (const z of [-0.45, 0.45]) {
-        box(g, [0.04, 0.4, 0.04], 0x90a4ae, [x, 0.06, z]);
-        const w = cyl(g, 0.06, 0.06, 0.04, 0x212121, [0, 0, 0]);
-        w.rotation.z = Math.PI / 2;
-        w.position.set(x, 0.06, z);
-      }
-    ball(g, 0.15, 0xfb8c00, [-0.15, 0.62, -0.2]);
-    box(g, [0.22, 0.35, 0.18], WHITE, [0.15, 0.48, 0.1]);
-    ball(g, 0.12, 0xe53935, [-0.1, 0.6, 0.25]);
-  }, [-0.6, 0, 0.8], 0.3);
+  const cart = thing(root, "shopping-cart", ART.shoppingCart, [-0.6, 0, 0.8], 0.3);
+  // Some shopping already in the cart.
+  ball(cart, 0.15, 0xfb8c00, [-0.15, 0.62, -0.2]);
+  box(cart, [0.22, 0.35, 0.18], WHITE, [0.15, 0.48, 0.1]);
+  ball(cart, 0.12, 0xe53935, [-0.1, 0.6, 0.25]);
+  tagPart(cart, "shopping-cart");
 
   thing(root, "basket", (g) => {
     box(g, [0.6, 0.32, 0.42], 0xe53935, [0, 0, 0]);

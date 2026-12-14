@@ -146,7 +146,7 @@ export function preloadSpeech(parts: SpeechPart[]) {
   if (!s.voice) return;
   for (const p of parts) {
     if (p instanceof Blob) continue;
-    const url = typeof p === "string" ? voiceClipUrl(p, s.voiceGender) : voiceClipUrl(p.text, s.voiceGender, p.lang);
+    const url = typeof p === "string" ? voiceClipUrl(p, s.voiceGender) : voiceClipUrl(p.text, p.voice ?? s.voiceGender, p.lang);
     if (url) void loadBuffer(url);
   }
 }
@@ -234,6 +234,8 @@ function trimAndNormalize(c: AudioContext, buf: AudioBuffer): AudioBuffer {
 export interface Say {
   lang: Lang;
   text: string;
+  /** Speak in this voice instead of the parent's choice (e.g. a character in a role-play). */
+  voice?: VoiceGender;
 }
 
 /**
@@ -255,8 +257,8 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
   const token = ++speakToken;
   const loads = parts.map((part) => {
     if (part instanceof Blob) return decodeBlob(part);
-    const { text, lang } = typeof part === "string" ? { text: part, lang: "vi" as const } : part;
-    const url = voiceClipUrl(text, s.voiceGender, lang);
+    const { text, lang, voice } = typeof part === "string" ? { text: part, lang: "vi" as const, voice: undefined } : part;
+    const url = voiceClipUrl(text, voice ?? s.voiceGender, lang);
     if (!url) {
       if (process.env.NODE_ENV !== "production") console.warn(`[voice] no ${lang} recording for: "${text}"`);
       return Promise.resolve(null);

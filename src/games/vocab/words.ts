@@ -174,7 +174,7 @@ export const MARKET: SceneTopic[] = [
     words: [
       { id: "shopping-cart", en: "shopping cart", vi: "xe đẩy hàng" },
       { id: "basket", en: "basket", vi: "giỏ hàng" },
-      { id: "cashier", en: "cashier", vi: "cô thu ngân" },
+      { id: "cashier", en: "cashier", vi: "người thu ngân" },
       { id: "cash-register", en: "cash register", vi: "máy tính tiền" },
       { id: "money", en: "money", vi: "tiền" },
       { id: "shopping-bag", en: "shopping bag", vi: "túi đựng đồ" },

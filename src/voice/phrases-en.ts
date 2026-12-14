@@ -89,6 +89,32 @@ export const E = {
   homeDone: "Well done! You know everything in the house!",
   marketIntro: "Let's go shopping with mum and dad! Tap a thing to hear its name.",
   marketDone: "Well done! You know everything at the supermarket!",
+
+  shopPick: "Who are you today? Pick your friend!",
+  shopIntro: "Let's go shopping! We need:",
+  shopWalk: "Tap the floor to walk. Tap a thing to put it in the cart!",
+  shopNotNeeded: "Oops! We don't need this.",
+  shopGotAll: "We have everything! Let's go to the checkout!",
+  shopReplyHint: "Tap what you want to say.",
+  shopPayHint: "Tap the coins to pay.",
+  shopDone: "Well done! You went shopping all by yourself!",
+  cashier: {
+    hello: "Hello! How are you?",
+    scan: "Let me scan your things.",
+    bag: "Do you need a bag?",
+    bagYes: "Here you are!",
+    bagNo: "Okay!",
+    thanks: "Thank you! Goodbye!",
+  },
+  payCoins: (n: number) => `That's ${num(n)} coins, please.`,
+  reply: {
+    fine: "I'm fine, thank you!",
+    happy: "I'm happy!",
+    yes: "Yes, please!",
+    no: "No, thank you!",
+    bye: "Goodbye!",
+    seeYou: "See you later!",
+  },
 } as const;
 
 const MAX_ADDEND = 5;
@@ -98,7 +124,8 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
+    ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const a of ANIMALS) {
