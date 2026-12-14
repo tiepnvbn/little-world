@@ -4,11 +4,12 @@ import { useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import type { SpeechPart } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
-import { playSfx, speakParts } from "@/game-engine/audio";
+import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import type { SceneTopic, VocabWord } from "./words";
-import { WordCard, WordChips } from "./WordPanel";
+import { FindCard, ModeTabs, WordCard, WordChips, type LessonMode } from "./WordPanel";
 import { TapScene, type TapModel, type TapSceneHandle, type TapView } from "./TapScene";
 import { useVocabLesson } from "./useVocabLesson";
+import { useFindGame } from "./useFindGame";
 
 /** Cut-away scenes only turn part way, so the open side always faces the child. */
 export const DOLLHOUSE_VIEW: TapView = { fit: [6.6, 4.4], center: [0, 0.9, 0], elevation: 0.5, yawRange: [-0.75, 0.35], startYaw: -0.3, step: 0.35 };
@@ -30,7 +31,7 @@ export function SceneLesson({
   intro,
   done,
   hint,
-  game: { paused, savedState, api, reducedMotion },
+  game: { age, paused, savedState, api, reducedMotion },
 }: {
   places: SceneTopic[];
   /** One stable builder per place id. */
@@ -40,11 +41,13 @@ export function SceneLesson({
   hint: string;
   game: GameProps;
 }) {
-  const { t, ui, mode } = useI18n();
+  const { t, ui, mode: lang } = useI18n();
   const scene = useRef<TapSceneHandle>(null);
   const [allWords] = useState(() => places.flatMap((r) => r.words));
   const [place, setPlace] = useState<SceneTopic>(() => placeFrom(savedState, places));
+  const [mode, setMode] = useState<LessonMode>("learn");
   const { heard, current, learn } = useVocabLesson({
+    active: mode === "learn",
     words: allWords,
     savedState,
     api: { ...api, saveState: (s) => api.saveState({ ...(s as object), room: place.id }) },
@@ -52,14 +55,31 @@ export function SceneLesson({
     intro,
     done,
   });
-  const showMeaning = mode !== "en";
+  const find = useFindGame({
+    words: place.words,
+    age,
+    active: mode === "find",
+    paused,
+    api,
+    onHint: (id) => scene.current?.show(id, true),
+  });
+  const showMeaning = lang !== "en";
+  const found = find.feedback ? place.words.find((w) => w.id === find.feedback?.id) ?? null : null;
+
+  const switchMode = (m: LessonMode) => {
+    if (paused || m === mode) return;
+    stopSpeech();
+    playSfx("whoosh");
+    setMode(m);
+  };
 
   const open = (r: SceneTopic) => {
     if (paused || r.id === place.id) return;
     playSfx("whoosh");
     setPlace(r);
     api.saveState({ heard, room: r.id });
-    void speakParts(t.vocabTap(r.name));
+    // In find mode the new room starts a new round, which speaks for itself.
+    if (mode === "learn") void speakParts(t.vocabTap(r.name));
   };
 
   const pickWord = (w: VocabWord) => {
@@ -73,7 +93,26 @@ export function SceneLesson({
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row short:gap-3">
       <div className="flex w-full max-w-4xl shrink-0 flex-col gap-2 short:w-36 short:self-stretch short:overflow-y-auto">
-        <WordCard word={shown} hint={hint} count={heard.length} total={allWords.length} showMeaning={showMeaning} />
+        <div className="flex justify-center">
+          <ModeTabs mode={mode} labels={ui} onChange={switchMode} />
+        </div>
+        {mode === "learn" ? (
+          <WordCard word={shown} hint={hint} count={heard.length} total={allWords.length} showMeaning={showMeaning} />
+        ) : (
+          <FindCard
+            found={found}
+            ok={find.feedback?.ok ?? false}
+            index={find.index}
+            total={find.total}
+            stars={find.stars}
+            hint={ui.findWordHint}
+            showMeaning={showMeaning}
+            listenLabel={ui.listen}
+            againLabel={ui.replay}
+            onListen={find.prompt}
+            onAgain={find.again}
+          />
+        )}
         <div className="grid grid-cols-4 gap-2 short:grid-cols-2">
           {places.map((r) => {
             const active = r.id === place.id;
@@ -108,13 +147,15 @@ export function SceneLesson({
         ref={scene}
         build={builders[place.id]}
         view={DOLLHOUSE_VIEW}
-        word={shown?.en ?? null}
+        word={mode === "learn" ? shown?.en ?? null : found?.en ?? null}
         paused={paused}
         reducedMotion={reducedMotion}
         labels={ui}
-        onPart={learn}
+        onPart={mode === "learn" ? learn : find.answer}
       />
-      <WordChips words={place.words} heard={heard} current={current?.id ?? null} showMeaning={showMeaning} onPick={pickWord} />
+      {mode === "learn" && (
+        <WordChips words={place.words} heard={heard} current={current?.id ?? null} showMeaning={showMeaning} onPick={pickWord} />
+      )}
     </div>
   );
 }

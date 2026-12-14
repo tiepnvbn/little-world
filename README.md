@@ -30,6 +30,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🛒 **Đi siêu thị** – 4 khu 3D: rau củ quả, đồ ăn, đồ chơi, quầy thanh toán; 30 từ (apple, banana, milk, eggs,
     ice cream, toy car, kite, shopping cart, cashier, escalator...). Dùng chung `SceneLesson.tsx` với "Đồ vật trong nhà";
     hình khối dựng cảnh trong `src/games/vocab/shapes.ts`.
+  - 🔎 **Trò chơi tìm** (trong Cơ thể của bé, Đồ vật trong nhà, Đi siêu thị) – nút "Học từ / Trò chơi tìm" ở trên cùng.
+    Gấu Nhỏ nói một từ ("Find the nose!", chế độ Việt / Song ngữ: "Bé tìm xem ở đâu nhé: Nose!"), bé chạm đúng chỗ trên
+    cảnh 3D. Chạm sai thì nghe tên thứ vừa chạm rồi "Thử lại nhé"; sai 2 lần thì cảnh tự xoay và chỉ chỗ đúng. Mỗi lượt
+    5 từ (2 tuổi: 3 từ, Cơ thể chỉ hỏi 10 bộ phận dễ cho bé 2–3 tuổi), kết thúc bằng sao và nút chơi lại, không xoá các từ
+    bé đã nghe ở chế độ Học từ. Code: `src/games/vocab/useFindGame.ts`, `findLogic.ts`.
   - 🛍️ **Đi siêu thị cùng mẹ** (nhập vai, bản thử) – bé chọn nhân vật (trai / gái, màu áo, lưu trên máy), mẹ đưa
     danh sách 2–3 món bằng hình; bé chạm sàn để nhân vật đi, chạm món đồ để bỏ vào xe đẩy; ra quầy thanh toán nói chuyện
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng

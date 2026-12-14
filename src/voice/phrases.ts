@@ -77,6 +77,10 @@ export const P = {
   homeDone: "Bé biết hết đồ vật trong nhà rồi!",
   marketIntro: "Mình cùng bố mẹ đi siêu thị nhé! Chạm vào đồ vật để nghe tên tiếng Anh.",
   marketDone: "Bé biết hết đồ trong siêu thị rồi!",
+  /** "Find it" game inside the picture-word lessons. */
+  vocabFindIntro: "Mình chơi trò tìm đồ nhé! Nghe tên tiếng Anh rồi chạm vào đúng chỗ.",
+  vocabFindLook: "Bé tìm xem ở đâu nhé:",
+  vocabFindDone: "Bé tìm đúng hết rồi! Giỏi quá!",
 
   // Role-play: shopping with mum (the talk at the till is always English).
   shopPick: "Bé chọn bạn nhỏ của mình nhé!",
@@ -99,7 +103,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));

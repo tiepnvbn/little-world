@@ -93,6 +93,12 @@ export function talk(mode: LangMode) {
     homeDone: pick([P.homeDone], [en(E.homeDone)], [P.homeDone, en(E.homeDone)]),
     marketIntro: pick([P.marketIntro], [en(E.marketIntro)]),
     marketDone: pick([P.marketDone], [en(E.marketDone)], [P.marketDone, en(E.marketDone)]),
+    // "Find it" game in the picture-word lessons: the word is English, the rest follows the mode.
+    vocabFindIntro: pick([P.vocabFindIntro], [en(E.vocabFindIntro)]),
+    vocabFind: (w: VocabWord) => pick([P.vocabFindLook, en(E.word(w.en))], [en(E.vocabFind(w.en))]),
+    vocabFound: (w: VocabWord) => pick([P.correct, en(E.word(w.en)), P.meaning(w.vi)], [en(E.yes), en(E.word(w.en))]),
+    vocabNotThis: (tapped: VocabWord) => pick([en(E.word(tapped.en)), P.tryAgain], [en(E.word(tapped.en)), en(E.notFit)]),
+    vocabFindDone: pick([P.vocabFindDone], [en(E.vocabFindDone)], [P.vocabFindDone, en(E.vocabFindDone)]),
 
     // Role-play: shopping with mum. Mum's instructions follow the mode; the talk at the till is English.
     shopPick: pick([P.shopPick], [en(E.shopPick)]),
