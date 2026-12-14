@@ -162,6 +162,17 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "world"],
   },
   {
+    id: "kindergarten",
+    kind: "lesson",
+    title: "Trường mầm non",
+    en: { title: "Kindergarten" },
+    icon: "🏫",
+    theme: { bg: "#E3F2FD", accent: "#1E88E5" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
+  {
     id: "shopping-trip",
     kind: "lesson",
     title: "Đi siêu thị cùng mẹ",
