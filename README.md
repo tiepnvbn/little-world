@@ -16,7 +16,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):
-  - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ và từ ví dụ ("A. apple!"), song ngữ đọc thêm nghĩa tiếng Việt.
+  - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ và từ ví dụ ("A. apple!"), song ngữ đọc thêm nghĩa tiếng Việt; ô 🎵 **ABC** cuối bảng phát bài hát bảng chữ cái (giai điệu dân gian "Twinkle Twinkle"), chữ nào đang hát thì sáng lên. Dựng lại bài hát: `python3 scripts/song/abc_song.py` (cần `pyworld`).
   - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý).
   - 🧒 **Cơ thể của bé** – hình bạn nhỏ 3D (three.js) xoay 360° bằng cách vuốt hoặc nút ⟲ ⟳; chạm vào bộ phận nào
     sẽ nghe tên tiếng Anh ("Nose!") và nghĩa tiếng Việt, chữ hiện ngay cạnh bộ phận. 23 từ: hair, head, face, eye,

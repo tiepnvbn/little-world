@@ -1,0 +1,109 @@
+{
+ "duration": 35.87,
+ "letters": [
+  {
+   "letter": "A",
+   "at": 2.61
+  },
+  {
+   "letter": "B",
+   "at": 3.26
+  },
+  {
+   "letter": "C",
+   "at": 3.91
+  },
+  {
+   "letter": "D",
+   "at": 4.57
+  },
+  {
+   "letter": "E",
+   "at": 5.22
+  },
+  {
+   "letter": "F",
+   "at": 5.87
+  },
+  {
+   "letter": "G",
+   "at": 6.52
+  },
+  {
+   "letter": "H",
+   "at": 7.83
+  },
+  {
+   "letter": "I",
+   "at": 8.48
+  },
+  {
+   "letter": "J",
+   "at": 9.13
+  },
+  {
+   "letter": "K",
+   "at": 9.78
+  },
+  {
+   "letter": "L",
+   "at": 10.43
+  },
+  {
+   "letter": "M",
+   "at": 10.76
+  },
+  {
+   "letter": "N",
+   "at": 11.09
+  },
+  {
+   "letter": "O",
+   "at": 11.41
+  },
+  {
+   "letter": "P",
+   "at": 11.74
+  },
+  {
+   "letter": "Q",
+   "at": 13.04
+  },
+  {
+   "letter": "R",
+   "at": 13.7
+  },
+  {
+   "letter": "S",
+   "at": 14.35
+  },
+  {
+   "letter": "T",
+   "at": 15.65
+  },
+  {
+   "letter": "U",
+   "at": 16.3
+  },
+  {
+   "letter": "V",
+   "at": 16.96
+  },
+  {
+   "letter": "W",
+   "at": 18.26
+  },
+  {
+   "letter": "X",
+   "at": 20.22
+  },
+  {
+   "letter": "Y",
+   "at": 20.87
+  },
+  {
+   "letter": "Z",
+   "at": 22.17
+  }
+ ]
+}
