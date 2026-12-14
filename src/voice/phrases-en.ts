@@ -4,7 +4,7 @@ import { ITEMS, NUMBER_WORDS_EN } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS, type Letter } from "@/games/alphabet/letters";
-import { VOCAB_TOPICS } from "@/games/vocab/words";
+import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 
@@ -89,6 +89,10 @@ export const E = {
   homeDone: "Well done! You know everything in the house!",
   marketIntro: "Let's go shopping with mum and dad! Tap a thing to hear its name.",
   marketDone: "Well done! You know everything at the supermarket!",
+  vocabFindIntro: "Let's play find it! Listen, then tap the right one.",
+  vocabFind: (w: string) => `Find the ${w}!`,
+  vocabFindDone: "You found them all! Great job!",
+  yes: "Yes!",
 
   shopPick: "Who are you today? Pick your friend!",
   shopIntro: "Let's go shopping! We need:",
@@ -124,7 +128,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
@@ -150,5 +154,6 @@ export function allEnglishPhrases(): string[] {
     out.push(E.letterTap(l), E.letterName(l), E.letterExample(l), E.findPrompt(l), E.findCorrect(l), E.findWrong(l));
   }
   for (const topic of VOCAB_TOPICS) for (const w of topic.words) out.push(E.word(w.en));
+  for (const topic of FIND_TOPICS) for (const w of topic.words) out.push(E.vocabFind(w.en));
   return [...new Set(out.map(normalizePhrase))];
 }

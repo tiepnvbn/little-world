@@ -19,6 +19,7 @@ export function useVocabLesson({
   paused,
   intro,
   done,
+  active = true,
 }: {
   words: VocabWord[];
   savedState: unknown;
@@ -26,6 +27,8 @@ export function useVocabLesson({
   paused: boolean;
   intro: SpeechPart[];
   done: SpeechPart[];
+  /** False while the lesson shows another mode (the intro is not said). */
+  active?: boolean;
 }) {
   const { t } = useI18n();
   const timers = usePausableTimers(paused);
@@ -34,7 +37,7 @@ export function useVocabLesson({
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !active) return;
     const timer = setTimeout(() => void speakParts(intro), 400);
     return () => clearTimeout(timer);
     // Only when opened or resumed.

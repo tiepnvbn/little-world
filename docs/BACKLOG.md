@@ -16,7 +16,7 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
       của bài học chữ cái khi ở chế độ Tiếng Việt.
 - [ ] **Từ vựng theo chủ đề, chạm để nghe** (đã có "Cơ thể của bé", "Đồ vật trong nhà", "Đi siêu thị"): khu vui chơi.
       Thêm danh sách từ vào `src/games/vocab/words.ts`, dựng cảnh 3D (xem `home/rooms.ts`, `market/market.ts`), dùng lại `SceneLesson`.
-- [ ] **Trò "Where is the nose?"** cho cơ thể: nghe từ, chạm đúng bộ phận trên hình 3D.
+- [x] **Trò "Where is the nose?"** cho cơ thể: nghe từ, chạm đúng bộ phận trên hình 3D (đã làm thành "Trò chơi tìm" cho cả Nhà và Siêu thị).
 - [ ] **Thêm bài học tiếng Anh:** từ vựng theo chủ đề (con vật, màu sắc, số đếm),
       chữ thường (a b c), ghép âm đơn giản (c-a-t → cat), trò "nghe từ, chọn hình".
 - [ ] **Giọng Anh-Anh** (`bf_*`, `bm_*`) như một lựa chọn thêm cho bố mẹ.

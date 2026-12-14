@@ -188,6 +188,9 @@ export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARK
 
 export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, PLACE_NAMES];
 
+/** Topics whose things can be found in a 3D scene ("Find the nose!"). */
+export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET];
+
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);
 }
