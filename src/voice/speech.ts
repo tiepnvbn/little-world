@@ -11,6 +11,7 @@ import type { CashierLine, ReplyId } from "@/games/roleplay/shop/script";
 import { homeWord, type DayReplyId, type DayStep, type MUM } from "@/games/roleplay/home/script";
 import type { VoiceGender } from "./catalog";
 import type { GameDefinition } from "@/game-engine/types";
+import type { Place } from "@/game-engine/world";
 import { P } from "./phrases";
 import { E } from "./phrases-en";
 
@@ -41,6 +42,8 @@ export function talk(mode: LangMode) {
     greeting: pick([P.greeting], [en(E.greeting)], [P.greeting, en(E.word("hello"))]),
     sample: pick([P.sample], [en(E.sample)]),
     gameDone: pick([P.gameDone], [en(E.gameDone)], [P.gameDone, en(E.greatJob)]),
+    placeTitle: (pl: Place) => pick([P.gameTitle(pl.title)], [en(E.gameTitle(pl.en))], [P.gameTitle(pl.title), en(E.gameTitle(pl.en))]),
+    placeSoon: pick([P.placeSoon], [en(E.placeSoon)]),
     gameTitle: (g: GameDefinition) => pick([P.gameTitle(g.title)], [en(E.gameTitle(g.en.title))], [P.gameTitle(g.title), en(E.gameTitle(g.en.title))]),
 
     animalPrompt: (a: Animal, nameHint: boolean) => pick([P.animalPrompt(a, nameHint)], [en(E.animalPrompt(a, nameHint))]),

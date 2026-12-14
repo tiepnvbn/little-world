@@ -1,5 +1,6 @@
 "use client";
 
+import { startsInFind } from "@/game-engine/world";
 import { useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, stopSpeech } from "@/game-engine/audio";
@@ -25,7 +26,7 @@ const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.45, 0], elevation: 0.03, st
 export default function BodyParts({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const { t, ui, mode: lang } = useI18n();
   const scene = useRef<TapSceneHandle>(null);
-  const [mode, setMode] = useState<LessonMode>("learn");
+  const [mode, setMode] = useState<LessonMode>(() => (startsInFind() ? "find" : "learn"));
   const { heard, current, learn } = useVocabLesson({ words: WORDS, savedState, api, paused, intro: t.bodyIntro, done: t.bodyDone, active: mode === "learn" });
   const find = useFindGame({
     words: WORDS,

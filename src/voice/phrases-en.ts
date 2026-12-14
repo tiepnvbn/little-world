@@ -7,6 +7,7 @@ import { LETTERS, type Letter } from "@/games/alphabet/letters";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
 import { DAY, DAY_REPLY_TEXT, MUM } from "@/games/roleplay/home/script";
 import { GAMES } from "@/game-engine/registry";
+import { PLACES } from "@/game-engine/world";
 import { normalizePhrase } from "./phrases-core";
 
 /**
@@ -95,6 +96,7 @@ export const E = {
   vocabFindDone: "You found them all! Great job!",
   yes: "Yes!",
 
+  placeSoon: "Coming soon! See you there!",
   dayIntro: "Let's spend a day at home with Mum! Listen, then tap the right thing.",
   /** Mum's request for one step of the day (from the script). */
   dayLine: (en: string) => en,
@@ -139,6 +141,8 @@ export function allEnglishPhrases(): string[] {
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
+  for (const pl of PLACES) out.push(E.gameTitle(pl.en));
+  out.push(E.placeSoon);
   for (const a of ANIMALS) {
     out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name));
   }
