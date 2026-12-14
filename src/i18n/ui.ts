@@ -39,6 +39,7 @@ const STRINGS = {
     close: "Đóng",
     turnLeft: "Xoay sang trái",
     turnRight: "Xoay sang phải",
+    restTitle: "Hôm nay bé chơi đủ rồi! Mình cho mắt nghỉ nhé. Hẹn bé ngày mai!",
   },
   en: {
     hello: (name: string) => `Hi ${name}! What shall we play today?`,
@@ -77,6 +78,7 @@ const STRINGS = {
     close: "Close",
     turnLeft: "Turn left",
     turnRight: "Turn right",
+    restTitle: "That's enough play for today! Let's rest our eyes. See you tomorrow!",
   },
 } as const;
 

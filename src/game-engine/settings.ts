@@ -40,7 +40,11 @@ export interface Settings {
   motion: MotionPref;
   /** A parent went through the first-run setup (name, age, language). */
   onboarded: boolean;
+  /** Daily play limit in minutes; 0 = no limit. */
+  dailyLimit: number;
 }
+
+export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
 
 export const DEFAULT_SETTINGS: Settings = {
   child: { id: "local-child", nickname: "Bé", avatar: "🐻", age: 3 },
@@ -51,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceSpeed: 0.85,
   motion: "system",
   onboarded: false,
+  dailyLimit: 0,
 };
 
 const KEY = "settings";

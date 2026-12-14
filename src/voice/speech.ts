@@ -45,6 +45,7 @@ export function talk(mode: LangMode) {
     placeTitle: (pl: Place) => pick([P.gameTitle(pl.title)], [en(E.gameTitle(pl.en))], [P.gameTitle(pl.title), en(E.gameTitle(pl.en))]),
     placeSoon: pick([P.placeSoon], [en(E.placeSoon)]),
     placeLocked: pick([P.placeLocked], [en(E.placeLocked)]),
+    restTime: pick([P.restTime], [en(E.restTime)], [P.restTime, en(E.restTime)]),
     gameTitle: (g: GameDefinition) => pick([P.gameTitle(g.title)], [en(E.gameTitle(g.en.title))], [P.gameTitle(g.title), en(E.gameTitle(g.en.title))]),
 
     animalPrompt: (a: Animal, nameHint: boolean) => pick([P.animalPrompt(a, nameHint)], [en(E.animalPrompt(a, nameHint))]),

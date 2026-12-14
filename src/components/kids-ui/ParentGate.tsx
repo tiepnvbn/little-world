@@ -1,60 +1,92 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-const HOLD_MS = 2000;
+/** A multiplication a grown-up can do and a three- to five-year-old cannot. */
+function newQuestion(): [number, number] {
+  const n = () => 3 + Math.floor(Math.random() * 7);
+  return [n(), n()];
+}
 
 /**
- * Small "Bố mẹ" button that only opens after a 2-second press-and-hold.
- * Toddlers tap; they rarely hold still. This is a light in-app guard only;
- * real parent auth (PIN / account) comes with the Parent Zone later.
+ * Asks a grown-up's question ("7 × 6 = ?", typed on a keypad) before
+ * `onPass`. Children cannot read it or multiply; a wrong answer gives a new
+ * question. Rendered as a dialog over whatever is on screen.
  */
-export function ParentGate({ onOpen }: { onOpen: () => void }) {
-  const [progress, setProgress] = useState(0);
-  const start = useRef<number | null>(null);
-  const raf = useRef<number | null>(null);
+export function ParentCheck({ title, onPass, onCancel }: { title: string; onPass: () => void; onCancel: () => void }) {
+  const [q, setQ] = useState(newQuestion);
+  const [typed, setTyped] = useState("");
+  const [wrong, setWrong] = useState(false);
 
-  const stop = () => {
-    start.current = null;
-    if (raf.current) cancelAnimationFrame(raf.current);
-    raf.current = null;
-    setProgress(0);
+  const submit = (value: string) => {
+    if (Number(value) === q[0] * q[1]) {
+      onPass();
+      return;
+    }
+    setWrong(true);
+    setTyped("");
+    setQ(newQuestion());
   };
 
-  useEffect(() => stop, []);
+  const press = (k: string) => {
+    if (k === "⌫") return setTyped((v) => v.slice(0, -1));
+    const next = (typed + k).slice(0, 3);
+    setTyped(next);
+    setWrong(false);
+    if (next.length >= `${q[0] * q[1]}`.length) submit(next);
+  };
 
   return (
-    <button
-      type="button"
-      aria-label="Dành cho bố mẹ: giữ 2 giây để mở cài đặt"
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        const t0 = performance.now();
-        start.current = t0;
-        const tick = () => {
-          if (start.current !== t0) return;
-          const p = Math.min(1, (performance.now() - t0) / HOLD_MS);
-          setProgress(p);
-          if (p >= 1) {
-            stop();
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal aria-label={title}>
+      <div className="w-full max-w-xs rounded-3xl bg-white p-5 font-sans shadow-2xl">
+        <p className="text-center text-sm font-semibold text-slate-500">{title}</p>
+        <p className="mt-2 text-center text-3xl font-bold text-slate-800" aria-live="polite">
+          {q[0]} × {q[1]} = <span className="inline-block min-w-12 border-b-2 border-slate-300">{typed || " "}</span>
+        </p>
+        <p className={`h-5 text-center text-sm ${wrong ? "text-rose-600" : "text-transparent"}`}>Chưa đúng, thử câu khác nhé.</p>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0"].map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => press(k)}
+              className={`min-h-12 rounded-2xl bg-slate-100 text-xl font-bold text-slate-700 active:bg-slate-200 ${k === "0" ? "col-start-2" : ""}`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onCancel} className="mt-3 min-h-11 w-full rounded-full bg-white text-sm font-bold text-slate-500">
+          Đóng
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Small "Bố mẹ" button; opens only after the grown-up's question in `ParentCheck`. */
+export function ParentGate({ onOpen }: { onOpen: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Dành cho bố mẹ"
+        onClick={() => setAsking(true)}
+        className="flex h-12 items-center gap-2 rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm select-none"
+      >
+        ⚙️ Bố mẹ
+      </button>
+      {asking && (
+        <ParentCheck
+          title="Dành cho bố mẹ: trả lời để mở"
+          onPass={() => {
+            setAsking(false);
             onOpen();
-            return;
-          }
-          raf.current = requestAnimationFrame(tick);
-        };
-        raf.current = requestAnimationFrame(tick);
-      }}
-      onPointerUp={stop}
-      onPointerCancel={stop}
-      onContextMenu={(e) => e.preventDefault()}
-      className="relative flex h-12 items-center gap-2 overflow-hidden rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm select-none"
-    >
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-0 bg-amber-200"
-        style={{ width: `${progress * 100}%` }}
-      />
-      <span className="relative">⚙️ Bố mẹ (giữ 2 giây)</span>
-    </button>
+          }}
+          onCancel={() => setAsking(false)}
+        />
+      )}
+    </>
   );
 }
