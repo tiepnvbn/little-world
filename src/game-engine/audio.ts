@@ -296,6 +296,23 @@ export function stopSpeech() {
 }
 
 /** Play a recorded clip if one exists (for future real assets). */
+/** Plays a recording and resolves when it ends (false if it could not play). */
+export function playClipToEnd(src: string, maxMs = 4000): Promise<boolean> {
+  if (!getSettings().sound) return Promise.resolve(false);
+  const a = new Audio(src);
+  a.volume = 0.8;
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = setTimeout(() => done(true), maxMs);
+    a.onended = () => done(true);
+    a.onerror = () => done(false);
+    a.play().catch(() => done(false));
+  });
+}
+
 export function playClip(src: string): Promise<boolean> {
   if (!getSettings().sound) return Promise.resolve(false);
   const a = new Audio(src);

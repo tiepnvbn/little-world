@@ -4,7 +4,7 @@ const CACHE = `lw-${VERSION}`;
 // Voice clips live in their own cache so app updates don't re-download them.
 const VOICE_CACHE = "lw-voice";
 const PAGES = __PAGES__;
-const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__];
 
 const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
 // Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js".
@@ -145,7 +145,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(req, VOICE_CACHE));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/art/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/art/") || url.pathname.startsWith("/sounds/")) {
     event.respondWith(cacheFirst(req));
     return;
   }
