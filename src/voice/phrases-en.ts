@@ -95,6 +95,8 @@ export const E = {
   schoolDone: "Well done! You know everything at school!",
   parkIntro: "Let's go to the park! Tap a thing to hear its name.",
   parkDone: "Well done! You know everything in the park!",
+  doctorIntro: "Let's visit the doctor! Tap a thing to hear its name.",
+  doctorDone: "Well done! You know everything at the doctor's!",
   vocabFindIntro: "Let's play find it! Listen, then tap the right one.",
   vocabFind: (w: string) => `Find the ${w}!`,
   vocabFindDone: "You found them all! Great job!",
@@ -142,7 +144,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, ...Object.values(E.mum), ...Object.values(E.dayReply), ...DAY.map((d) => E.dayLine(d.en)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, ...Object.values(E.mum), ...Object.values(E.dayReply), ...DAY.map((d) => E.dayLine(d.en)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));

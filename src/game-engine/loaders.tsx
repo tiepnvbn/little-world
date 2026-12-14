@@ -27,6 +27,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   supermarket: dynamic(() => import("@/games/vocab/market/Supermarket"), { ssr: false, loading: () => <LoadingBear /> }),
   kindergarten: dynamic(() => import("@/games/vocab/school/Kindergarten"), { ssr: false, loading: () => <LoadingBear /> }),
   park: dynamic(() => import("@/games/vocab/park/Park"), { ssr: false, loading: () => <LoadingBear /> }),
+  clinic: dynamic(() => import("@/games/vocab/doctor/Clinic"), { ssr: false, loading: () => <LoadingBear /> }),
   "shopping-trip": dynamic(() => import("@/games/roleplay/shop/ShoppingTrip"), { ssr: false, loading: () => <LoadingBear /> }),
 };
 
@@ -49,4 +50,5 @@ export function preloadAllGames() {
   void import("@/games/roleplay/shop/ShoppingTrip");
   void import("@/games/vocab/school/Kindergarten");
   void import("@/games/vocab/park/Park");
+  void import("@/games/vocab/doctor/Clinic");
 }
