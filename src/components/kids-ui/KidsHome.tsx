@@ -18,6 +18,7 @@ import { Onboarding } from "./Onboarding";
 import { WorldMap } from "./WorldMap";
 import { WORLD_GAME_IDS } from "@/game-engine/world";
 import { VoiceStatus } from "./VoiceStatus";
+import { TodayCard } from "./TodayCard";
 
 export function KidsHome() {
   const settings = useSettings();
@@ -123,6 +124,7 @@ export function KidsHome() {
       </header>
 
       <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
+        <TodayCard age={age} reducedMotion={reduce} />
         <WorldMap reducedMotion={reduce} />
         <section aria-label={ui.skills} className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
