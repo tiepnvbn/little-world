@@ -35,6 +35,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     cảnh 3D. Chạm sai thì nghe tên thứ vừa chạm rồi "Thử lại nhé"; sai 2 lần thì cảnh tự xoay và chỉ chỗ đúng. Mỗi lượt
     5 từ (2 tuổi: 3 từ, Cơ thể chỉ hỏi 10 bộ phận dễ cho bé 2–3 tuổi), kết thúc bằng sao và nút chơi lại, không xoá các từ
     bé đã nghe ở chế độ Học từ. Code: `src/games/vocab/useFindGame.ts`, `findLogic.ts`.
+  - 🌞 **Một ngày ở nhà** (nhập vai) – mẹ (giọng nữ, nói tiếng Anh) dẫn bé qua một ngày trong 4 phòng 3D: chào buổi sáng
+    (bé chọn câu "Good morning, Mum!"), ôm gấu bông, gấp chăn, đánh răng, lau mặt, lấy cốc và thìa ăn sáng, tưới cây, ngồi
+    sofa đọc truyện, lên giường, rồi chúc ngủ ngon ("Good night, Mum!" / "I love you, Mum!"). Bé 2–3 tuổi làm 5 việc,
+    từ 4 tuổi đủ 9 việc. Chế độ Việt / Song ngữ đọc thêm câu tiếng Việt. Kịch bản: `src/games/roleplay/home/script.ts`.
   - 🛍️ **Đi siêu thị cùng mẹ** (nhập vai, bản thử) – bé chọn nhân vật (trai / gái, màu áo, lưu trên máy), mẹ đưa
     danh sách 2–3 món bằng hình; bé chạm sàn để nhân vật đi, chạm món đồ để bỏ vào xe đẩy; ra quầy thanh toán nói chuyện
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng

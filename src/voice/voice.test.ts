@@ -10,6 +10,7 @@ import { LETTERS } from "@/games/alphabet/letters";
 import { OBJECTS } from "@/games/color-matching/data";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
 import { SHOP_ITEMS, shopWord, TALK } from "@/games/roleplay/shop/script";
+import { DAY, DAY_REPLY_TEXT, type DayReplyId } from "@/games/roleplay/home/script";
 
 const root = join(__dirname, "..", "..");
 const generated = join(__dirname, "phrases.generated.json");
@@ -48,7 +49,9 @@ describe("voice phrases", () => {
         t.greeting, t.sample, t.gameDone, t.countWrong, t.puzzleIntro, t.puzzleDone, t.drawIntro, t.abcIntro, t.abcDone,
         t.partIntro, t.pieceIntro, t.fits, t.notFit, t.bodyIntro, t.bodyDone, t.homeIntro, t.homeDone, t.marketIntro, t.marketDone,
         ...VOCAB_TOPICS.flatMap((topic) => topic.words.map((w) => t.vocabTap(w))),
-        t.vocabFindIntro, t.vocabFindDone,
+        t.vocabFindIntro, t.vocabFindDone, t.dayIntro, t.mum("morning"), t.mum("night"),
+        ...DAY.map((d) => t.dayStep(d)),
+        ...(Object.keys(DAY_REPLY_TEXT) as DayReplyId[]).map((id) => t.dayReply(id, "male")),
         ...FIND_TOPICS.flatMap((topic) => topic.words.flatMap((w) => [t.vocabFind(w), t.vocabFound(w), t.vocabNotThis(w)])),
         t.shopPick, t.shopWalk, t.shopGotAll, t.shopReplyHint, t.shopPayHint, t.shopDone,
         ...SHOP_ITEMS.flatMap((i) => [t.shopIntro([shopWord(i.id)]), t.shopNotNeeded(shopWord(i.id)), t.scanned(shopWord(i.id), "male")]),

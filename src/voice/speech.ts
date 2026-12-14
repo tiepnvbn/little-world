@@ -8,6 +8,7 @@ import type { DrawTemplate } from "@/games/drawing/templates";
 import type { Letter } from "@/games/alphabet/letters";
 import type { VocabWord } from "@/games/vocab/words";
 import type { CashierLine, ReplyId } from "@/games/roleplay/shop/script";
+import { homeWord, type DayReplyId, type DayStep, type MUM } from "@/games/roleplay/home/script";
 import type { VoiceGender } from "./catalog";
 import type { GameDefinition } from "@/game-engine/types";
 import { P } from "./phrases";
@@ -99,6 +100,15 @@ export function talk(mode: LangMode) {
     vocabFound: (w: VocabWord) => pick([P.correct, en(E.word(w.en)), P.meaning(w.vi)], [en(E.yes), en(E.word(w.en))]),
     vocabNotThis: (tapped: VocabWord) => pick([en(E.word(tapped.en)), P.tryAgain], [en(E.word(tapped.en)), en(E.notFit)]),
     vocabFindDone: pick([P.vocabFindDone], [en(E.vocabFindDone)], [P.vocabFindDone, en(E.vocabFindDone)]),
+
+    // Role-play: a day at home. Mum always speaks English in her own (female) voice.
+    dayIntro: pick([P.dayIntro], [en(E.dayIntro)]),
+    dayStep: (d: DayStep): Speech => {
+      const mum: Say = { lang: "en", text: E.dayLine(d.en), voice: "female" };
+      return pick([P.dayLine(d.vi), en(E.word(homeWord(d.word).en))], [mum], [P.dayLine(d.vi), mum]);
+    },
+    mum: (line: keyof typeof MUM): Speech => [{ lang: "en", text: E.mum[line], voice: "female" }],
+    dayReply: (id: DayReplyId, voice: VoiceGender): Speech => [{ lang: "en", text: E.dayReply[id], voice }],
 
     // Role-play: shopping with mum. Mum's instructions follow the mode; the talk at the till is English.
     shopPick: pick([P.shopPick], [en(E.shopPick)]),

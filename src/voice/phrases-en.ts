@@ -5,6 +5,7 @@ import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS, type Letter } from "@/games/alphabet/letters";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
+import { DAY, DAY_REPLY_TEXT, MUM } from "@/games/roleplay/home/script";
 import { GAMES } from "@/game-engine/registry";
 import { normalizePhrase } from "./phrases-core";
 
@@ -94,6 +95,12 @@ export const E = {
   vocabFindDone: "You found them all! Great job!",
   yes: "Yes!",
 
+  dayIntro: "Let's spend a day at home with Mum! Listen, then tap the right thing.",
+  /** Mum's request for one step of the day (from the script). */
+  dayLine: (en: string) => en,
+  mum: MUM,
+  dayReply: DAY_REPLY_TEXT,
+
   shopPick: "Who are you today? Pick your friend!",
   shopIntro: "Let's go shopping! We need:",
   shopWalk: "Tap the floor to walk. Tap a thing to put it in the cart!",
@@ -128,7 +135,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, ...Object.values(E.mum), ...Object.values(E.dayReply), ...DAY.map((d) => E.dayLine(d.en)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
