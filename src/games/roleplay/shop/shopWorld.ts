@@ -22,10 +22,17 @@ const AREA = { minX: -3.0, maxX: 3.6, minZ: -1.75, maxZ: 2.7 };
 const COUNTER = { minX: 2.1, maxX: 3.2, minZ: 0.35, maxZ: 2.45 };
 
 export const START: V3 = [-2.6, 0, 2.3];
-const CHECKOUT_SPOT = { at: [1.7, 0, 1.2] as V3, face: Math.PI / 2 };
+const CHECKOUT_SPOT = { at: [1.25, 0, 1.1] as V3, face: Math.PI / 2 };
 
 /** Where the character stands to take each thing, and which way it faces. */
 const SPOTS: Record<string, { at: V3; face: number }> = {};
+
+/**
+ * How the child sees the shop: the whole shop from above, a closer camera that
+ * follows the character, or through the character's eyes (hands on the cart).
+ */
+export type ShopView = "overview" | "follow" | "eyes";
+export const SHOP_VIEWS: ShopView[] = ["overview", "follow", "eyes"];
 
 export interface ShopWorld {
   /** Builds the scene; stable, so the 3D view only builds it once. */
@@ -37,6 +44,7 @@ export interface ShopWorld {
   walkToCheckout(then: () => void): void;
   addToCart(id: string): void;
   isWalking(): boolean;
+  setView(view: ShopView): void;
 }
 
 /** Little versions of the shop's things, for inside the cart. */
@@ -91,8 +99,25 @@ function mini(id: string): THREE.Object3D {
   return g;
 }
 
-export function createShopWorld(initialLook: BodyLook): ShopWorld {
+/** An invisible box around a thing, so a tap near it still picks it (small screens). */
+function hitbox(root: THREE.Object3D, id: string, size: V3, at: V3) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ visible: false }));
+  m.position.set(at[0], at[1] + size[1] / 2, at[2]);
+  root.add(tagPart(m, id));
+}
+
+const SKIN = 0xffd2b0;
+
+export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "overview"): ShopWorld {
   let look = initialLook;
+  let view = initialView;
+  let hands: THREE.Group | null = null;
+  let shopRoot: THREE.Group | null = null;
+  /** Extra turn of the head in "eyes" view, from swipes. */
+  let lookYaw = 0;
+  const camPos = new THREE.Vector3();
+  const camLook = new THREE.Vector3();
+  let camReady = false;
   // Live objects of the current scene (rebuilt if the 3D view rebuilds).
   let avatar: THREE.Group | null = null;
   let avatarBody: THREE.Object3D | null = null;
@@ -113,6 +138,28 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
     body.root.scale.setScalar(AVATAR_SCALE);
     body.root.position.y = 1.69 * AVATAR_SCALE;
     return body.root;
+  }
+
+  /** The character's hands on the cart handle, seen in "eyes" view. */
+  function makeHands() {
+    const g = new THREE.Group();
+    const shirt = look.shirt ?? 0x4d8df7;
+    for (const sx of [-1, 1]) {
+      const hand = new THREE.Vector3(sx * 0.24, 1.1, 0.66);
+      const shoulder = new THREE.Vector3(sx * 0.34, 1.45, 1.5);
+      ball(g, 0.11, SKIN, hand.toArray() as V3, [1, 0.8, 1.1]);
+      const len = hand.distanceTo(shoulder);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, len, 12), mat(shirt));
+      arm.position.copy(hand).add(shoulder).multiplyScalar(0.5);
+      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shoulder.clone().sub(hand).normalize());
+      g.add(arm);
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 10), mat(SKIN));
+      wrist.position.copy(hand).lerp(shoulder, 0.12);
+      wrist.quaternion.copy(arm.quaternion);
+      g.add(wrist);
+    }
+    g.visible = view === "eyes";
+    return g;
   }
 
   function placeCartItem(id: string, i: number) {
@@ -177,11 +224,13 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
       for (const [id, x] of produce) {
         crate(root, [1.1, 0.8], [x, 0.7, -2.5]);
         thing(root, id, ART[id as "apple"], [x, 0.78, -2.5], id === "tomato" || id === "carrot" ? Math.PI / 2 : 0);
-        SPOTS[id] = { at: [x, 0, -1.6], face: Math.PI };
+        hitbox(root, id, [1.2, 0.75, 1.0], [x, 0.7, -2.45]);
+        SPOTS[id] = { at: [x, 0, -1.1], face: Math.PI };
       }
       crate(root, [1.4, 1.0], [3.3, 0, -2.4]);
       thing(root, "watermelon", ART.watermelon, [3.3, 0.08, -2.4]);
-      SPOTS.watermelon = { at: [3.2, 0, -1.6], face: Math.PI };
+      hitbox(root, "watermelon", [1.5, 1.0, 1.1], [3.3, 0, -2.4]);
+      SPOTS.watermelon = { at: [3.2, 0, -1.05], face: Math.PI };
 
       // Left wall: fridge (milk, juice, cheese, eggs) and a bakery rack (bread, cookies).
       const fz = -0.85;
@@ -194,10 +243,14 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
       thing(root, "juice", ART.juice, [-3.55, 1.25, fz + 0.35], Math.PI / 2);
       thing(root, "cheese", ART.cheese, [-3.6, 0.55, fz - 0.55], Math.PI / 2);
       thing(root, "eggs", ART.eggs, [-3.55, 0.55, fz + 0.6], Math.PI / 2);
-      SPOTS.milk = { at: [-2.9, 0, fz - 0.7], face: -Math.PI / 2 };
-      SPOTS.juice = { at: [-2.9, 0, fz + 0.6], face: -Math.PI / 2 };
-      SPOTS.cheese = { at: [-2.9, 0, fz - 0.5], face: -Math.PI / 2 };
-      SPOTS.eggs = { at: [-2.9, 0, fz + 0.6], face: -Math.PI / 2 };
+      hitbox(root, "milk", [0.85, 0.7, 1.2], [-3.55, 1.25, fz - 0.6]);
+      hitbox(root, "juice", [0.85, 0.7, 1.2], [-3.55, 1.25, fz + 0.6]);
+      hitbox(root, "cheese", [0.85, 0.65, 1.2], [-3.55, 0.55, fz - 0.6]);
+      hitbox(root, "eggs", [0.85, 0.65, 1.2], [-3.55, 0.55, fz + 0.6]);
+      SPOTS.milk = { at: [-2.3, 0, fz - 0.7], face: -Math.PI / 2 };
+      SPOTS.juice = { at: [-2.3, 0, fz + 0.6], face: -Math.PI / 2 };
+      SPOTS.cheese = { at: [-2.3, 0, fz - 0.5], face: -Math.PI / 2 };
+      SPOTS.eggs = { at: [-2.3, 0, fz + 0.6], face: -Math.PI / 2 };
 
       const bz = 1.45;
       box(root, [0.7, 0.5, 1.9], DARK_WOOD, [-3.62, 0, bz]);
@@ -208,8 +261,10 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
       bread.scale.set(1, 1, 0.75);
       const cookies = thing(root, "cookies", ART.cookies, [-3.55, 0.56, bz]);
       cookies.scale.set(1, 1, 0.75);
-      SPOTS.bread = { at: [-2.9, 0, bz], face: -Math.PI / 2 };
-      SPOTS.cookies = { at: [-2.9, 0, bz], face: -Math.PI / 2 };
+      hitbox(root, "bread", [0.8, 0.6, 1.9], [-3.6, 1.26, bz]);
+      hitbox(root, "cookies", [0.8, 0.64, 1.9], [-3.6, 0.56, bz]);
+      SPOTS.bread = { at: [-2.3, 0, bz], face: -Math.PI / 2 };
+      SPOTS.cookies = { at: [-2.3, 0, bz], face: -Math.PI / 2 };
 
       // Checkout: counter, belt, till and cashier.
       const counter = new THREE.Group();
@@ -230,16 +285,59 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
       // The child's character and cart.
       avatar = new THREE.Group();
       avatarBody = makeAvatarBody();
+      avatarBody.visible = view !== "eyes";
       avatar.add(avatarBody);
       root.add(avatar);
       cart = new THREE.Group();
       ART.shoppingCart(cart);
       cart.scale.setScalar(0.62);
+      hands = makeHands();
+      cart.add(hands);
       root.add(cart);
+      shopRoot = root;
+      camReady = false;
       inCart.forEach(placeCartItem);
       sync();
 
       const model = finish(root);
+      model.camera = (cam) => {
+        if (view === "overview" || !shopRoot) return false;
+        const fwd = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+        let fov: number;
+        if (view === "follow") {
+          fov = 50;
+          // Above and in front of the character, always the same angle, looking down past the cashier.
+          camLook.copy(pos).add(new THREE.Vector3(0, 0.5, -0.4));
+          // Closer on wide, short screens (phone held sideways) so the character stays big.
+          const k = cam.aspect > 1.3 ? 0.65 : 1;
+          camPos.copy(pos).add(new THREE.Vector3(0, 4.0 * k, 2.9 * k));
+        } else {
+          fov = 70;
+          const dir = new THREE.Vector3(Math.sin(facing + lookYaw), 0, Math.cos(facing + lookYaw));
+          camPos.copy(pos).addScaledVector(fwd, -0.45).setY(1.2);
+          camLook.copy(camPos).addScaledVector(dir, 1).setY(1.2 - 0.24);
+        }
+        const wp = shopRoot.localToWorld(camPos.clone());
+        const wl = shopRoot.localToWorld(camLook.clone());
+        if (!camReady) {
+          cam.position.copy(wp);
+          camReady = true;
+        } else {
+          cam.position.lerp(wp, view === "eyes" ? 0.35 : 0.12);
+        }
+        cam.lookAt(wl);
+        if (cam.fov !== fov) {
+          cam.fov = fov;
+          cam.updateProjectionMatrix();
+        }
+        return true;
+      };
+      model.onDrag = (dx) => {
+        if (view !== "eyes") return;
+        // Swipe to look around; the body turns with the head once it is still.
+        if (route) lookYaw = THREE.MathUtils.clamp(lookYaw - dx * 0.008, -1.2, 1.2);
+        else facing -= dx * 0.008;
+      };
       model.update = (dt) => {
         t += dt;
         if (!avatar || !avatarBody) return;
@@ -268,6 +366,7 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
             facing += diff * Math.min(1, dt * 10);
           }
         }
+        if (!moving) lookYaw *= 0.9;
         sync();
         // A little hop while walking, a gentle sway while standing.
         avatarBody.position.y = 1.69 * AVATAR_SCALE + (moving ? Math.abs(Math.sin(t * 12)) * 0.06 : 0);
@@ -287,7 +386,13 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
         }
       });
       avatarBody = makeAvatarBody();
+      avatarBody.visible = view !== "eyes";
       avatar.add(avatarBody);
+      if (cart && hands) {
+        cart.remove(hands);
+        hands = makeHands();
+        cart.add(hands);
+      }
     },
 
     walkTo(p, then) {
@@ -307,5 +412,12 @@ export function createShopWorld(initialLook: BodyLook): ShopWorld {
       placeCartItem(id, inCart.length - 1);
     },
     isWalking: () => route !== null,
+    setView(next) {
+      view = next;
+      camReady = false;
+      lookYaw = 0;
+      if (hands) hands.visible = next === "eyes";
+      if (avatarBody) avatarBody.visible = next !== "eyes";
+    },
   };
 }
