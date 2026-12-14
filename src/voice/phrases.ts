@@ -73,6 +73,8 @@ export const P = {
   abcDone: "Bé thuộc bảng chữ cái rồi!",
   bodyIntro: "Chạm vào bạn nhỏ để nghe tên tiếng Anh nhé! Vuốt sang bên để xoay bạn ấy.",
   bodyDone: "Bé biết hết các bộ phận cơ thể rồi!",
+  homeIntro: "Chạm vào đồ vật để nghe tên tiếng Anh nhé! Chọn phòng ở bên dưới.",
+  homeDone: "Bé biết hết đồ vật trong nhà rồi!",
 } as const;
 
 /** Greeting for every listed nickname. Fetched on demand, not precached. */
@@ -85,7 +87,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const a of ANIMALS) {
     out.push(P.animalPrompt(a, true), P.animalPrompt(a, false), P.animalCorrect(a), P.animalWrong(a));

@@ -21,14 +21,14 @@ export function WordCard({
   showMeaning: boolean;
 }) {
   return (
-    <div className="flex min-h-16 w-full max-w-4xl shrink-0 items-center justify-center gap-3 rounded-3xl bg-white px-4 py-2 shadow-md short:min-h-0 short:w-40 short:flex-col short:self-stretch short:py-4">
+    <div className="flex min-h-16 w-full max-w-4xl shrink-0 items-center justify-center gap-3 rounded-3xl bg-white px-4 py-2 shadow-md short:min-h-0 short:w-full short:max-w-40 short:flex-col short:py-3">
       {word ? (
         <span className="text-center" aria-live="polite">
           <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{word.en}</span>
           {showMeaning && <span className="block text-base font-bold text-slate-500 sm:text-lg">{word.vi}</span>}
         </span>
       ) : (
-        <span className="text-center text-lg font-bold text-slate-500 sm:text-xl">{hint}</span>
+        <span className="text-center text-lg font-bold text-slate-500 sm:text-xl short:text-sm">{hint}</span>
       )}
       <span className="ml-auto text-sm font-bold whitespace-nowrap text-slate-400 short:mt-auto short:ml-0">
         ⭐ {count}/{total}

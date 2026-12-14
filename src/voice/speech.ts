@@ -87,6 +87,8 @@ export function talk(mode: LangMode) {
     vocabTap: (w: VocabWord) => pick([en(E.word(w.en)), P.meaning(w.vi)], [en(E.word(w.en))]),
     bodyIntro: pick([P.bodyIntro], [en(E.bodyIntro)]),
     bodyDone: pick([P.bodyDone], [en(E.bodyDone)], [P.bodyDone, en(E.bodyDone)]),
+    homeIntro: pick([P.homeIntro], [en(E.homeIntro)]),
+    homeDone: pick([P.homeDone], [en(E.homeDone)], [P.homeDone, en(E.homeDone)]),
   };
 }
 

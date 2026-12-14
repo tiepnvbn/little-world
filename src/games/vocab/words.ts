@@ -49,15 +49,87 @@ export const BODY_PARTS: VocabTopic = {
   ],
 };
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS];
+/** A room of the house: its name is a word too ("Kitchen!"), then the things in it. */
+export interface RoomTopic extends VocabTopic {
+  name: VocabWord;
+  emoji: string;
+}
+
+export const ROOMS: RoomTopic[] = [
+  {
+    id: "living-room",
+    name: { id: "living-room", en: "living room", vi: "phòng khách" },
+    emoji: "🛋️",
+    words: [
+      { id: "sofa", en: "sofa", vi: "ghế sofa" },
+      { id: "table", en: "table", vi: "cái bàn" },
+      { id: "tv", en: "TV", vi: "cái ti vi" },
+      { id: "lamp", en: "lamp", vi: "cái đèn" },
+      { id: "clock", en: "clock", vi: "đồng hồ" },
+      { id: "window", en: "window", vi: "cửa sổ" },
+      { id: "door", en: "door", vi: "cửa ra vào" },
+      { id: "rug", en: "rug", vi: "tấm thảm" },
+      { id: "plant", en: "plant", vi: "chậu cây" },
+    ],
+  },
+  {
+    id: "bedroom",
+    name: { id: "bedroom", en: "bedroom", vi: "phòng ngủ" },
+    emoji: "🛏️",
+    words: [
+      { id: "bed", en: "bed", vi: "cái giường" },
+      { id: "pillow", en: "pillow", vi: "cái gối" },
+      { id: "blanket", en: "blanket", vi: "cái chăn" },
+      { id: "wardrobe", en: "wardrobe", vi: "tủ quần áo" },
+      { id: "teddy-bear", en: "teddy bear", vi: "gấu bông" },
+      { id: "bookshelf", en: "bookshelf", vi: "giá sách" },
+      { id: "book", en: "book", vi: "quyển sách" },
+      { id: "toy-box", en: "toy box", vi: "hộp đồ chơi" },
+    ],
+  },
+  {
+    id: "kitchen",
+    name: { id: "kitchen", en: "kitchen", vi: "nhà bếp" },
+    emoji: "🍳",
+    words: [
+      { id: "fridge", en: "fridge", vi: "tủ lạnh" },
+      { id: "stove", en: "stove", vi: "cái bếp" },
+      { id: "pot", en: "pot", vi: "cái nồi" },
+      { id: "sink", en: "sink", vi: "bồn rửa" },
+      { id: "chair", en: "chair", vi: "cái ghế" },
+      { id: "plate", en: "plate", vi: "cái đĩa" },
+      { id: "cup", en: "cup", vi: "cái cốc" },
+      { id: "spoon", en: "spoon", vi: "cái thìa" },
+    ],
+  },
+  {
+    id: "bathroom",
+    name: { id: "bathroom", en: "bathroom", vi: "phòng tắm" },
+    emoji: "🛁",
+    words: [
+      { id: "bathtub", en: "bathtub", vi: "bồn tắm" },
+      { id: "toilet", en: "toilet", vi: "bồn cầu" },
+      { id: "mirror", en: "mirror", vi: "cái gương" },
+      { id: "towel", en: "towel", vi: "khăn tắm" },
+      { id: "toothbrush", en: "toothbrush", vi: "bàn chải đánh răng" },
+      { id: "soap", en: "soap", vi: "xà phòng" },
+      { id: "rubber-duck", en: "rubber duck", vi: "vịt cao su" },
+    ],
+  },
+];
+
+/** Room names, said when the child opens a room. */
+export const ROOM_NAMES: VocabTopic = { id: "rooms", words: ROOMS.map((r) => r.name) };
+
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ROOM_NAMES];
 
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);
 }
 
 /** Ids heard so far, from a saved game state (ignores anything unexpected). */
-export function heardFrom(saved: unknown, topic: VocabTopic): string[] {
+export function heardFromIds(saved: unknown, words: VocabWord[]): string[] {
   const list = (saved as { heard?: unknown } | null)?.heard;
   if (!Array.isArray(list)) return [];
-  return [...new Set(list.filter((id): id is string => typeof id === "string" && !!wordById(topic, id)))];
+  return [...new Set(list.filter((id): id is string => typeof id === "string" && words.some((w) => w.id === id)))];
 }

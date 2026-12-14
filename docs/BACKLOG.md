@@ -14,8 +14,8 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
 - [ ] **Hiện từ tiếng Anh dưới hình** ở chế độ Song ngữ (ví dụ "dog" dưới 🐶) cho bé lớn đã nhận mặt chữ.
 - [ ] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~10 MB mỗi giọng). Nếu máy yếu, chỉ tải các câu
       của bài học chữ cái khi ở chế độ Tiếng Việt.
-- [ ] **Từ vựng theo chủ đề, chạm để nghe** (đã có "Cơ thể của bé"): đồ vật trong nhà, siêu thị, khu vui chơi.
-      Thêm chủ đề vào `VOCAB_TOPICS` (`src/games/vocab/words.ts`), vẽ cảnh, dùng lại `WordCard` / `WordChips`.
+- [ ] **Từ vựng theo chủ đề, chạm để nghe** (đã có "Cơ thể của bé", "Đồ vật trong nhà"): siêu thị, khu vui chơi.
+      Thêm danh sách từ vào `src/games/vocab/words.ts`, dựng cảnh 3D (xem `home/rooms.ts`), dùng lại `TapScene`.
 - [ ] **Trò "Where is the nose?"** cho cơ thể: nghe từ, chạm đúng bộ phận trên hình 3D.
 - [ ] **Thêm bài học tiếng Anh:** từ vựng theo chủ đề (con vật, màu sắc, số đếm),
       chữ thường (a b c), ghép âm đơn giản (c-a-t → cat), trò "nghe từ, chọn hình".
