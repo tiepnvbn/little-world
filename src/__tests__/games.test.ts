@@ -20,8 +20,8 @@ import { sliceFrame, wedgeBox } from "@/games/picture-match/PieArt";
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms"]);
-    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "drawing", "abc", "find-letter", "body-parts", "home-rooms", "supermarket"]);
+    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "supermarket"]);
   });
   it("never hides games, only reorders", () => {
     for (const age of AGE_GROUPS) expect(sortForAge(GAMES, age)).toHaveLength(GAMES.length);

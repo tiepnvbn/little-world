@@ -87,6 +87,8 @@ export const E = {
   bodyDone: "Well done! You know your body!",
   homeIntro: "Tap a thing to hear its name! Pick a room below.",
   homeDone: "Well done! You know everything in the house!",
+  marketIntro: "Let's go shopping with mum and dad! Tap a thing to hear its name.",
+  marketDone: "Well done! You know everything at the supermarket!",
 } as const;
 
 const MAX_ADDEND = 5;
@@ -96,7 +98,7 @@ export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
-    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone,
+    E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone,
   ];
   for (const g of GAMES) out.push(E.gameTitle(g.en.title));
   for (const a of ANIMALS) {

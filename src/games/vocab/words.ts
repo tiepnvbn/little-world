@@ -49,13 +49,16 @@ export const BODY_PARTS: VocabTopic = {
   ],
 };
 
-/** A room of the house: its name is a word too ("Kitchen!"), then the things in it. */
-export interface RoomTopic extends VocabTopic {
+/**
+ * One place of a multi-scene lesson (a room of the house, a corner of the
+ * supermarket): its name is a word too ("Kitchen!"), then the things in it.
+ */
+export interface SceneTopic extends VocabTopic {
   name: VocabWord;
   emoji: string;
 }
 
-export const ROOMS: RoomTopic[] = [
+export const ROOMS: SceneTopic[] = [
   {
     id: "living-room",
     name: { id: "living-room", en: "living room", vi: "phòng khách" },
@@ -118,10 +121,72 @@ export const ROOMS: RoomTopic[] = [
   },
 ];
 
-/** Room names, said when the child opens a room. */
-export const ROOM_NAMES: VocabTopic = { id: "rooms", words: ROOMS.map((r) => r.name) };
+/** Going to the supermarket with mum and dad. */
+export const MARKET: SceneTopic[] = [
+  {
+    id: "produce",
+    name: { id: "fruits-and-vegetables", en: "fruits and vegetables", vi: "rau củ quả" },
+    emoji: "🍎",
+    words: [
+      { id: "apple", en: "apple", vi: "quả táo" },
+      { id: "banana", en: "banana", vi: "quả chuối" },
+      { id: "orange", en: "orange", vi: "quả cam" },
+      { id: "grapes", en: "grapes", vi: "chùm nho" },
+      { id: "watermelon", en: "watermelon", vi: "quả dưa hấu" },
+      { id: "carrot", en: "carrot", vi: "củ cà rốt" },
+      { id: "tomato", en: "tomato", vi: "quả cà chua" },
+      { id: "cabbage", en: "cabbage", vi: "bắp cải" },
+    ],
+  },
+  {
+    id: "food",
+    name: { id: "food", en: "food", vi: "đồ ăn" },
+    emoji: "🥛",
+    words: [
+      { id: "bread", en: "bread", vi: "bánh mì" },
+      { id: "milk", en: "milk", vi: "sữa" },
+      { id: "eggs", en: "eggs", vi: "trứng" },
+      { id: "cheese", en: "cheese", vi: "phô mai" },
+      { id: "juice", en: "juice", vi: "nước ép" },
+      { id: "fish", en: "fish", vi: "con cá" },
+      { id: "ice-cream", en: "ice cream", vi: "kem" },
+      { id: "cookies", en: "cookies", vi: "bánh quy" },
+    ],
+  },
+  {
+    id: "toys",
+    name: { id: "toys", en: "toys", vi: "đồ chơi" },
+    emoji: "🧸",
+    words: [
+      { id: "doll", en: "doll", vi: "búp bê" },
+      { id: "toy-car", en: "toy car", vi: "ô tô đồ chơi" },
+      { id: "robot", en: "robot", vi: "rô bốt" },
+      { id: "kite", en: "kite", vi: "cái diều" },
+      { id: "blocks", en: "blocks", vi: "đồ xếp hình" },
+      { id: "balloon", en: "balloon", vi: "bóng bay" },
+      { id: "ball", en: "ball", vi: "quả bóng" },
+    ],
+  },
+  {
+    id: "checkout",
+    name: { id: "checkout", en: "checkout", vi: "quầy thanh toán" },
+    emoji: "🛒",
+    words: [
+      { id: "shopping-cart", en: "shopping cart", vi: "xe đẩy hàng" },
+      { id: "basket", en: "basket", vi: "giỏ hàng" },
+      { id: "cashier", en: "cashier", vi: "cô thu ngân" },
+      { id: "cash-register", en: "cash register", vi: "máy tính tiền" },
+      { id: "money", en: "money", vi: "tiền" },
+      { id: "shopping-bag", en: "shopping bag", vi: "túi đựng đồ" },
+      { id: "escalator", en: "escalator", vi: "thang cuốn" },
+    ],
+  },
+];
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ROOM_NAMES];
+/** Place names, said when the child opens a room or a corner of the shop. */
+export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET].map((r) => r.name) };
+
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, PLACE_NAMES];
 
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);
