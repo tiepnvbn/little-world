@@ -184,6 +184,17 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "world"],
   },
   {
+    id: "clinic",
+    kind: "lesson",
+    title: "Phòng khám",
+    en: { title: "The Doctor" },
+    icon: "🩺",
+    theme: { bg: "#FCE4EC", accent: "#D81B60" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "world"],
+  },
+  {
     id: "shopping-trip",
     kind: "lesson",
     title: "Đi siêu thị cùng mẹ",

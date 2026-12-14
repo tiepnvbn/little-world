@@ -281,13 +281,57 @@ export const PARK: SceneTopic[] = [
   },
 ];
 
-/** Place names, said when the child opens a room or a corner of the shop. */
-export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL, ...PARK].map((r) => r.name) };
+/** A visit to a friendly clinic: the check-up, the waiting room, the pharmacy. */
+export const DOCTOR: SceneTopic[] = [
+  {
+    id: "checkup",
+    name: { id: "check-up-room", en: "check-up room", vi: "phòng khám bệnh" },
+    emoji: "🩺",
+    words: [
+      { id: "doctor", en: "doctor", vi: "bác sĩ" },
+      { id: "stethoscope", en: "stethoscope", vi: "ống nghe" },
+      { id: "thermometer", en: "thermometer", vi: "nhiệt kế" },
+      { id: "scale", en: "scale", vi: "cái cân" },
+      { id: "eye-chart", en: "eye chart", vi: "bảng đo mắt" },
+      { id: "bandage", en: "bandage", vi: "băng gạc" },
+    ],
+  },
+  {
+    id: "waiting",
+    name: { id: "waiting-room", en: "waiting room", vi: "phòng chờ" },
+    emoji: "🪑",
+    words: [
+      { id: "nurse", en: "nurse", vi: "cô y tá" },
+      { id: "wheelchair", en: "wheelchair", vi: "xe lăn" },
+      { id: "first-aid-kit", en: "first aid kit", vi: "hộp cứu thương" },
+      { id: "crutches", en: "crutches", vi: "đôi nạng" },
+      { id: "fish-tank", en: "fish tank", vi: "bể cá" },
+      { id: "mask", en: "mask", vi: "khẩu trang" },
+      { id: "tissues", en: "tissues", vi: "khăn giấy" },
+    ],
+  },
+  {
+    id: "pharmacy",
+    name: { id: "pharmacy", en: "pharmacy", vi: "nhà thuốc" },
+    emoji: "💊",
+    words: [
+      { id: "pharmacist", en: "pharmacist", vi: "dược sĩ" },
+      { id: "medicine", en: "medicine", vi: "thuốc" },
+      { id: "syrup", en: "syrup", vi: "si rô" },
+      { id: "vitamins", en: "vitamins", vi: "vi ta min" },
+      { id: "ice-pack", en: "ice pack", vi: "túi chườm lạnh" },
+      { id: "ambulance", en: "ambulance", vi: "xe cứu thương" },
+    ],
+  },
+];
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, PLACE_NAMES];
+/** Place names, said when the child opens a room or a corner of the shop. */
+export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR].map((r) => r.name) };
+
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR, PLACE_NAMES];
 
 /** Topics whose things can be found in a 3D scene ("Find the nose!"). */
-export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK];
+export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR];
 
 export function wordById(topic: VocabTopic, id: string): VocabWord | undefined {
   return topic.words.find((w) => w.id === id);

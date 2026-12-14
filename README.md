@@ -44,16 +44,18 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
     hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
     👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
-- **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên;
-  Phòng khám hiện mờ "Sắp có"). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
+- **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên,
+  Phòng khám). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
   🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
   `PLACES` trong `src/game-engine/world.ts` (bài nào đã gắn vào bản đồ thì không hiện lại ở dưới).
 - **Trường mầm non**: 24 từ trong 3 cảnh 3D (lớp học, vẽ và âm nhạc, sân chơi), có Học từ và Trò chơi tìm.
   Code: `src/games/vocab/school/`, từ vựng ở `SCHOOL` trong `src/games/vocab/words.ts`.
 - **Công viên**: 24 từ trong 3 cảnh 3D ngoài trời (hồ nước, vườn hoa, dã ngoại), có Học từ và Trò chơi tìm.
   Code: `src/games/vocab/park/`, từ vựng ở `PARK` trong `src/games/vocab/words.ts`.
+- **Phòng khám**: 19 từ trong 3 cảnh 3D (phòng khám bệnh, phòng chờ, nhà thuốc); bác sĩ và y tá luôn cười, không có kim tiêm
+  để bé không sợ. Code: `src/games/vocab/doctor/`, từ vựng ở `DOCTOR` trong `src/games/vocab/words.ts`.
 - **Miễn phí và gói Thế giới đầy đủ**: miễn phí mãi mãi Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé. Các nơi khác
-  (hiện là Siêu thị, Trường mầm non và Công viên) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
+  (hiện là Siêu thị, Trường mầm non, Công viên và Phòng khám) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
   Bố mẹ giữ nút "Bố mẹ" 2 giây (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
   Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
   Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).
