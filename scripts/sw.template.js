@@ -145,7 +145,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(req, VOICE_CACHE));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/art/")) {
     event.respondWith(cacheFirst(req));
     return;
   }

@@ -103,6 +103,14 @@ npm run build && npm start   # bản production (có service worker)
 
 Service worker chỉ đăng ký ở bản production. `public/sw.js` được sinh tự động bởi `scripts/build-sw.mjs` trước `dev`/`build`.
 
+## Hình 3D cho các nơi
+
+Hình các nơi trên bản đồ (`public/art/places/*.png`) được dựng bằng three.js trong `scripts/art/models.js` (khối bo tròn, màu tươi, nền trong suốt). Sửa mô hình rồi dựng lại:
+
+```bash
+node scripts/art/render.mjs   # cần Playwright + Chromium
+```
+
 ## Deploy lên Vercel
 
 1. Vào vercel.com → **Add New → Project** → chọn repo `little-world`.
