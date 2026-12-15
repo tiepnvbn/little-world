@@ -15,6 +15,10 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   compare: dynamic(() => import("@/games/compare/CompareGame"), { ssr: false, loading: () => <LoadingBear /> }),
   feelings: dynamic(() => import("@/games/feelings/FeelingsGame"), { ssr: false, loading: () => <LoadingBear /> }),
   xylophone: dynamic(() => import("@/games/xylophone/Xylophone"), { ssr: false, loading: () => <LoadingBear /> }),
+  dots: dynamic(() => import("@/games/dots/DotsGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  pairs: dynamic(() => import("@/games/pairs/PairsGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  sequence: dynamic(() => import("@/games/sequence/SequenceGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  weather: dynamic(() => import("@/games/weather/WeatherGame"), { ssr: false, loading: () => <LoadingBear /> }),
   tracing: dynamic(() => import("@/games/tracing/TracingGame"), { ssr: false, loading: () => <LoadingBear /> }),
   sorting: dynamic(() => import("@/games/sorting/SortingGame"), { ssr: false, loading: () => <LoadingBear /> }),
   shadow: dynamic(() => import("@/games/shadow/ShadowMatch"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -55,6 +59,10 @@ export function preloadAllGames() {
   void import("@/games/compare/CompareGame");
   void import("@/games/feelings/FeelingsGame");
   void import("@/games/xylophone/Xylophone");
+  void import("@/games/dots/DotsGame");
+  void import("@/games/pairs/PairsGame");
+  void import("@/games/sequence/SequenceGame");
+  void import("@/games/weather/WeatherGame");
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");
   void import("@/games/puzzles/ShapePuzzle");

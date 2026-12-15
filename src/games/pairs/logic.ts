@@ -1,0 +1,26 @@
+import type { AgeGroup } from "@/game-engine/types";
+import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { PAIRS } from "./data";
+
+export interface PairsConfig {
+  rounds: number;
+  options: number;
+}
+
+export function pairsConfig(age: AgeGroup): PairsConfig {
+  return age <= 2 ? { rounds: 4, options: 2 } : age === 3 ? { rounds: 5, options: 3 } : { rounds: 6, options: 4 };
+}
+
+export interface PairsRound {
+  /** The pair whose first thing is shown. */
+  pair: string;
+  /** Pair ids whose second things are the choices. */
+  options: string[];
+}
+
+export function buildPairsRounds(cfg: PairsConfig, rng: Rng = Math.random): PairsRound[] {
+  return sample(PAIRS, cfg.rounds, rng).map((p) => ({
+    pair: p.id,
+    options: shuffle([p.id, ...sample(PAIRS.filter((x) => x.id !== p.id), cfg.options - 1, rng).map((x) => x.id)], rng),
+  }));
+}
