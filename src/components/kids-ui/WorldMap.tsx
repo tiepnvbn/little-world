@@ -38,10 +38,10 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <section aria-label={ui.world} className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
+      <h2 className="theme-ink flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
         <span aria-hidden>🗺️</span> {ui.world}
       </h2>
-      <div className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[radial-gradient(circle_at_15%_20%,#DFF5D8_0,transparent_40%),radial-gradient(circle_at_85%_80%,#D7EEFF_0,transparent_45%),linear-gradient(135deg,#EAF7E1,#F4FBEA)] p-3 shadow-lg sm:p-5">
+      <div className="theme-frame theme-border relative rounded-[2rem] border-4 border-white bg-[radial-gradient(circle_at_15%_20%,#DFF5D8_0,transparent_40%),radial-gradient(circle_at_85%_80%,#D7EEFF_0,transparent_45%),linear-gradient(135deg,#EAF7E1,#F4FBEA)] p-3 shadow-lg sm:p-5">
         <ul className="grid grid-cols-3 gap-3 sm:gap-5 lg:landscape:grid-cols-6">
           {PLACES.map((pl) => (
             <li key={pl.id}>
@@ -49,7 +49,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 type="button"
                 onClick={() => choose(pl)}
                 aria-label={placeTitle(pl, mode)}
-                className={`kid-card @container relative flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-full border-4 border-white shadow-md ${
+                className={`kid-card theme-round theme-border @container relative flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-full border-4 border-white shadow-md ${
                   pl.soon ? "opacity-55 grayscale-[60%]" : ""
                 }`}
                 style={{ background: pl.theme.bg }}

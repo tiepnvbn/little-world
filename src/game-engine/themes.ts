@@ -5,7 +5,7 @@ import { lunarToSolar } from "./lunar";
  * app switches to the holiday look by itself and back to the parent's pick
  * afterwards. A parent can turn that off, or switch back for one holiday.
  */
-export type ThemeId = "sunny" | "ocean" | "garden" | "christmas" | "newyear" | "tet" | "midautumn" | "childrensday";
+export type ThemeId = "sunny" | "ocean" | "garden" | "space" | "christmas" | "newyear" | "tet" | "midautumn" | "childrensday";
 
 export type DecoMotion = "fall" | "rise" | "twinkle";
 
@@ -18,6 +18,11 @@ export interface AppTheme {
   bg: string;
   /** Plain colour behind everything (overscroll, browser bars). */
   base: string;
+  /** Headings and small text drawn straight on the background. */
+  ink: string;
+  inkSoft: string;
+  /** Frame colour of cards (white on most looks). */
+  border: string;
   /** Little things that float over the background; empty for none. */
   deco: string[];
   motion: DecoMotion;
@@ -31,13 +36,13 @@ const SUNNY_BG =
   "radial-gradient(circle at 20% 0%,#FFF1C9 0,transparent 45%),radial-gradient(circle at 100% 30%,#DDEBFF 0,transparent 40%),linear-gradient(#FFF8EE,#FDEFF6)";
 
 export const THEMES: AppTheme[] = [
-  { id: "sunny", label: "Nắng ấm", icon: "☀️", bg: SUNNY_BG, base: "#FFF8EE", deco: [], motion: "twinkle" },
+  { id: "sunny", label: "Nắng ấm", icon: "☀️", bg: SUNNY_BG, base: "#FFF8EE", ink: "#475569", inkSoft: "#64748B", border: "#FFFFFF", deco: [], motion: "twinkle" },
   {
     id: "ocean",
     label: "Biển xanh",
     icon: "🐳",
     bg: "radial-gradient(circle at 15% 0%,#D3F2FF 0,transparent 45%),radial-gradient(circle at 100% 40%,#D8FFF1 0,transparent 40%),linear-gradient(#EEF9FF,#E4F1FF)",
-    base: "#EEF9FF",
+    base: "#EEF9FF", ink: "#0F4C75", inkSoft: "#2B6A94", border: "#FFFFFF",
     deco: ["🫧", "🐠", "🫧", "🐟"],
     motion: "rise",
   },
@@ -46,8 +51,20 @@ export const THEMES: AppTheme[] = [
     label: "Vườn hoa",
     icon: "🌷",
     bg: "radial-gradient(circle at 15% 0%,#E2F8D4 0,transparent 45%),radial-gradient(circle at 100% 35%,#FFE1EE 0,transparent 40%),linear-gradient(#F6FCEE,#FFF3F7)",
-    base: "#F6FCEE",
+    base: "#F6FCEE", ink: "#3F6212", inkSoft: "#4D7C0F", border: "#FFFFFF",
     deco: ["🦋", "🌷", "🐝", "🌼"],
+    motion: "twinkle",
+  },
+  {
+    id: "space",
+    label: "Vũ trụ",
+    icon: "🚀",
+    bg: "radial-gradient(circle at 80% 5%,#3B3F8F 0,transparent 40%),radial-gradient(circle at 5% 45%,#4C2A7A 0,transparent 40%),linear-gradient(#1B2152,#2A1F55)",
+    base: "#1B2152",
+    ink: "#F1F5F9",
+    inkSoft: "#CBD5E1",
+    border: "#C7D2FE",
+    deco: ["⭐", "✨", "🪐", "⭐", "☄️", "✨"],
     motion: "twinkle",
   },
   {
@@ -55,7 +72,7 @@ export const THEMES: AppTheme[] = [
     label: "Giáng sinh",
     icon: "🎄",
     bg: "radial-gradient(circle at 15% 0%,#FFDCDC 0,transparent 45%),radial-gradient(circle at 100% 35%,#D6F2DD 0,transparent 42%),linear-gradient(#F4FBF6,#FFF0F0)",
-    base: "#F4FBF6",
+    base: "#F4FBF6", ink: "#9F1239", inkSoft: "#B4233C", border: "#FFFFFF",
     deco: ["❄️", "❄️", "⛄", "🎁", "❄️", "⭐"],
     motion: "fall",
     greeting: { vi: "Giáng sinh vui vẻ!", en: "Merry Christmas!" },
@@ -66,7 +83,7 @@ export const THEMES: AppTheme[] = [
     label: "Năm mới",
     icon: "🎆",
     bg: "radial-gradient(circle at 15% 0%,#FFF0B3 0,transparent 45%),radial-gradient(circle at 100% 35%,#E6DDFF 0,transparent 42%),linear-gradient(#FFFBEA,#F1ECFF)",
-    base: "#FFFBEA",
+    base: "#FFFBEA", ink: "#6D28D9", inkSoft: "#7C3AED", border: "#FDE68A",
     deco: ["🎆", "✨", "🎉", "🎇", "✨", "🎈"],
     motion: "twinkle",
     greeting: { vi: "Chúc mừng năm mới!", en: "Happy New Year!" },
@@ -77,7 +94,7 @@ export const THEMES: AppTheme[] = [
     label: "Tết Nguyên Đán",
     icon: "🧧",
     bg: "radial-gradient(circle at 15% 0%,#FFD9CF 0,transparent 45%),radial-gradient(circle at 100% 35%,#FFF0A8 0,transparent 42%),linear-gradient(#FFF7E8,#FFE8E2)",
-    base: "#FFF7E8",
+    base: "#FFF7E8", ink: "#B91C1C", inkSoft: "#C2410C", border: "#FCD34D",
     deco: ["🌸", "🌼", "🌸", "🧧", "🌼", "🏮"],
     motion: "fall",
     greeting: { vi: "Tết đến rồi! Chúc bé năm mới vui khỏe!", en: "Happy Lunar New Year!" },
@@ -88,7 +105,7 @@ export const THEMES: AppTheme[] = [
     label: "Trung thu",
     icon: "🏮",
     bg: "radial-gradient(circle at 85% 0%,#FFE8A8 0,transparent 40%),radial-gradient(circle at 0% 40%,#E4E0FF 0,transparent 42%),linear-gradient(#FFF7E6,#EFEAFF)",
-    base: "#FFF7E6",
+    base: "#FFF7E6", ink: "#9A3412", inkSoft: "#B45309", border: "#FDE68A",
     deco: ["🏮", "⭐", "🥮", "🏮", "🐇", "⭐"],
     motion: "rise",
     greeting: { vi: "Trung thu vui vẻ!", en: "Happy Mid-Autumn Festival!" },
@@ -99,7 +116,7 @@ export const THEMES: AppTheme[] = [
     label: "Ngày của bé 1/6",
     icon: "🎈",
     bg: "radial-gradient(circle at 15% 0%,#FFE0F0 0,transparent 45%),radial-gradient(circle at 100% 35%,#D9F0FF 0,transparent 42%),linear-gradient(#FFFBEF,#F0FBFF)",
-    base: "#FFFBEF",
+    base: "#FFFBEF", ink: "#BE185D", inkSoft: "#DB2777", border: "#FFFFFF",
     deco: ["🎈", "🎈", "🎀", "🎈", "🧸", "🎈"],
     motion: "rise",
     greeting: { vi: "Chúc mừng ngày Quốc tế Thiếu nhi!", en: "Happy Children's Day!" },

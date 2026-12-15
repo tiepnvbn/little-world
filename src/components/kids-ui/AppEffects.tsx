@@ -27,9 +27,15 @@ export function AppEffects() {
 
   useEffect(() => {
     // The plain colour of the current look behind everything (overscroll, browser bars).
-    document.documentElement.style.setProperty("--app-bg", theme.base);
+    // The current look for CSS: card frames (snow, flowers, lanterns), text and frame colours.
+    const html = document.documentElement;
+    html.dataset.theme = theme.id;
+    html.style.setProperty("--app-bg", theme.base);
+    html.style.setProperty("--lw-ink", theme.ink);
+    html.style.setProperty("--lw-ink-soft", theme.inkSoft);
+    html.style.setProperty("--lw-border", theme.border);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.base);
-  }, [theme.base]);
+  }, [theme]);
 
   useEffect(() => {
     const onFirst = () => unlockAudio();

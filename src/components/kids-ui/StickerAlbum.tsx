@@ -52,7 +52,7 @@ export function StickerAlbum() {
           🏠
         </Link>
         <div className="min-w-0 flex-1 text-center">
-          <h1 className="truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">📒 {ui.album}</h1>
+          <h1 className="theme-ink truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">📒 {ui.album}</h1>
           <p className="text-lg font-bold text-amber-700">{ui.albumCount(got, total)}</p>
         </div>
         <SoundToggle className="shrink-0" />
@@ -65,7 +65,7 @@ export function StickerAlbum() {
               key={g.id}
               href={`/games/${g.id}`}
               onClick={() => playSfx("tap")}
-              className="kid-btn flex flex-col gap-2 rounded-3xl bg-white p-3 shadow-md"
+              className="kid-btn theme-frame relative flex flex-col gap-2 rounded-3xl bg-white p-3 pt-4 shadow-md"
               style={{ boxShadow: cleared === slots ? `0 0 0 3px ${g.theme.accent}` : undefined }}
             >
               <span className="flex items-center gap-2 text-lg font-extrabold text-slate-700">

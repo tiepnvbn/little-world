@@ -71,7 +71,7 @@ export function KidsHome() {
                   playSfx("pop");
                   void speakParts(t.gameTitle(g));
                 }}
-                className={`kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
+                className={`kid-card theme-frame theme-border @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
                 style={{ background: g.theme.bg }}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
@@ -169,12 +169,12 @@ export function KidsHome() {
         <SeasonGreeting theme={theme} />
         <TodayCard age={age} reducedMotion={reduce} />
         <WorldMap reducedMotion={reduce} />
-        <h2 className="-mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
+        <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
           <span aria-hidden>🧩</span> {ui.skills}
         </h2>
         {rows.map(({ domain, games }) => (
           <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
-            <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
+            <h3 className="theme-ink-soft flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
               <span aria-hidden>{domain.icon}</span> {lang === "en" ? domain.en : domain.vi}
             </h3>
             {cardGrid(games)}

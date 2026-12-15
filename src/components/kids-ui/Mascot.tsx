@@ -1,3 +1,8 @@
+"use client";
+
+import { ThemeHat } from "./ThemeHat";
+import { useAppTheme } from "./Seasonal";
+
 type Mood = "happy" | "sleepy" | "cheer";
 
 /** "Gấu Nhỏ", the Little World mascot. Original inline SVG, no assets. */
@@ -10,6 +15,7 @@ export function Mascot({
   mood?: Mood;
   className?: string;
 }) {
+  const { theme } = useAppTheme();
   return (
     <svg
       viewBox="0 0 120 120"
@@ -18,6 +24,7 @@ export function Mascot({
       className={className}
       role="img"
       aria-label="Gấu Nhỏ"
+      overflow="visible"
     >
       {/* ears */}
       <circle cx="28" cy="30" r="17" fill="#C98B5B" />
@@ -57,6 +64,7 @@ export function Mascot({
       ) : (
         <path d="M52 84 q8 7 16 0" stroke="#5B3A29" strokeWidth="3" fill="none" strokeLinecap="round" />
       )}
+      <ThemeHat id={theme.id} />
     </svg>
   );
 }
