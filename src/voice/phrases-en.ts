@@ -58,6 +58,8 @@ export const E = {
   sortIntro: (s: Pick<SortSet, "intro">) => s.intro.en,
   sortRight: (i: Pick<SortItem, "en">, g: Pick<SortGroup, "says">) => `Yes! ${cap(i.en)}! ${g.says.en}!`,
   sortWrong: "Not quite. Try the other one!",
+  oddIntro: "Which one doesn't belong with the others?",
+  oddWrong: "Not quite. Look again!",
   traceIntro: "Trace the dots with your finger! Start at the green dot.",
   traceNumber: (n: number) => `Number ${num(n)}.`,
   traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
@@ -160,7 +162,7 @@ const MAX_COUNT = 10;
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
-    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),

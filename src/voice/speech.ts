@@ -63,6 +63,8 @@ export function talk(mode: LangMode) {
     sortItem: (i: SortItem) => pick([P.sortItem(i)], [en(E.word(i.en))], [P.sortItem(i), en(E.word(i.en))]),
     sortRight: (i: SortItem, g: SortGroup) => pick([P.sortRight(i, g)], [en(E.sortRight(i, g))]),
     sortWrong: pick([P.sortWrong], [en(E.sortWrong)]),
+    oddIntro: pick([P.oddIntro], [en(E.oddIntro)]),
+    oddWrong: pick([P.oddWrong], [en(E.oddWrong)]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

@@ -84,7 +84,7 @@ export default function ShadowMatch({ age, paused, savedState, api, reducedMotio
           </div>
         </div>
       </div>
-      <div ref={ref} className="grid min-h-0 w-full max-w-4xl flex-1 place-items-center self-stretch">
+      <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-4xl flex-1 place-items-center self-stretch">
         <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
           {round.options.map((id) => {
             const a = animalById(id);

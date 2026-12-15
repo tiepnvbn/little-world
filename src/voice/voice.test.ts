@@ -67,7 +67,7 @@ describe("voice phrases", () => {
         ...(["bagYes", "bagNo"] as const).map((l) => t.cashier(l, 2, "female")),
         ...TALK.flatMap((step) => ("replies" in step ? step.replies.map((r) => t.reply(r.id, "female")) : [])),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
-        t.memoryIntro, t.patternIntro, t.patternRight, t.patternWrong, t.shadowIntro, t.shadowWrong, t.sortWrong, t.traceIntro, ...Array.from({ length: 10 }, (_, n) => [...t.traceNumber(n), ...t.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [t.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [t.sortItem(i), t.sortRight(i, g)]))]), ...ANIMALS.map((a) => t.shadowRight(a)), ...ANIMALS.map((a) => t.memoryMatch(a)),
+        t.memoryIntro, t.patternIntro, t.patternRight, t.patternWrong, t.shadowIntro, t.shadowWrong, t.sortWrong, t.traceIntro, t.oddIntro, t.oddWrong, ...Array.from({ length: 10 }, (_, n) => [...t.traceNumber(n), ...t.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [t.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [t.sortItem(i), t.sortRight(i, g)]))]), ...ANIMALS.map((a) => t.shadowRight(a)), ...ANIMALS.map((a) => t.memoryMatch(a)),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();
       for (const part of lines) {

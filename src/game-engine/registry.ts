@@ -136,6 +136,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "math"],
   },
   {
+    id: "odd-one",
+    title: "Tìm hình khác nhóm",
+    en: { title: "Odd One Out" },
+    icon: "🔎",
+    theme: { bg: "#FDE8E1", accent: "#E4572E" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["logic", "world"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
