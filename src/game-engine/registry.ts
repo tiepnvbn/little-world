@@ -146,6 +146,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "world"],
   },
   {
+    id: "compare",
+    title: "To hay nhỏ",
+    en: { title: "Big or Small" },
+    icon: "🐘",
+    theme: { bg: "#E3F0FC", accent: "#2E86DE" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["math", "logic"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
