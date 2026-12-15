@@ -51,6 +51,8 @@ export function talk(mode: LangMode) {
     animalPrompt: (a: Animal, nameHint: boolean) => pick([P.animalPrompt(a, nameHint)], [en(E.animalPrompt(a, nameHint))]),
     animalCorrect: (a: Animal) => withWord(P.animalCorrect(a), E.animalCorrect(a), a.en.name),
     animalWrong: (a: Animal) => withWord(P.animalWrong(a), E.animalWrong(a), a.en.name),
+    memoryIntro: pick([P.memoryIntro], [en(E.memoryIntro)]),
+    memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>
       withWord(P.colorPrompt(c.name, object?.name ?? null), E.colorPrompt(c.en, object?.en ?? null), c.en),

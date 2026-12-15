@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { ANIMALS } from "@/games/animal-sounds/data";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allNamePhrases, allPhrases, clipId, P } from "./phrases";
@@ -65,6 +66,7 @@ describe("voice phrases", () => {
         ...(["bagYes", "bagNo"] as const).map((l) => t.cashier(l, 2, "female")),
         ...TALK.flatMap((step) => ("replies" in step ? step.replies.map((r) => t.reply(r.id, "female")) : [])),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
+        t.memoryIntro, ...ANIMALS.map((a) => t.memoryMatch(a)),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();
       for (const part of lines) {

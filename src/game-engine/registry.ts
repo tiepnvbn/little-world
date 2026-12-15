@@ -86,6 +86,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "memory"],
   },
   {
+    id: "memory",
+    title: "Lật thẻ tìm cặp",
+    en: { title: "Memory Match" },
+    icon: "🃏",
+    theme: { bg: "#F1E8FF", accent: "#9B5DE5" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["memory", "logic"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
