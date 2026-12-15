@@ -17,9 +17,11 @@
     "voice:generate:en": "python scripts/voice/generate_en.py"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

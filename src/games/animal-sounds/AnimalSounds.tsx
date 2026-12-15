@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
-import { playClip, speakParts } from "@/game-engine/audio";
+import { playClipToEnd, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
@@ -27,7 +27,8 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
   const answer = animalById(round.answer);
 
   const playPrompt = useCallback(async () => {
-    if (answer.clip && (await playClip(answer.clip))) return;
+    // The real sound first, then the voice says it and asks.
+    if (answer.clip) await playClipToEnd(answer.clip);
     await speakParts(t.animalPrompt(answer, cfg.nameHint));
   }, [answer, cfg.nameHint, t]);
 
@@ -71,7 +72,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
           </div>
         </div>
       </div>
-      <div ref={gridRef} className="grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
+      <div ref={gridRef} className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
         <div
           className="grid gap-4"
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}

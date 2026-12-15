@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
 
 export const NUMBER_WORDS_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -27,7 +27,7 @@ export interface CountConfig {
   addition: number;
 }
 
-export function countConfig(age: AgeGroup): CountConfig {
+export function countConfig(age: PlayLevel): CountConfig {
   switch (age) {
     case 2:
       return { min: 1, max: 3, options: 2, rounds: 5, addition: 0 };
@@ -35,8 +35,10 @@ export function countConfig(age: AgeGroup): CountConfig {
       return { min: 1, max: 5, options: 3, rounds: 6, addition: 0 };
     case 4:
       return { min: 3, max: 10, options: 3, rounds: 6, addition: 0 };
-    default:
+    case 5:
       return { min: 3, max: 10, options: 4, rounds: 8, addition: 0.5 };
+    default:
+      return { min: 5, max: 10, options: 4, rounds: 10, addition: 0.8 };
   }
 }
 

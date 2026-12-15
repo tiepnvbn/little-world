@@ -10,12 +10,18 @@ export function Celebration({
   accent,
   reducedMotion,
   onReplay,
+  sticker,
+  onNext,
   ui,
 }: {
   stars: number;
   accent: string;
   reducedMotion: boolean;
   onReplay: () => void;
+  /** A sticker earned for clearing a stage. */
+  sticker?: string;
+  /** Go on to the next stage, when one just opened. */
+  onNext?: () => void;
   ui: UiStrings;
 }) {
   return (
@@ -35,13 +41,32 @@ export function Celebration({
           </span>
         ))}
       </div>
+      {sticker && (
+        <div className={`flex items-center gap-3 rounded-3xl bg-amber-50 px-5 py-2 shadow-inner ${reducedMotion ? "" : "animate-bounce-in"}`}>
+          <span className="text-2xl font-extrabold text-amber-700 short:text-xl">{ui.newSticker}</span>
+          <span className="text-6xl leading-none drop-shadow short:text-5xl" aria-hidden>
+            {sticker}
+          </span>
+        </div>
+      )}
       <div className="mt-2 flex gap-6 short:mt-0">
+        {onNext && (
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label={ui.nextStage}
+            className={`kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg short:h-20 short:w-20 short:text-4xl ${reducedMotion ? "" : "animate-bob"}`}
+            style={{ background: accent }}
+          >
+            ▶
+          </button>
+        )}
         <button
           type="button"
           onClick={onReplay}
           aria-label={ui.replay}
-          className="kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg short:h-20 short:w-20 short:text-4xl"
-          style={{ background: accent }}
+          className={`kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl shadow-lg short:h-20 short:w-20 short:text-4xl ${onNext ? "bg-white" : "text-white"}`}
+          style={onNext ? undefined : { background: accent }}
         >
           🔁
         </button>

@@ -2,18 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORY_LABELS, GAMES, gameTitle, isRecommended, sortForAge } from "@/game-engine/registry";
+import { CATEGORY_LABELS, DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isRecommended } from "@/game-engine/registry";
 import type { GameDefinition } from "@/game-engine/types";
 import { useProgress } from "@/game-engine/progress";
 import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
+import { getGame } from "@/game-engine/registry";
 import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
 import { useNameRecording } from "@/services/storage/name-recording";
 import { greetingParts } from "@/voice/greeting";
 import { preloadAllGames } from "@/game-engine/loaders";
-import { Mascot } from "./Mascot";
+import { AvatarPicker } from "./AvatarPicker";
+import { AvatarFace } from "./Avatar";
 import { SoundToggle } from "./SoundToggle";
 import { ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
+import { Onboarding } from "./Onboarding";
+import { WorldMap } from "./WorldMap";
+import { WORLD_GAME_IDS } from "@/game-engine/world";
+import { VoiceStatus } from "./VoiceStatus";
+import { TodayCard } from "./TodayCard";
+import { albumCount } from "./StickerAlbum";
 
 export function KidsHome() {
   const settings = useSettings();
@@ -21,10 +29,12 @@ export function KidsHome() {
   const progress = useProgress(settings.child.id);
   const nameRecording = useNameRecording(settings.child.id);
   const [showSettings, setShowSettings] = useState(false);
+  const [pickAvatar, setPickAvatar] = useState(false);
   const { t, ui, lang, mode } = useI18n();
   const age = settings.child.age;
-  const games = sortForAge(GAMES.filter((g) => g.kind !== "lesson"), age);
-  const lessons = GAMES.filter((g) => g.kind === "lesson");
+  // Lessons about a place live on the map; the rest are skill games, one row per development area.
+  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
+  const rows = DOMAINS.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
 
   useEffect(() => {
     // Warm game chunks so they are cached for offline play.
@@ -34,6 +44,8 @@ export function KidsHome() {
       if (!w.requestIdleCallback) clearTimeout(id);
     };
   }, []);
+
+  if (!settings.onboarded) return <Onboarding />;
 
   const greet = () => {
     unlockAudio();
@@ -45,7 +57,8 @@ export function KidsHome() {
       // 2 columns held upright, 3 sideways, 5 in one row on wide screens.
       <ul className="grid grid-cols-2 gap-3 sm:gap-6 landscape:grid-cols-3 lg:portrait:grid-cols-3 lg:landscape:grid-cols-5 short:gap-4">
         {list.map((g) => {
-          const rec = isRecommended(g, age);
+          const rec = isRecommended(g, age) && isBestAge(g, age);
+          const outOfAge = !isRecommended(g, age);
           const inProgress = progress[g.id]?.savedState != null;
           return (
             <li key={g.id}>
@@ -56,7 +69,7 @@ export function KidsHome() {
                   playSfx("pop");
                   void speakParts(t.gameTitle(g));
                 }}
-                className="kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4]"
+                className={`kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
                 style={{ background: g.theme.bg }}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
@@ -100,9 +113,33 @@ export function KidsHome() {
   return (
     <div className="min-h-dvh bg-[radial-gradient(circle_at_20%_0%,#FFF1C9_0,transparent_45%),radial-gradient(circle_at_100%_30%,#DDEBFF_0,transparent_40%),linear-gradient(#FFF8EE,#FDEFF6)]">
       <header className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
-        <button type="button" onClick={greet} aria-label={lang === "en" ? "Little Bear says hello" : "Gấu Nhỏ chào bé"} className="kid-btn shrink-0">
-          <Mascot size={96} className={`h-18 w-18 sm:h-24 sm:w-24 short:h-16 short:w-16 ${reduce ? "" : "animate-bob"}`} />
-        </button>
+        {/* The child's face opens the dress-up game; the small button changes the face. */}
+        <div className="relative shrink-0">
+          <Link
+            href="/games/dress-up"
+            onClick={() => {
+              unlockAudio();
+              playSfx("pop");
+              const g = getGame("dress-up");
+              if (g) void speakParts(t.gameTitle(g));
+            }}
+            aria-label={ui.dressUp}
+            className="kid-btn block"
+          >
+            <AvatarFace avatar={settings.child.avatar} size={96} className={`h-18 w-18 sm:h-24 sm:w-24 short:h-16 short:w-16 ${reduce ? "" : "animate-bob"}`} />
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              playSfx("tap");
+              setPickAvatar(true);
+            }}
+            aria-label={ui.pickAvatar}
+            className="kid-btn absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-white text-base shadow-md sm:size-9"
+          >
+            🔄
+          </button>
+        </div>
         <button
           type="button"
           onClick={greet}
@@ -111,24 +148,43 @@ export function KidsHome() {
           <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
           {ui.hello(settings.child.nickname)}
         </button>
+        <Link
+          href="/album"
+          onClick={() => playSfx("tap")}
+          aria-label={`${ui.album}: ${ui.albumCount(albumCount(progress, age).got, albumCount(progress, age).total)}`}
+          className="kid-btn relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl shadow-md sm:h-16 sm:w-16"
+        >
+          📒
+          <span className="absolute -right-1 -bottom-1 min-w-6 rounded-full bg-amber-400 px-1.5 text-center text-xs font-black text-white shadow" aria-hidden>
+            {albumCount(progress, age).got}
+          </span>
+        </Link>
         <SoundToggle className="shrink-0" />
       </header>
 
       <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
-        {cardGrid(games)}
-        <section aria-label={ui.english} className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
-            <span aria-hidden>🇬🇧</span> {ui.english}
-          </h2>
-          {cardGrid(lessons)}
-        </section>
+        <TodayCard age={age} reducedMotion={reduce} />
+        <WorldMap reducedMotion={reduce} />
+        <h2 className="-mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
+          <span aria-hidden>🧩</span> {ui.skills}
+        </h2>
+        {rows.map(({ domain, games }) => (
+          <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
+            <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
+              <span aria-hidden>{domain.icon}</span> {lang === "en" ? domain.en : domain.vi}
+            </h3>
+            {cardGrid(games)}
+          </section>
+        ))}
       </main>
 
-      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] justify-end px-4 pb-6 sm:px-8 short:pb-3">
+      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
+        <VoiceStatus className="mr-auto max-w-sm" />
         <ParentGate onOpen={() => setShowSettings(true)} />
       </footer>
 
       {showSettings && <SettingsSheet onClose={() => setShowSettings(false)} />}
+      {pickAvatar && <AvatarPicker onClose={() => setPickAvatar(false)} />}
     </div>
   );
 }

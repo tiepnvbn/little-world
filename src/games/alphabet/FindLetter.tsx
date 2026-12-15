@@ -69,7 +69,7 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
           </div>
         </div>
       </div>
-      <div ref={ref} className="grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
+      <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
         <div
           className="grid gap-4"
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}

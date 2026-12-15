@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { pick, sample, shuffle, type Rng } from "@/game-engine/random";
 import { TOPICS } from "./vocab";
 import { BLEND_WORDS } from "./blend";
@@ -10,7 +10,7 @@ export interface QuizConfig {
   topics: string[];
 }
 
-export function quizConfig(age: AgeGroup): QuizConfig {
+export function quizConfig(age: PlayLevel): QuizConfig {
   const topics = TOPICS.filter((t) => t.minAge <= age).map((t) => t.id);
   switch (age) {
     case 2:
@@ -55,7 +55,7 @@ export interface BlendConfig {
   rounds: number;
 }
 
-export function blendConfig(age: AgeGroup): BlendConfig {
+export function blendConfig(age: PlayLevel): BlendConfig {
   if (age <= 3) return { options: 2, rounds: 5 };
   if (age === 4) return { options: 3, rounds: 6 };
   return { options: 4, rounds: 8 };

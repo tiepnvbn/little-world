@@ -114,7 +114,7 @@ export function MatchShell({
           {board(solved)}
         </div>
       </div>
-      <div ref={gridRef} className="grid min-h-0 w-full max-w-4xl flex-1 place-items-center self-stretch">
+      <div ref={gridRef} className="mx-auto grid min-h-0 w-full max-w-4xl flex-1 place-items-center self-stretch">
         <div
           className="grid gap-[14px]"
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}

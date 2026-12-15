@@ -10,6 +10,11 @@ export interface GameProgress {
   activeSeconds: number;
   bestStars: number;
   lastPlayedAt?: string;
+  /** Difficulty step and latest stars, see adaptive.ts. */
+  ageStep?: number;
+  recentStars?: number[];
+  /** Stages cleared in this game (see stages.ts); each gave a sticker. */
+  stagesCleared?: number;
   /** In-progress state for resume. Shape is owned by each game. */
   savedState?: unknown;
 }

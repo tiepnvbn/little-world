@@ -14,10 +14,13 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
 - [x] **Hiện từ tiếng Anh dưới hình** ở chế độ Song ngữ (ví dụ "dog" dưới 🐶) cho bé lớn đã nhận mặt chữ.
 - [x] **Chế độ Việt cũng tải sẵn toàn bộ giọng Anh** để chơi offline (~10 MB mỗi giọng). Nếu máy yếu, chỉ tải các câu
       của bài học chữ cái khi ở chế độ Tiếng Việt.
-- [x] **Thêm bài học tiếng Anh:** Thẻ từ vựng (6 chủ đề), Nghe và chọn hình, Ghép âm (c-a-t → cat),
-      chữ thường trong Tìm chữ cái (bé 4–5 tuổi).
+- [ ] **Từ vựng theo chủ đề, chạm để nghe** (đã có "Cơ thể của bé", "Đồ vật trong nhà", "Đi siêu thị"): khu vui chơi.
+      Thêm danh sách từ vào `src/games/vocab/words.ts`, dựng cảnh 3D (xem `home/rooms.ts`, `market/market.ts`), dùng lại `SceneLesson`.
+- [x] **Trò "Where is the nose?"** cho cơ thể: nghe từ, chạm đúng bộ phận trên hình 3D (đã làm thành "Trò chơi tìm" cho cả Nhà và Siêu thị).
+- [x] **Thêm bài học tiếng Anh:** Thẻ từ vựng (6 chủ đề: con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật), Nghe và chọn hình,
+      Ghép âm (c-a-t → cat), chữ thường trong Tìm chữ cái (bé 4–5 tuổi).
 - [ ] **Thêm từ vựng / chủ đề** (quần áo, xe cộ, thời tiết, gia đình...) và câu ngắn ("I see a dog").
-- [ ] **Nghe duyệt âm ghép** trong bài Ghép âm (cùng phần phonics ở trên).
+- [ ] **Nghe duyệt âm ghép** trong bài Ghép âm (âm /b/, /k/... do máy đọc từ phiên âm, `SOUNDS` trong `generate_en.py`).
 - [ ] **Giọng Anh-Anh** (`bf_*`, `bm_*`) như một lựa chọn thêm cho bố mẹ.
 
 ## Bài hát và video

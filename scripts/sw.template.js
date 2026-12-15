@@ -4,11 +4,20 @@ const CACHE = `lw-${VERSION}`;
 // Voice clips live in their own cache so app updates don't re-download them.
 const VOICE_CACHE = "lw-voice";
 const PAGES = __PAGES__;
-const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__, ...__ART__];
 
 const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
 // Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js".
 const CHUNK_RE = /static\/chunks\/[A-Za-z0-9_\-./]+\.(?:js|css)/g;
+
+// Build files have their content hash in the name. On Vercel, Next.js adds
+// "?dpl=<deployment>" to them, and only to some: the HTML has it, chunks loaded
+// later by a game get it at run time, but the names found inside other chunks
+// do not. Keep them under the bare path so every spelling finds the same copy.
+function assetKey(u) {
+  const url = new URL(u, self.location.origin);
+  return url.pathname.startsWith("/_next/static/") ? url.origin + url.pathname : url.href;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -22,7 +31,7 @@ self.addEventListener("install", (event) => {
           if (!res.ok) continue;
           const html = await res.clone().text();
           await cache.put(page, res);
-          for (const m of html.matchAll(ASSET_RE)) assets.add(m[0]);
+          for (const m of html.matchAll(ASSET_RE)) assets.add(m[0].split("?")[0]);
         } catch {
           /* offline during install: runtime caching will fill in */
         }
@@ -35,7 +44,7 @@ self.addEventListener("install", (event) => {
           const res = await fetch(u);
           if (!res.ok) continue;
           const js = await res.clone().text();
-          await cache.put(u, res);
+          await cache.put(assetKey(u), res);
           for (const m of js.matchAll(CHUNK_RE)) {
             const next = `/_next/${m[0]}`;
             if (!assets.has(next)) {
@@ -49,7 +58,7 @@ self.addEventListener("install", (event) => {
       }
       await Promise.all(
         [...assets].map(async (u) => {
-          if (!(await cache.match(u))) await cache.add(u).catch(() => {});
+          if (!(await cache.match(assetKey(u)))) await cache.add(assetKey(u)).catch(() => {});
         }),
       );
       await self.skipWaiting();
@@ -68,16 +77,18 @@ self.addEventListener("activate", (event) => {
 });
 
 async function cacheFirst(req, cacheName = CACHE) {
-  const cached = await caches.match(req);
+  const key = assetKey(req.url);
+  const cached = (await caches.match(key)) ?? (await caches.match(req));
   if (cached) return cached;
   const res = await fetch(req);
-  if (res.ok) (await caches.open(cacheName)).put(req, res.clone());
+  if (res.ok) (await caches.open(cacheName)).put(key, res.clone());
   return res;
 }
 
 // The page asks us to download the chosen voice for offline play and to drop
 // clips that are no longer used (old phrases or a replaced speaker).
-async function warmVoice({ urls, keep }) {
+async function warmVoice({ urls, keep }, client) {
+  const report = (done, total, finished = false) => client?.postMessage({ type: "voice-progress", done, total, finished });
   const cache = await caches.open(VOICE_CACHE);
   const keepSet = new Set(keep);
   for (const req of await cache.keys()) {
@@ -85,15 +96,23 @@ async function warmVoice({ urls, keep }) {
   }
   const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
   const missing = urls.filter((u) => !have.has(u));
+  // Progress counts every clip of the chosen voice, so a half-finished download resumes where it stopped.
+  const total = urls.length;
+  let done = total - missing.length;
+  report(done, total);
   for (let i = 0; i < missing.length; i += 6) {
-    await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).catch(() => {})));
+    const ok = await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).then(() => true, () => false)));
+    done += ok.filter(Boolean).length;
+    if (i % 60 === 0) report(done, total);
   }
+  // Fewer than total means some clips failed (offline); the page asks again next time.
+  report(done, total, true);
 }
 
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (data && data.type === "warm-voice" && Array.isArray(data.urls) && Array.isArray(data.keep)) {
-    event.waitUntil(warmVoice(data));
+    event.waitUntil(warmVoice(data, event.source));
   }
 });
 
@@ -131,12 +150,14 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Always asked of the network: it says whether a newer app is out.
+  if (url.pathname === "/version.json") return;
 
   if (url.pathname.startsWith("/voice/")) {
     event.respondWith(cacheFirst(req, VOICE_CACHE));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/art/") || url.pathname.startsWith("/sounds/")) {
     event.respondWith(cacheFirst(req));
     return;
   }

@@ -3,6 +3,8 @@ import type { ComponentType } from "react";
 /** Age groups used across the app. 5 means "5 tuổi trở lên". */
 export type AgeGroup = 2 | 3 | 4 | 5;
 export const AGE_GROUPS: AgeGroup[] = [2, 3, 4, 5];
+/** The level a game plays at: an age, or 6 for "5+ nâng cao", the last stage for 5-year-olds. */
+export type PlayLevel = AgeGroup | 6;
 
 export type CategoryId =
   | "logic"
@@ -12,6 +14,14 @@ export type CategoryId =
   | "world"
   | "music"
   | "memory";
+
+/**
+ * The five development areas of the Vietnamese preschool curriculum
+ * (nhận thức, ngôn ngữ, thể chất, tình cảm – xã hội, thẩm mỹ). Every game in
+ * the free skills corner belongs to one, so parents can see the app covers
+ * them all.
+ */
+export type DomainId = "thinking" | "language" | "movement" | "feelings" | "arts";
 
 /**
  * Static metadata for a game. Kept separate from the runtime component so the
@@ -29,8 +39,13 @@ export interface GameDefinition {
   icon: string;
   /** Pastel background + accent colours for the card. */
   theme: { bg: string; accent: string };
+  /** Ages that can play it; outside this the game sinks to the end of the list (or is hidden). */
   minAge: AgeGroup;
   maxAge: AgeGroup;
+  /** The ages it suits best: these games come first and get the ⭐ badge. */
+  bestAge?: [AgeGroup, AgeGroup];
+  /** Development area; set for every game outside "Thế giới của bé". */
+  domain?: DomainId;
   categories: CategoryId[];
 }
 
@@ -62,7 +77,8 @@ export interface GameApi {
 }
 
 export interface GameProps {
-  age: AgeGroup;
+  /** Level to play at (see stages.ts): usually the child's age. */
+  age: PlayLevel;
   paused: boolean;
   reducedMotion: boolean;
   /** Bumped when the child taps "Chơi lại"; games should reset on change. */

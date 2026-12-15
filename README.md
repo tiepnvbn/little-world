@@ -13,18 +13,94 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🍕 **Ghép phần còn thiếu** – bánh pizza / bánh kem / dưa hấu / quả cam bị cắt mất một miếng, chọn miếng vừa khít (2 tuổi: nửa hay một phần tư → 5+: đến một phần tám).
   - 🍎 **Ghép hai nửa** – nhìn nửa hình, tìm nửa còn lại (4 tuổi trở lên có cả cắt ngang trên/dưới).
   - 🧩 **Mảnh ghép còn thiếu** – bức tranh chia 2×2 (5+ chia 3×3) thiếu một mảnh, chọn mảnh đúng; bé lớn có mảnh nhiễu cắt từ chính bức tranh đó.
+  - 🃏 **Lật thẻ tìm cặp** – lật hai thẻ một lượt, tìm hai con vật giống nhau (2 tuổi 2 cặp → 5+ 6 cặp); bé nhỏ được xem trước tất cả thẻ vài giây, tìm được cặp thì Gấu Nhỏ đọc tên con vật.
+  - 🔁 **Tìm quy luật** – hàng hình lặp theo quy luật (AB, AAB, ABB, ABC, AABB, ABCD tuỳ tuổi), bé chọn hình tiếp theo.
+  - 🌑 **Ghép bóng** – nhìn cái bóng đen, chọn con vật đúng (2 → 4 lựa chọn); chọn đúng thì bóng hiện màu và Gấu Nhỏ đọc tên con vật.
+  - 🧺 **Phân loại** – xếp từng hình vào đúng giỏ: dưới nước/trên cạn, hoa quả/rau củ, trên trời/trên đường (4 → 8 hình tuỳ tuổi).
+  - ✏️ **Tô nét chữ số** – dùng ngón tay tô theo nét chấm 10 chữ số và 26 chữ cái in hoa, từng nét theo đúng thứ tự, bắt đầu từ chấm xanh; bé 2 tuổi tô nét dễ (1, 7, 0, L, T…), nét càng lớn càng phải tô sát hơn.
+  - 🔎 **Tìm hình khác nhóm** – trong 3 → 5 hình có một hình không cùng nhóm (dưới nước/trên cạn, hoa quả/rau củ, trên trời/trên đường); chọn đúng thì Gấu Nhỏ giải thích vì sao.
+  - 🐘 **To hay nhỏ** – chạm hình to nhất/nhỏ nhất, chọn bên nhiều hơn/ít hơn, bé lớn xếp hình từ nhỏ đến to.
+  - 😊 **Cảm xúc của bé** – tìm khuôn mặt vui, buồn, tức giận, sợ hãi, ngạc nhiên, buồn ngủ; bé 4–5 tuổi có thêm tình huống "bé thấy thế nào?"; chọn đúng thì Gấu Nhỏ gợi ý cách xử lý cảm xúc đó.
+  - 🎶 **Đàn cầu vồng** – đàn 8 thanh Đô → Đố, chơi tự do hoặc chọn bài (Mary Had a Little Lamb, Twinkle Twinkle, Ode to Joy) rồi gõ vào thanh đang sáng; bé nhỏ chơi đoạn ngắn.
+  - ✨ **Nối điểm** – kéo ngón tay nối các chấm theo thứ tự 1, 2, 3… (bé 5 tuổi có thêm A, B, C…) để hiện ra con cá, ngôi sao, cây thông…; mỗi chấm Gấu Nhỏ đọc số.
+  - 🔑 **Đồ dùng đi đôi** – ổ khoá đi với chìa khoá, con khỉ với quả chuối…: chọn thứ đi cùng (2 → 4 lựa chọn).
+  - 🌱 **Xếp thứ tự** – xếp 3–4 tranh của một câu chuyện nhỏ (hạt nảy mầm, gà con nở, trời mưa ra cầu vồng…) theo đúng thứ tự, rồi Gấu Nhỏ kể lại.
+  - 🌦️ **Thời tiết và quần áo** – trời nắng, mưa hay lạnh thì mang gì; bé 5 tuổi tìm đủ hai thứ.
+  - 📦 **Ở đâu nhỉ?** – tìm bức tranh bạn mèo ở trên, dưới, trong hay bên cạnh cái hộp; bé 2 tuổi chỉ có trên và dưới.
+  - ✂️ **Dùng để làm gì?** – "Cái gì dùng để cắt giấy?": chọn đồ vật đúng trong 3–4 hình, Gấu Nhỏ nói lại công dụng.
+  - 🛡️ **Bé ngoan, bé an toàn** – việc này nên hay không nên (rửa tay, qua đường, bếp lửa, ổ điện, người lạ…); trả lời đúng thì Gấu Nhỏ giải thích vì sao.
+  - 🐻 **Gấu bảo bé làm** – trò vận động cả người: nhảy như ếch, đi như chim cánh cụt…; bé 5 tuổi có thêm lượt "Thỏ bảo" để tập đứng yên.
+  - 🗺️ **Chặng và album hình dán** – mỗi trò (trừ Vẽ, Đàn, Bảng chữ cái) có 3–5 chặng theo tuổi, từ một bậc dễ hơn đến một bậc khó hơn; bé 5 tuổi có chặng cuối "5+ nâng cao". Qua chặng (từ 2 sao) thì mở chặng sau và được một hình dán vào album 📒 ở trang chủ.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):
-  - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ, âm của chữ và từ ví dụ ("A. a, a, apple!"), song ngữ đọc thêm nghĩa tiếng Việt.
+  - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ và từ ví dụ ("A. apple!"), song ngữ đọc thêm nghĩa tiếng Việt; ô 🎵 **ABC** cuối bảng phát bài hát bảng chữ cái (giai điệu dân gian "Twinkle Twinkle"), chữ nào đang hát thì sáng lên. Dựng lại bài hát: `python3 scripts/song/abc_song.py` (cần `pyworld`; thêm `--chant` để đọc theo nhịp thay vì hát).
   - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý, bé lớn có thêm chữ thường).
   - 🃏 **Thẻ từ vựng** – 6 chủ đề (con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật), chạm hình để nghe từ tiếng Anh và nghĩa tiếng Việt.
   - 👂 **Nghe và chọn hình** – nghe từ tiếng Anh, chạm đúng hình.
   - 🧱 **Ghép âm** – nghe từng âm "c, a, t" rồi chọn hình "cat" (bé 4–5 tuổi).
   - 🎵 **Hát cùng bé** – 5 bài hát dân gian tiếng Anh: tiếng đàn chơi giai điệu, chữ sáng lên theo nhịp để hát theo.
+  - 🧒 **Cơ thể của bé** – hình bạn nhỏ 3D (three.js) xoay 360° bằng cách vuốt hoặc nút ⟲ ⟳; chạm vào bộ phận nào
+    sẽ nghe tên tiếng Anh ("Nose!") và nghĩa tiếng Việt, chữ hiện ngay cạnh bộ phận. 23 từ: hair, head, face, eye,
+    eyebrow, ear, nose, mouth, cheek, neck, shoulder, arm, elbow, hand, finger, chest, tummy, back, bottom, leg,
+    knee, foot, toe. Hàng từ bên dưới: chạm vào từ thì hình tự xoay tới bộ phận đó. Chủ đề từ vựng nằm trong
+    `src/games/vocab/words.ts`.
+  - 🏠 **Đồ vật trong nhà** – 4 phòng 3D kiểu nhà búp bê (phòng khách, phòng ngủ, nhà bếp, phòng tắm), chọn phòng
+    bằng nút, vuốt để xoay phòng; chạm đồ vật để nghe tên tiếng Anh và nghĩa tiếng Việt. 32 đồ vật (sofa, TV, bed,
+    teddy bear, fridge, stove, bathtub, toothbrush...). Phần xem 3D dùng chung: `src/games/vocab/TapScene.tsx`
+    (xoay, chạm, đánh dấu, bong bóng chữ), `useVocabLesson.ts` (nghe, lưu tiến trình), `WordPanel.tsx`.
+  - 🛒 **Đi siêu thị** – 4 khu 3D: rau củ quả, đồ ăn, đồ chơi, quầy thanh toán; 30 từ (apple, banana, milk, eggs,
+    ice cream, toy car, kite, shopping cart, cashier, escalator...). Dùng chung `SceneLesson.tsx` với "Đồ vật trong nhà";
+    hình khối dựng cảnh trong `src/games/vocab/shapes.ts`.
+  - 🔎 **Trò chơi tìm** (trong Cơ thể của bé, Đồ vật trong nhà, Đi siêu thị) – nút "Học từ / Trò chơi tìm" ở trên cùng.
+    Gấu Nhỏ nói một từ ("Find the nose!", chế độ Việt / Song ngữ: "Bé tìm xem ở đâu nhé: Nose!"), bé chạm đúng chỗ trên
+    cảnh 3D. Chạm sai thì nghe tên thứ vừa chạm rồi "Thử lại nhé"; sai 2 lần thì cảnh tự xoay và chỉ chỗ đúng. Mỗi lượt
+    5 từ (2 tuổi: 3 từ, Cơ thể chỉ hỏi 10 bộ phận dễ cho bé 2–3 tuổi), kết thúc bằng sao và nút chơi lại, không xoá các từ
+    bé đã nghe ở chế độ Học từ. Code: `src/games/vocab/useFindGame.ts`, `findLogic.ts`.
+  - 🌞 **Một ngày ở nhà** (nhập vai) – mẹ (giọng nữ, nói tiếng Anh) dẫn bé qua một ngày trong 4 phòng 3D: chào buổi sáng
+    (bé chọn câu "Good morning, Mum!"), ôm gấu bông, gấp chăn, đánh răng, lau mặt, lấy cốc và thìa ăn sáng, tưới cây, ngồi
+    sofa đọc truyện, lên giường, rồi chúc ngủ ngon ("Good night, Mum!" / "I love you, Mum!"). Bé 2–3 tuổi làm 5 việc,
+    từ 4 tuổi đủ 9 việc. Chế độ Việt / Song ngữ đọc thêm câu tiếng Việt. Kịch bản: `src/games/roleplay/home/script.ts`.
+  - 🎒 **Một ngày ở trường** (nhập vai) – cô giáo dẫn bé qua một ngày ở trường mầm non: chào cô, cất cặp, học bảng, tô màu,
+    vẽ tranh, đánh trống, chơi cầu trượt, xích đu rồi chào cô ra về (2–3 tuổi 5 việc, từ 4 tuổi 8 việc).
+    Kịch bản: `src/games/roleplay/school/script.ts`. Hai bài nhập vai dùng chung khung `src/games/roleplay/day/RolePlayDay.tsx`;
+    thêm một ngày mới chỉ cần viết một `DayScript` và thêm vào `DAY_SCRIPTS`.
+  - 🧺 **Một ngày ở công viên** (nhập vai, 9 việc với mẹ: vịt, ếch, thuyền, hoa, bướm, tưới cây, ăn trưa, chơi với chó, đạp xe về)
+    và 👩‍⚕️ **Đi khám bác sĩ** (7 việc: đeo khẩu trang, ngắm bể cá, cân, nhiệt kế, nghe tim, đo mắt, nhận thuốc; không có kim tiêm).
+    Kịch bản: `src/games/roleplay/park/script.ts`, `src/games/roleplay/doctor/script.ts`.
+  - 🛍️ **Đi siêu thị cùng mẹ** (nhập vai, bản thử) – bé chọn nhân vật (trai / gái, màu áo, lưu trên máy), mẹ đưa
+    danh sách 2–3 món bằng hình; bé chạm sàn để nhân vật đi, chạm món đồ để bỏ vào xe đẩy; ra quầy thanh toán nói chuyện
+    với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
+    hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
+    👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
+- **Thẻ "Hôm nay chơi gì"** ở đầu trang chủ: mỗi tuần một *nơi của tuần* (xoay vòng các nơi bé mở được), các ngày lần lượt
+  Học từ → Tìm → Nhập vai, xen một ngày game kỹ năng hợp tuổi và một ngày Góc sáng tạo. Chạm một lần là vào chơi. Code: `src/game-engine/today.ts`.
+- **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên,
+  Phòng khám). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
+  🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
+  `PLACES` trong `src/game-engine/world.ts` (bài nào đã gắn vào bản đồ thì không hiện lại ở dưới).
+- **Trường mầm non**: 24 từ trong 3 cảnh 3D (lớp học, vẽ và âm nhạc, sân chơi), có Học từ và Trò chơi tìm.
+  Code: `src/games/vocab/school/`, từ vựng ở `SCHOOL` trong `src/games/vocab/words.ts`.
+- **Công viên**: 24 từ trong 3 cảnh 3D ngoài trời (hồ nước, vườn hoa, dã ngoại), có Học từ và Trò chơi tìm.
+  Code: `src/games/vocab/park/`, từ vựng ở `PARK` trong `src/games/vocab/words.ts`.
+- **Phòng khám**: 19 từ trong 3 cảnh 3D (phòng khám bệnh, phòng chờ, nhà thuốc); bác sĩ và y tá luôn cười, không có kim tiêm
+  để bé không sợ. Code: `src/games/vocab/doctor/`, từ vựng ở `DOCTOR` trong `src/games/vocab/words.ts`.
+- **Miễn phí và gói Thế giới đầy đủ**: miễn phí mãi mãi Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé. Các nơi khác
+  (hiện là Siêu thị, Trường mầm non, Công viên và Phòng khám) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
+  Bố mẹ bấm nút "Bố mẹ" và trả lời một phép nhân (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
+  Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
+  Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).
+  Nơi nào miễn phí: cờ `free` trong `src/game-engine/world.ts`.
+- **Chuẩn bị lần đầu** (cho bố mẹ, khoảng 30 giây): lần đầu mở app sẽ hỏi tên gọi của bé (gợi ý tên có sẵn giọng đọc), độ tuổi,
+  ngôn ngữ và giọng đọc, rồi Gấu Nhỏ chào bé. Máy đã lưu cài đặt từ trước thì bỏ qua bước này. Code: `src/components/kids-ui/Onboarding.tsx`.
+- **Tải giọng đọc có tiến trình**: service worker báo lại số câu đã tải; trang chủ hiện "Đang tải giọng đọc để chơi không cần mạng · 45%",
+  tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
-- **Cài đặt cho bố mẹ** (giữ nút “Bố mẹ” 2 giây): tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Cài đặt cho bố mẹ** (bấm nút “Bố mẹ” rồi trả lời một phép nhân như 7 × 6, bé không làm được): báo cáo **Tuần này của bé**
+  (số phút mỗi ngày, trò chơi nhiều nhất, các từ tiếng Anh đã gặp và từ mới, chữ cái đã nhận ra), **giới hạn thời gian chơi mỗi ngày**
+  (15–60 phút; hết giờ Gấu Nhỏ nhắc bé nghỉ, bố mẹ trả lời phép tính để cho thêm 10 phút), tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
+- **Quyền riêng tư**: trang `/privacy` (Chính sách riêng tư) và `/terms` (Điều khoản), tiếng Việt kèm bản tiếng Anh; nút **Xoá toàn bộ dữ liệu** trong Cài đặt cho bố mẹ xoá mọi thứ của bé trên máy (localStorage và bản ghi tên trong IndexedDB). Email liên hệ đặt ở `CONTACT_EMAIL` trong `src/components/legal/LegalPage.tsx`.
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 
@@ -49,6 +125,14 @@ npm run build && npm start   # bản production (có service worker)
 ```
 
 Service worker chỉ đăng ký ở bản production. `public/sw.js` được sinh tự động bởi `scripts/build-sw.mjs` trước `dev`/`build`.
+
+## Hình 3D cho các nơi
+
+Hình các nơi trên bản đồ (`public/art/places/*.png`) được dựng bằng three.js trong `scripts/art/models.js` (khối bo tròn, màu tươi, nền trong suốt). Sửa mô hình rồi dựng lại:
+
+```bash
+node scripts/art/render.mjs   # cần Playwright + Chromium
+```
 
 ## Deploy lên Vercel
 

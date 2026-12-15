@@ -29,7 +29,7 @@ export default function WordQuiz({ age, paused, savedState, api, reducedMotion }
   const [picked, setPicked] = useState<{ id: string; ok: boolean } | null>(null);
   const answer = wordById(round.topic, round.answer);
 
-  const prompt = useCallback(() => void speakParts(t.vocabFind(answer)), [answer, t]);
+  const prompt = useCallback(() => void speakParts(t.wordFind(answer)), [answer, t]);
 
   useEffect(() => {
     if (paused || done) return;

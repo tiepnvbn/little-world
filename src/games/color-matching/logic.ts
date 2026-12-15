@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { pick, sample, shuffle, type Rng } from "@/game-engine/random";
 import { COLORS, OBJECTS } from "./data";
 
@@ -9,7 +9,7 @@ export interface ColorConfig {
   objects: boolean;
 }
 
-export function colorConfig(age: AgeGroup): ColorConfig {
+export function colorConfig(age: PlayLevel): ColorConfig {
   switch (age) {
     case 2:
       return { baskets: 2, rounds: 6, objects: false };
@@ -17,8 +17,10 @@ export function colorConfig(age: AgeGroup): ColorConfig {
       return { baskets: 3, rounds: 6, objects: false };
     case 4:
       return { baskets: 4, rounds: 8, objects: true };
-    default:
+    case 5:
       return { baskets: 5, rounds: 8, objects: true };
+    default:
+      return { baskets: 6, rounds: 10, objects: true };
   }
 }
 

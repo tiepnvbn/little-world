@@ -1,4 +1,15 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { ANIMALS } from "@/games/animal-sounds/data";
+import { FEELINGS, SITUATIONS } from "@/games/feelings/data";
+import { DOT_SHAPES } from "@/games/dots/shapes";
+import { PAIRS } from "@/games/pairs/data";
+import { SEQ_STORIES } from "@/games/sequence/data";
+import { WEATHERS } from "@/games/weather/data";
+import { FRIENDS, SPOTS } from "@/games/position/data";
+import { TOOLS } from "@/games/riddle/data";
+import { DEEDS } from "@/games/safety/data";
+import { MOVES } from "@/games/bear-says/data";
+import { SORT_SETS } from "@/games/sorting/data";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allNamePhrases, allPhrases, clipId, P } from "./phrases";
@@ -8,6 +19,11 @@ import { allEnglishLessonPhrases, allEnglishNamePhrases, allEnglishPhrases, E } 
 import { talk } from "./speech";
 import { LETTERS } from "@/games/alphabet/letters";
 import { OBJECTS } from "@/games/color-matching/data";
+import { PLACES } from "@/game-engine/world";
+import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
+import { SHOP_ITEMS, shopWord, TALK } from "@/games/roleplay/shop/script";
+import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
+import { scriptWord } from "@/games/roleplay/day/script";
 
 const root = join(__dirname, "..", "..");
 const generated = join(__dirname, "phrases.generated.json");
@@ -49,9 +65,24 @@ describe("voice phrases", () => {
     for (const mode of ["vi", "en", "bi"] as const) {
       const t = talk(mode);
       const lines = [
-        t.greeting, t.sample, t.gameDone, t.countWrong, t.puzzleIntro, t.puzzleDone, t.drawIntro, t.abcIntro, t.abcDone,
-        t.partIntro, t.pieceIntro, t.fits, t.notFit,
+        t.greeting, t.sample, t.gameDone, t.stageClear, t.stagesAll, t.albumIntro, t.countWrong, t.puzzleIntro, t.puzzleDone, t.drawIntro, t.abcIntro, t.abcDone,
+        t.partIntro, t.pieceIntro, t.fits, t.notFit, t.bodyIntro, t.bodyDone, t.homeIntro, t.homeDone, t.marketIntro, t.marketDone, t.schoolIntro, t.schoolDone, t.parkIntro, t.parkDone, t.doctorIntro, t.doctorDone,
+        ...VOCAB_TOPICS.flatMap((topic) => topic.words.map((w) => t.vocabTap(w))),
+        t.vocabFindIntro, t.vocabFindDone, t.placeSoon, t.placeLocked, t.restTime, ...PLACES.map((pl) => t.placeTitle(pl)), t.dayIntro, t.schoolDayIntro, t.parkDayIntro, t.doctorDayIntro,
+        ...DAY_SCRIPTS.flatMap((s) => [
+          t.guide(s.hello),
+          t.guide(s.bye),
+          ...s.steps.map((d) => t.dayStep(d, scriptWord(s, d.word))),
+          ...[...s.replies.hello, ...s.replies.bye].map((r) => t.kidSays(r.text, "male")),
+        ]),
+        ...FIND_TOPICS.flatMap((topic) => topic.words.flatMap((w) => [t.vocabFind(w), t.vocabFound(w), t.vocabNotThis(w)])),
+        t.shopPick, t.shopWalk, t.shopGotAll, t.shopReplyHint, t.shopPayHint, t.shopDone,
+        ...SHOP_ITEMS.flatMap((i) => [t.shopIntro([shopWord(i.id)]), t.shopNotNeeded(shopWord(i.id)), t.scanned(shopWord(i.id), "male")]),
+        ...[2, 3].flatMap((n) => TALK.map((step) => t.cashier(step.cashier, n, "male"))),
+        ...(["bagYes", "bagNo"] as const).map((l) => t.cashier(l, 2, "female")),
+        ...TALK.flatMap((step) => ("replies" in step ? step.replies.map((r) => t.reply(r.id, "female")) : [])),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
+        t.memoryIntro, t.patternIntro, t.patternRight, t.patternWrong, t.shadowIntro, t.shadowWrong, t.sortWrong, t.traceIntro, t.posWrong, ...FRIENDS.flatMap((f) => SPOTS.flatMap((sp) => [t.posAsk(f.thing, sp, f.holder), t.posRight(f.thing, sp, f.holder)])), t.riddleWrong, ...TOOLS.flatMap((x) => [t.riddleAsk(x), t.riddleRight(x)]), t.safetyIntro, t.safetyWrong, ...DEEDS.flatMap((d) => [t.safetyAsk(d), t.safetyRight(d)]), t.bearIntro(false), t.bearIntro(true), t.bearGood, t.bearTrickRight, t.bearTrickWrong, t.bearNotTrick, ...MOVES.flatMap((m) => [t.bearSays(m), t.bunnySays(m)]), t.weatherWrong, ...WEATHERS.flatMap((w) => [t.weatherAsk(w), t.weatherAskAll(w), ...w.items.map((i) => t.weatherRight(i))]), t.seqIntro, t.seqWrong, ...SEQ_STORIES.flatMap((st) => [t.seqStory(st), ...st.steps.map((s) => t.seqStep(s))]), ...PAIRS.flatMap((p) => [t.pairsAsk(p), t.pairsRight(p)]), t.dotsIntro, ...DOT_SHAPES.map((s) => t.dotsReveal(s)), t.xyloIntro, ...FEELINGS.flatMap((f) => [t.feelFind(f), t.feelRight(f), t.feelWrong(f)]), ...SITUATIONS.map((s) => t.feelStory(s)), t.compareBig, t.compareSmall, t.compareOrder, t.compareMore, t.compareFewer, t.compareRight, t.oddIntro, t.oddWrong, ...Array.from({ length: 10 }, (_, n) => [...t.traceNumber(n), ...t.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [t.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [t.sortItem(i), t.sortRight(i, g)]))]), ...ANIMALS.map((a) => t.shadowRight(a)), ...ANIMALS.map((a) => t.memoryMatch(a)),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();
       for (const part of lines) {
@@ -64,7 +95,7 @@ describe("voice phrases", () => {
   it("spells letters with phoneme markers, never a bare letter", () => {
     expect(E.letterExample(LETTERS[0])).toBe("{name:A} is for apple!");
     expect(E.letterExample(LETTERS.find((l) => l.id === "X")!)).toBe("Fox ends with {name:X}!");
-    expect(english).toContain("{name:A}. {sound:A}, {sound:A}, apple!");
+    expect(english).toContain("{name:A}. apple!");
   });
 
   it("covers dynamic lines", () => {

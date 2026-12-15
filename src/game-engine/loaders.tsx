@@ -11,6 +11,23 @@ import { LoadingBear } from "@/components/kids-ui/LoadingBear";
  */
 
 export const GAME_COMPONENTS: Record<string, GameComponent> = {
+  "odd-one": dynamic(() => import("@/games/odd-one/OddOneOut"), { ssr: false, loading: () => <LoadingBear /> }),
+  compare: dynamic(() => import("@/games/compare/CompareGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  feelings: dynamic(() => import("@/games/feelings/FeelingsGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  xylophone: dynamic(() => import("@/games/xylophone/Xylophone"), { ssr: false, loading: () => <LoadingBear /> }),
+  dots: dynamic(() => import("@/games/dots/DotsGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  pairs: dynamic(() => import("@/games/pairs/PairsGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  sequence: dynamic(() => import("@/games/sequence/SequenceGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  weather: dynamic(() => import("@/games/weather/WeatherGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  position: dynamic(() => import("@/games/position/PositionGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  riddle: dynamic(() => import("@/games/riddle/RiddleGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  safety: dynamic(() => import("@/games/safety/SafetyGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "bear-says": dynamic(() => import("@/games/bear-says/BearSaysGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  tracing: dynamic(() => import("@/games/tracing/TracingGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  sorting: dynamic(() => import("@/games/sorting/SortingGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  shadow: dynamic(() => import("@/games/shadow/ShadowMatch"), { ssr: false, loading: () => <LoadingBear /> }),
+  pattern: dynamic(() => import("@/games/pattern/PatternGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  memory: dynamic(() => import("@/games/memory/MemoryCards"), { ssr: false, loading: () => <LoadingBear /> }),
   "animal-sounds": dynamic(() => import("@/games/animal-sounds/AnimalSounds"), { ssr: false, loading: () => <LoadingBear /> }),
   "color-matching": dynamic(() => import("@/games/color-matching/ColorMatching"), { ssr: false, loading: () => <LoadingBear /> }),
   counting: dynamic(() => import("@/games/counting/Counting"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -25,11 +42,41 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   "word-quiz": dynamic(() => import("@/games/english/WordQuiz"), { ssr: false, loading: () => <LoadingBear /> }),
   blending: dynamic(() => import("@/games/english/Blending"), { ssr: false, loading: () => <LoadingBear /> }),
   songs: dynamic(() => import("@/games/songs/SingAlong"), { ssr: false, loading: () => <LoadingBear /> }),
+  "dress-up": dynamic(() => import("@/games/dressup/DressUp"), { ssr: false, loading: () => <LoadingBear /> }),
+  "body-parts": dynamic(() => import("@/games/vocab/body/BodyParts"), { ssr: false, loading: () => <LoadingBear /> }),
+  "home-rooms": dynamic(() => import("@/games/vocab/home/HomeRooms"), { ssr: false, loading: () => <LoadingBear /> }),
+  "home-day": dynamic(() => import("@/games/roleplay/home/DayAtHome"), { ssr: false, loading: () => <LoadingBear /> }),
+  supermarket: dynamic(() => import("@/games/vocab/market/Supermarket"), { ssr: false, loading: () => <LoadingBear /> }),
+  kindergarten: dynamic(() => import("@/games/vocab/school/Kindergarten"), { ssr: false, loading: () => <LoadingBear /> }),
+  "school-day": dynamic(() => import("@/games/roleplay/school/SchoolDay"), { ssr: false, loading: () => <LoadingBear /> }),
+  "park-day": dynamic(() => import("@/games/roleplay/park/ParkDay"), { ssr: false, loading: () => <LoadingBear /> }),
+  "doctor-visit": dynamic(() => import("@/games/roleplay/doctor/DoctorVisit"), { ssr: false, loading: () => <LoadingBear /> }),
+  park: dynamic(() => import("@/games/vocab/park/Park"), { ssr: false, loading: () => <LoadingBear /> }),
+  clinic: dynamic(() => import("@/games/vocab/doctor/Clinic"), { ssr: false, loading: () => <LoadingBear /> }),
+  "shopping-trip": dynamic(() => import("@/games/roleplay/shop/ShoppingTrip"), { ssr: false, loading: () => <LoadingBear /> }),
 };
 
 /** Warm the chunks in idle time so every game works offline after one visit. */
 export function preloadAllGames() {
+  void import("@/games/dressup/DressUp");
   void import("@/games/animal-sounds/AnimalSounds");
+  void import("@/games/memory/MemoryCards");
+  void import("@/games/pattern/PatternGame");
+  void import("@/games/shadow/ShadowMatch");
+  void import("@/games/sorting/SortingGame");
+  void import("@/games/tracing/TracingGame");
+  void import("@/games/odd-one/OddOneOut");
+  void import("@/games/compare/CompareGame");
+  void import("@/games/feelings/FeelingsGame");
+  void import("@/games/xylophone/Xylophone");
+  void import("@/games/dots/DotsGame");
+  void import("@/games/pairs/PairsGame");
+  void import("@/games/sequence/SequenceGame");
+  void import("@/games/weather/WeatherGame");
+  void import("@/games/position/PositionGame");
+  void import("@/games/riddle/RiddleGame");
+  void import("@/games/safety/SafetyGame");
+  void import("@/games/bear-says/BearSaysGame");
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");
   void import("@/games/puzzles/ShapePuzzle");
@@ -43,4 +90,15 @@ export function preloadAllGames() {
   void import("@/games/english/WordQuiz");
   void import("@/games/english/Blending");
   void import("@/games/songs/SingAlong");
+  void import("@/games/vocab/body/BodyParts");
+  void import("@/games/vocab/home/HomeRooms");
+  void import("@/games/roleplay/home/DayAtHome");
+  void import("@/games/vocab/market/Supermarket");
+  void import("@/games/roleplay/shop/ShoppingTrip");
+  void import("@/games/vocab/school/Kindergarten");
+  void import("@/games/vocab/park/Park");
+  void import("@/games/roleplay/school/SchoolDay");
+  void import("@/games/roleplay/park/ParkDay");
+  void import("@/games/roleplay/doctor/DoctorVisit");
+  void import("@/games/vocab/doctor/Clinic");
 }

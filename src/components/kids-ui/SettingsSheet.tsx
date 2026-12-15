@@ -4,21 +4,23 @@ import { useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
-import { VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
+import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
+import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
+import { WeekReport, minutes } from "./WeekReport";
+import { SkillsBoard } from "./SkillsBoard";
+import { AppVersion } from "./AppVersion";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
 import { LANG_MODES } from "@/i18n/lang";
 import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
+import { UnlockSheet } from "./UnlockSheet";
+import { usePremium } from "@/services/premium/premium";
+import { wipeAllData } from "@/services/storage/wipe";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
-}
-
-function fmtMinutes(secs: number) {
-  if (secs < 60) return `${secs} giây`;
-  return `${Math.round(secs / 60)} phút`;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -51,6 +53,10 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const progress = useProgress(s.child.id);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [unlock, setUnlock] = useState(false);
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const premium = usePremium();
+  const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Cài đặt cho bố mẹ">
@@ -61,6 +67,30 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             Xong
           </button>
         </div>
+
+        <WeekReport childId={s.child.id} />
+        <SkillsBoard childId={s.child.id} age={s.child.age} adaptive={s.adaptive} />
+
+        <Row label="Giới hạn thời gian chơi mỗi ngày">
+          {DAILY_LIMITS.map((m) => (
+            <Chip key={m} active={s.dailyLimit === m} onClick={() => updateSettings({ dailyLimit: m })}>
+              {m ? `${m} phút` : "Không giới hạn"}
+            </Chip>
+          ))}
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Hôm nay bé đã chơi {minutes(today)}. Hết giờ, Gấu Nhỏ sẽ nhắc bé nghỉ; bố mẹ có thể cho thêm 10 phút.
+        </p>
+
+        <Row label="Gói Thế giới đầy đủ">
+          {premium?.unlocked ? (
+            <span className="font-semibold text-emerald-700">✓ Đã mở khóa</span>
+          ) : (
+            <Chip active={false} onClick={() => setUnlock(true)}>
+              Xem / nhập mã
+            </Chip>
+          )}
+        </Row>
 
         <Row label="Tên gọi của bé">
           <input
@@ -79,6 +109,19 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
               {ageLabel(a)}
             </Chip>
           ))}
+        </Row>
+
+        <Row label="Tự đổi độ khó theo kết quả của bé">
+          <Chip active={s.adaptive} onClick={() => updateSettings({ adaptive: true })}>Bật</Chip>
+          <Chip active={!s.adaptive} onClick={() => updateSettings({ adaptive: false })}>Tắt</Chip>
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Bé được 3 sao ba lần liền thì trò đó khó lên một bậc; hai lần liền chỉ 1 sao thì dễ đi một bậc. Không lệch quá một bậc so với tuổi đã chọn.
+        </p>
+
+        <Row label="Trò chưa hợp tuổi của bé">
+          <Chip active={!s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: false })}>Để cuối danh sách</Chip>
+          <Chip active={s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: true })}>Ẩn đi</Chip>
         </Row>
 
         <Row label="Âm thanh hiệu ứng (đúng, sai, chạm)">
@@ -164,7 +207,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </Row>
 
         <div className="py-4">
-          <h3 className="mb-2 font-semibold text-slate-700">Bé đã chơi (lưu trên máy này)</h3>
+          <h3 className="mb-2 font-semibold text-slate-700">Từng trò (từ trước đến nay, lưu trên máy này)</h3>
           <ul className="grid gap-1 text-sm text-slate-600">
             {GAMES.map((g) => {
               const p = progress[g.id];
@@ -174,13 +217,15 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                     {g.icon} {g.title}
                   </span>
                   <span>
-                    {p ? `${p.plays} lần · xong ${p.completions} · ${fmtMinutes(p.activeSeconds)}` : "Chưa chơi"}
+                    {p ? `${p.plays} lần · xong ${p.completions} · ${minutes(p.activeSeconds)}` : "Chưa chơi"}
                   </span>
                 </li>
               );
             })}
           </ul>
         </div>
+
+        <AppVersion />
 
         <div className="flex items-center justify-between gap-3 pt-2">
           {confirmReset ? (
@@ -194,6 +239,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={() => {
                     resetProgress(s.child.id);
+                    clearActivity(s.child.id);
                     clearEvents();
                     setConfirmReset(false);
                   }}
@@ -209,11 +255,48 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </button>
           )}
         </div>
-        <p className="pt-4 text-xs text-slate-400">
-          Đăng nhập phụ huynh, quản lý gia đình và giới hạn thời gian chơi sẽ có ở phiên bản sau. Hiện tại mọi dữ liệu chỉ
-          lưu trên máy này.
-        </p>
+        <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+          <p className="text-sm font-bold text-slate-700">Dữ liệu và quyền riêng tư</p>
+          <p className="pt-1 text-xs leading-relaxed text-slate-500">
+            Mọi dữ liệu của bé (tên gọi, tiến trình, tranh vẽ, bản ghi tên) chỉ lưu trên máy này, không gửi đi đâu.
+          </p>
+          {confirmWipe ? (
+            <div className="pt-3">
+              <p className="text-sm text-slate-700">
+                Xoá hết tên gọi, cài đặt, tiến trình, tranh vẽ và bản ghi tên trên máy này? Nếu đã mở Gói Thế giới bằng mã, bạn cần nhập lại mã.
+              </p>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setConfirmWipe(false)} className="min-h-11 rounded-full bg-white px-4 text-sm font-bold">
+                  Không
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await wipeAllData();
+                    window.location.replace("/");
+                  }}
+                  className="min-h-11 rounded-full bg-rose-600 px-4 text-sm font-bold text-white"
+                >
+                  Xoá toàn bộ
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 pt-3 text-sm font-bold">
+              <button type="button" onClick={() => setConfirmWipe(true)} className="min-h-11 rounded-full bg-rose-50 px-4 text-rose-700">
+                Xoá toàn bộ dữ liệu
+              </button>
+              <a href="/privacy" target="_blank" className="text-sky-700 underline">
+                Chính sách riêng tư
+              </a>
+              <a href="/terms" target="_blank" className="text-sky-700 underline">
+                Điều khoản
+              </a>
+            </div>
+          )}
+        </div>
       </div>
+      {unlock && <UnlockSheet onClose={() => setUnlock(false)} />}
     </div>
   );
 }

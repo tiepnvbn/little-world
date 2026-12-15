@@ -156,6 +156,17 @@ export function audioNow(): number | null {
   return ctx ? ctx.currentTime : null;
 }
 
+/** A mallet note, like a wooden xylophone bar: a quick bright attack that rings out. */
+export function playNote(freq: number) {
+  if (!getSettings().sound) return;
+  const c = audioCtx();
+  if (!c) return;
+  if (c.state === "suspended") void c.resume();
+  tone(freq, 0, 0.9, "sine", 0.6);
+  tone(freq * 4, 0, 0.12, "sine", 0.12);
+  tone(freq * 2, 0, 0.35, "triangle", 0.1);
+}
+
 /** URL of the recorded clip for `text` in the chosen voice, or null if none exists. */
 export function voiceClipUrl(
   text: string,
@@ -195,7 +206,7 @@ export function preloadSpeech(parts: SpeechPart[]) {
   if (!s.voice) return;
   for (const p of parts) {
     if (p instanceof Blob) continue;
-    const url = typeof p === "string" ? voiceClipUrl(p, s.voiceGender) : voiceClipUrl(p.text, s.voiceGender, p.lang);
+    const url = typeof p === "string" ? voiceClipUrl(p, s.voiceGender) : voiceClipUrl(p.text, p.voice ?? s.voiceGender, p.lang);
     if (url) void loadBuffer(url);
   }
 }
@@ -283,6 +294,8 @@ function trimAndNormalize(c: AudioContext, buf: AudioBuffer): AudioBuffer {
 export interface Say {
   lang: Lang;
   text: string;
+  /** Speak in this voice instead of the parent's choice (e.g. a character in a role-play). */
+  voice?: VoiceGender;
 }
 
 /**
@@ -304,8 +317,8 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
   const token = ++speakToken;
   const loads = parts.map((part) => {
     if (part instanceof Blob) return decodeBlob(part);
-    const { text, lang } = typeof part === "string" ? { text: part, lang: "vi" as const } : part;
-    const url = voiceClipUrl(text, s.voiceGender, lang);
+    const { text, lang, voice } = typeof part === "string" ? { text: part, lang: "vi" as const, voice: undefined } : part;
+    const url = voiceClipUrl(text, voice ?? s.voiceGender, lang);
     if (!url) {
       if (process.env.NODE_ENV !== "production") console.warn(`[voice] no ${lang} recording for: "${text}"`);
       return Promise.resolve(null);
@@ -343,6 +356,23 @@ export function stopSpeech() {
 }
 
 /** Play a recorded clip if one exists (for future real assets). */
+/** Plays a recording and resolves when it ends (false if it could not play). */
+export function playClipToEnd(src: string, maxMs = 4000): Promise<boolean> {
+  if (!getSettings().sound) return Promise.resolve(false);
+  const a = new Audio(src);
+  a.volume = 0.8;
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = setTimeout(() => done(true), maxMs);
+    a.onended = () => done(true);
+    a.onerror = () => done(false);
+    a.play().catch(() => done(false));
+  });
+}
+
 export function playClip(src: string): Promise<boolean> {
   if (!getSettings().sound) return Promise.resolve(false);
   const a = new Audio(src);
