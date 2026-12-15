@@ -1,0 +1,72 @@
+import type { AgeGroup } from "@/game-engine/types";
+import { sample, shuffle, type Rng } from "@/game-engine/random";
+
+/** Picture sets a pattern is drawn from (emoji from Unicode 6–9, so old tablets show them). */
+export const PATTERN_SETS: readonly (readonly string[])[] = [
+  ["🍎", "🍌", "🍇", "🍊"],
+  ["🐶", "🐱", "🐰", "🐸"],
+  ["⭐", "🌙", "☀️", "☁️"],
+  ["🚗", "🚌", "🚲", "🚀"],
+  ["🌸", "🍄", "🌳", "🌵"],
+  ["🎈", "🎁", "⚽", "🧸"],
+];
+
+/** A repeating unit, as indexes into the chosen pictures: "AB" = [0, 1]. */
+export const UNITS = {
+  AB: [0, 1],
+  AAB: [0, 0, 1],
+  ABB: [0, 1, 1],
+  ABC: [0, 1, 2],
+  AABB: [0, 0, 1, 1],
+  ABCD: [0, 1, 2, 3],
+} as const;
+export type UnitName = keyof typeof UNITS;
+
+export interface PatternConfig {
+  units: UnitName[];
+  /** How many times the unit is shown before the gap (at least two, so the rule can be seen). */
+  repeats: number;
+  options: number;
+  rounds: number;
+}
+
+export function patternConfig(age: AgeGroup): PatternConfig {
+  switch (age) {
+    case 2:
+      return { units: ["AB"], repeats: 2, options: 2, rounds: 5 };
+    case 3:
+      return { units: ["AB", "AAB", "ABB"], repeats: 2, options: 2, rounds: 6 };
+    case 4:
+      return { units: ["AB", "AAB", "ABB", "ABC"], repeats: 2, options: 3, rounds: 6 };
+    default:
+      return { units: ["ABC", "AABB", "AAB", "ABB", "ABCD"], repeats: 2, options: 3, rounds: 8 };
+  }
+}
+
+export interface PatternRound {
+  /** Pictures shown before the gap. */
+  shown: string[];
+  answer: string;
+  options: string[];
+}
+
+export function buildPatternRounds(cfg: PatternConfig, rng: Rng = Math.random): PatternRound[] {
+  return Array.from({ length: cfg.rounds }, (_, i) => {
+    const unit = UNITS[cfg.units[i % cfg.units.length]];
+    const kinds = Math.max(...unit) + 1;
+    const set = PATTERN_SETS[Math.floor(rng() * PATTERN_SETS.length)];
+    const pics = sample(set, Math.max(kinds, Math.min(cfg.options, set.length)), rng);
+    // Stop anywhere in the next unit, so the answer is not always the first picture.
+    const extra = Math.floor(rng() * unit.length);
+    const seq = Array.from({ length: unit.length * cfg.repeats + extra + 1 }, (_, k) => pics[unit[k % unit.length]]);
+    const answer = seq.pop()!;
+    const others = pics.filter((p) => p !== answer);
+    return { shown: seq, answer, options: shuffle([answer, ...others.slice(0, cfg.options - 1)], rng) };
+  });
+}
+
+export function patternStars(mistakes: number, rounds: number): number {
+  if (mistakes <= rounds * 0.2) return 3;
+  if (mistakes <= rounds * 0.6) return 2;
+  return 1;
+}

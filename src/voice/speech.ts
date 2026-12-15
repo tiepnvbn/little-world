@@ -1,6 +1,7 @@
 import type { SpeechPart, Say } from "@/game-engine/audio";
 import type { LangMode } from "@/i18n/lang";
 import type { Animal } from "@/games/animal-sounds/data";
+import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
 import type { Shape } from "@/games/puzzles/shapes";
@@ -51,6 +52,23 @@ export function talk(mode: LangMode) {
     animalPrompt: (a: Animal, nameHint: boolean) => pick([P.animalPrompt(a, nameHint)], [en(E.animalPrompt(a, nameHint))]),
     animalCorrect: (a: Animal) => withWord(P.animalCorrect(a), E.animalCorrect(a), a.en.name),
     animalWrong: (a: Animal) => withWord(P.animalWrong(a), E.animalWrong(a), a.en.name),
+    memoryIntro: pick([P.memoryIntro], [en(E.memoryIntro)]),
+    patternIntro: pick([P.patternIntro], [en(E.patternIntro)]),
+    patternRight: pick([P.patternRight], [en(E.patternRight)], [P.patternRight, en(E.greatJob)]),
+    patternWrong: pick([P.patternWrong], [en(E.patternWrong)]),
+    shadowIntro: pick([P.shadowIntro], [en(E.shadowIntro)]),
+    shadowRight: (a: Animal) => withWord(P.shadowRight(a), E.shadowRight(a), a.en.name),
+    shadowWrong: pick([P.shadowWrong], [en(E.shadowWrong)]),
+    sortIntro: (s: SortSet) => pick([P.sortIntro(s)], [en(E.sortIntro(s))]),
+    sortItem: (i: SortItem) => pick([P.sortItem(i)], [en(E.word(i.en))], [P.sortItem(i), en(E.word(i.en))]),
+    sortRight: (i: SortItem, g: SortGroup) => pick([P.sortRight(i, g)], [en(E.sortRight(i, g))]),
+    sortWrong: pick([P.sortWrong], [en(E.sortWrong)]),
+    traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
+    traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
+    traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),
+    /** Letters are always said in English, as in the alphabet games. */
+    traceLetter: (l: Letter) => [en(E.letterName(l))],
+    memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>
       withWord(P.colorPrompt(c.name, object?.name ?? null), E.colorPrompt(c.en, object?.en ?? null), c.en),

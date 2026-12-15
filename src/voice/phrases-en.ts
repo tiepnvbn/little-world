@@ -5,6 +5,7 @@ import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS, type Letter } from "@/games/alphabet/letters";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
+import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "@/games/sorting/data";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
 import { PLACES } from "@/game-engine/world";
@@ -46,6 +47,21 @@ export const E = {
       : `${cap(a.en.sound)}! Who says ${a.en.sound}?`,
   animalCorrect: (a: Pick<Animal, "en">) => `Yes! The ${a.en.name} says ${a.en.sound}!`,
   animalWrong: (a: Pick<Animal, "en">) => `That's the ${a.en.name}. Try again!`,
+
+  memoryIntro: "Flip the cards and find two that match!",
+  patternIntro: "Look at the pictures. What comes next?",
+  patternRight: "Yes! You found the pattern!",
+  patternWrong: "Not quite. Look again!",
+  shadowIntro: "Whose shadow is this?",
+  shadowRight: (a: Pick<Animal, "en">) => `Yes! It's the ${a.en.name}'s shadow!`,
+  shadowWrong: "Not quite. Look at the shadow again!",
+  sortIntro: (s: Pick<SortSet, "intro">) => s.intro.en,
+  sortRight: (i: Pick<SortItem, "en">, g: Pick<SortGroup, "says">) => `Yes! ${cap(i.en)}! ${g.says.en}!`,
+  sortWrong: "Not quite. Try the other one!",
+  traceIntro: "Trace the dots with your finger! Start at the green dot.",
+  traceNumber: (n: number) => `Number ${num(n)}.`,
+  traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
+  memoryMatch: (a: Pick<Animal, "en">) => `A match! Two ${a.en.name === "sheep" ? "sheep" : a.en.name === "fox" ? "foxes" : `${a.en.name}s`}!`,
 
   colorPrompt: (color: string, object: string | null) =>
     `${object ? `The ${object} is ${color}.` : `A ${color} balloon.`} Put it in the ${color} basket!`,
@@ -144,7 +160,7 @@ const MAX_COUNT = 10;
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
-    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.abcDone, E.word("hello"),
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),
@@ -153,7 +169,7 @@ export function allEnglishPhrases(): string[] {
   for (const pl of PLACES) out.push(E.gameTitle(pl.en));
   out.push(E.placeSoon, E.placeLocked, E.restTime);
   for (const a of ANIMALS) {
-    out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name));
+    out.push(E.animalPrompt(a, true), E.animalPrompt(a, false), E.animalCorrect(a), E.animalWrong(a), E.word(a.en.name), E.memoryMatch(a), E.shadowRight(a));
   }
   for (const c of COLORS) out.push(E.colorPrompt(c.en, null), E.colorCorrect(c.en), E.colorWrong(c.en), E.word(c.en));
   for (const o of OBJECTS) {
