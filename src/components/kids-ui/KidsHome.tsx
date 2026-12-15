@@ -22,6 +22,7 @@ import { WORLD_GAME_IDS } from "@/game-engine/world";
 import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
+import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
 
 export function KidsHome() {
   const settings = useSettings();
@@ -31,6 +32,7 @@ export function KidsHome() {
   const [showSettings, setShowSettings] = useState(false);
   const [pickAvatar, setPickAvatar] = useState(false);
   const { t, ui, lang, mode } = useI18n();
+  const { theme } = useAppTheme();
   const age = settings.child.age;
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
@@ -111,8 +113,9 @@ export function KidsHome() {
   );
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(circle_at_20%_0%,#FFF1C9_0,transparent_45%),radial-gradient(circle_at_100%_30%,#DDEBFF_0,transparent_40%),linear-gradient(#FFF8EE,#FDEFF6)]">
-      <header className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
+    <div className="min-h-dvh" style={{ background: theme.bg }}>
+      <SeasonDecor theme={theme} reducedMotion={reduce} />
+      <header className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
         {/* The child's face opens the dress-up game; the small button changes the face. */}
         <div className="relative shrink-0">
           <Link
@@ -162,7 +165,8 @@ export function KidsHome() {
         <SoundToggle className="shrink-0" />
       </header>
 
-      <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
+      <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
+        <SeasonGreeting theme={theme} />
         <TodayCard age={age} reducedMotion={reduce} />
         <WorldMap reducedMotion={reduce} />
         <h2 className="-mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
@@ -178,7 +182,7 @@ export function KidsHome() {
         ))}
       </main>
 
-      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
+      <footer className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
         <VoiceStatus className="mr-auto max-w-sm" />
         <ParentGate onOpen={() => setShowSettings(true)} />
       </footer>

@@ -18,7 +18,7 @@
 html,
 body {
   font-family: var(--font-sans);
-  background: #fff8ee;
+  background: var(--app-bg, #fff8ee);
   color: #334155;
   /* Kid-proofing: no text selection, callouts, pull-to-refresh or double-tap zoom. */
   -webkit-user-select: none;
@@ -151,6 +151,60 @@ a {
   animation-timing-function: linear;
   animation-iteration-count: 2;
   animation-fill-mode: both;
+}
+
+/* Holiday looks: snow and petals fall, lanterns and balloons rise, sparkles twinkle. */
+@keyframes season-fall {
+  0% {
+    transform: translate(0, -12vh) rotate(0deg);
+  }
+  50% {
+    transform: translate(4vw, 50vh) rotate(160deg);
+  }
+  100% {
+    transform: translate(-2vw, 112vh) rotate(320deg);
+  }
+}
+@keyframes season-rise {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-3vw, -55vh);
+  }
+  100% {
+    transform: translate(2vw, -120vh);
+  }
+}
+@keyframes season-twinkle {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.85;
+  }
+}
+.season-deco {
+  position: absolute;
+  opacity: 0.75;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.season-fall {
+  top: 0;
+  animation-name: season-fall;
+}
+.season-rise {
+  top: 100%;
+  animation-name: season-rise;
+}
+.season-twinkle {
+  animation-name: season-twinkle;
+  animation-timing-function: ease-in-out;
 }
 
 /* Reduced motion: from the OS, or forced by the parent setting. */

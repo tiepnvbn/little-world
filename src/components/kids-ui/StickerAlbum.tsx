@@ -9,6 +9,7 @@ import { isStaged, stagePath, stickerFor } from "@/game-engine/stages";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import type { AgeGroup } from "@/game-engine/types";
 import { SoundToggle } from "./SoundToggle";
+import { useAppTheme } from "./Seasonal";
 
 const STAGED = GAMES.filter(isStaged);
 
@@ -25,6 +26,7 @@ export function StickerAlbum() {
   const settings = useSettings();
   const progress = useProgress(settings.child.id);
   const reduce = useReducedMotion();
+  const { theme } = useAppTheme();
   const { t, ui, lang } = useI18n();
   const age = settings.child.age;
   const slots = stagePath(age).length;
@@ -39,7 +41,7 @@ export function StickerAlbum() {
   const games = [...STAGED].sort((a, b) => (progress[b.id]?.stagesCleared ?? 0) - (progress[a.id]?.stagesCleared ?? 0));
 
   return (
-    <div className="min-h-dvh bg-[linear-gradient(#FFF8EE,#FDEFF6)]">
+    <div className="min-h-dvh" style={{ background: theme.bg }}>
       <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6">
         <Link
           href="/"
