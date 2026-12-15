@@ -15,7 +15,7 @@ const ACCENT = "#FF8A5B";
 
 export default function AnimalSounds({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const cfg = useMemo(() => animalConfig(age), [age]);
-  const { t, lang, ui } = useI18n();
+  const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
     build: () => buildAnimalRounds(cfg),
@@ -87,13 +87,14 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
               onClick={() => choose(id)}
               aria-label={lang === "en" ? a.en.name : a.name}
               style={{ width: size, height: size }}
-              className={`kid-btn flex items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
+              className={`kid-btn relative flex items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
                 state === "ok" ? "border-green-400" : state === "no" ? "border-rose-300" : "border-white"
               } ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""} ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
             >
               <span className="leading-none" style={{ fontSize: size * 0.6 }}>
                 {a.emoji}
               </span>
+              {mode === "bi" && <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 text-sm font-extrabold whitespace-nowrap text-slate-600 sm:text-base">{a.en.name}</span>}
             </button>
           );
         })}

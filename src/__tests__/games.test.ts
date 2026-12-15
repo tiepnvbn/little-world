@@ -21,8 +21,8 @@ import { buildShoppingList, COINS_ON_HAND, listSize, MAX_LIST, shopWord, TALK } 
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "memory", "pattern", "shadow", "sorting", "tracing", "odd-one", "compare", "feelings", "xylophone", "dots", "pairs", "sequence", "weather", "position", "riddle", "safety", "bear-says", "drawing", "abc", "find-letter", "dress-up", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip"]);
-    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "memory", "pattern", "shadow", "sorting", "tracing", "odd-one", "compare", "feelings", "xylophone", "dots", "pairs", "sequence", "weather", "position", "riddle", "safety", "bear-says", "drawing", "abc", "find-letter", "dress-up", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip", "words", "word-quiz", "blending", "songs"]);
+    expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip", "words", "word-quiz", "blending", "songs"]);
   });
   it("never hides games, only reorders", () => {
     for (const age of AGE_GROUPS) expect(sortForAge(GAMES, age)).toHaveLength(GAMES.length);
@@ -150,6 +150,49 @@ describe("pie slices", () => {
   });
   it("the shared frame fits the biggest slice offered", () => {
     expect(sliceFrame(0, [2, 4])).toBeGreaterThan(wedgeBox(0, 180)[3]);
+  });
+});
+
+describe("small letters", () => {
+  it("older children get small-letter rounds at the end", async () => {
+    const { buildFindRounds, findConfig } = await import("@/games/alphabet/logic");
+    const rounds = buildFindRounds(findConfig(5), seeded(1));
+    expect(rounds.filter((r) => r.lower)).toHaveLength(5);
+    expect(rounds.slice(0, 5).some((r) => r.lower)).toBe(false);
+    expect(buildFindRounds(findConfig(3), seeded(1)).some((r) => r.lower)).toBe(false);
+  });
+});
+
+describe("English lessons", () => {
+  it.each(AGE_GROUPS)("word quiz rounds for age %i use one topic per round", async (age) => {
+    const { buildQuizRounds, quizConfig } = await import("@/games/english/logic");
+    const { topicById } = await import("@/games/english/vocab");
+    const cfg = quizConfig(age);
+    for (const r of buildQuizRounds(cfg, seeded(age))) {
+      const ids = topicById(r.topic).words.map((w) => w.id);
+      expect(r.options.every((o) => ids.includes(o))).toBe(true);
+      expect(new Set(r.options).size).toBe(r.options.length);
+      expect(r.options).toContain(r.answer);
+    }
+  });
+  it("blending rounds contain the answer among distinct words", async () => {
+    const { blendConfig, buildBlendRounds } = await import("@/games/english/logic");
+    for (const r of buildBlendRounds(blendConfig(5), seeded(3))) {
+      expect(r.options).toContain(r.answer);
+      expect(new Set(r.options).size).toBe(4);
+      expect(r.answer).toMatch(/^[a-z]{3}$/);
+    }
+  });
+  it("songs have a tune with real pitches and a syllable per note", async () => {
+    const { SONGS, schedule, noteFreq } = await import("@/games/songs/songs");
+    expect(noteFreq("A4")).toBeCloseTo(440);
+    expect(noteFreq("C4")).toBeCloseTo(261.63, 1);
+    for (const s of SONGS) {
+      const { notes, length } = schedule(s);
+      expect(notes.length).toBeGreaterThan(10);
+      expect(length).toBeGreaterThan(5);
+      for (const line of s.lines) for (const [, beats, syl] of line) expect(beats > 0 && syl.length > 0).toBe(true);
+    }
   });
 });
 

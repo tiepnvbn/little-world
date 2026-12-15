@@ -28,7 +28,8 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
   const [picked, setPicked] = useState<{ id: string; ok: boolean } | null>(null);
   const answer = letterById(round.answer);
 
-  const prompt = useCallback(() => void speakParts(t.findPrompt(answer)), [answer, t]);
+  const lower = !!round.lower;
+  const prompt = useCallback(() => void speakParts(lower ? t.findLowerPrompt(answer) : t.findPrompt(answer)), [answer, lower, t]);
 
   useEffect(() => {
     if (paused || done) return;
@@ -82,15 +83,21 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
                 key={`${index}-${id}`}
                 type="button"
                 onClick={() => choose(id)}
-                aria-label={id}
+                aria-label={lower ? id.toLowerCase() : id}
                 style={{ width: size, height: size }}
                 className={`kid-btn flex flex-col items-center justify-center rounded-[2rem] border-4 bg-white shadow-lg ${
                   state === "ok" ? "border-green-400" : state === "no" ? "border-rose-300" : "border-white"
                 } ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""} ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none font-extrabold" style={{ fontSize: size * 0.5, color }}>
-                  {id}
-                  <span style={{ fontSize: size * 0.3 }}>{id.toLowerCase()}</span>
+                  {lower ? (
+                    id.toLowerCase()
+                  ) : (
+                    <>
+                      {id}
+                      <span style={{ fontSize: size * 0.3 }}>{id.toLowerCase()}</span>
+                    </>
+                  )}
                 </span>
                 {cfg.pictures && (
                   <span className="leading-none" style={{ fontSize: size * 0.2 }} aria-hidden>

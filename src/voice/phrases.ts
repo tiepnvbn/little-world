@@ -4,6 +4,9 @@ import { ITEMS, NUMBER_WORDS } from "@/games/counting/logic";
 import { SHAPES } from "@/games/puzzles/shapes";
 import { TEMPLATES } from "@/games/drawing/templates";
 import { LETTERS } from "@/games/alphabet/letters";
+import { TOPICS } from "@/games/english/vocab";
+import { BLEND_WORDS } from "@/games/english/blend";
+import { SONGS } from "@/games/songs/songs";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
@@ -146,6 +149,11 @@ export const P = {
   abcIntro: "Chạm vào chữ cái để nghe nhé!",
   findPrompt: "Bé tìm chữ cái này nhé!",
   abcDone: "Bé thuộc bảng chữ cái rồi!",
+  findLower: "Bé tìm chữ thường này nhé!",
+  vocabIntro: "Chạm vào hình để nghe tiếng Anh nhé!",
+  wordFind: "Bé hãy tìm",
+  blendIntro: "Bé nghe ghép âm rồi chọn hình đúng nhé!",
+  songIntro: "Mình cùng hát nào!",
   bodyIntro: "Chạm vào bạn nhỏ để nghe tên tiếng Anh nhé! Vuốt sang bên để xoay bạn ấy.",
   bodyDone: "Bé biết hết các bộ phận cơ thể rồi!",
   dressIntro: "Bé chọn một bạn nhỏ, rồi chọn đồ để mặc cho bạn ấy nhé! Vuốt sang bên để xoay bạn ấy.",
@@ -197,7 +205,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.stageClear, P.stagesAll, P.albumIntro, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, P.posWrong, ...FRIENDS.flatMap((f) => SPOTS.flatMap((sp) => [P.posAsk(f.thing, sp, f.holder), P.posRight(f.thing, sp, f.holder)])), P.riddleWrong, ...TOOLS.flatMap((t) => [P.riddleAsk(t), P.riddleRight(t)]), P.safetyIntro, P.safetyWrong, ...DEEDS.flatMap((d) => [P.safetyAsk(d), P.safetyRight(d)]), P.bearIntro, P.bearIntroTrick, P.bearGood, P.bearTrickRight, P.bearTrickWrong, P.bearNotTrick, ...MOVES.flatMap((m) => [P.bearSays(m), P.bunnySays(m)]), P.weatherWrong, ...WEATHERS.flatMap((w) => [P.weatherAsk(w), P.weatherAskAll(w), ...w.items.map((i) => P.weatherRight(i))]), P.seqIntro, P.seqWrong, ...SEQ_STORIES.flatMap((st) => [P.seqStory(st), ...st.steps.map((s) => P.seqStep(s))]), ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.dressIntro, P.dressDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.stageClear, P.stagesAll, P.albumIntro, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, P.posWrong, ...FRIENDS.flatMap((f) => SPOTS.flatMap((sp) => [P.posAsk(f.thing, sp, f.holder), P.posRight(f.thing, sp, f.holder)])), P.riddleWrong, ...TOOLS.flatMap((t) => [P.riddleAsk(t), P.riddleRight(t)]), P.safetyIntro, P.safetyWrong, ...DEEDS.flatMap((d) => [P.safetyAsk(d), P.safetyRight(d)]), P.bearIntro, P.bearIntroTrick, P.bearGood, P.bearTrickRight, P.bearTrickWrong, P.bearNotTrick, ...MOVES.flatMap((m) => [P.bearSays(m), P.bunnySays(m)]), P.weatherWrong, ...WEATHERS.flatMap((w) => [P.weatherAsk(w), P.weatherAskAll(w), ...w.items.map((i) => P.weatherRight(i))]), P.seqIntro, P.seqWrong, ...SEQ_STORIES.flatMap((st) => [P.seqStory(st), ...st.steps.map((s) => P.seqStep(s))]), ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.dressIntro, P.dressDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone, P.findLower, P.vocabIntro, P.wordFind, P.blendIntro, P.songIntro];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked, P.restTime);
@@ -222,6 +230,12 @@ export function allPhrases(): string[] {
   for (const s of SHAPES) out.push(P.shapeName(s.name), P.shapeLabel(s.name), P.puzzleWrong(s.name));
   for (const t of TEMPLATES) out.push(P.templateName(t.name));
   for (const l of LETTERS) out.push(P.meaning(l.vi));
+  for (const t of TOPICS) {
+    out.push(P.meaning(t.vi));
+    for (const w of t.words) out.push(P.meaning(w.vi));
+  }
+  for (const b of BLEND_WORDS) out.push(P.meaning(b.vi));
+  for (const s of SONGS) out.push(P.meaning(s.vi));
   for (const topic of VOCAB_TOPICS) for (const w of topic.words) out.push(P.meaning(w.vi));
   return [...new Set(out.map(normalizePhrase))];
 }

@@ -38,6 +38,10 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   drawing: dynamic(() => import("@/games/drawing/MagicDrawing"), { ssr: false, loading: () => <LoadingBear /> }),
   abc: dynamic(() => import("@/games/alphabet/AbcBoard"), { ssr: false, loading: () => <LoadingBear /> }),
   "find-letter": dynamic(() => import("@/games/alphabet/FindLetter"), { ssr: false, loading: () => <LoadingBear /> }),
+  words: dynamic(() => import("@/games/english/WordCards"), { ssr: false, loading: () => <LoadingBear /> }),
+  "word-quiz": dynamic(() => import("@/games/english/WordQuiz"), { ssr: false, loading: () => <LoadingBear /> }),
+  blending: dynamic(() => import("@/games/english/Blending"), { ssr: false, loading: () => <LoadingBear /> }),
+  songs: dynamic(() => import("@/games/songs/SingAlong"), { ssr: false, loading: () => <LoadingBear /> }),
   "dress-up": dynamic(() => import("@/games/dressup/DressUp"), { ssr: false, loading: () => <LoadingBear /> }),
   "body-parts": dynamic(() => import("@/games/vocab/body/BodyParts"), { ssr: false, loading: () => <LoadingBear /> }),
   "home-rooms": dynamic(() => import("@/games/vocab/home/HomeRooms"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -82,6 +86,10 @@ export function preloadAllGames() {
   void import("@/games/drawing/MagicDrawing");
   void import("@/games/alphabet/AbcBoard");
   void import("@/games/alphabet/FindLetter");
+  void import("@/games/english/WordCards");
+  void import("@/games/english/WordQuiz");
+  void import("@/games/english/Blending");
+  void import("@/games/songs/SingAlong");
   void import("@/games/vocab/body/BodyParts");
   void import("@/games/vocab/home/HomeRooms");
   void import("@/games/roleplay/home/DayAtHome");
