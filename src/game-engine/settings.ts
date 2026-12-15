@@ -7,6 +7,7 @@ import type { VoiceGender } from "@/voice/catalog";
 import { textLang, type LangMode } from "@/i18n/lang";
 import { ui } from "@/i18n/ui";
 import { talk } from "@/voice/speech";
+import { DEFAULT_THEME, type ThemeId } from "./themes";
 
 export type MotionPref = "system" | "reduce" | "full";
 
@@ -46,6 +47,14 @@ export interface Settings {
   hideOutOfAge: boolean;
   /** Each game gets a step harder or easier with the child's results. */
   adaptive: boolean;
+  /** The look the parent picked for the home screen. */
+  theme: ThemeId;
+  /** Switch to a holiday look (Christmas, Tết...) by itself around the holiday. */
+  seasonal: boolean;
+  /** This year's holiday (e.g. "christmas-2026") the parent switched back from. */
+  skipSeason: string | null;
+  /** A holiday look picked by hand; it only lasts that day. */
+  holidayPick: { theme: ThemeId; day: string } | null;
 }
 
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
@@ -62,6 +71,10 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyLimit: 0,
   hideOutOfAge: false,
   adaptive: true,
+  theme: DEFAULT_THEME,
+  seasonal: true,
+  skipSeason: null,
+  holidayPick: null,
 };
 
 const KEY = "settings";

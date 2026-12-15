@@ -22,6 +22,10 @@ import { WORLD_GAME_IDS } from "@/game-engine/world";
 import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
+import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
+
+/** The hello bubble shows once each time the app is opened, not on every return from a game. */
+let helloShown = false;
 
 export function KidsHome() {
   const settings = useSettings();
@@ -30,11 +34,26 @@ export function KidsHome() {
   const nameRecording = useNameRecording(settings.child.id);
   const [showSettings, setShowSettings] = useState(false);
   const [pickAvatar, setPickAvatar] = useState(false);
+  const [hello, setHello] = useState<"on" | "leaving" | "off">(() => (helloShown ? "off" : "on"));
   const { t, ui, lang, mode } = useI18n();
+  const { theme } = useAppTheme();
   const age = settings.child.age;
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
   const rows = DOMAINS.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
+
+  useEffect(() => {
+    if (hello === "off") return;
+    helloShown = true;
+    const t1 = setTimeout(() => setHello("leaving"), 6000);
+    const t2 = setTimeout(() => setHello("off"), 6600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+    // Only on the first render of the home screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     // Warm game chunks so they are cached for offline play.
@@ -69,7 +88,7 @@ export function KidsHome() {
                   playSfx("pop");
                   void speakParts(t.gameTitle(g));
                 }}
-                className={`kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
+                className={`kid-card theme-frame theme-border @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
                 style={{ background: g.theme.bg }}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
@@ -111,8 +130,9 @@ export function KidsHome() {
   );
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(circle_at_20%_0%,#FFF1C9_0,transparent_45%),radial-gradient(circle_at_100%_30%,#DDEBFF_0,transparent_40%),linear-gradient(#FFF8EE,#FDEFF6)]">
-      <header className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
+    <div className="min-h-dvh" style={{ background: theme.bg }}>
+      <SeasonDecor theme={theme} reducedMotion={reduce} />
+      <header className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
         {/* The child's face opens the dress-up game; the small button changes the face. */}
         <div className="relative shrink-0">
           <Link
@@ -140,14 +160,18 @@ export function KidsHome() {
             🔄
           </button>
         </div>
-        <button
-          type="button"
-          onClick={greet}
-          className="relative min-w-0 flex-1 rounded-3xl bg-white px-4 py-2.5 text-left text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:px-5 sm:py-3 sm:text-2xl short:py-2 short:text-xl"
-        >
-          <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
-          {ui.hello(settings.child.nickname)}
-        </button>
+        {hello === "off" ? (
+          <span className="flex-1" />
+        ) : (
+          <button
+            type="button"
+            onClick={greet}
+            className={`relative min-w-0 flex-1 transition-opacity duration-500 ${hello === "leaving" ? "opacity-0" : ""} rounded-3xl bg-white px-4 py-2.5 text-left text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:px-5 sm:py-3 sm:text-2xl short:py-2 short:text-xl`}
+          >
+            <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
+            {ui.hello(settings.child.nickname)}
+          </button>
+        )}
         <Link
           href="/album"
           onClick={() => playSfx("tap")}
@@ -162,15 +186,16 @@ export function KidsHome() {
         <SoundToggle className="shrink-0" />
       </header>
 
-      <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
+      <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
+        <SeasonGreeting theme={theme} />
         <TodayCard age={age} reducedMotion={reduce} />
         <WorldMap reducedMotion={reduce} />
-        <h2 className="-mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
+        <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
           <span aria-hidden>🧩</span> {ui.skills}
         </h2>
         {rows.map(({ domain, games }) => (
           <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
-            <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
+            <h3 className="theme-ink-soft flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
               <span aria-hidden>{domain.icon}</span> {lang === "en" ? domain.en : domain.vi}
             </h3>
             {cardGrid(games)}
@@ -178,7 +203,7 @@ export function KidsHome() {
         ))}
       </main>
 
-      <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
+      <footer className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
         <VoiceStatus className="mr-auto max-w-sm" />
         <ParentGate onOpen={() => setShowSettings(true)} />
       </footer>

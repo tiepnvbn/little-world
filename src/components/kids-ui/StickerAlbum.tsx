@@ -9,6 +9,7 @@ import { isStaged, stagePath, stickerFor } from "@/game-engine/stages";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import type { AgeGroup } from "@/game-engine/types";
 import { SoundToggle } from "./SoundToggle";
+import { useAppTheme } from "./Seasonal";
 
 const STAGED = GAMES.filter(isStaged);
 
@@ -25,6 +26,7 @@ export function StickerAlbum() {
   const settings = useSettings();
   const progress = useProgress(settings.child.id);
   const reduce = useReducedMotion();
+  const { theme } = useAppTheme();
   const { t, ui, lang } = useI18n();
   const age = settings.child.age;
   const slots = stagePath(age).length;
@@ -39,7 +41,7 @@ export function StickerAlbum() {
   const games = [...STAGED].sort((a, b) => (progress[b.id]?.stagesCleared ?? 0) - (progress[a.id]?.stagesCleared ?? 0));
 
   return (
-    <div className="min-h-dvh bg-[linear-gradient(#FFF8EE,#FDEFF6)]">
+    <div className="min-h-dvh" style={{ background: theme.bg }}>
       <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6">
         <Link
           href="/"
@@ -50,7 +52,7 @@ export function StickerAlbum() {
           🏠
         </Link>
         <div className="min-w-0 flex-1 text-center">
-          <h1 className="truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">📒 {ui.album}</h1>
+          <h1 className="theme-ink truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">📒 {ui.album}</h1>
           <p className="text-lg font-bold text-amber-700">{ui.albumCount(got, total)}</p>
         </div>
         <SoundToggle className="shrink-0" />
@@ -63,7 +65,7 @@ export function StickerAlbum() {
               key={g.id}
               href={`/games/${g.id}`}
               onClick={() => playSfx("tap")}
-              className="kid-btn flex flex-col gap-2 rounded-3xl bg-white p-3 shadow-md"
+              className="kid-btn theme-frame relative flex flex-col gap-2 rounded-3xl bg-white p-3 pt-4 shadow-md"
               style={{ boxShadow: cleared === slots ? `0 0 0 3px ${g.theme.accent}` : undefined }}
             >
               <span className="flex items-center gap-2 text-lg font-extrabold text-slate-700">

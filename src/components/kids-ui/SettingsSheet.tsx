@@ -18,6 +18,8 @@ import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
 import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
+import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
+import { useAppTheme } from "./Seasonal";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -57,6 +59,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const [confirmWipe, setConfirmWipe] = useState(false);
   const premium = usePremium();
   const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
+  const look = useAppTheme();
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Cài đặt cho bố mẹ">
@@ -91,6 +94,70 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </Chip>
           )}
         </Row>
+
+        <div className="border-b border-slate-100 py-4">
+          <span className="font-semibold text-slate-700">Giao diện</span>
+          <div className="grid grid-cols-2 gap-2 pt-3 sm:grid-cols-4">
+            {THEMES.map((th) => {
+              const active = look.theme.id === th.id;
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    // Picking the holiday that is on goes back to switching by itself;
+                    // anything else is the parent's look, kept through this holiday too.
+                    // A holiday look picked by hand lasts today; an everyday look becomes the one
+                    // the app comes back to after every holiday.
+                    const skip = look.season?.key ?? null;
+                    if (look.season && th.id === look.season.theme) updateSettings({ seasonal: true, skipSeason: null, holidayPick: null });
+                    else if (isHolidayTheme(th.id)) updateSettings({ holidayPick: holidayPickFor(th.id, new Date()), skipSeason: skip });
+                    else updateSettings({ theme: th.id, holidayPick: null, skipSeason: skip });
+                  }}
+                  className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-4 px-2 py-2 text-sm font-bold text-slate-700 ${
+                    active ? "border-slate-800" : "border-white shadow"
+                  }`}
+                  style={{ background: th.bg }}
+                >
+                  <span className="text-2xl" aria-hidden>
+                    {th.icon}
+                  </span>
+                  {th.label}
+                </button>
+              );
+            })}
+          </div>
+          {look.picked && (
+            <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+              Giao diện «{look.theme.label}» dùng trong hôm nay. Từ mai app tự về «{look.base.label}».
+            </p>
+          )}
+          {look.auto && look.season && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+              <span>
+                Đang dịp {getTheme(look.season.theme).label}, app tự đổi giao diện. Hết dịp sẽ về lại «{look.base.label}».
+              </span>
+              <button
+                type="button"
+                onClick={() => updateSettings({ skipSeason: look.season!.key, holidayPick: null })}
+                className="min-h-11 rounded-full bg-white px-4 font-bold text-amber-900 shadow-sm"
+              >
+                Dùng lại «{look.base.label}»
+              </button>
+            </div>
+          )}
+        </div>
+        <Row label="Tự đổi giao diện vào ngày lễ">
+          <Chip active={s.seasonal} onClick={() => updateSettings({ seasonal: true, skipSeason: null })}>Bật</Chip>
+          <Chip active={!s.seasonal} onClick={() => updateSettings({ seasonal: false })}>Tắt</Chip>
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          {THEMES.filter((th) => th.season)
+            .map((th) => `${th.label} (${th.season})`)
+            .join(", ")}
+          . Hết dịp lễ, app tự về giao diện thường bố mẹ chọn gần nhất. Bố mẹ chọn giao diện khác trong dịp lễ thì app giữ lựa chọn đó đến hết dịp.
+        </p>
 
         <Row label="Tên gọi của bé">
           <input

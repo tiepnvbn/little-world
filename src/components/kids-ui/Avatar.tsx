@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { Mascot } from "./Mascot";
+import { ThemeHat } from "./ThemeHat";
+import { useAppTheme } from "./Seasonal";
 import { friendById, ITEM_BY_ID, itemColor, loadCloset, outfitOf, FRIENDS, type Closet, type Friend, type Outfit } from "@/games/dressup/wardrobe";
 
 /**
@@ -193,11 +195,23 @@ function Kitty({ size, className }: { size: number; className: string }) {
 export function AvatarFace({ avatar, size = 96, className = "" }: { avatar: string | undefined; size?: number; className?: string }) {
   const id = normalizeAvatar(avatar);
   const closet = useCloset();
-  if (id === "bunny") return <Bunny size={size} className={className} />;
-  if (id === "kitty") return <Kitty size={size} className={className} />;
-  if (id.startsWith("friend:")) {
-    const fid = id.slice(7);
-    return <FriendFace friend={friendById(fid)} outfit={outfitOf(closet, fid)} size={size} className={className} />;
-  }
-  return <Mascot size={size} className={className} />;
+  const { theme } = useAppTheme();
+  // Gấu Nhỏ wears the look's hat himself; the other faces get it laid on top.
+  if (id === "bear") return <Mascot size={size} className={className} />;
+  const face =
+    id === "bunny" ? (
+      <Bunny size={size} className="h-full w-full" />
+    ) : id === "kitty" ? (
+      <Kitty size={size} className="h-full w-full" />
+    ) : (
+      <FriendFace friend={friendById(id.slice(7))} outfit={outfitOf(closet, id.slice(7))} size={size} className="h-full w-full" />
+    );
+  return (
+    <span className={`relative inline-block ${className}`}>
+      {face}
+      <svg viewBox="0 0 120 120" className="pointer-events-none absolute inset-0 h-full w-full" overflow="visible" aria-hidden>
+        <ThemeHat id={theme.id} />
+      </svg>
+    </span>
+  );
 }

@@ -8,6 +8,7 @@ import { ENGLISH_NICKNAMES, knownNickname } from "@/voice/names";
 import { E } from "@/voice/phrases-en";
 import { P } from "@/voice/phrases";
 import { dailyCheck } from "@/services/offline/app-update";
+import { useAppTheme } from "./Seasonal";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
@@ -18,10 +19,23 @@ export function AppEffects() {
   const reduce = useReducedMotion();
   const { voice, voiceGender, child, language } = useSettings();
   const known = knownNickname(child.nickname);
+  const { theme } = useAppTheme();
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduce ? "true" : "false";
   }, [reduce]);
+
+  useEffect(() => {
+    // The plain colour of the current look behind everything (overscroll, browser bars).
+    // The current look for CSS: card frames (snow, flowers, lanterns), text and frame colours.
+    const html = document.documentElement;
+    html.dataset.theme = theme.id;
+    html.style.setProperty("--app-bg", theme.base);
+    html.style.setProperty("--lw-ink", theme.ink);
+    html.style.setProperty("--lw-ink-soft", theme.inkSoft);
+    html.style.setProperty("--lw-border", theme.border);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.base);
+  }, [theme]);
 
   useEffect(() => {
     const onFirst = () => unlockAudio();

@@ -41,7 +41,7 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
           playSfx("pop");
           void speakParts(pick.kind === "place" ? t.placeTitle(pick.place) : t.gameTitle(pick.game));
         }}
-        className="kid-card flex items-center gap-4 rounded-[2rem] border-4 border-white px-4 py-3 shadow-lg sm:gap-6 sm:px-6 sm:py-4"
+        className="kid-card theme-frame theme-border relative flex items-center gap-4 rounded-[2rem] border-4 border-white px-4 pt-5 pb-3 shadow-lg sm:gap-6 sm:px-6 sm:pt-6 sm:pb-4"
         style={{ background: theme.bg }}
       >
         {pick.kind === "place" ? (
