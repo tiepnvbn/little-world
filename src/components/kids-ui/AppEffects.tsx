@@ -6,6 +6,7 @@ import { useReducedMotion, useSettings } from "@/game-engine/settings";
 import { EN_VOICES, VOICES, englishClipPaths, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
 import { knownNickname } from "@/voice/names";
 import { P } from "@/voice/phrases";
+import { dailyCheck } from "@/services/offline/app-update";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
@@ -32,6 +33,17 @@ export function AppEffects() {
     navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
       /* offline support is best-effort */
     });
+    // Apps left open for days still look for a new version once a day; it
+    // downloads in the background and is used from the next start.
+    const check = () => void dailyCheck();
+    const onVisible = () => document.visibilityState === "visible" && check();
+    check();
+    const timer = setInterval(check, 60 * 60 * 1000);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   useEffect(() => {

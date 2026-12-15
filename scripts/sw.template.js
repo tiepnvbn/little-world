@@ -140,6 +140,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Always asked of the network: it says whether a newer app is out.
+  if (url.pathname === "/version.json") return;
 
   if (url.pathname.startsWith("/voice/")) {
     event.respondWith(cacheFirst(req, VOICE_CACHE));
