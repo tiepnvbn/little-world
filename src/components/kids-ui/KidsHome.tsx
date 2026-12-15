@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORY_LABELS, GAMES, gameTitle, isRecommended, sortForAge } from "@/game-engine/registry";
+import { CATEGORY_LABELS, DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isRecommended } from "@/game-engine/registry";
 import type { GameDefinition } from "@/game-engine/types";
 import { useProgress } from "@/game-engine/progress";
 import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
@@ -28,10 +28,9 @@ export function KidsHome() {
   const [showSettings, setShowSettings] = useState(false);
   const { t, ui, lang, mode } = useI18n();
   const age = settings.child.age;
-  // Lessons about a place live on the map; the rest are skill games or creative play.
+  // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
-  const creative = corner.filter((g) => g.categories.includes("creative"));
-  const skills = sortForAge(corner.filter((g) => !g.categories.includes("creative")), age);
+  const rows = DOMAINS.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
 
   useEffect(() => {
     // Warm game chunks so they are cached for offline play.
@@ -54,7 +53,8 @@ export function KidsHome() {
       // 2 columns held upright, 3 sideways, 5 in one row on wide screens.
       <ul className="grid grid-cols-2 gap-3 sm:gap-6 landscape:grid-cols-3 lg:portrait:grid-cols-3 lg:landscape:grid-cols-5 short:gap-4">
         {list.map((g) => {
-          const rec = isRecommended(g, age);
+          const rec = isRecommended(g, age) && isBestAge(g, age);
+          const outOfAge = !isRecommended(g, age);
           const inProgress = progress[g.id]?.savedState != null;
           return (
             <li key={g.id}>
@@ -65,7 +65,7 @@ export function KidsHome() {
                   playSfx("pop");
                   void speakParts(t.gameTitle(g));
                 }}
-                className="kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4]"
+                className={`kid-card @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
                 style={{ background: g.theme.bg }}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
@@ -126,18 +126,17 @@ export function KidsHome() {
       <main className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <TodayCard age={age} reducedMotion={reduce} />
         <WorldMap reducedMotion={reduce} />
-        <section aria-label={ui.skills} className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
-            <span aria-hidden>🧩</span> {ui.skills}
-          </h2>
-          {cardGrid(skills)}
-        </section>
-        <section aria-label={ui.creative} className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
-            <span aria-hidden>🎨</span> {ui.creative}
-          </h2>
-          {cardGrid(creative)}
-        </section>
+        <h2 className="-mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
+          <span aria-hidden>🧩</span> {ui.skills}
+        </h2>
+        {rows.map(({ domain, games }) => (
+          <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
+            <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
+              <span aria-hidden>{domain.icon}</span> {lang === "en" ? domain.en : domain.vi}
+            </h3>
+            {cardGrid(games)}
+          </section>
+        ))}
       </main>
 
       <footer className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">

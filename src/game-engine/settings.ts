@@ -42,6 +42,8 @@ export interface Settings {
   onboarded: boolean;
   /** Daily play limit in minutes; 0 = no limit. */
   dailyLimit: number;
+  /** Hide skill games outside the child's ages instead of listing them last. */
+  hideOutOfAge: boolean;
 }
 
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
@@ -56,6 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
   motion: "system",
   onboarded: false,
   dailyLimit: 0,
+  hideOutOfAge: false,
 };
 
 const KEY = "settings";

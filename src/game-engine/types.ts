@@ -14,6 +14,14 @@ export type CategoryId =
   | "memory";
 
 /**
+ * The five development areas of the Vietnamese preschool curriculum
+ * (nhận thức, ngôn ngữ, thể chất, tình cảm – xã hội, thẩm mỹ). Every game in
+ * the free skills corner belongs to one, so parents can see the app covers
+ * them all.
+ */
+export type DomainId = "thinking" | "language" | "movement" | "feelings" | "arts";
+
+/**
  * Static metadata for a game. Kept separate from the runtime component so the
  * home screen can list games without loading their code.
  */
@@ -29,8 +37,13 @@ export interface GameDefinition {
   icon: string;
   /** Pastel background + accent colours for the card. */
   theme: { bg: string; accent: string };
+  /** Ages that can play it; outside this the game sinks to the end of the list (or is hidden). */
   minAge: AgeGroup;
   maxAge: AgeGroup;
+  /** The ages it suits best: these games come first and get the ⭐ badge. */
+  bestAge?: [AgeGroup, AgeGroup];
+  /** Development area; set for every game outside "Thế giới của bé". */
+  domain?: DomainId;
   categories: CategoryId[];
 }
 
