@@ -6,11 +6,13 @@ import { CATEGORY_LABELS, DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isR
 import type { GameDefinition } from "@/game-engine/types";
 import { useProgress } from "@/game-engine/progress";
 import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
+import { getGame } from "@/game-engine/registry";
 import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
 import { useNameRecording } from "@/services/storage/name-recording";
 import { greetingParts } from "@/voice/greeting";
 import { preloadAllGames } from "@/game-engine/loaders";
-import { Mascot } from "./Mascot";
+import { AvatarPicker } from "./AvatarPicker";
+import { AvatarFace } from "./Avatar";
 import { SoundToggle } from "./SoundToggle";
 import { ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
@@ -27,6 +29,7 @@ export function KidsHome() {
   const progress = useProgress(settings.child.id);
   const nameRecording = useNameRecording(settings.child.id);
   const [showSettings, setShowSettings] = useState(false);
+  const [pickAvatar, setPickAvatar] = useState(false);
   const { t, ui, lang, mode } = useI18n();
   const age = settings.child.age;
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
@@ -110,9 +113,33 @@ export function KidsHome() {
   return (
     <div className="min-h-dvh bg-[radial-gradient(circle_at_20%_0%,#FFF1C9_0,transparent_45%),radial-gradient(circle_at_100%_30%,#DDEBFF_0,transparent_40%),linear-gradient(#FFF8EE,#FDEFF6)]">
       <header className="mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
-        <button type="button" onClick={greet} aria-label={lang === "en" ? "Little Bear says hello" : "Gấu Nhỏ chào bé"} className="kid-btn shrink-0">
-          <Mascot size={96} className={`h-18 w-18 sm:h-24 sm:w-24 short:h-16 short:w-16 ${reduce ? "" : "animate-bob"}`} />
-        </button>
+        {/* The child's face opens the dress-up game; the small button changes the face. */}
+        <div className="relative shrink-0">
+          <Link
+            href="/games/dress-up"
+            onClick={() => {
+              unlockAudio();
+              playSfx("pop");
+              const g = getGame("dress-up");
+              if (g) void speakParts(t.gameTitle(g));
+            }}
+            aria-label={ui.dressUp}
+            className="kid-btn block"
+          >
+            <AvatarFace avatar={settings.child.avatar} size={96} className={`h-18 w-18 sm:h-24 sm:w-24 short:h-16 short:w-16 ${reduce ? "" : "animate-bob"}`} />
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              playSfx("tap");
+              setPickAvatar(true);
+            }}
+            aria-label={ui.pickAvatar}
+            className="kid-btn absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-white text-base shadow-md sm:size-9"
+          >
+            🔄
+          </button>
+        </div>
         <button
           type="button"
           onClick={greet}
@@ -157,6 +184,7 @@ export function KidsHome() {
       </footer>
 
       {showSettings && <SettingsSheet onClose={() => setShowSettings(false)} />}
+      {pickAvatar && <AvatarPicker onClose={() => setPickAvatar(false)} />}
     </div>
   );
 }

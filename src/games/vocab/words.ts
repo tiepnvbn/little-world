@@ -5,6 +5,8 @@
  * was tapped. Voice lines are listed from `VOCAB_TOPICS` in phrases.ts /
  * phrases-en.ts, so adding a topic here and recording it is all it takes.
  */
+import { CLOTHES, FRIEND_NAMES } from "@/games/dressup/wardrobe";
+
 export interface VocabWord {
   /** Stable id, also used in saved progress. */
   id: string;
@@ -328,7 +330,7 @@ export const DOCTOR: SceneTopic[] = [
 /** Place names, said when the child opens a room or a corner of the shop. */
 export const PLACE_NAMES: VocabTopic = { id: "places", words: [...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR].map((r) => r.name) };
 
-export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR, PLACE_NAMES];
+export const VOCAB_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR, PLACE_NAMES, CLOTHES, FRIEND_NAMES];
 
 /** Topics whose things can be found in a 3D scene ("Find the nose!"). */
 export const FIND_TOPICS: VocabTopic[] = [BODY_PARTS, ...ROOMS, ...MARKET, ...SCHOOL, ...PARK, ...DOCTOR];

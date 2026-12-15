@@ -55,6 +55,8 @@ export interface TapView {
 export interface TapSceneHandle {
   /** Mark a part; with `turn` the model rotates to show it. */
   show(part: string, turn?: boolean): void;
+  /** Turn the model by this much (radians), e.g. a full twirl. */
+  turn(by: number): void;
 }
 
 /** Pixels a finger may move before a tap becomes a turn. */
@@ -134,7 +136,7 @@ export function TapScene({
     onPartRef.current = onPart;
   });
 
-  useImperativeHandle(ref, () => ({ show: (part, turn) => api.current?.show(part, undefined, turn) }), []);
+  useImperativeHandle(ref, () => ({ show: (part, turn) => api.current?.show(part, undefined, turn), turn: (by) => api.current?.turn(by) }), []);
 
   useEffect(() => {
     const box = boxRef.current;
