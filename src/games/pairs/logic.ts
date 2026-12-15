@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { PAIRS } from "./data";
 
@@ -7,8 +7,8 @@ export interface PairsConfig {
   options: number;
 }
 
-export function pairsConfig(age: AgeGroup): PairsConfig {
-  return age <= 2 ? { rounds: 4, options: 2 } : age === 3 ? { rounds: 5, options: 3 } : { rounds: 6, options: 4 };
+export function pairsConfig(age: PlayLevel): PairsConfig {
+  return age <= 2 ? { rounds: 4, options: 2 } : age === 3 ? { rounds: 5, options: 3 } : age <= 5 ? { rounds: 6, options: 4 } : { rounds: 8, options: 5 };
 }
 
 export interface PairsRound {

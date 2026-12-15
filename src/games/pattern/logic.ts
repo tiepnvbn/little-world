@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 
 /** Picture sets a pattern is drawn from (emoji from Unicode 6–9, so old tablets show them). */
@@ -19,6 +19,8 @@ export const UNITS = {
   ABC: [0, 1, 2],
   AABB: [0, 0, 1, 1],
   ABCD: [0, 1, 2, 3],
+  AABC: [0, 0, 1, 2],
+  ABBC: [0, 1, 1, 2],
 } as const;
 export type UnitName = keyof typeof UNITS;
 
@@ -30,7 +32,7 @@ export interface PatternConfig {
   rounds: number;
 }
 
-export function patternConfig(age: AgeGroup): PatternConfig {
+export function patternConfig(age: PlayLevel): PatternConfig {
   switch (age) {
     case 2:
       return { units: ["AB"], repeats: 2, options: 2, rounds: 5 };
@@ -38,8 +40,10 @@ export function patternConfig(age: AgeGroup): PatternConfig {
       return { units: ["AB", "AAB", "ABB"], repeats: 2, options: 2, rounds: 6 };
     case 4:
       return { units: ["AB", "AAB", "ABB", "ABC"], repeats: 2, options: 3, rounds: 6 };
-    default:
+    case 5:
       return { units: ["ABC", "AABB", "AAB", "ABB", "ABCD"], repeats: 2, options: 3, rounds: 8 };
+    default:
+      return { units: ["ABCD", "AABB", "AABC", "ABBC"], repeats: 2, options: 4, rounds: 8 };
   }
 }
 

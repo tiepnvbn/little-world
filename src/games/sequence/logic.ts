@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { SEQ_STORIES } from "./data";
 
@@ -8,8 +8,8 @@ export interface SeqConfig {
   maxSteps: number;
 }
 
-export function seqConfig(age: AgeGroup): SeqConfig {
-  return age <= 3 ? { rounds: 3, maxSteps: 3 } : age === 4 ? { rounds: 4, maxSteps: 4 } : { rounds: 5, maxSteps: 4 };
+export function seqConfig(age: PlayLevel): SeqConfig {
+  return age <= 3 ? { rounds: 3, maxSteps: 3 } : age === 4 ? { rounds: 4, maxSteps: 4 } : age === 5 ? { rounds: 5, maxSteps: 4 } : { rounds: 6, maxSteps: 4 };
 }
 
 export interface SeqRound {

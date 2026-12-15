@@ -9,7 +9,7 @@ const gamesBlock = registry.slice(registry.indexOf("export const GAMES"));
 const ids = [...gamesBlock.matchAll(/^\s{4}id: "([^"]+)"/gm)].map((m) => m[1]);
 if (ids.length === 0) throw new Error("No games found in registry");
 
-const pages = ["/", ...ids.map((id) => `/games/${id}`)];
+const pages = ["/", "/album", ...ids.map((id) => `/games/${id}`)];
 // Real sound effects are small: precache them so they play offline from the start.
 const sounds = ["", "animals/"].flatMap((dir) =>
   readdirSync(join(root, "public/sounds", dir))

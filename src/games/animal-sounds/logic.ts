@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS, type Animal } from "./data";
 
@@ -9,7 +9,7 @@ export interface AnimalConfig {
   nameHint: boolean;
 }
 
-export function animalConfig(age: AgeGroup): AnimalConfig {
+export function animalConfig(age: PlayLevel): AnimalConfig {
   switch (age) {
     case 2:
       return { options: 2, rounds: 5, nameHint: true };
@@ -17,8 +17,10 @@ export function animalConfig(age: AgeGroup): AnimalConfig {
       return { options: 3, rounds: 6, nameHint: false };
     case 4:
       return { options: 4, rounds: 6, nameHint: false };
-    default:
+    case 5:
       return { options: 6, rounds: 8, nameHint: false };
+    default:
+      return { options: 6, rounds: 10, nameHint: false };
   }
 }
 

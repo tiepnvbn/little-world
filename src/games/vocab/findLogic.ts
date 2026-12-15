@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { shuffle, type Rng } from "@/game-engine/random";
 
 /**
@@ -10,12 +10,12 @@ import { shuffle, type Rng } from "@/game-engine/random";
 export const EASY_BODY_PARTS = ["head", "hair", "eye", "ear", "nose", "mouth", "hand", "tummy", "leg", "foot"];
 
 /** Words asked in one round. */
-export function findRoundLength(age: AgeGroup): number {
+export function findRoundLength(age: PlayLevel): number {
   return age <= 2 ? 3 : 5;
 }
 
 /** Words to ask about, for the child's age. */
-export function findPool(ids: string[], age: AgeGroup, easy?: string[]): string[] {
+export function findPool(ids: string[], age: PlayLevel, easy?: string[]): string[] {
   if (!easy || age > 3) return ids;
   const small = ids.filter((id) => easy.includes(id));
   return small.length > 0 ? small : ids;

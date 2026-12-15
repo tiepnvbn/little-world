@@ -16,10 +16,11 @@ export interface AdaptiveState {
 const UP_AFTER = 3;
 const DOWN_AFTER = 2;
 
-export function afterGame(s: AdaptiveState, stars: number): Required<AdaptiveState> {
+/** `maxStep` 0 for staged games: stages already make them harder, adaptive only eases. */
+export function afterGame(s: AdaptiveState, stars: number, maxStep = 1): Required<AdaptiveState> {
   const step = s.ageStep ?? 0;
   const recent = [...(s.recentStars ?? []), stars].slice(-UP_AFTER);
-  if (step < 1 && recent.length >= UP_AFTER && recent.every((x) => x >= 3)) return { ageStep: step + 1, recentStars: [] };
+  if (step < maxStep && recent.length >= UP_AFTER && recent.every((x) => x >= 3)) return { ageStep: step + 1, recentStars: [] };
   const last = recent.slice(-DOWN_AFTER);
   if (step > -1 && last.length >= DOWN_AFTER && last.every((x) => x <= 1)) return { ageStep: step - 1, recentStars: [] };
   return { ageStep: step, recentStars: recent };

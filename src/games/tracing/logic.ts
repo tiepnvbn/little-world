@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { DIGIT_GLYPHS, LETTER_GLYPHS, type Stroke } from "./glyphs";
 
@@ -14,7 +14,7 @@ const EASY = ["1", "7", "0", "L", "T", "I", "V", "O"];
 const digits = DIGIT_GLYPHS.map((g) => g.id);
 const letters = LETTER_GLYPHS.map((g) => g.id);
 
-export function traceConfig(age: AgeGroup): TraceConfig {
+export function traceConfig(age: PlayLevel): TraceConfig {
   switch (age) {
     case 2:
       return { rounds: 4, pool: EASY, tolerance: 18 };
@@ -22,8 +22,10 @@ export function traceConfig(age: AgeGroup): TraceConfig {
       return { rounds: 5, pool: digits, tolerance: 16 };
     case 4:
       return { rounds: 6, pool: [...digits, ...letters], tolerance: 14 };
-    default:
+    case 5:
       return { rounds: 8, pool: [...digits, ...letters], tolerance: 12 };
+    default:
+      return { rounds: 10, pool: [...digits, ...letters], tolerance: 10 };
   }
 }
 

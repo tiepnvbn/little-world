@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { WEATHERS } from "./data";
 
@@ -9,8 +9,8 @@ export interface WeatherConfig {
   answers: number;
 }
 
-export function weatherConfig(age: AgeGroup): WeatherConfig {
-  return age <= 3 ? { rounds: 4, options: 3, answers: 1 } : age === 4 ? { rounds: 5, options: 4, answers: 1 } : { rounds: 6, options: 5, answers: 2 };
+export function weatherConfig(age: PlayLevel): WeatherConfig {
+  return age <= 3 ? { rounds: 4, options: 3, answers: 1 } : age === 4 ? { rounds: 5, options: 4, answers: 1 } : age === 5 ? { rounds: 6, options: 5, answers: 2 } : { rounds: 8, options: 6, answers: 2 };
 }
 
 export interface WeatherRound {

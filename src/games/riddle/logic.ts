@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { TOOLS } from "./data";
 
@@ -7,8 +7,8 @@ export interface RiddleConfig {
   options: number;
 }
 
-export function riddleConfig(age: AgeGroup): RiddleConfig {
-  return age <= 3 ? { rounds: 5, options: 3 } : age === 4 ? { rounds: 6, options: 4 } : { rounds: 7, options: 4 };
+export function riddleConfig(age: PlayLevel): RiddleConfig {
+  return age <= 3 ? { rounds: 5, options: 3 } : age === 4 ? { rounds: 6, options: 4 } : age === 5 ? { rounds: 7, options: 4 } : { rounds: 9, options: 5 };
 }
 
 export interface RiddleRound {

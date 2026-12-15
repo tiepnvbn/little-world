@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "./data";
 
@@ -7,8 +7,8 @@ export interface SortConfig {
   items: number;
 }
 
-export function sortConfig(age: AgeGroup): SortConfig {
-  return { items: age <= 2 ? 4 : age === 3 ? 6 : 8 };
+export function sortConfig(age: PlayLevel): SortConfig {
+  return { items: age <= 2 ? 4 : age === 3 ? 6 : age <= 5 ? 8 : 10 };
 }
 
 export interface SortRound {

@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { FRIENDS, SPOTS, type Spot } from "./data";
 
@@ -8,10 +8,10 @@ export interface PositionConfig {
   spots: Spot["id"][];
 }
 
-export function positionConfig(age: AgeGroup): PositionConfig {
+export function positionConfig(age: PlayLevel): PositionConfig {
   if (age <= 2) return { rounds: 4, spots: ["on", "under"] };
   if (age === 3) return { rounds: 5, spots: ["on", "under", "in"] };
-  return { rounds: age === 4 ? 6 : 7, spots: ["on", "under", "in", "next"] };
+  return { rounds: age === 4 ? 6 : age === 5 ? 7 : 8, spots: ["on", "under", "in", "next"] };
 }
 
 export interface PositionRound {

@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { FEELINGS, SITUATIONS } from "./data";
 
@@ -12,7 +12,7 @@ export interface FeelingsConfig {
 
 const ALL = FEELINGS.map((f) => f.id);
 
-export function feelingsConfig(age: AgeGroup): FeelingsConfig {
+export function feelingsConfig(age: PlayLevel): FeelingsConfig {
   switch (age) {
     case 2:
       return { rounds: 4, options: 2, feelings: ["happy", "sad", "sleepy", "surprised"], stories: 0 };
@@ -20,8 +20,10 @@ export function feelingsConfig(age: AgeGroup): FeelingsConfig {
       return { rounds: 5, options: 3, feelings: ALL, stories: 0 };
     case 4:
       return { rounds: 6, options: 3, feelings: ALL, stories: 2 };
-    default:
+    case 5:
       return { rounds: 8, options: 4, feelings: ALL, stories: 4 };
+    default:
+      return { rounds: 10, options: 5, feelings: ALL, stories: 6 };
   }
 }
 

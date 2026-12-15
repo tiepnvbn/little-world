@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
 
@@ -10,7 +10,7 @@ export interface ShadowConfig {
   rounds: number;
 }
 
-export function shadowConfig(age: AgeGroup): ShadowConfig {
+export function shadowConfig(age: PlayLevel): ShadowConfig {
   switch (age) {
     case 2:
       return { options: 2, rounds: 5 };
@@ -18,8 +18,10 @@ export function shadowConfig(age: AgeGroup): ShadowConfig {
       return { options: 3, rounds: 6 };
     case 4:
       return { options: 4, rounds: 6 };
-    default:
+    case 5:
       return { options: 4, rounds: 8 };
+    default:
+      return { options: 6, rounds: 8 };
   }
 }
 

@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { MOVES } from "./data";
 
@@ -10,11 +10,12 @@ export interface BearConfig {
   moveSecs: number;
 }
 
-export function bearConfig(age: AgeGroup): BearConfig {
+export function bearConfig(age: PlayLevel): BearConfig {
   if (age <= 2) return { rounds: 5, tricks: 0, moveSecs: 5 };
   if (age === 3) return { rounds: 6, tricks: 0, moveSecs: 4 };
   if (age === 4) return { rounds: 7, tricks: 0, moveSecs: 4 };
-  return { rounds: 8, tricks: 3, moveSecs: 3 };
+  if (age === 5) return { rounds: 8, tricks: 3, moveSecs: 3 };
+  return { rounds: 10, tricks: 4, moveSecs: 3 };
 }
 
 export interface BearRound {
