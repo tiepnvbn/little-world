@@ -342,6 +342,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["language", "memory"],
   },
   {
+    id: "dress-up",
+    title: "Tủ đồ của bé",
+    en: { title: "Dress Up" },
+    icon: "👗",
+    theme: { bg: "#FCE4F3", accent: "#D63384" },
+    minAge: 2,
+    maxAge: 5,
+    bestAge: [3, 5],
+    domain: "language",
+    categories: ["language", "creative"],
+  },
+  {
     id: "body-parts",
     kind: "lesson",
     title: "Cơ thể của bé",

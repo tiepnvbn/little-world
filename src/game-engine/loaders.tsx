@@ -38,6 +38,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   drawing: dynamic(() => import("@/games/drawing/MagicDrawing"), { ssr: false, loading: () => <LoadingBear /> }),
   abc: dynamic(() => import("@/games/alphabet/AbcBoard"), { ssr: false, loading: () => <LoadingBear /> }),
   "find-letter": dynamic(() => import("@/games/alphabet/FindLetter"), { ssr: false, loading: () => <LoadingBear /> }),
+  "dress-up": dynamic(() => import("@/games/dressup/DressUp"), { ssr: false, loading: () => <LoadingBear /> }),
   "body-parts": dynamic(() => import("@/games/vocab/body/BodyParts"), { ssr: false, loading: () => <LoadingBear /> }),
   "home-rooms": dynamic(() => import("@/games/vocab/home/HomeRooms"), { ssr: false, loading: () => <LoadingBear /> }),
   "home-day": dynamic(() => import("@/games/roleplay/home/DayAtHome"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -53,6 +54,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
 
 /** Warm the chunks in idle time so every game works offline after one visit. */
 export function preloadAllGames() {
+  void import("@/games/dressup/DressUp");
   void import("@/games/animal-sounds/AnimalSounds");
   void import("@/games/memory/MemoryCards");
   void import("@/games/pattern/PatternGame");

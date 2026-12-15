@@ -1,0 +1,239 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { GameProps } from "@/game-engine/types";
+import { playSfx, speakParts } from "@/game-engine/audio";
+import { useI18n } from "@/game-engine/settings";
+import { BODY_PARTS } from "@/games/vocab/words";
+import { WordCard } from "@/games/vocab/WordPanel";
+import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapScene";
+import { useVocabLesson } from "@/games/vocab/useVocabLesson";
+import { FriendFace } from "@/components/kids-ui/Avatar";
+import { createDoll, type DollModel } from "./dollModel";
+import { renderThumbs } from "./thumbs";
+import {
+  CLOTHES,
+  FRIENDS,
+  SHELVES,
+  WARDROBE,
+  friendById,
+  isWorn,
+  loadCloset,
+  outfitOf,
+  saveCloset,
+  toggleItem,
+  type Closet,
+  type WearItem,
+} from "./wardrobe";
+
+const VIEW: TapView = { fit: [3.2, 4.9], center: [0, 0.4, 0], elevation: 0.04, step: Math.PI / 2 };
+
+/**
+ * "Tủ đồ của bé": pick a friend (two princesses, a prince, a girl, a boy),
+ * then dress them from the wardrobe: hairstyles, tops, dresses, trousers,
+ * shoes, hats, glasses, bags. Every item says its English name and its
+ * Vietnamese meaning when it goes on; tapping it on the figure says it again.
+ * The friend turns all the way round (swipe, arrows, or the twirl button).
+ * The outfits are kept on this device, and the home screen can show the
+ * friend as the child's face.
+ */
+export default function DressUp({ paused, savedState, api, reducedMotion }: GameProps) {
+  const { t, ui, lang, mode } = useI18n();
+  const scene = useRef<TapSceneHandle>(null);
+  const doll = useRef<DollModel | null>(null);
+  const [closet, setCloset] = useState<Closet>(() => loadCloset());
+  const [shelf, setShelf] = useState(SHELVES[1].id);
+  const [said, setSaid] = useState<string | null>(null);
+  const friend = friendById(closet.friend);
+  const outfit = outfitOf(closet, friend.id);
+  const showMeaning = mode !== "en";
+  const en = lang === "en";
+
+  const { heard, learn } = useVocabLesson({ words: CLOTHES.words, savedState, api, paused, intro: t.dressIntro, done: t.dressDone });
+
+  // The scene is built once; outfit changes rebuild the clothes in place.
+  const closetRef = useRef(closet);
+  useEffect(() => {
+    closetRef.current = closet;
+    const c = closet;
+    doll.current?.wear(friendById(c.friend), outfitOf(c, c.friend));
+  }, [closet]);
+  const build = useCallback(() => {
+    const d = createDoll();
+    const c = closetRef.current;
+    d.wear(friendById(c.friend), outfitOf(c, c.friend));
+    doll.current = d;
+    return d;
+  }, []);
+
+  const [thumbs, setThumbs] = useState<Map<string, string> | null>(null);
+  useEffect(() => {
+    // Drawn after the first paint so the scene shows up first.
+    const id = window.setTimeout(() => setThumbs(renderThumbs(WARDROBE, friend)), 50);
+    return () => clearTimeout(id);
+  }, [friend]);
+
+  const update = (next: Closet) => {
+    setCloset(next);
+    saveCloset(next);
+  };
+
+  const pickFriend = (id: string) => {
+    if (paused) return;
+    const f = friendById(id);
+    playSfx("whoosh");
+    setSaid(f.en);
+    void speakParts(t.vocabTap(f));
+    if (id !== closet.friend) update({ ...closet, friend: id });
+  };
+
+  const wear = (item: WearItem) => {
+    if (paused) return;
+    const on = isWorn(outfit, item);
+    if (on && item.slot !== "hair") {
+      playSfx("whoosh");
+      setSaid(null);
+    } else {
+      setSaid(item.en);
+      learn(item.id);
+    }
+    const next = toggleItem(outfit, item);
+    update({ ...closet, outfits: { ...closet.outfits, [friend.id]: next } });
+    if (!on || item.slot === "hair") window.setTimeout(() => scene.current?.show(item.id, true), 30);
+  };
+
+  const undress = () => {
+    if (paused) return;
+    playSfx("whoosh");
+    setSaid(null);
+    update({ ...closet, outfits: { ...closet.outfits, [friend.id]: { hair: outfit.hair } } });
+  };
+
+  const twirl = () => {
+    if (paused) return;
+    playSfx("tada");
+    scene.current?.turn(Math.PI * 2);
+  };
+
+  const onPart = (part: string) => {
+    const item = WARDROBE.find((i) => i.id === part);
+    if (item) {
+      setSaid(item.en);
+      learn(item.id);
+      return;
+    }
+    const body = BODY_PARTS.words.find((w) => w.id === part);
+    if (body) {
+      playSfx("pop");
+      setSaid(body.en);
+      void speakParts(t.vocabTap(body));
+    }
+  };
+
+  const items = useMemo(() => WARDROBE.filter((i) => SHELVES.find((s) => s.id === shelf)?.slots.includes(i.slot)), [shelf]);
+
+  const roundBtn = "kid-btn grid place-items-center rounded-full bg-white shadow-md";
+
+  return (
+    <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row short:gap-3">
+      {/* Friends and the word just heard */}
+      <div className="flex w-full max-w-4xl shrink-0 flex-col items-center gap-2 short:w-40 short:self-stretch">
+        <div className="flex w-full justify-center gap-2 short:flex-wrap" role="radiogroup" aria-label={en ? "Friends" : "Bạn nhỏ"}>
+          {FRIENDS.map((f) => {
+            const active = f.id === friend.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={en ? f.en : f.vi}
+                onClick={() => pickFriend(f.id)}
+                className={`kid-btn shrink-0 rounded-full border-4 bg-white p-0.5 shadow-md ${active ? "border-amber-400" : "border-white"}`}
+              >
+                <FriendFace friend={f} outfit={outfitOf(closet, f.id)} size={56} className="size-12 sm:size-16 short:size-11" />
+              </button>
+            );
+          })}
+        </div>
+        <WordCard word={said ? { id: said, en: said, vi: wordVi(said) } : null} hint={ui.dressHint} count={heard.length} total={CLOTHES.words.length} showMeaning={showMeaning} />
+      </div>
+
+      {/* The friend */}
+      <TapScene ref={scene} build={build} view={VIEW} word={said} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          <button type="button" onClick={twirl} aria-label={ui.twirl} className={`${roundBtn} size-14 text-3xl sm:size-16`}>
+            💃
+          </button>
+          <button type="button" onClick={undress} aria-label={ui.undress} className={`${roundBtn} size-14 text-2xl sm:size-16`}>
+            🧺
+          </button>
+        </div>
+      </TapScene>
+
+      {/* The wardrobe */}
+      <div className="flex w-full max-w-4xl shrink-0 flex-col gap-2 short:w-60 short:self-stretch">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 sm:justify-center" role="tablist">
+          {SHELVES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={shelf === s.id}
+              onClick={() => {
+                playSfx("tap");
+                setShelf(s.id);
+              }}
+              className={`kid-btn flex shrink-0 items-center gap-1 rounded-2xl px-2.5 py-1.5 text-sm font-extrabold shadow-sm sm:text-base short:px-2 short:py-1 ${
+                shelf === s.id ? "bg-amber-400 text-white" : "bg-white text-slate-600"
+              }`}
+            >
+              <span className="text-xl" aria-hidden>
+                {s.icon}
+              </span>
+              <span className="short:hidden">{en ? s.en : s.vi}</span>
+            </button>
+          ))}
+        </div>
+        <ul className="flex gap-2 overflow-x-auto pb-1 short:grid short:min-h-0 short:flex-1 short:grid-cols-3 short:content-start short:overflow-x-hidden short:overflow-y-auto">
+          {items.map((i) => {
+            const on = isWorn(outfit, i);
+            return (
+              <li key={i.id} className="shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => wear(i)}
+                  className={`kid-btn relative flex w-22 flex-col items-center rounded-2xl border-4 bg-white px-1 pt-1 pb-1.5 shadow-sm sm:w-28 short:w-full ${
+                    on ? "border-amber-400 bg-amber-50" : "border-white"
+                  }`}
+                >
+                  {thumbs?.get(i.id) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={thumbs.get(i.id)} alt="" className="size-16 sm:size-20 short:size-12" draggable={false} />
+                  ) : (
+                    <span className="grid size-16 place-items-center text-3xl sm:size-20 short:size-12" aria-hidden>
+                      {SHELVES.find((s) => s.slots.includes(i.slot))?.icon}
+                    </span>
+                  )}
+                  <span className="text-center text-sm leading-tight font-extrabold text-slate-700 sm:text-base short:text-xs">{i.en}</span>
+                  {showMeaning && <span className="text-center text-xs leading-tight font-bold text-slate-400 short:hidden">{i.vi}</span>}
+                  {heard.includes(i.id) && (
+                    <span className="absolute top-0.5 right-1 text-xs" aria-hidden>
+                      ⭐
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Vietnamese for the word on the card (a wardrobe item, a friend or a body part). */
+function wordVi(en: string): string {
+  return [...WARDROBE, ...FRIENDS, ...BODY_PARTS.words].find((w) => w.en === en)?.vi ?? "";
+}

@@ -15,7 +15,7 @@ const PATHS: Record<AgeGroup, PlayLevel[]> = {
 };
 
 /** Free-play games without rounds to clear. */
-const FREE_PLAY = new Set(["drawing", "xylophone", "abc"]);
+const FREE_PLAY = new Set(["drawing", "xylophone", "abc", "dress-up"]);
 
 export const isStaged = (g: Pick<GameDefinition, "id">) => !WORLD_GAME_IDS.has(g.id) && !FREE_PLAY.has(g.id);
 

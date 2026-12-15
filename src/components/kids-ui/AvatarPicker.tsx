@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { updateSettings, useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
+import { playSfx } from "@/game-engine/audio";
+import { AVATARS, AvatarFace, normalizeAvatar } from "./Avatar";
+
+/**
+ * Lets the child choose the face on the home screen: Gấu Nhỏ, a bunny, a
+ * kitten, or one of the dress-up friends (shown as the child dressed them).
+ */
+export function AvatarPicker({ onClose }: { onClose(): void }) {
+  const settings = useSettings();
+  const reduce = useReducedMotion();
+  const { ui, lang } = useI18n();
+  const current = normalizeAvatar(settings.child.avatar);
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal aria-label={ui.pickAvatar} onClick={onClose}>
+      <div
+        className={`flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-[2rem] border-4 border-white bg-[#FFF8EE] p-5 shadow-2xl sm:p-7 ${reduce ? "" : "animate-bounce-in"}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3">
+          <h3 className="flex-1 text-2xl font-extrabold text-slate-700 sm:text-3xl">{ui.pickAvatar}</h3>
+          <button type="button" aria-label={ui.close} onClick={onClose} className="kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md">
+            ✖️
+          </button>
+        </div>
+        <ul className="grid grid-cols-4 gap-3 sm:gap-4">
+          {AVATARS.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                aria-pressed={current === a.id}
+                onClick={() => {
+                  playSfx("pop");
+                  updateSettings({ child: { avatar: a.id } });
+                  onClose();
+                }}
+                className={`kid-card flex w-full flex-col items-center gap-1 rounded-3xl border-4 bg-white p-2 shadow-md ${current === a.id ? "border-amber-400" : "border-white"}`}
+              >
+                <AvatarFace avatar={a.id} size={80} className="size-16 sm:size-20" />
+                <span className="text-center text-xs leading-tight font-extrabold text-slate-600 sm:text-sm">{lang === "en" ? a.en : a.vi}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Link href="/games/dress-up" onClick={() => playSfx("pop")} className="kid-btn self-center rounded-full bg-pink-500 px-6 py-3 text-lg font-extrabold text-white shadow-md">
+          👗 {ui.dressUp}
+        </Link>
+      </div>
+    </div>
+  );
+}
