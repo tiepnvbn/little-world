@@ -1,6 +1,7 @@
 import type { SpeechPart, Say } from "@/game-engine/audio";
 import type { LangMode } from "@/i18n/lang";
 import type { Animal } from "@/games/animal-sounds/data";
+import type { Feeling, Situation } from "@/games/feelings/data";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -71,6 +72,10 @@ export function talk(mode: LangMode) {
     compareMore: pick([P.compareMore], [en(E.compareMore)]),
     compareFewer: pick([P.compareFewer], [en(E.compareFewer)]),
     compareRight: pick([P.correct], [en(E.greatJob)], [P.correct, en(E.greatJob)]),
+    feelFind: (f: Feeling) => withWord(P.feelFind(f), E.feelFind(f), f.en),
+    feelRight: (f: Feeling) => withWord(P.feelRight(f), E.feelRight(f), f.en),
+    feelWrong: (f: Feeling) => pick([P.feelWrong(f)], [en(E.feelWrong(f))]),
+    feelStory: (s: Situation) => pick([P.feelStory(s)], [en(E.feelStory(s))]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

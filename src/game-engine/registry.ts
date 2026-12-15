@@ -156,6 +156,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["math", "logic"],
   },
   {
+    id: "feelings",
+    title: "Cảm xúc của bé",
+    en: { title: "Feelings" },
+    icon: "😊",
+    theme: { bg: "#FFF6D6", accent: "#E0A800" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["world", "language"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
