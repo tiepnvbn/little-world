@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { tagPart, type TapModel } from "@/games/vocab/TapScene";
 import { ball, box, cyl, finish, mat, thing, WOOD, DARK_WOOD, WHITE, type V3 } from "@/games/vocab/shapes";
-import { ART, cone, crate } from "@/games/vocab/market/market";
+import { ART, crate } from "@/games/vocab/market/market";
+import { apple, bananas, carrot, cheeseWedge, orange, tomato, watermelon } from "@/games/vocab/market/produce";
 import { buildBody, type BodyLook } from "@/games/vocab/body/bodyModel";
 
 /**
@@ -52,26 +53,22 @@ function mini(id: string): THREE.Object3D {
   const g = new THREE.Group();
   switch (id) {
     case "apple":
-      ball(g, 0.12, 0xe53935, [0, 0, 0]);
+      apple(g, 0.12, [0, -0.12, 0]);
       break;
     case "orange":
-      ball(g, 0.13, 0xfb8c00, [0, 0, 0]);
+      orange(g, 0.13, [0, -0.13, 0]);
       break;
     case "tomato":
-      ball(g, 0.11, 0xd32f2f, [0, 0, 0], [1, 0.8, 1]);
+      tomato(g, 0.12, [0, -0.1, 0]);
       break;
     case "banana":
-      {
-        const b = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 14, 1.8), mat(0xffd54f));
-        b.rotation.set(Math.PI / 2, 0, 0.6);
-        g.add(b);
-      }
+      bananas(g, 0.2, [0, -0.1, 0], 0, 3);
       break;
     case "carrot":
-      cone(g, 0.05, 0.36, 0xff7043, [0, 0, 0], [0, 0, Math.PI / 2]);
+      carrot(g, 0.4, [0, -0.06, 0], Math.PI / 2);
       break;
     case "watermelon":
-      ball(g, 0.2, 0x2e7d32, [0, 0.05, 0], [1.25, 0.95, 1]);
+      watermelon(g, 0.22, [0, -0.12, 0]);
       break;
     case "milk":
       box(g, [0.16, 0.3, 0.14], WHITE, [0, -0.1, 0]);
@@ -81,7 +78,7 @@ function mini(id: string): THREE.Object3D {
       cyl(g, 0.07, 0.08, 0.3, 0xffa726, [0, -0.1, 0]);
       break;
     case "cheese":
-      box(g, [0.24, 0.14, 0.16], 0xffca28, [0, -0.05, 0]);
+      cheeseWedge(g, 0.14, [0, -0.1, 0]);
       break;
     case "eggs":
       box(g, [0.3, 0.08, 0.18], 0xbcaaa4, [0, -0.05, 0]);
@@ -243,6 +240,8 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       thing(root, "juice", ART.juice, [-3.55, 1.25, fz + 0.35], Math.PI / 2);
       thing(root, "cheese", ART.cheese, [-3.6, 0.55, fz - 0.55], Math.PI / 2);
       thing(root, "eggs", ART.eggs, [-3.55, 0.55, fz + 0.6], Math.PI / 2);
+      // Drawn bigger than in the supermarket lesson, so they read from across the shop.
+      for (const o of root.children) if (["milk", "juice", "cheese", "eggs"].includes(o.userData.part)) o.scale.setScalar(1.3);
       hitbox(root, "milk", [0.85, 0.7, 1.2], [-3.55, 1.25, fz - 0.6]);
       hitbox(root, "juice", [0.85, 0.7, 1.2], [-3.55, 1.25, fz + 0.6]);
       hitbox(root, "cheese", [0.85, 0.65, 1.2], [-3.55, 0.55, fz - 0.6]);
