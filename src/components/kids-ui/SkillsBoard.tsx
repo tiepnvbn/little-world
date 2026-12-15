@@ -13,13 +13,16 @@ import { minutes } from "./WeekReport";
 const CORNER = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
 
 /** For parents: the five skill areas, what the child played in each this week, and a nudge for areas left out. */
-export function SkillsBoard({ childId, age }: { childId: string; age: AgeGroup }) {
+export function SkillsBoard({ childId, age, adaptive }: { childId: string; age: AgeGroup; adaptive: boolean }) {
   const log = useActivity(childId);
   const progress = useProgress(childId);
   const report = useMemo(() => skillsReport(log, progress, CORNER, age, new Date()), [log, progress, age]);
   const missed = missedAreas(report);
   const max = Math.max(5 * 60, ...report.map((a) => a.weekSeconds));
   const anyPlay = report.some((a) => a.weekSeconds > 0);
+  const stepped = (dir: number) => (adaptive ? CORNER.filter((g) => (progress[g.id]?.ageStep ?? 0) === dir).map((g) => g.title) : []);
+  const harder = stepped(1);
+  const easier = stepped(-1);
 
   return (
     <section className="border-b border-slate-100 py-4" aria-label="Kỹ năng của bé">
@@ -44,6 +47,21 @@ export function SkillsBoard({ childId, age }: { childId: string; age: AgeGroup }
           </li>
         ))}
       </ul>
+
+      {(harder.length > 0 || easier.length > 0) && (
+        <div className="mt-3 grid gap-1 text-sm text-slate-600">
+          {harder.length > 0 && (
+            <p>
+              ⬆️ Bé giỏi nên đang chơi mức khó hơn: <b>{harder.join(", ")}</b>
+            </p>
+          )}
+          {easier.length > 0 && (
+            <p>
+              ⬇️ Đang chơi mức dễ hơn cho bé quen dần: <b>{easier.join(", ")}</b>
+            </p>
+          )}
+        </div>
+      )}
 
       {anyPlay && missed.length > 0 && (
         <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">

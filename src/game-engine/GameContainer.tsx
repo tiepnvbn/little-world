@@ -7,6 +7,7 @@ import { GAME_COMPONENTS } from "./loaders";
 import { LifecycleContext, createLifecycleBus } from "./lifecycle";
 import { useI18n, useReducedMotion, useSettings } from "./settings";
 import { getProgress, updateGameProgress } from "./progress";
+import { afterGame, playAge } from "./adaptive";
 import { trackEvent } from "./events";
 import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
 import { ParentCheck } from "@/components/kids-ui/ParentGate";
@@ -27,10 +28,17 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const reducedMotion = useReducedMotion();
   const { t, ui, lang } = useI18n();
   const childId = settings.child.id;
-  const age = settings.child.age;
+  const adaptive = settings.adaptive;
+  const baseAge = settings.child.age;
 
   const [paused, setPaused] = useState(false);
   const [playId, setPlayId] = useState(0);
+  // The age this play runs at: the child's age, a step up or down with their
+  // results (adaptive.ts). Fixed for the whole play; a replay picks it up anew.
+  const ageFor = () => ({ playId, baseAge, adaptive, age: playAge(baseAge, getProgress(childId)[gameId], adaptive) });
+  const [played, setPlayed] = useState(ageFor);
+  if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive) setPlayed(ageFor());
+  const age = played.age;
   const [result, setResult] = useState<CompleteResult | null>(null);
   // Saved state is read once, on first mount, so a resumed game continues.
   const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
@@ -133,6 +141,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
           ...p,
           completions: p.completions + 1,
           bestStars: Math.max(p.bestStars, stars),
+          ...afterGame(p, stars),
           savedState: undefined,
         }));
         track("game_completed", { level: level.current, durationSeconds: secs });
