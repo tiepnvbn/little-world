@@ -18,6 +18,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🌑 **Ghép bóng** – nhìn cái bóng đen, chọn con vật đúng (2 → 4 lựa chọn); chọn đúng thì bóng hiện màu và Gấu Nhỏ đọc tên con vật.
   - 🧺 **Phân loại** – xếp từng hình vào đúng giỏ: dưới nước/trên cạn, hoa quả/rau củ, trên trời/trên đường (4 → 8 hình tuỳ tuổi).
   - ✏️ **Tô nét chữ số** – dùng ngón tay tô theo nét chấm 10 chữ số và 26 chữ cái in hoa, từng nét theo đúng thứ tự, bắt đầu từ chấm xanh; bé 2 tuổi tô nét dễ (1, 7, 0, L, T…), nét càng lớn càng phải tô sát hơn.
+  - 🔎 **Tìm hình khác nhóm** – trong 3 → 5 hình có một hình không cùng nhóm (dưới nước/trên cạn, hoa quả/rau củ, trên trời/trên đường); chọn đúng thì Gấu Nhỏ giải thích vì sao.
+  - 🐘 **To hay nhỏ** – chạm hình to nhất/nhỏ nhất, chọn bên nhiều hơn/ít hơn, bé lớn xếp hình từ nhỏ đến to.
+  - 😊 **Cảm xúc của bé** – tìm khuôn mặt vui, buồn, tức giận, sợ hãi, ngạc nhiên, buồn ngủ; bé 4–5 tuổi có thêm tình huống "bé thấy thế nào?"; chọn đúng thì Gấu Nhỏ gợi ý cách xử lý cảm xúc đó.
+  - 🎶 **Đàn cầu vồng** – đàn 8 thanh Đô → Đố, chơi tự do hoặc chọn bài (Mary Had a Little Lamb, Twinkle Twinkle, Ode to Joy) rồi gõ vào thanh đang sáng; bé nhỏ chơi đoạn ngắn.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):

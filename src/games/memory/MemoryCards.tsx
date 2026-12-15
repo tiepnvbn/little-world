@@ -87,7 +87,7 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
         <RoundDots total={total} done={index} accent={ACCENT} />
         <SpeakerButton onClick={() => void intro()} accent={ACCENT} label={ui.listen} />
       </div>
-      <div ref={ref} className="grid min-h-0 w-full max-w-5xl flex-1 place-items-center self-stretch">
+      <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 place-items-center self-stretch">
         <div
           className="grid gap-3"
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}

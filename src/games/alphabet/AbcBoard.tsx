@@ -120,7 +120,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
           {heard.length}/{LETTERS.length}
         </span>
       </div>
-      <div ref={ref} className="grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
+      <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
         <div
           className="grid gap-[10px]"
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}
