@@ -7,6 +7,7 @@ import { clearEvents } from "@/game-engine/events";
 import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { WeekReport, minutes } from "./WeekReport";
+import { SkillsBoard } from "./SkillsBoard";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
@@ -67,6 +68,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </div>
 
         <WeekReport childId={s.child.id} />
+        <SkillsBoard childId={s.child.id} age={s.child.age} />
 
         <Row label="Giới hạn thời gian chơi mỗi ngày">
           {DAILY_LIMITS.map((m) => (
