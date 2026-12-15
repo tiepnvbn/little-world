@@ -68,7 +68,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </div>
 
         <WeekReport childId={s.child.id} />
-        <SkillsBoard childId={s.child.id} age={s.child.age} />
+        <SkillsBoard childId={s.child.id} age={s.child.age} adaptive={s.adaptive} />
 
         <Row label="Giới hạn thời gian chơi mỗi ngày">
           {DAILY_LIMITS.map((m) => (
@@ -109,6 +109,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </Chip>
           ))}
         </Row>
+
+        <Row label="Tự đổi độ khó theo kết quả của bé">
+          <Chip active={s.adaptive} onClick={() => updateSettings({ adaptive: true })}>Bật</Chip>
+          <Chip active={!s.adaptive} onClick={() => updateSettings({ adaptive: false })}>Tắt</Chip>
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Bé được 3 sao ba lần liền thì trò đó khó lên một bậc; hai lần liền chỉ 1 sao thì dễ đi một bậc. Không lệch quá một bậc so với tuổi đã chọn.
+        </p>
 
         <Row label="Trò chưa hợp tuổi của bé">
           <Chip active={!s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: false })}>Để cuối danh sách</Chip>

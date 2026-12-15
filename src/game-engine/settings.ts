@@ -44,6 +44,8 @@ export interface Settings {
   dailyLimit: number;
   /** Hide skill games outside the child's ages instead of listing them last. */
   hideOutOfAge: boolean;
+  /** Each game gets a step harder or easier with the child's results. */
+  adaptive: boolean;
 }
 
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   dailyLimit: 0,
   hideOutOfAge: false,
+  adaptive: true,
 };
 
 const KEY = "settings";
