@@ -2,6 +2,7 @@ import type { SpeechPart, Say } from "@/game-engine/audio";
 import type { LangMode } from "@/i18n/lang";
 import type { Animal } from "@/games/animal-sounds/data";
 import type { Feeling, Situation } from "@/games/feelings/data";
+import type { DotShape } from "@/games/dots/shapes";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -77,6 +78,8 @@ export function talk(mode: LangMode) {
     feelWrong: (f: Feeling) => pick([P.feelWrong(f)], [en(E.feelWrong(f))]),
     feelStory: (s: Situation) => pick([P.feelStory(s)], [en(E.feelStory(s))]),
     xyloIntro: pick([P.xyloIntro], [en(E.xyloIntro)]),
+    dotsIntro: pick([P.dotsIntro], [en(E.dotsIntro)]),
+    dotsReveal: (s: DotShape) => withWord(P.dotsReveal(s), E.dotsReveal(s), s.en),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

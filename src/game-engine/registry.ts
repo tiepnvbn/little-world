@@ -208,6 +208,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["music", "creative"],
   },
   {
+    id: "dots",
+    title: "Nối điểm",
+    en: { title: "Connect the Dots" },
+    icon: "✨",
+    theme: { bg: "#E0F2FE", accent: "#0EA5E9" },
+    minAge: 3,
+    maxAge: 5,
+    bestAge: [4, 5],
+    domain: "movement",
+    categories: ["math", "logic"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
