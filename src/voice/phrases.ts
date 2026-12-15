@@ -38,6 +38,9 @@ export const P = {
   animalWrong: (a: Pick<Animal, "name">) => `Đây là ${a.name}. Thử lại nhé!`,
 
   memoryIntro: "Lật thẻ, tìm hai hình giống nhau nhé!",
+  patternIntro: "Nhìn hàng hình này. Tiếp theo là hình gì nhỉ?",
+  patternRight: "Đúng rồi! Bé tìm ra quy luật rồi!",
+  patternWrong: "Chưa đúng. Bé nhìn lại hàng hình nhé!",
   memoryMatch: (a: Pick<Animal, "name">) => `Giống nhau rồi! Hai ${a.name}!`,
 
   colorPrompt: (colorName: string, objectName: string | null) =>
@@ -125,7 +128,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked, P.restTime);

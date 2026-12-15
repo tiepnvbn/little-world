@@ -11,6 +11,7 @@ import { LoadingBear } from "@/components/kids-ui/LoadingBear";
  */
 
 export const GAME_COMPONENTS: Record<string, GameComponent> = {
+  pattern: dynamic(() => import("@/games/pattern/PatternGame"), { ssr: false, loading: () => <LoadingBear /> }),
   memory: dynamic(() => import("@/games/memory/MemoryCards"), { ssr: false, loading: () => <LoadingBear /> }),
   "animal-sounds": dynamic(() => import("@/games/animal-sounds/AnimalSounds"), { ssr: false, loading: () => <LoadingBear /> }),
   "color-matching": dynamic(() => import("@/games/color-matching/ColorMatching"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -39,6 +40,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
 export function preloadAllGames() {
   void import("@/games/animal-sounds/AnimalSounds");
   void import("@/games/memory/MemoryCards");
+  void import("@/games/pattern/PatternGame");
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");
   void import("@/games/puzzles/ShapePuzzle");

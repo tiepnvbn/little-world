@@ -48,6 +48,9 @@ export const E = {
   animalWrong: (a: Pick<Animal, "en">) => `That's the ${a.en.name}. Try again!`,
 
   memoryIntro: "Flip the cards and find two that match!",
+  patternIntro: "Look at the pictures. What comes next?",
+  patternRight: "Yes! You found the pattern!",
+  patternWrong: "Not quite. Look again!",
   memoryMatch: (a: Pick<Animal, "en">) => `A match! Two ${a.en.name === "sheep" ? "sheep" : a.en.name === "fox" ? "foxes" : `${a.en.name}s`}!`,
 
   colorPrompt: (color: string, object: string | null) =>
@@ -147,7 +150,7 @@ const MAX_COUNT = 10;
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
-    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.abcDone, E.word("hello"),
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),

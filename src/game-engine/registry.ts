@@ -96,6 +96,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["memory", "logic"],
   },
   {
+    id: "pattern",
+    title: "Tìm quy luật",
+    en: { title: "What Comes Next?" },
+    icon: "🔁",
+    theme: { bg: "#DDF7F2", accent: "#14B8A6" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["logic", "math"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
