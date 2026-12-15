@@ -108,6 +108,11 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           ))}
         </Row>
 
+        <Row label="Trò chưa hợp tuổi của bé">
+          <Chip active={!s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: false })}>Để cuối danh sách</Chip>
+          <Chip active={s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: true })}>Ẩn đi</Chip>
+        </Row>
+
         <Row label="Âm thanh hiệu ứng (đúng, sai, chạm)">
           <Chip active={s.sound} onClick={() => updateSettings({ sound: true })}>Bật</Chip>
           <Chip active={!s.sound} onClick={() => updateSettings({ sound: false })}>Tắt</Chip>

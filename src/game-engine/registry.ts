@@ -1,4 +1,4 @@
-import type { AgeGroup, CategoryId, GameDefinition } from "./types";
+import type { DomainId, AgeGroup, CategoryId, GameDefinition } from "./types";
 
 export const CATEGORY_LABELS: Record<CategoryId, { label: string; icon: string }> = {
   logic: { label: "Tư duy", icon: "🧩" },
@@ -23,6 +23,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FFE4D6", accent: "#FF8A5B" },
     minAge: 2,
     maxAge: 4,
+    bestAge: [2, 2],
+    domain: "language",
     categories: ["world", "language"],
   },
   {
@@ -33,6 +35,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E3F0FF", accent: "#4D8DF7" },
     minAge: 2,
     maxAge: 4,
+    bestAge: [2, 3],
+    domain: "thinking",
     categories: ["logic", "world"],
   },
   {
@@ -43,6 +47,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FFF6CC", accent: "#F2B705" },
     minAge: 3,
     maxAge: 5,
+    bestAge: [4, 4],
+    domain: "thinking",
     categories: ["math"],
   },
   {
@@ -53,6 +59,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E2F7E8", accent: "#3FB466" },
     minAge: 3,
     maxAge: 5,
+    bestAge: [3, 4],
+    domain: "thinking",
     categories: ["logic", "memory"],
   },
   {
@@ -63,6 +71,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FFF1DB", accent: "#F08C2E" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [3, 3],
+    domain: "thinking",
     categories: ["logic", "math"],
   },
   {
@@ -73,6 +83,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FDE7E7", accent: "#E25555" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [2, 3],
+    domain: "thinking",
     categories: ["logic", "world"],
   },
   {
@@ -83,6 +95,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E6F4FF", accent: "#2F86D6" },
     minAge: 3,
     maxAge: 5,
+    bestAge: [4, 4],
+    domain: "thinking",
     categories: ["logic", "memory"],
   },
   {
@@ -93,6 +107,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#F1E8FF", accent: "#9B5DE5" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [3, 4],
+    domain: "thinking",
     categories: ["memory", "logic"],
   },
   {
@@ -101,8 +117,10 @@ export const GAMES: GameDefinition[] = [
     en: { title: "What Comes Next?" },
     icon: "🔁",
     theme: { bg: "#DDF7F2", accent: "#14B8A6" },
-    minAge: 2,
+    minAge: 3,
     maxAge: 5,
+    bestAge: [4, 5],
+    domain: "thinking",
     categories: ["logic", "math"],
   },
   {
@@ -113,6 +131,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E9EEF5", accent: "#475569" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [2, 3],
+    domain: "thinking",
     categories: ["logic", "world"],
   },
   {
@@ -123,6 +143,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E2F7E8", accent: "#3FB466" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [3, 3],
+    domain: "thinking",
     categories: ["logic", "world", "language"],
   },
   {
@@ -131,8 +153,10 @@ export const GAMES: GameDefinition[] = [
     en: { title: "Trace It" },
     icon: "✏️",
     theme: { bg: "#FFF1DC", accent: "#F08A24" },
-    minAge: 2,
+    minAge: 3,
     maxAge: 5,
+    bestAge: [4, 5],
+    domain: "movement",
     categories: ["language", "math"],
   },
   {
@@ -141,8 +165,10 @@ export const GAMES: GameDefinition[] = [
     en: { title: "Odd One Out" },
     icon: "🔎",
     theme: { bg: "#FDE8E1", accent: "#E4572E" },
-    minAge: 2,
+    minAge: 3,
     maxAge: 5,
+    bestAge: [4, 4],
+    domain: "thinking",
     categories: ["logic", "world"],
   },
   {
@@ -153,6 +179,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E3F0FC", accent: "#2E86DE" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [2, 4],
+    domain: "thinking",
     categories: ["math", "logic"],
   },
   {
@@ -163,6 +191,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FFF6D6", accent: "#E0A800" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [3, 4],
+    domain: "feelings",
     categories: ["world", "language"],
   },
   {
@@ -173,6 +203,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#F1E8FF", accent: "#8B5CF6" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [2, 5],
+    domain: "arts",
     categories: ["music", "creative"],
   },
   {
@@ -183,6 +215,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#F1E6FF", accent: "#9B5DE5" },
     minAge: 2,
     maxAge: 5,
+    bestAge: [2, 5],
+    domain: "arts",
     categories: ["creative"],
   },
   {
@@ -194,6 +228,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#FFE9F3", accent: "#E8508F" },
     minAge: 3,
     maxAge: 5,
+    bestAge: [4, 5],
+    domain: "language",
     categories: ["language"],
   },
   {
@@ -205,6 +241,8 @@ export const GAMES: GameDefinition[] = [
     theme: { bg: "#E0F7F4", accent: "#14A08E" },
     minAge: 3,
     maxAge: 5,
+    bestAge: [4, 5],
+    domain: "language",
     categories: ["language", "memory"],
   },
   {
@@ -339,13 +377,45 @@ export function getGame(id: string): GameDefinition | undefined {
   return GAMES.find((g) => g.id === id);
 }
 
+/** The child's age is within the ages that can play it. */
 export function isRecommended(game: GameDefinition, age: AgeGroup): boolean {
   return age >= game.minAge && age <= game.maxAge;
 }
 
-/** Recommended games first, keeping registry order otherwise. Nothing is hidden. */
+/** The child's age is one the game suits best. */
+export function isBestAge(game: GameDefinition, age: AgeGroup): boolean {
+  const [lo, hi] = game.bestAge ?? [game.minAge, game.maxAge];
+  return age >= lo && age <= hi;
+}
+
+/** 2 = best age, 1 = can play, 0 = outside its ages. */
+export const ageFit = (game: GameDefinition, age: AgeGroup) => (isBestAge(game, age) && isRecommended(game, age) ? 2 : isRecommended(game, age) ? 1 : 0);
+
+/** Best-age games first, then playable ones, then the rest, keeping registry order otherwise. Nothing is hidden. */
 export function sortForAge(games: GameDefinition[], age: AgeGroup): GameDefinition[] {
-  return [...games].sort(
-    (a, b) => Number(isRecommended(b, age)) - Number(isRecommended(a, age)),
+  return [...games].sort((a, b) => ageFit(b, age) - ageFit(a, age));
+}
+
+export interface Domain {
+  id: DomainId;
+  icon: string;
+  vi: string;
+  en: string;
+}
+
+/** Home screen rows, in order. */
+export const DOMAINS: Domain[] = [
+  { id: "thinking", icon: "🧠", vi: "Tư duy và nhận biết", en: "Thinking" },
+  { id: "language", icon: "🗣️", vi: "Ngôn ngữ", en: "Words" },
+  { id: "movement", icon: "✋", vi: "Vận động", en: "Moving" },
+  { id: "feelings", icon: "❤️", vi: "Cảm xúc và ứng xử", en: "Feelings" },
+  { id: "arts", icon: "🎨", vi: "Âm nhạc và vẽ", en: "Music and art" },
+];
+
+/** Games of one area for the child: best fit first; games outside their ages last, or left out when `hideOutOfAge`. */
+export function domainGames(games: GameDefinition[], domain: DomainId, age: AgeGroup, hideOutOfAge = false): GameDefinition[] {
+  return sortForAge(
+    games.filter((g) => g.domain === domain && (!hideOutOfAge || isRecommended(g, age))),
+    age,
   );
 }

@@ -1,4 +1,4 @@
-import { GAMES, sortForAge } from "./registry";
+import { DOMAINS, GAMES, domainGames, isRecommended } from "./registry";
 import { PLACES, WORLD_GAME_IDS, layerHref, type Layer, type Place } from "./world";
 import type { AgeGroup, GameDefinition } from "./types";
 
@@ -39,10 +39,15 @@ export function todayPick(d: Date, age: AgeGroup, open: (p: Place) => boolean): 
     const layer: Layer = place[step] ? step : place.find ? "find" : "learn";
     return { kind: "place", place, layer, gameId: place[layer]!, href: layerHref(place, layer)! };
   }
-  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
-  const creative = corner.filter((g) => g.categories.includes("creative"));
-  const skills = sortForAge(corner.filter((g) => !g.categories.includes("creative")), age).filter((g) => age >= g.minAge && age <= g.maxAge);
-  const list = step === "creative" && creative.length ? creative : skills.length ? skills : corner;
-  const game = list[(week * 3 + d.getDay()) % list.length];
+  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id)).filter((g) => isRecommended(g, age));
+  // Creative day plays music or art; the skill day walks through the other areas week by week.
+  const areas = DOMAINS.filter((a) => (step === "creative") === (a.id === "arts"))
+    .map((a) => domainGames(corner, a.id, age))
+    .filter((l) => l.length);
+  const list = areas.length ? areas[week % areas.length] : GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
+  // Best-age games come first in each list; rotate through them over the weeks.
+  const best = list.filter((g) => g.bestAge && age >= g.bestAge[0] && age <= g.bestAge[1]);
+  const pool = best.length ? best : list;
+  const game = pool[Math.floor(week / Math.max(1, areas.length)) % pool.length];
   return { kind: "game", game, href: `/games/${game.id}` };
 }
