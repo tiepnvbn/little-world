@@ -107,6 +107,17 @@ export function playSfx(name: Sfx) {
   }
 }
 
+/** A mallet note, like a wooden xylophone bar: a quick bright attack that rings out. */
+export function playNote(freq: number) {
+  if (!getSettings().sound) return;
+  const c = audioCtx();
+  if (!c) return;
+  if (c.state === "suspended") void c.resume();
+  tone(freq, 0, 0.9, "sine", 0.6);
+  tone(freq * 4, 0, 0.12, "sine", 0.12);
+  tone(freq * 2, 0, 0.35, "triangle", 0.1);
+}
+
 /** URL of the recorded clip for `text` in the chosen voice, or null if none exists. */
 export function voiceClipUrl(
   text: string,

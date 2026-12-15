@@ -76,6 +76,7 @@ export function talk(mode: LangMode) {
     feelRight: (f: Feeling) => withWord(P.feelRight(f), E.feelRight(f), f.en),
     feelWrong: (f: Feeling) => pick([P.feelWrong(f)], [en(E.feelWrong(f))]),
     feelStory: (s: Situation) => pick([P.feelStory(s)], [en(E.feelStory(s))]),
+    xyloIntro: pick([P.xyloIntro], [en(E.xyloIntro)]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

@@ -166,6 +166,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["world", "language"],
   },
   {
+    id: "xylophone",
+    title: "Đàn cầu vồng",
+    en: { title: "Rainbow Xylophone" },
+    icon: "🎶",
+    theme: { bg: "#F1E8FF", accent: "#8B5CF6" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["music", "creative"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
