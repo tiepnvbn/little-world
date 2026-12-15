@@ -26,6 +26,11 @@ export const FRIENDS: { thing: Thing; holder: Thing }[] = [
   { thing: { id: "ball", emoji: "⚽", vi: "quả bóng", en: "ball" }, holder: { id: "box", emoji: "📦", vi: "cái hộp", en: "box" } },
   { thing: { id: "puppy", emoji: "🐶", vi: "bạn cún", en: "puppy" }, holder: { id: "basket", emoji: "🧺", vi: "cái giỏ", en: "basket" } },
   { thing: { id: "bunny", emoji: "🐰", vi: "bạn thỏ", en: "bunny" }, holder: { id: "box", emoji: "📦", vi: "cái hộp", en: "box" } },
+  { thing: { id: "frog", emoji: "🐸", vi: "bạn ếch", en: "frog" }, holder: { id: "box", emoji: "📦", vi: "cái hộp", en: "box" } },
+  { thing: { id: "chick", emoji: "🐥", vi: "bạn gà con", en: "chick" }, holder: { id: "basket", emoji: "🧺", vi: "cái giỏ", en: "basket" } },
+  { thing: { id: "apple", emoji: "🍎", vi: "quả táo", en: "apple" }, holder: { id: "basket", emoji: "🧺", vi: "cái giỏ", en: "basket" } },
+  { thing: { id: "car", emoji: "🚗", vi: "ô tô đồ chơi", en: "toy car" }, holder: { id: "box", emoji: "📦", vi: "cái hộp", en: "box" } },
+  { thing: { id: "panda", emoji: "🐼", vi: "bạn gấu trúc", en: "panda" }, holder: { id: "box", emoji: "📦", vi: "cái hộp", en: "box" } },
 ];
 
 export const spotById = (id: string) => SPOTS.find((s) => s.id === id)!;
