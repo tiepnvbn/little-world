@@ -15,6 +15,10 @@ import { DOT_SHAPES, type DotShape } from "@/games/dots/shapes";
 import { PAIRS, type Pair } from "@/games/pairs/data";
 import { SEQ_STORIES, type SeqStory, type Step } from "@/games/sequence/data";
 import { WEATHERS, type Weather, type WearItem } from "@/games/weather/data";
+import { FRIENDS, SPOTS, type Spot, type Thing } from "@/games/position/data";
+import { TOOLS, type Tool } from "@/games/riddle/data";
+import { DEEDS, type Deed } from "@/games/safety/data";
+import { MOVES, type Move } from "@/games/bear-says/data";
 import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "@/games/sorting/data";
 
 const capVi = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -80,6 +84,24 @@ export const P = {
   weatherAskAll: (w: Pick<Weather, "vi">) => `${w.vi} Bé tìm hai thứ cần mang nhé!`,
   weatherRight: (i: Pick<WearItem, "say">) => `Đúng rồi! ${i.say.vi}`,
   weatherWrong: "Cái này chưa hợp với thời tiết. Bé chọn lại nhé!",
+  posAsk: (t: Pick<Thing, "vi">, s: Pick<Spot, "vi">, h: Pick<Thing, "vi">) => `Bé tìm ${t.vi} ở ${s.vi} ${h.vi} nhé!`,
+  posRight: (t: Pick<Thing, "vi">, s: Pick<Spot, "vi">, h: Pick<Thing, "vi">) => `Đúng rồi! ${capVi(t.vi)} ở ${s.vi} ${h.vi}.`,
+  posWrong: "Chưa đúng chỗ rồi. Bé nhìn kỹ lại nhé!",
+  riddleAsk: (t: Pick<Tool, "useVi">) => `Đố bé, cái gì dùng để ${t.useVi}?`,
+  riddleRight: (t: Pick<Tool, "vi" | "useVi">) => `Đúng rồi! ${capVi(t.vi)} dùng để ${t.useVi}.`,
+  riddleWrong: "Cái này không dùng để làm việc đó. Bé thử lại nhé!",
+  safetyIntro: "Việc nào nên làm thì bé chạm nút xanh, việc nào không nên thì chạm nút đỏ nhé!",
+  safetyAsk: (d: Pick<Deed, "vi">) => `Bé có nên ${d.vi} không?`,
+  safetyRight: (d: Pick<Deed, "whyVi">) => `Đúng rồi! ${d.whyVi}`,
+  safetyWrong: "Bé nghĩ lại nhé!",
+  bearIntro: "Gấu bảo gì, bé làm theo nhé! Làm xong thì chạm nút xanh.",
+  bearIntroTrick: "Gấu bảo gì, bé làm theo nhé! Nhưng nếu Thỏ bảo thì bé đứng yên và chạm nút đỏ.",
+  bearSays: (m: Pick<Move, "vi">) => `Gấu bảo bé ${m.vi}!`,
+  bunnySays: (m: Pick<Move, "vi">) => `Thỏ bảo bé ${m.vi}!`,
+  bearGood: "Bé làm giỏi lắm!",
+  bearTrickRight: "Đúng rồi! Thỏ bảo thì mình đứng yên.",
+  bearTrickWrong: "Ồ, đó là Thỏ bảo mà! Lần sau bé đứng yên nhé.",
+  bearNotTrick: "Gấu bảo thì bé làm theo nhé!",
   traceIntro: "Bé dùng ngón tay tô theo nét chấm nhé! Bắt đầu từ chấm xanh.",
   traceNumber: (n: number) => `Số ${NUMBER_WORDS[n]}.`,
   traceNumberDone: (n: number) => `Giỏi quá! Số ${NUMBER_WORDS[n]}!`,
@@ -170,7 +192,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, P.weatherWrong, ...WEATHERS.flatMap((w) => [P.weatherAsk(w), P.weatherAskAll(w), ...w.items.map((i) => P.weatherRight(i))]), P.seqIntro, P.seqWrong, ...SEQ_STORIES.flatMap((st) => [P.seqStory(st), ...st.steps.map((s) => P.seqStep(s))]), ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, P.posWrong, ...FRIENDS.flatMap((f) => SPOTS.flatMap((sp) => [P.posAsk(f.thing, sp, f.holder), P.posRight(f.thing, sp, f.holder)])), P.riddleWrong, ...TOOLS.flatMap((t) => [P.riddleAsk(t), P.riddleRight(t)]), P.safetyIntro, P.safetyWrong, ...DEEDS.flatMap((d) => [P.safetyAsk(d), P.safetyRight(d)]), P.bearIntro, P.bearIntroTrick, P.bearGood, P.bearTrickRight, P.bearTrickWrong, P.bearNotTrick, ...MOVES.flatMap((m) => [P.bearSays(m), P.bunnySays(m)]), P.weatherWrong, ...WEATHERS.flatMap((w) => [P.weatherAsk(w), P.weatherAskAll(w), ...w.items.map((i) => P.weatherRight(i))]), P.seqIntro, P.seqWrong, ...SEQ_STORIES.flatMap((st) => [P.seqStory(st), ...st.steps.map((s) => P.seqStep(s))]), ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked, P.restTime);
