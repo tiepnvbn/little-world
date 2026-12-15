@@ -5,6 +5,7 @@ import type { Feeling, Situation } from "@/games/feelings/data";
 import type { DotShape } from "@/games/dots/shapes";
 import type { Pair } from "@/games/pairs/data";
 import type { SeqStory, Step } from "@/games/sequence/data";
+import type { Weather, WearItem } from "@/games/weather/data";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -88,6 +89,10 @@ export function talk(mode: LangMode) {
     seqWrong: pick([P.seqWrong], [en(E.seqWrong)]),
     seqStep: (s: Step) => pick([P.seqStep(s)], [en(E.seqStep(s))]),
     seqStory: (st: SeqStory) => pick([P.seqStory(st)], [en(E.seqStory(st))]),
+    weatherAsk: (w: Weather) => pick([P.weatherAsk(w)], [en(E.weatherAsk(w))]),
+    weatherAskAll: (w: Weather) => pick([P.weatherAskAll(w)], [en(E.weatherAskAll(w))]),
+    weatherRight: (i: WearItem) => withWord(P.weatherRight(i), E.weatherRight(i), i.en),
+    weatherWrong: pick([P.weatherWrong], [en(E.weatherWrong)]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

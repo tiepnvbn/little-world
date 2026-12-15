@@ -22,6 +22,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🐘 **To hay nhỏ** – chạm hình to nhất/nhỏ nhất, chọn bên nhiều hơn/ít hơn, bé lớn xếp hình từ nhỏ đến to.
   - 😊 **Cảm xúc của bé** – tìm khuôn mặt vui, buồn, tức giận, sợ hãi, ngạc nhiên, buồn ngủ; bé 4–5 tuổi có thêm tình huống "bé thấy thế nào?"; chọn đúng thì Gấu Nhỏ gợi ý cách xử lý cảm xúc đó.
   - 🎶 **Đàn cầu vồng** – đàn 8 thanh Đô → Đố, chơi tự do hoặc chọn bài (Mary Had a Little Lamb, Twinkle Twinkle, Ode to Joy) rồi gõ vào thanh đang sáng; bé nhỏ chơi đoạn ngắn.
+  - ✨ **Nối điểm** – kéo ngón tay nối các chấm theo thứ tự 1, 2, 3… (bé 5 tuổi có thêm A, B, C…) để hiện ra con cá, ngôi sao, cây thông…; mỗi chấm Gấu Nhỏ đọc số.
+  - 🔑 **Đồ dùng đi đôi** – ổ khoá đi với chìa khoá, con khỉ với quả chuối…: chọn thứ đi cùng (2 → 4 lựa chọn).
+  - 🌱 **Xếp thứ tự** – xếp 3–4 tranh của một câu chuyện nhỏ (hạt nảy mầm, gà con nở, trời mưa ra cầu vồng…) theo đúng thứ tự, rồi Gấu Nhỏ kể lại.
+  - 🌦️ **Thời tiết và quần áo** – trời nắng, mưa hay lạnh thì mang gì; bé 5 tuổi tìm đủ hai thứ.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):

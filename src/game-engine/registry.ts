@@ -244,6 +244,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "language"],
   },
   {
+    id: "weather",
+    title: "Thời tiết và quần áo",
+    en: { title: "Dress for the Weather" },
+    icon: "🌦️",
+    theme: { bg: "#E0F2FE", accent: "#0284C7" },
+    minAge: 3,
+    maxAge: 5,
+    bestAge: [3, 4],
+    domain: "thinking",
+    categories: ["world", "logic"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
