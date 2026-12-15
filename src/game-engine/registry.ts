@@ -106,6 +106,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "math"],
   },
   {
+    id: "shadow",
+    title: "Ghép bóng",
+    en: { title: "Shadow Match" },
+    icon: "🌑",
+    theme: { bg: "#E9EEF5", accent: "#475569" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["logic", "world"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },

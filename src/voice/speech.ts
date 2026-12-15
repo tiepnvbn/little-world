@@ -55,6 +55,9 @@ export function talk(mode: LangMode) {
     patternIntro: pick([P.patternIntro], [en(E.patternIntro)]),
     patternRight: pick([P.patternRight], [en(E.patternRight)], [P.patternRight, en(E.greatJob)]),
     patternWrong: pick([P.patternWrong], [en(E.patternWrong)]),
+    shadowIntro: pick([P.shadowIntro], [en(E.shadowIntro)]),
+    shadowRight: (a: Animal) => withWord(P.shadowRight(a), E.shadowRight(a), a.en.name),
+    shadowWrong: pick([P.shadowWrong], [en(E.shadowWrong)]),
     memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>

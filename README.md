@@ -15,6 +15,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🧩 **Mảnh ghép còn thiếu** – bức tranh chia 2×2 (5+ chia 3×3) thiếu một mảnh, chọn mảnh đúng; bé lớn có mảnh nhiễu cắt từ chính bức tranh đó.
   - 🃏 **Lật thẻ tìm cặp** – lật hai thẻ một lượt, tìm hai con vật giống nhau (2 tuổi 2 cặp → 5+ 6 cặp); bé nhỏ được xem trước tất cả thẻ vài giây, tìm được cặp thì Gấu Nhỏ đọc tên con vật.
   - 🔁 **Tìm quy luật** – hàng hình lặp theo quy luật (AB, AAB, ABB, ABC, AABB, ABCD tuỳ tuổi), bé chọn hình tiếp theo.
+  - 🌑 **Ghép bóng** – nhìn cái bóng đen, chọn con vật đúng (2 → 4 lựa chọn); chọn đúng thì bóng hiện màu và Gấu Nhỏ đọc tên con vật.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):
