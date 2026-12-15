@@ -41,7 +41,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
       <h2 className="theme-ink flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
         <span aria-hidden>🗺️</span> {ui.world}
       </h2>
-      <div className="theme-frame theme-border relative rounded-[2rem] border-4 border-white bg-[radial-gradient(circle_at_15%_20%,#DFF5D8_0,transparent_40%),radial-gradient(circle_at_85%_80%,#D7EEFF_0,transparent_45%),linear-gradient(135deg,#EAF7E1,#F4FBEA)] p-3 shadow-lg sm:p-5">
+      <div className="theme-frame theme-map theme-border relative rounded-[2rem] border-4 border-white bg-[radial-gradient(circle_at_15%_20%,#DFF5D8_0,transparent_40%),radial-gradient(circle_at_85%_80%,#D7EEFF_0,transparent_45%),linear-gradient(135deg,#EAF7E1,#F4FBEA)] p-3 shadow-lg sm:p-5">
         <ul className="grid grid-cols-3 gap-3 sm:gap-5 lg:landscape:grid-cols-6">
           {PLACES.map((pl) => (
             <li key={pl.id}>

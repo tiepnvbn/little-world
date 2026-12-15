@@ -294,6 +294,12 @@ html[data-theme="christmas"] .theme-round::before {
   }
 }
 
+/* The world map's frame stays plain where its round places are decorated, so it doesn't get busy. */
+html:is([data-theme="christmas"], [data-theme="tet"], [data-theme="midautumn"]) .theme-map::before,
+html:is([data-theme="christmas"], [data-theme="tet"], [data-theme="midautumn"]) .theme-map::after {
+  content: none;
+}
+
 /* New Year: a garland of streamers along the top. */
 html[data-theme="newyear"] .theme-frame::before {
   content: "";
