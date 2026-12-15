@@ -26,6 +26,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 🔑 **Đồ dùng đi đôi** – ổ khoá đi với chìa khoá, con khỉ với quả chuối…: chọn thứ đi cùng (2 → 4 lựa chọn).
   - 🌱 **Xếp thứ tự** – xếp 3–4 tranh của một câu chuyện nhỏ (hạt nảy mầm, gà con nở, trời mưa ra cầu vồng…) theo đúng thứ tự, rồi Gấu Nhỏ kể lại.
   - 🌦️ **Thời tiết và quần áo** – trời nắng, mưa hay lạnh thì mang gì; bé 5 tuổi tìm đủ hai thứ.
+  - 📦 **Ở đâu nhỉ?** – tìm bức tranh bạn mèo ở trên, dưới, trong hay bên cạnh cái hộp; bé 2 tuổi chỉ có trên và dưới.
+  - ✂️ **Dùng để làm gì?** – "Cái gì dùng để cắt giấy?": chọn đồ vật đúng trong 3–4 hình, Gấu Nhỏ nói lại công dụng.
+  - 🛡️ **Bé ngoan, bé an toàn** – việc này nên hay không nên (rửa tay, qua đường, bếp lửa, ổ điện, người lạ…); trả lời đúng thì Gấu Nhỏ giải thích vì sao.
+  - 🐻 **Gấu bảo bé làm** – trò vận động cả người: nhảy như ếch, đi như chim cánh cụt…; bé 5 tuổi có thêm lượt "Thỏ bảo" để tập đứng yên.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):

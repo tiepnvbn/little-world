@@ -10,6 +10,10 @@ import { DOT_SHAPES, type DotShape } from "@/games/dots/shapes";
 import { PAIRS, type Pair } from "@/games/pairs/data";
 import { SEQ_STORIES, type SeqStory, type Step } from "@/games/sequence/data";
 import { WEATHERS, type Weather, type WearItem } from "@/games/weather/data";
+import { FRIENDS, SPOTS, type Spot, type Thing } from "@/games/position/data";
+import { TOOLS, bareEn, type Tool } from "@/games/riddle/data";
+import { DEEDS, type Deed } from "@/games/safety/data";
+import { MOVES, type Move } from "@/games/bear-says/data";
 import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "@/games/sorting/data";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
@@ -87,6 +91,24 @@ export const E = {
   weatherAskAll: (w: Pick<Weather, "en">) => `${w.en} Find two things to bring!`,
   weatherRight: (i: Pick<WearItem, "say">) => `Yes! ${i.say.en}`,
   weatherWrong: "Not for this weather. Try again!",
+  posAsk: (t: Pick<Thing, "en">, s: Pick<Spot, "en">, h: Pick<Thing, "en">) => `Find the ${t.en} ${s.en} the ${h.en}!`,
+  posRight: (t: Pick<Thing, "en">, s: Pick<Spot, "en">, h: Pick<Thing, "en">) => `Yes! The ${t.en} is ${s.en} the ${h.en}.`,
+  posWrong: "Not that one. Look again!",
+  riddleAsk: (t: Pick<Tool, "useEn">) => `What do we use to ${t.useEn}?`,
+  riddleRight: (t: Pick<Tool, "en" | "useEn">) => `Yes! We use ${t.en} to ${t.useEn}.`,
+  riddleWrong: "That's not for this. Try again!",
+  safetyIntro: "If it's a good thing to do, tap green. If not, tap red!",
+  safetyAsk: (d: Pick<Deed, "en">) => `Should you ${d.en}?`,
+  safetyRight: (d: Pick<Deed, "whyEn">) => `That's right! ${d.whyEn}`,
+  safetyWrong: "Think again!",
+  bearIntro: "Do what Bear says! Tap the green button when you're done.",
+  bearIntroTrick: "Do what Bear says! But if Bunny says it, stay still and tap red.",
+  bearSays: (m: Pick<Move, "en">) => `Bear says: ${m.en}!`,
+  bunnySays: (m: Pick<Move, "en">) => `Bunny says: ${m.en}!`,
+  bearGood: "Great moving!",
+  bearTrickRight: "Right! Bunny said it, so we stay still.",
+  bearTrickWrong: "Oops, that was Bunny! Next time, stay still.",
+  bearNotTrick: "Bear said it, so let's do it!",
   traceIntro: "Trace the dots with your finger! Start at the green dot.",
   traceNumber: (n: number) => `Number ${num(n)}.`,
   traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
@@ -189,7 +211,7 @@ const MAX_COUNT = 10;
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
-    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, E.weatherWrong, ...WEATHERS.flatMap((w) => [E.weatherAsk(w), E.weatherAskAll(w), ...w.items.flatMap((i) => [E.weatherRight(i), E.word(i.en)])]), E.seqIntro, E.seqWrong, ...SEQ_STORIES.flatMap((st) => [E.seqStory(st), ...st.steps.map((s) => E.seqStep(s))]), ...PAIRS.flatMap((p) => [E.pairsAsk(p), E.pairsRight(p), E.word(p.b.en)]), E.dotsIntro, ...DOT_SHAPES.flatMap((s) => [E.dotsReveal(s), E.word(s.en)]), E.xyloIntro, ...FEELINGS.flatMap((f) => [E.feelFind(f), E.feelRight(f), E.feelWrong(f), E.word(f.en)]), ...SITUATIONS.map((s) => E.feelStory(s)), E.compareBig, E.compareSmall, E.compareOrder, E.compareMore, E.compareFewer, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, E.posWrong, ...FRIENDS.flatMap((f) => [E.word(f.thing.en), ...SPOTS.flatMap((sp) => [E.posAsk(f.thing, sp, f.holder), E.posRight(f.thing, sp, f.holder)])]), E.riddleWrong, ...TOOLS.flatMap((t) => [E.riddleAsk(t), E.riddleRight(t), E.word(bareEn(t))]), E.safetyIntro, E.safetyWrong, ...DEEDS.flatMap((d) => [E.safetyAsk(d), E.safetyRight(d)]), E.bearIntro, E.bearIntroTrick, E.bearGood, E.bearTrickRight, E.bearTrickWrong, E.bearNotTrick, ...MOVES.flatMap((m) => [E.bearSays(m), E.bunnySays(m)]), E.weatherWrong, ...WEATHERS.flatMap((w) => [E.weatherAsk(w), E.weatherAskAll(w), ...w.items.flatMap((i) => [E.weatherRight(i), E.word(i.en)])]), E.seqIntro, E.seqWrong, ...SEQ_STORIES.flatMap((st) => [E.seqStory(st), ...st.steps.map((s) => E.seqStep(s))]), ...PAIRS.flatMap((p) => [E.pairsAsk(p), E.pairsRight(p), E.word(p.b.en)]), E.dotsIntro, ...DOT_SHAPES.flatMap((s) => [E.dotsReveal(s), E.word(s.en)]), E.xyloIntro, ...FEELINGS.flatMap((f) => [E.feelFind(f), E.feelRight(f), E.feelWrong(f), E.word(f.en)]), ...SITUATIONS.map((s) => E.feelStory(s)), E.compareBig, E.compareSmall, E.compareOrder, E.compareMore, E.compareFewer, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),

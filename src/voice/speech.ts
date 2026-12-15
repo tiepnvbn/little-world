@@ -6,6 +6,10 @@ import type { DotShape } from "@/games/dots/shapes";
 import type { Pair } from "@/games/pairs/data";
 import type { SeqStory, Step } from "@/games/sequence/data";
 import type { Weather, WearItem } from "@/games/weather/data";
+import type { Spot, Thing } from "@/games/position/data";
+import { bareEn, type Tool } from "@/games/riddle/data";
+import type { Deed } from "@/games/safety/data";
+import type { Move } from "@/games/bear-says/data";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -93,6 +97,24 @@ export function talk(mode: LangMode) {
     weatherAskAll: (w: Weather) => pick([P.weatherAskAll(w)], [en(E.weatherAskAll(w))]),
     weatherRight: (i: WearItem) => withWord(P.weatherRight(i), E.weatherRight(i), i.en),
     weatherWrong: pick([P.weatherWrong], [en(E.weatherWrong)]),
+    posAsk: (t: Thing, s: Spot, h: Thing) => pick([P.posAsk(t, s, h)], [en(E.posAsk(t, s, h))]),
+    posRight: (t: Thing, s: Spot, h: Thing) => withWord(P.posRight(t, s, h), E.posRight(t, s, h), t.en),
+    posWrong: pick([P.posWrong], [en(E.posWrong)]),
+    riddleAsk: (t: Tool) => pick([P.riddleAsk(t)], [en(E.riddleAsk(t))]),
+    riddleRight: (t: Tool) => withWord(P.riddleRight(t), E.riddleRight(t), bareEn(t)),
+    riddleWrong: pick([P.riddleWrong], [en(E.riddleWrong)]),
+    safetyIntro: pick([P.safetyIntro], [en(E.safetyIntro)]),
+    safetyAsk: (d: Deed) => pick([P.safetyAsk(d)], [en(E.safetyAsk(d))]),
+    safetyRight: (d: Deed) => pick([P.safetyRight(d)], [en(E.safetyRight(d))]),
+    safetyWrong: pick([P.safetyWrong], [en(E.safetyWrong)]),
+    bearIntro: (tricks: boolean) => (tricks ? pick([P.bearIntroTrick], [en(E.bearIntroTrick)]) : pick([P.bearIntro], [en(E.bearIntro)])),
+    /** Moves are said in English in bilingual mode too: short, fun lines to learn by doing. */
+    bearSays: (m: Move) => pick([P.bearSays(m)], [en(E.bearSays(m))]),
+    bunnySays: (m: Move) => pick([P.bunnySays(m)], [en(E.bunnySays(m))]),
+    bearGood: pick([P.bearGood], [en(E.bearGood)], [P.bearGood, en(E.greatJob)]),
+    bearTrickRight: pick([P.bearTrickRight], [en(E.bearTrickRight)]),
+    bearTrickWrong: pick([P.bearTrickWrong], [en(E.bearTrickWrong)]),
+    bearNotTrick: pick([P.bearNotTrick], [en(E.bearNotTrick)]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),
