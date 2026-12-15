@@ -4,11 +4,20 @@ const CACHE = `lw-${VERSION}`;
 // Voice clips live in their own cache so app updates don't re-download them.
 const VOICE_CACHE = "lw-voice";
 const PAGES = __PAGES__;
-const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__];
+const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__, ...__ART__];
 
 const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
 // Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js".
 const CHUNK_RE = /static\/chunks\/[A-Za-z0-9_\-./]+\.(?:js|css)/g;
+
+// Build files have their content hash in the name. On Vercel, Next.js adds
+// "?dpl=<deployment>" to them, and only to some: the HTML has it, chunks loaded
+// later by a game get it at run time, but the names found inside other chunks
+// do not. Keep them under the bare path so every spelling finds the same copy.
+function assetKey(u) {
+  const url = new URL(u, self.location.origin);
+  return url.pathname.startsWith("/_next/static/") ? url.origin + url.pathname : url.href;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -22,7 +31,7 @@ self.addEventListener("install", (event) => {
           if (!res.ok) continue;
           const html = await res.clone().text();
           await cache.put(page, res);
-          for (const m of html.matchAll(ASSET_RE)) assets.add(m[0]);
+          for (const m of html.matchAll(ASSET_RE)) assets.add(m[0].split("?")[0]);
         } catch {
           /* offline during install: runtime caching will fill in */
         }
@@ -35,7 +44,7 @@ self.addEventListener("install", (event) => {
           const res = await fetch(u);
           if (!res.ok) continue;
           const js = await res.clone().text();
-          await cache.put(u, res);
+          await cache.put(assetKey(u), res);
           for (const m of js.matchAll(CHUNK_RE)) {
             const next = `/_next/${m[0]}`;
             if (!assets.has(next)) {
@@ -49,7 +58,7 @@ self.addEventListener("install", (event) => {
       }
       await Promise.all(
         [...assets].map(async (u) => {
-          if (!(await cache.match(u))) await cache.add(u).catch(() => {});
+          if (!(await cache.match(assetKey(u)))) await cache.add(assetKey(u)).catch(() => {});
         }),
       );
       await self.skipWaiting();
@@ -68,10 +77,11 @@ self.addEventListener("activate", (event) => {
 });
 
 async function cacheFirst(req, cacheName = CACHE) {
-  const cached = await caches.match(req);
+  const key = assetKey(req.url);
+  const cached = (await caches.match(key)) ?? (await caches.match(req));
   if (cached) return cached;
   const res = await fetch(req);
-  if (res.ok) (await caches.open(cacheName)).put(req, res.clone());
+  if (res.ok) (await caches.open(cacheName)).put(key, res.clone());
   return res;
 }
 

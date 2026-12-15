@@ -16,13 +16,19 @@ const sounds = ["", "animals/"].flatMap((dir) =>
     .filter((f) => f.endsWith(".mp3"))
     .map((f) => `/sounds/${dir}${f}`),
 );
+// Pictures used by the home screen and the world map (a few small files).
+const art = readdirSync(join(root, "public/art"), { recursive: true })
+  .map((f) => String(f).split("\\").join("/"))
+  .filter((f) => /\.(?:png|jpe?g|webp|svg)$/.test(f))
+  .map((f) => `/art/${f}`);
 const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 8) || Date.now().toString(36);
 
 const out = readFileSync(join(root, "scripts/sw.template.js"), "utf8")
   .replace("__VERSION__", version)
   .replace("__PAGES__", JSON.stringify(pages))
-  .replace("__SOUNDS__", JSON.stringify(sounds));
+  .replace("__SOUNDS__", JSON.stringify(sounds))
+  .replace("__ART__", JSON.stringify(art));
 writeFileSync(join(root, "public/sw.js"), out);
 // The same version for the page (read by next.config) and for update checks.
 writeFileSync(join(root, "public/version.json"), JSON.stringify({ version, builtAt: new Date().toISOString() }));
-console.log(`sw.js: version ${version}, ${pages.length} pages, ${sounds.length} sounds`);
+console.log(`sw.js: version ${version}, ${pages.length} pages, ${sounds.length} sounds, ${art.length} pictures`);
