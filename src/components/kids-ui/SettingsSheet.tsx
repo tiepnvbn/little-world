@@ -8,6 +8,7 @@ import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type 
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { WeekReport, minutes } from "./WeekReport";
 import { SkillsBoard } from "./SkillsBoard";
+import { AppVersion } from "./AppVersion";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
 import { VOICES, type VoiceGender } from "@/voice/catalog";
@@ -223,6 +224,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             })}
           </ul>
         </div>
+
+        <AppVersion />
 
         <div className="flex items-center justify-between gap-3 pt-2">
           {confirmReset ? (

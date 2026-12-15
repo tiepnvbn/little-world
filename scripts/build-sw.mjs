@@ -23,4 +23,6 @@ const out = readFileSync(join(root, "scripts/sw.template.js"), "utf8")
   .replace("__PAGES__", JSON.stringify(pages))
   .replace("__SOUNDS__", JSON.stringify(sounds));
 writeFileSync(join(root, "public/sw.js"), out);
+// The same version for the page (read by next.config) and for update checks.
+writeFileSync(join(root, "public/version.json"), JSON.stringify({ version, builtAt: new Date().toISOString() }));
 console.log(`sw.js: version ${version}, ${pages.length} pages, ${sounds.length} sounds`);
