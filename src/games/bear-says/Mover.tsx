@@ -1,8 +1,8 @@
-import { FIG_ORIGIN, FOREARM, HIP_L, HIP_R, MOVE_ANIMS, SHOULDER_L, SHOULDER_R, THIGH, UPPER_ARM, UPPER_ORIGIN, moveCss } from "./moves-anim";
+import { FIG_ORIGIN, FOREARM, HIP_L, HIP_R, MOVE_ANIMS, SHOULDER_L, SHOULDER_R, SIDE_ANIMS, SIDE_HIP, SIDE_SHOULDER, THIGH, UPPER_ARM, UPPER_ORIGIN, moveCss, sideCss } from "./moves-anim";
 
 // Built once per page: the keyframes for all moves are small (a few KB).
 let css: string | null = null;
-const getCss = () => (css ??= moveCss());
+const getCss = () => (css ??= `${moveCss()}\n${sideCss()}`);
 
 const SKIN = "#F8C9A0";
 const SHIRT = "#FB923C";
@@ -50,16 +50,26 @@ function Leg({ side }: { side: "L" | "R" }) {
  * game is paused.
  */
 export function Mover({ move, paused, still, className }: { move: string; paused?: boolean; still?: boolean; className?: string }) {
-  const anim = MOVE_ANIMS[move];
+  const side = SIDE_ANIMS[move];
+  const anim = side ?? MOVE_ANIMS[move];
   const [ux, uy] = UPPER_ORIGIN;
   const [fx, fy] = FIG_ORIGIN;
-  // A held pose for reduced motion: the second key pose is the move itself.
-  const hold = anim ? -(anim.secs * Math.min(1, 1 / (anim.poses.length - 1))) : 0;
+  // A held pose for reduced motion: the key pose of the move (sitting, bent over, or the first move pose).
+  const holdAt = side ? 2 : 1;
+  const hold = anim ? -(anim.secs * Math.min(1, holdAt / (anim.poses.length - 1))) : 0;
+  const style = { ["--mv-delay" as string]: still ? `${hold}s` : "0s", ["--mv-state" as string]: still || paused ? "paused" : "running" };
+  if (side)
+    return (
+      <svg viewBox="0 -24 200 264" className={`mover-${move} ${className ?? ""}`} style={style} aria-hidden>
+        <style>{getCss()}</style>
+        <SideFigure />
+      </svg>
+    );
   return (
     <svg
       viewBox="0 -24 200 264"
       className={`mover-${move} ${className ?? ""}`}
-      style={{ ["--mv-delay" as string]: still ? `${hold}s` : "0s", ["--mv-state" as string]: still || paused ? "paused" : "running" }}
+      style={style}
       aria-hidden
     >
       <style>{getCss()}</style>
@@ -100,5 +110,71 @@ export function Mover({ move, paused, still, className }: { move: string; paused
         </g>
       </g>
     </svg>
+  );
+}
+
+function SideLeg({ back }: { back?: boolean }) {
+  const pants = back ? "#2563EB" : PANTS;
+  return (
+    <g transform={back ? "translate(-5 0)" : undefined}>
+      <g className="sv-thigh">
+        <line x1={0} y1={0} x2={0} y2={THIGH} stroke={pants} strokeWidth={15} strokeLinecap="round" />
+        <g transform={`translate(0 ${THIGH})`}>
+          <g className="sv-shin">
+            <line x1={0} y1={0} x2={0} y2={THIGH - 4} stroke={pants} strokeWidth={13} strokeLinecap="round" />
+            <ellipse cx={7} cy={THIGH + 1} rx={12} ry={6} fill={SHOE} />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function SideArm({ back }: { back?: boolean }) {
+  return (
+    <g transform={`translate(${back ? -4 : 0} ${-SIDE_SHOULDER})`}>
+      <g className="sv-arm">
+        <line x1={0} y1={0} x2={0} y2={UPPER_ARM} stroke={back ? "#EA7A2C" : SHIRT} strokeWidth={13} strokeLinecap="round" />
+        <g transform={`translate(0 ${UPPER_ARM})`}>
+          <g className="sv-fore">
+            <line x1={0} y1={0} x2={0} y2={FOREARM - 4} stroke={SKIN} strokeWidth={10} strokeLinecap="round" />
+            <circle cx={0} cy={FOREARM} r={7.5} fill={SKIN} stroke="#E8A878" strokeWidth={1.5} />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** The same child seen from the side, facing right. */
+function SideFigure() {
+  return (
+    <>
+      <ellipse cx={100} cy={232} rx={46} ry={6} fill="#000" opacity={0.08} />
+      <g transform={`translate(${SIDE_HIP[0]} ${SIDE_HIP[1]})`}>
+        <g className="sv-hip">
+          <SideLeg back />
+          <g className="sv-torso">
+            <SideArm back />
+            {/* Body and bottom */}
+            <rect x={-15} y={-60} width={30} height={66} rx={14} fill={SHIRT} />
+            <circle cx={-2} cy={2} r={13} fill={PANTS} />
+            {/* Head, in profile */}
+            <rect x={-5} y={-66} width={11} height={10} fill={SKIN} />
+            <circle cx={4} cy={-86} r={26} fill={SKIN} />
+            <circle cx={28} cy={-82} r={5} fill={SKIN} />
+            <path d="M-22 -84 Q-24 -114 6 -113 Q28 -112 28 -96 Q14 -102 2 -98 Q-6 -94 -8 -80 Q-16 -78 -22 -84Z" fill={HAIR} />
+            <circle cx={-6} cy={-84} r={5} fill={SKIN} stroke="#E8A878" strokeWidth={1.5} />
+            <circle cx={16} cy={-88} r={3.5} fill="#1F2937" />
+            <circle cx={14} cy={-76} r={4.5} fill="#FCA5A5" opacity={0.6} />
+            <path d="M18 -70 Q24 -68 27 -73" stroke="#9A3412" strokeWidth={3} fill="none" strokeLinecap="round" />
+          </g>
+          <SideLeg />
+          <g className="sv-torso">
+            <SideArm />
+          </g>
+        </g>
+      </g>
+    </>
   );
 }

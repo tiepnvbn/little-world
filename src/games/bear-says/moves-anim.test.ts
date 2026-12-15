@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { MOVES } from "./data";
-import { FOREARM, MOVE_ANIMS, SHOULDER_L, UPPER_ARM, joints, moveCss, solve } from "./moves-anim";
+import { FOREARM, MOVE_ANIMS, SHOULDER_L, SIDE_ANIMS, UPPER_ARM, joints, moveCss, sideCss, sideJoints, solve } from "./moves-anim";
 
 describe("bear says demo figure", () => {
   it("has an animation for every move", () => {
-    for (const m of MOVES) expect(MOVE_ANIMS[m.id], m.id).toBeDefined();
-    expect(Object.keys(MOVE_ANIMS).sort()).toEqual(MOVES.map((m) => m.id).sort());
+    const ids = [...Object.keys(MOVE_ANIMS), ...Object.keys(SIDE_ANIMS)];
+    expect(ids.sort()).toEqual(MOVES.map((m) => m.id).sort());
   });
 
   it("reaches a reachable hand target", () => {
@@ -20,8 +20,9 @@ describe("bear says demo figure", () => {
 
   it("produces finite angles and css for every pose", () => {
     for (const a of Object.values(MOVE_ANIMS)) for (const p of a.poses) for (const v of Object.values(joints(p))) expect(Number.isFinite(v)).toBe(true);
-    const css = moveCss();
+    for (const a of Object.values(SIDE_ANIMS)) for (const p of a.poses) for (const v of Object.values(sideJoints(p))) expect(Number.isFinite(v)).toBe(true);
+    const css = `${moveCss()}\n${sideCss()}`;
     expect(css).not.toMatch(/NaN|undefined/);
-    for (const m of MOVES) expect(css).toContain(`.mover-${m.id} .mv-armL`);
+    for (const m of MOVES) expect(css).toMatch(new RegExp(`\\.mover-${m.id} \\.(mv-armL|sv-arm)`));
   });
 });
