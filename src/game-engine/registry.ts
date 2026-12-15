@@ -126,6 +126,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "world", "language"],
   },
   {
+    id: "tracing",
+    title: "Tô nét chữ số",
+    en: { title: "Trace It" },
+    icon: "✏️",
+    theme: { bg: "#FFF1DC", accent: "#F08A24" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["language", "math"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },

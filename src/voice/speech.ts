@@ -63,6 +63,11 @@ export function talk(mode: LangMode) {
     sortItem: (i: SortItem) => pick([P.sortItem(i)], [en(E.word(i.en))], [P.sortItem(i), en(E.word(i.en))]),
     sortRight: (i: SortItem, g: SortGroup) => pick([P.sortRight(i, g)], [en(E.sortRight(i, g))]),
     sortWrong: pick([P.sortWrong], [en(E.sortWrong)]),
+    traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
+    traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
+    traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),
+    /** Letters are always said in English, as in the alphabet games. */
+    traceLetter: (l: Letter) => [en(E.letterName(l))],
     memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>

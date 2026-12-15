@@ -51,6 +51,9 @@ export const P = {
   sortItem: (i: Pick<SortItem, "vi">) => `${capVi(i.vi)}!`,
   sortRight: (i: Pick<SortItem, "vi">, g: Pick<SortGroup, "says">) => `Đúng rồi! ${capVi(i.vi)} ${g.says.vi}!`,
   sortWrong: "Chưa đúng. Bé thử chỗ kia nhé!",
+  traceIntro: "Bé dùng ngón tay tô theo nét chấm nhé! Bắt đầu từ chấm xanh.",
+  traceNumber: (n: number) => `Số ${NUMBER_WORDS[n]}.`,
+  traceNumberDone: (n: number) => `Giỏi quá! Số ${NUMBER_WORDS[n]}!`,
   memoryMatch: (a: Pick<Animal, "name">) => `Giống nhau rồi! Hai ${a.name}!`,
 
   colorPrompt: (colorName: string, objectName: string | null) =>
@@ -138,7 +141,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked, P.restTime);
