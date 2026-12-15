@@ -4,6 +4,7 @@ import type { Animal } from "@/games/animal-sounds/data";
 import type { Feeling, Situation } from "@/games/feelings/data";
 import type { DotShape } from "@/games/dots/shapes";
 import type { Pair } from "@/games/pairs/data";
+import type { SeqStory, Step } from "@/games/sequence/data";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -83,6 +84,10 @@ export function talk(mode: LangMode) {
     dotsReveal: (s: DotShape) => withWord(P.dotsReveal(s), E.dotsReveal(s), s.en),
     pairsAsk: (p: Pair) => pick([P.pairsAsk(p)], [en(E.pairsAsk(p))]),
     pairsRight: (p: Pair) => withWord(P.pairsRight(p), E.pairsRight(p), p.b.en),
+    seqIntro: pick([P.seqIntro], [en(E.seqIntro)]),
+    seqWrong: pick([P.seqWrong], [en(E.seqWrong)]),
+    seqStep: (s: Step) => pick([P.seqStep(s)], [en(E.seqStep(s))]),
+    seqStory: (st: SeqStory) => pick([P.seqStory(st)], [en(E.seqStory(st))]),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),

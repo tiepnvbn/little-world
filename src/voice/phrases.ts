@@ -13,6 +13,7 @@ import { uniqueNicknames } from "./names";
 import { FEELINGS, SITUATIONS, type Feeling, type Situation } from "@/games/feelings/data";
 import { DOT_SHAPES, type DotShape } from "@/games/dots/shapes";
 import { PAIRS, type Pair } from "@/games/pairs/data";
+import { SEQ_STORIES, type SeqStory, type Step } from "@/games/sequence/data";
 import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "@/games/sorting/data";
 
 const capVi = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -70,6 +71,10 @@ export const P = {
   dotsReveal: (s: Pick<DotShape, "vi">) => `Ồ! Là ${s.vi}!`,
   pairsAsk: (p: Pair) => `Cái gì đi cùng với ${p.a.vi}?`,
   pairsRight: (p: Pair) => `Đúng rồi! ${capVi(p.a.vi)} đi cùng với ${p.b.vi}!`,
+  seqIntro: "Bé xếp tranh theo thứ tự nhé! Cái gì đến trước?",
+  seqWrong: "Chưa đến lượt tranh này. Cái gì đến trước nhỉ?",
+  seqStep: (s: Pick<Step, "vi">) => `${s.vi}.`,
+  seqStory: (st: Pick<SeqStory, "steps">) => `Giỏi quá! ${st.steps.map((s) => `${s.vi}.`).join(" ")}`,
   traceIntro: "Bé dùng ngón tay tô theo nét chấm nhé! Bắt đầu từ chấm xanh.",
   traceNumber: (n: number) => `Số ${NUMBER_WORDS[n]}.`,
   traceNumberDone: (n: number) => `Giỏi quá! Số ${NUMBER_WORDS[n]}!`,
@@ -160,7 +165,7 @@ const MAX_ADDEND = 5;
 const MAX_COUNT = 10;
 
 export function allPhrases(): string[] {
-  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
+  const out: string[] = [P.greeting, P.hello, P.greetingRest, P.sample, P.gameDone, P.countWrong, P.puzzleIntro, P.puzzleDone, P.drawIntro, P.drawClearConfirm, P.correct, P.tryAgain, P.abcIntro, P.memoryIntro, P.patternIntro, P.patternRight, P.patternWrong, P.shadowIntro, P.shadowWrong, P.sortWrong, P.traceIntro, P.seqIntro, P.seqWrong, ...SEQ_STORIES.flatMap((st) => [P.seqStory(st), ...st.steps.map((s) => P.seqStep(s))]), ...PAIRS.flatMap((p) => [P.pairsAsk(p), P.pairsRight(p)]), P.dotsIntro, ...DOT_SHAPES.map((s) => P.dotsReveal(s)), P.xyloIntro, ...FEELINGS.flatMap((f) => [P.feelFind(f), P.feelRight(f), P.feelWrong(f)]), ...SITUATIONS.map((s) => P.feelStory(s)), P.compareBig, P.compareSmall, P.compareOrder, P.compareMore, P.compareFewer, P.oddIntro, P.oddWrong, ...NUMBER_WORDS.slice(0, 10).flatMap((_, n) => [P.traceNumber(n), P.traceNumberDone(n)]), ...SORT_SETS.flatMap((s) => [P.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [P.sortItem(i), P.sortRight(i, g)]))]), P.findPrompt, P.abcDone, P.partIntro, P.pieceIntro, P.fits, P.notFit, P.bodyIntro, P.bodyDone, P.homeIntro, P.homeDone, P.marketIntro, P.marketDone, P.schoolIntro, P.schoolDone, P.parkIntro, P.parkDone, P.doctorIntro, P.doctorDone, P.vocabFindIntro, P.vocabFindLook, P.vocabFindDone, P.dayIntro, P.schoolDayIntro, P.parkDayIntro, P.doctorDayIntro, ...DAY_SCRIPTS.flatMap((s) => s.steps.map((d) => P.dayLine(d.vi))), P.shopPick, P.shopIntro, P.shopWalk, P.shopNotNeeded, P.shopGotAll, P.shopReplyHint, P.shopPayHint, P.shopDone];
   for (const g of GAMES) out.push(P.gameTitle(g.title));
   for (const pl of PLACES) out.push(P.gameTitle(pl.title));
   out.push(P.placeSoon, P.placeLocked, P.restTime);

@@ -232,6 +232,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "world"],
   },
   {
+    id: "sequence",
+    title: "Xếp thứ tự",
+    en: { title: "What Comes Next?" },
+    icon: "🌱",
+    theme: { bg: "#EDE9FE", accent: "#7C3AED" },
+    minAge: 3,
+    maxAge: 5,
+    bestAge: [4, 5],
+    domain: "thinking",
+    categories: ["logic", "language"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },
