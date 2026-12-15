@@ -239,7 +239,8 @@ export function buildKitchen(): TapModel {
 
   windowOnLeftWall(root, 0.6);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { cup: 2.0, spoon: 2.0, plate: 1.4, pot: 1.2 });
 }
 
 export function buildBathroom(): TapModel {
@@ -296,7 +297,8 @@ export function buildBathroom(): TapModel {
   // Bath mat.
   box(root, [1.0, 0.02, 0.6], 0xffcc80, [-1.0, 0, 0.6]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { soap: 1.6, toothbrush: 1.6 });
 }
 
 export const ROOM_BUILDERS: Record<string, () => TapModel> = {

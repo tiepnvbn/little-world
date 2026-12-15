@@ -141,7 +141,8 @@ export function buildClassroom(): TapModel {
   box(root, [0.08, 1.2, 1.3], WHITE, [-2.98, 1.0, 0.6]);
   box(root, [0.1, 1.0, 1.1], GLASS, [-2.96, 1.1, 0.6]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { pencil: 1.6, scissors: 1.6, crayons: 1.4, backpack: 1.3 });
 }
 
 export function buildArtMusic(): TapModel {
@@ -236,7 +237,8 @@ export function buildArtMusic(): TapModel {
     box(g, [0.16, 0.2, 0.05], DARK_WOOD, [0, 1.65, 0.06]);
   }, [0.3, 0, -2.3], 0);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { paint: 1.4, paintbrush: 1.6, paper: 1.3, glue: 1.8 });
 }
 
 export function buildPlayground(): TapModel {
@@ -330,7 +332,8 @@ export function buildPlayground(): TapModel {
     for (const x of [-0.5, 0.5]) box(g, [0.1, 0.38, 0.35], 0x9e9e9e, [x, 0, 0]);
   }, [2.3, 0, -0.3], -Math.PI / 2);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { bucket: 1.7, shovel: 1.7 });
 }
 
 export const SCHOOL_BUILDERS: Record<string, () => TapModel> = {

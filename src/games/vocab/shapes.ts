@@ -57,8 +57,22 @@ export function shell(root: THREE.Object3D, floor: number, wall: number, trim = 
   box(root, [0.04, 0.14, 5], trim, [-2.98, 0, 0]);
 }
 
-/** Marker spot for each part: just above the top of its object. */
-export function finish(root: THREE.Group): TapModel {
+/**
+ * Things smaller than this (model units) on at least two sides get an invisible,
+ * bigger box around them, so a small finger still hits them.
+ */
+export const MIN_TAP: V3 = [0.75, 0.6, 0.75];
+
+/**
+ * Marker spot for each part: just above the top of its object. `grow` makes
+ * small things bigger (scaled around where they stand, so they stay on their
+ * shelf or table), so little children can see what they are.
+ */
+export function finish(root: THREE.Group, grow: Record<string, number> = {}): TapModel {
+  for (const child of root.children) {
+    const k = grow[child.userData.part as string];
+    if (k) child.scale.multiplyScalar(k);
+  }
   root.updateMatrixWorld(true);
   const boxes = new Map<string, THREE.Box3>();
   root.traverse((o) => {
@@ -68,9 +82,28 @@ export function finish(root: THREE.Group): TapModel {
     boxes.set(part, boxes.has(part) ? boxes.get(part)!.union(b) : b);
   });
   const anchors: TapModel["anchors"] = {};
+  const volume = (b: THREE.Box3) => {
+    const v = b.getSize(new THREE.Vector3());
+    return v.x * v.y * v.z;
+  };
+  // How big each thing is, so a tap can tell a cup from the table under it (see pickHit).
+  root.traverse((o) => {
+    const b = boxes.get(o.userData.part as string);
+    if (b) o.userData.size = volume(b);
+  });
   for (const [part, b] of boxes) {
     const c = b.getCenter(new THREE.Vector3());
     anchors[part] = { point: new THREE.Vector3(c.x, b.max.y + 0.05, c.z) };
+    const size = b.getSize(new THREE.Vector3());
+    const big = [size.x >= MIN_TAP[0], size.y >= MIN_TAP[1], size.z >= MIN_TAP[2]].filter(Boolean).length;
+    if (big >= 2) continue;
+    const hit = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(size.x + 0.1, MIN_TAP[0]), Math.max(size.y + 0.1, MIN_TAP[1]), Math.max(size.z + 0.1, MIN_TAP[2])),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    hit.position.copy(c);
+    hit.userData = { part, hitbox: true, size: volume(b) };
+    root.add(hit);
   }
   return taggedModel(root, anchors);
 }

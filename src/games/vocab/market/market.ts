@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { TapModel } from "../TapScene";
 import { tagPart } from "../TapScene";
 import { ball, box, cyl, DARK_WOOD, finish, mat, shell, thing, WHITE, WOOD, type V3 } from "../shapes";
+import { apple, bananas, cabbage, carrot, cheeseWedge, grapes, melonSlice, orange, tomato, watermelon } from "./produce";
 
 /**
  * Four corners of a supermarket, cut away like a dollhouse (see shapes.ts for
@@ -38,51 +39,40 @@ export function crate(root: THREE.Object3D, size: [number, number], at: V3) {
   box(root, [0.05, 0.22, d], DARK_WOOD, [at[0] + w / 2, at[1], at[2]]);
 }
 
-/** Fills a crate-sized area with round fruit in two layers. */
-function pile(g: THREE.Group, r: number, w: number, d: number, color: number, flat = 1, extra?: (p: V3) => void) {
-  for (let layer = 0; layer < 2; layer++) {
-    const step = r * 2.05;
-    const nx = Math.max(1, Math.floor((w - (layer ? step : 0)) / step));
-    const nz = Math.max(1, Math.floor((d - (layer ? step : 0)) / step));
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < nz; j++) {
-        const p: V3 = [(i - (nx - 1) / 2) * step, r * flat + layer * r * 1.5 * flat, (j - (nz - 1) / 2) * step];
-        ball(g, r, color, p, [1, flat, 1]);
-        extra?.(p);
-      }
-  }
-}
-
 /** Artwork of things also used by the role-play games, each drawn around its own origin. */
 export const ART = {
-  apple: (g) => pile(g, 0.13, 1.0, 0.7, 0xe53935, 1, (p) => cyl(g, 0.012, 0.012, 0.06, 0x6d4c41, [p[0], p[1] + 0.11, p[2]])),
-  orange: (g) => pile(g, 0.14, 1.0, 0.7, 0xfb8c00),
+  apple: (g) => {
+    // Few, big apples (a heap of small ones reads as tomatoes).
+    const spots: V3[] = [[-0.3, 0, -0.14], [0.02, 0, -0.16], [0.32, 0, -0.12], [-0.17, 0, 0.18], [0.17, 0, 0.16]];
+    spots.forEach((p, i) => apple(g, 0.16, p, i % 2 ? 0xd32f2f : 0xe53935, 0.6 + i * 1.3));
+  },
+  orange: (g) => {
+    const spots: V3[] = [[-0.3, 0, -0.17], [0, 0, -0.17], [0.3, 0, -0.17], [-0.3, 0, 0.17], [0, 0, 0.17], [0.3, 0, 0.17], [-0.15, 0.22, 0], [0.15, 0.22, 0]];
+    spots.forEach((p, i) => orange(g, 0.15, p, i * 1.1));
+  },
   banana: (g) => {
-    for (let i = 0; i < 3; i++) {
-      for (let k = 0; k < 4; k++) arc(g, 0.26, 0.045, 1.7, 0xffd54f, [-0.3 + i * 0.3, 0.12 + k * 0.035, -0.12 + k * 0.08], [Math.PI / 2, 0, 0.7 + k * 0.1]);
-      box(g, [0.05, 0.05, 0.12], 0x6d4c41, [-0.3 + i * 0.3 + 0.08, 0.12, 0.12]);
-    }
+    bananas(g, 0.36, [-0.2, 0, -0.1], 0.2);
+    bananas(g, 0.36, [0.25, 0.02, 0.12], -0.3);
+  },
+  grapes: (g) => {
+    grapes(g, 0.07, [-0.22, 0, 0.05], 0.3);
+    grapes(g, 0.07, [0.25, 0, 0.0], -0.2);
   },
   carrot: (g) => {
-    for (let i = 0; i < 6; i++) {
-      const x = -0.25 + (i % 3) * 0.25;
-      const y = 0.08 + Math.floor(i / 3) * 0.09;
-      const z = Math.floor(i / 3) * 0.05;
-      cone(g, 0.065, 0.5, 0xff7043, [x, y, z + 0.05], [Math.PI / 2, 0, 0]);
-      cone(g, 0.05, 0.16, 0x43a047, [x, y, z - 0.27], [-Math.PI / 2, 0, 0]);
-    }
+    for (let i = 0; i < 5; i++) carrot(g, 0.55, [-0.3 + (i % 3) * 0.3, Math.floor(i / 3) * 0.14, Math.floor(i / 3) * 0.05 + 0.05], (i - 2) * 0.06);
   },
-  tomato: (g) =>
-    pile(g, 0.11, 0.7, 1.0, 0xd32f2f, 0.8, (p) => ball(g, 0.04, 0x388e3c, [p[0], p[1] + 0.08, p[2]], [1, 0.3, 1])),
+  tomato: (g) => {
+    const spots: V3[] = [[-0.17, 0, -0.3], [0.17, 0, -0.3], [-0.17, 0, 0], [0.17, 0, 0], [-0.17, 0, 0.3], [0.17, 0, 0.3], [0, 0.2, -0.15], [0, 0.2, 0.15]];
+    spots.forEach((p, i) => tomato(g, 0.14, p, i));
+  },
+  cabbage: (g) => {
+    for (const [x, z] of [[-0.18, -0.28], [0.15, 0.0], [-0.15, 0.3]]) cabbage(g, 0.2, [x, 0, z], x * 5);
+  },
   watermelon: (g) => {
-    for (const [x, z] of [[-0.3, -0.15], [0.32, 0.12]]) {
-      ball(g, 0.33, 0x2e7d32, [x, 0.3, z], [1.25, 0.95, 1]);
-      for (const s of [-0.12, 0.12]) ball(g, 0.335, 0x1b5e20, [x + s, 0.3, z], [0.12, 0.95, 1.01]);
-    }
-    const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 24, 1, false, 0, Math.PI), mat(0xef5350));
-    slice.rotation.set(Math.PI / 2, 0, 0);
-    slice.position.set(0.05, 0.75, 0);
-    g.add(slice);
+    watermelon(g, 0.38, [-0.28, 0, -0.18], 0.15);
+    watermelon(g, 0.38, [0.3, 0, -0.05], -0.1);
+    // A big slice in front, red side to the child.
+    melonSlice(g, 0.36, [0.05, 0.02, 0.36], 0, 0.12);
   },
   milk: (g) => {
     for (let i = 0; i < 3; i++) {
@@ -98,13 +88,8 @@ export const ART = {
     }
   },
   cheese: (g) => {
-    for (let i = 0; i < 3; i++) {
-      const wedge = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 20, 1, false, 0, Math.PI / 3), mat(0xffca28));
-      wedge.position.set(-0.4 + i * 0.4, 0.13, 0.15);
-      wedge.rotation.y = Math.PI / 2 + i * 0.3;
-      g.add(wedge);
-      ball(g, 0.035, 0xf9a825, [-0.4 + i * 0.4 + 0.08, 0.2, 0.17]);
-    }
+    cheeseWedge(g, 0.26, [-0.32, 0, 0.05], 0.25);
+    cheeseWedge(g, 0.22, [0.3, 0, 0.05], -0.35);
   },
   eggs: (g) => {
     box(g, [0.75, 0.1, 0.36], 0xbcaaa4, [0, 0, 0]);
@@ -188,28 +173,14 @@ export function buildProduce(): TapModel {
   thing(root, "apple", ART.apple, [-1.6, 0.83, -2.0]);
   thing(root, "orange", ART.orange, [-0.4, 0.83, -2.0]);
   thing(root, "banana", ART.banana, [0.8, 0.83, -2.0]);
-  thing(root, "grapes", (g) => {
-    for (const cx of [-0.25, 0.25]) {
-      for (let row = 0; row < 4; row++) {
-        const n = 4 - row;
-        for (let i = 0; i < n; i++)
-          for (let j = 0; j < 2; j++) ball(g, 0.055, 0x7b1fa2, [cx + (i - (n - 1) / 2) * 0.1, 0.06 + j * 0.08, (row - 1.5) * 0.1 + j * 0.03]);
-      }
-      cyl(g, 0.012, 0.012, 0.1, 0x6d4c41, [cx, 0.12, -0.22]);
-    }
-  }, [2.0, 0.83, -2.0]);
+  thing(root, "grapes", ART.grapes, [2.0, 0.83, -2.0]);
 
   // Stand along the left wall: carrots, tomatoes, cabbages.
   box(root, [0.95, 0.75, 3.6], WOOD, [-2.45, 0, 0.1]);
   for (const z of [-1.0, 0.2, 1.4]) crate(root, [0.8, 1.1], [-2.45, 0.75, z]);
   thing(root, "carrot", ART.carrot, [-2.45, 0.83, -1.0]);
   thing(root, "tomato", ART.tomato, [-2.45, 0.83, 0.2]);
-  thing(root, "cabbage", (g) => {
-    for (const [x, z] of [[-0.18, -0.25], [0.18, 0.0], [-0.15, 0.28]]) {
-      ball(g, 0.2, 0x9ccc65, [x, 0.2, z]);
-      ball(g, 0.22, 0x7cb342, [x, 0.17, z], [1.05, 0.75, 1.05]);
-    }
-  }, [-2.45, 0.83, 1.4]);
+  thing(root, "cabbage", ART.cabbage, [-2.45, 0.83, 1.4]);
 
   // Watermelons in a low crate on the floor.
   crate(root, [1.4, 1.0], [1.6, 0, 1.2]);
@@ -268,7 +239,8 @@ export function buildFood(): TapModel {
     }
   }, [-0.6, 0.8, 1.4]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { eggs: 1.2, juice: 1.2 });
 }
 
 export function buildToys(): TapModel {
@@ -360,7 +332,8 @@ export function buildToys(): TapModel {
   // Play mat.
   box(root, [2.0, 0.02, 1.4], 0xc5e1a5, [0.3, 0, 0.9]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { doll: 1.3 });
 }
 
 export function buildCheckout(): TapModel {
@@ -423,7 +396,8 @@ export function buildCheckout(): TapModel {
     box(g, [1.0, 0.12, 0.8], 0x757575, [0, rise, -run / 2 - 0.3]);
   }, [-2.4, 0, 0.6]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { money: 1.6 });
 }
 
 export const MARKET_BUILDERS: Record<string, () => TapModel> = {

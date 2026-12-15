@@ -111,7 +111,8 @@ export function buildCheckup(): TapModel {
     roll.position.set(0.35, 0.09, 0.05);
   }, [1.75, 0.79, -1.7]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { stethoscope: 2.0, thermometer: 2.6, bandage: 2.0 });
 }
 
 export function buildWaiting(): TapModel {
@@ -194,7 +195,8 @@ export function buildWaiting(): TapModel {
   box(root, [1.2, 0.07, 0.6], WOOD, [0.8, 0.55, 0.1]);
   for (const x of [0.3, 1.3]) box(root, [0.06, 0.55, 0.5], DARK_WOOD, [x, 0, 0.1]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { "first-aid-kit": 1.6, mask: 2.0, tissues: 1.7, crutches: 1.2 });
 }
 
 export function buildPharmacy(): TapModel {
@@ -252,7 +254,8 @@ export function buildPharmacy(): TapModel {
       }
   }, [-1.2, 0, 1.2], 0.3);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { syrup: 1.3, vitamins: 1.4, "ice-pack": 1.6, medicine: 1.2 });
 }
 
 export const DOCTOR_BUILDERS: Record<string, () => TapModel> = {

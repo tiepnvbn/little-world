@@ -101,6 +101,27 @@ export function taggedModel(
   };
 }
 
+/**
+ * The thing a tap means. Small things carry an invisible, bigger box
+ * (`userData.hitbox`, see shapes.ts). A tap on a thing picks it, unless the
+ * tap is also in the box of a much smaller thing in front (a cup on the
+ * table, a toothbrush on the sink): then the small thing wins. Of several
+ * such boxes, the one whose centre is nearest the finger wins.
+ */
+export function pickHit(hits: THREE.Intersection[], ray: THREE.Ray): THREE.Intersection | undefined {
+  const real = hits.find((h) => !h.object.userData.hitbox);
+  const realSize = (real?.object.userData.size as number | undefined) ?? Infinity;
+  const boxes = hits.filter(
+    (h) =>
+      h.object.userData.hitbox &&
+      (!real || (h.distance < real.distance && h.object.userData.part !== real.object.userData.part && h.object.userData.size * 4 < realSize)),
+  );
+  if (!boxes.length) return real ?? hits[0];
+  const centre = new THREE.Vector3();
+  const off = (h: THREE.Intersection) => ray.distanceToPoint(h.object.getWorldPosition(centre));
+  return boxes.reduce((x, y) => (off(y) < off(x) ? y : x));
+}
+
 export function TapScene({
   build,
   view,
@@ -275,7 +296,7 @@ export function TapScene({
       const rect = el.getBoundingClientRect();
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(model.targets, false)[0];
+      const hit = pickHit(raycaster.intersectObjects(model.targets, false), raycaster.ray);
       if (!hit) return;
       const part = model.partOf(hit);
       if (!part) return;

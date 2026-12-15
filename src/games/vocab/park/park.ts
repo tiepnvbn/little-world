@@ -124,7 +124,8 @@ export function buildPond(): TapModel {
     }
   }, [-0.2, 1.0, 0.2], 0.5);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { frog: 1.6, dragonfly: 1.6, turtle: 1.3 });
 }
 
 export function buildGarden(): TapModel {
@@ -236,7 +237,8 @@ export function buildGarden(): TapModel {
     arc(g, 0.15, 0.025, Math.PI, 0x00897b, [-0.05, 0.35, 0], [0, 0, 0]);
   }, [1.6, 0, 1.4], -0.4);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { butterfly: 1.8, bee: 2.0, bird: 1.5, snail: 1.7, mushroom: 1.6, flower: 1.3 });
 }
 
 export function buildPicnic(): TapModel {
@@ -351,7 +353,8 @@ export function buildPicnic(): TapModel {
     for (const [x, y, r] of [[-0.35, 0, 0.25], [0, 0.1, 0.32], [0.35, 0, 0.25], [0.15, -0.08, 0.22], [-0.15, -0.08, 0.22]] as const) ball(g, r, WHITE, [x, y, 0], [1, 0.8, 0.7]);
   }, [-0.6, 2.1, -2.2]);
 
-  return finish(root);
+  // Small things drawn bigger, so little ones can see and tap them.
+  return finish(root, { sandwich: 1.6, "picnic-basket": 1.3 });
 }
 
 export const PARK_BUILDERS: Record<string, () => TapModel> = {
