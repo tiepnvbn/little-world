@@ -7,8 +7,11 @@ const PAGES = __PAGES__;
 const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__, ...__ART__];
 
 const ASSET_RE = /\/_next\/static\/[^"'\s)\\]+/g;
-// Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js".
-const CHUNK_RE = /static\/chunks\/[A-Za-z0-9_\-./]+\.(?:js|css)/g;
+// Lazily loaded chunks are referenced from other chunks as "static/chunks/x.js",
+// or "static/immutable/chunks/x.js" on Vercel: match any folder under static/.
+const CHUNK_RE = /static\/[A-Za-z0-9_\-./]+\.(?:js|css)/g;
+// Fonts and pictures named in stylesheets, usually as "../media/x.woff2".
+const CSS_URL_RE = /url\(\s*["']?([^"')\s]+)["']?\s*\)/g;
 
 // Build files have their content hash in the name. On Vercel, Next.js adds
 // "?dpl=<deployment>" to them, and only to some: the HTML has it, chunks loaded
@@ -19,48 +22,63 @@ function assetKey(u) {
   return url.pathname.startsWith("/_next/static/") ? url.origin + url.pathname : url.href;
 }
 
+// Runs fn over items, at most `limit` at once, so install is quick on a phone.
+async function pool(items, fn, limit = 8) {
+  let i = 0;
+  const worker = async () => {
+    while (i < items.length) await fn(items[i++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
       await Promise.all(STATIC.map((u) => cache.add(new Request(u, { cache: "reload" })).catch(() => {})));
       const assets = new Set();
-      for (const page of PAGES) {
+      await pool(PAGES, async (page) => {
         try {
           const res = await fetch(page, { cache: "reload" });
-          if (!res.ok) continue;
+          if (!res.ok) return;
           const html = await res.clone().text();
           await cache.put(page, res);
           for (const m of html.matchAll(ASSET_RE)) assets.add(m[0].split("?")[0]);
         } catch {
           /* offline during install: runtime caching will fill in */
         }
-      }
-      // Crawl JS chunks for lazily loaded chunks (games are code-split).
-      const queue = [...assets].filter((u) => u.endsWith(".js"));
-      while (queue.length && assets.size < 400) {
-        const u = queue.shift();
+      });
+      // Crawl JS chunks for lazily loaded chunks (games are code-split), and
+      // stylesheets for the fonts they point to.
+      const queue = [...assets].filter((u) => /\.(?:js|css)$/.test(u));
+      const add = (next) => {
+        if (assets.has(next)) return;
+        assets.add(next);
+        if (/\.(?:js|css)$/.test(next)) queue.push(next);
+      };
+      const crawl = async (u) => {
         try {
           const res = await fetch(u);
-          if (!res.ok) continue;
-          const js = await res.clone().text();
+          if (!res.ok) return;
+          const text = await res.clone().text();
           await cache.put(assetKey(u), res);
-          for (const m of js.matchAll(CHUNK_RE)) {
-            const next = `/_next/${m[0]}`;
-            if (!assets.has(next)) {
-              assets.add(next);
-              if (next.endsWith(".js")) queue.push(next);
+          if (u.endsWith(".css")) {
+            for (const m of text.matchAll(CSS_URL_RE)) {
+              const next = new URL(m[1], new URL(u, self.location.origin));
+              if (next.origin === self.location.origin && next.pathname.startsWith("/_next/static/")) add(next.pathname);
             }
+          } else {
+            for (const m of text.matchAll(CHUNK_RE)) add(`/_next/${m[0]}`);
           }
         } catch {
           /* ignore */
         }
-      }
-      await Promise.all(
-        [...assets].map(async (u) => {
-          if (!(await cache.match(assetKey(u)))) await cache.add(assetKey(u)).catch(() => {});
-        }),
-      );
+      };
+      // A few at a time, picking up chunks found along the way.
+      while (queue.length && assets.size < 1000) await pool(queue.splice(0), crawl);
+      await pool([...assets], async (u) => {
+        if (!(await cache.match(assetKey(u)))) await cache.add(assetKey(u)).catch(() => {});
+      });
       await self.skipWaiting();
     })(),
   );
