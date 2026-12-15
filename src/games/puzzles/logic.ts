@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { SHAPES } from "./shapes";
 
@@ -12,7 +12,7 @@ export interface PuzzleConfig {
 
 const BASIC = ["circle", "square", "triangle", "star", "heart"];
 
-export function puzzleConfig(age: AgeGroup): PuzzleConfig {
+export function puzzleConfig(age: PlayLevel): PuzzleConfig {
   switch (age) {
     case 2:
       return { pieces: 2, boards: 3, colorHint: true, pool: ["circle", "square", "triangle"] };
@@ -20,8 +20,10 @@ export function puzzleConfig(age: AgeGroup): PuzzleConfig {
       return { pieces: 3, boards: 3, colorHint: true, pool: BASIC };
     case 4:
       return { pieces: 4, boards: 3, colorHint: false, pool: [...BASIC, "rectangle"] };
-    default:
+    case 5:
       return { pieces: 5, boards: 4, colorHint: false, pool: SHAPES.map((s) => s.id) };
+    default:
+      return { pieces: 6, boards: 4, colorHint: false, pool: SHAPES.map((s) => s.id) };
   }
 }
 

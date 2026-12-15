@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, type Rng } from "@/game-engine/random";
 import { MARKET, type VocabWord } from "@/games/vocab/words";
 
@@ -29,12 +29,12 @@ export const shopWord = (id: string): VocabWord => MARKET_WORDS.find((w) => w.id
 export const shopEmoji = (id: string) => SHOP_ITEMS.find((i) => i.id === id)?.emoji ?? "🛍️";
 
 /** Little ones fetch two things, older children three. The price is one coin per thing. */
-export function listSize(age: AgeGroup): number {
+export function listSize(age: PlayLevel): number {
   return age <= 3 ? 2 : 3;
 }
 export const MAX_LIST = 3;
 
-export function buildShoppingList(age: AgeGroup, rng?: Rng): string[] {
+export function buildShoppingList(age: PlayLevel, rng?: Rng): string[] {
   return sample(SHOP_ITEMS, listSize(age), rng).map((i) => i.id);
 }
 

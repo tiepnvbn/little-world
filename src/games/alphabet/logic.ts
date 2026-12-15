@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { LETTERS } from "./letters";
 
@@ -13,7 +13,7 @@ export interface FindConfig {
 
 const ALL = LETTERS.map((l) => l.id);
 
-export function findConfig(age: AgeGroup): FindConfig {
+export function findConfig(age: PlayLevel): FindConfig {
   switch (age) {
     case 2:
       return { options: 2, rounds: 5, pool: ALL.slice(0, 6), pictures: true };
@@ -21,8 +21,10 @@ export function findConfig(age: AgeGroup): FindConfig {
       return { options: 3, rounds: 6, pool: ALL.slice(0, 10), pictures: true };
     case 4:
       return { options: 4, rounds: 8, pool: ALL, pictures: false };
-    default:
+    case 5:
       return { options: 6, rounds: 10, pool: ALL, pictures: false };
+    default:
+      return { options: 8, rounds: 12, pool: ALL, pictures: false };
   }
 }
 

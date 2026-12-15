@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { AgeGroup, GameApi } from "@/game-engine/types";
+import type { PlayLevel, GameApi } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
@@ -26,7 +26,7 @@ export function useFindGame({
 }: {
   /** Words that can be asked (the current room, or the whole body). */
   words: VocabWord[];
-  age: AgeGroup;
+  age: PlayLevel;
   /** Smaller word list for 2–3 year olds. */
   easy?: string[];
   /** Find mode is on. */

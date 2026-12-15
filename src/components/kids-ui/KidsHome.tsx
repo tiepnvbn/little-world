@@ -19,6 +19,7 @@ import { WorldMap } from "./WorldMap";
 import { WORLD_GAME_IDS } from "@/game-engine/world";
 import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
+import { albumCount } from "./StickerAlbum";
 
 export function KidsHome() {
   const settings = useSettings();
@@ -120,6 +121,17 @@ export function KidsHome() {
           <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
           {ui.hello(settings.child.nickname)}
         </button>
+        <Link
+          href="/album"
+          onClick={() => playSfx("tap")}
+          aria-label={`${ui.album}: ${ui.albumCount(albumCount(progress, age).got, albumCount(progress, age).total)}`}
+          className="kid-btn relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl shadow-md sm:h-16 sm:w-16"
+        >
+          📒
+          <span className="absolute -right-1 -bottom-1 min-w-6 rounded-full bg-amber-400 px-1.5 text-center text-xs font-black text-white shadow" aria-hidden>
+            {albumCount(progress, age).got}
+          </span>
+        </Link>
         <SoundToggle className="shrink-0" />
       </header>
 

@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import type { SceneTopic, VocabWord } from "@/games/vocab/words";
 
 /**
@@ -43,7 +43,7 @@ export interface DayScript {
 }
 
 /** Little ones get the easy steps; from four years old, the whole day. */
-export function stepsFor(script: DayScript, age: AgeGroup): DayStep[] {
+export function stepsFor(script: DayScript, age: PlayLevel): DayStep[] {
   return age <= 3 ? script.steps.filter((s) => s.easy) : script.steps;
 }
 

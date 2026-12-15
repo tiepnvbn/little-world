@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS } from "@/games/animal-sounds/data";
 
@@ -9,7 +9,7 @@ export interface MemoryConfig {
   peek: number;
 }
 
-export function memoryConfig(age: AgeGroup): MemoryConfig {
+export function memoryConfig(age: PlayLevel): MemoryConfig {
   switch (age) {
     case 2:
       return { pairs: 2, boards: 3, peek: 2 };
@@ -17,8 +17,10 @@ export function memoryConfig(age: AgeGroup): MemoryConfig {
       return { pairs: 3, boards: 3, peek: 1.5 };
     case 4:
       return { pairs: 4, boards: 3, peek: 1 };
-    default:
+    case 5:
       return { pairs: 6, boards: 2, peek: 0 };
+    default:
+      return { pairs: 8, boards: 2, peek: 0 };
   }
 }
 

@@ -6,7 +6,8 @@ import { gameTitle, getGame } from "./registry";
 import { GAME_COMPONENTS } from "./loaders";
 import { LifecycleContext, createLifecycleBus } from "./lifecycle";
 import { useI18n, useReducedMotion, useSettings } from "./settings";
-import { getProgress, updateGameProgress } from "./progress";
+import { getProgress, updateGameProgress, useProgress } from "./progress";
+import { afterStage, currentStage, isStaged, stageLevel, stagePath, stickerFor } from "./stages";
 import { afterGame, playAge } from "./adaptive";
 import { trackEvent } from "./events";
 import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
@@ -33,16 +34,32 @@ export function GameContainer({ gameId }: { gameId: string }) {
 
   const [paused, setPaused] = useState(false);
   const [playId, setPlayId] = useState(0);
-  // The age this play runs at: the child's age, a step up or down with their
-  // results (adaptive.ts). Fixed for the whole play; a replay picks it up anew.
-  const ageFor = () => ({ playId, baseAge, adaptive, age: playAge(baseAge, getProgress(childId)[gameId], adaptive) });
+  // Skills games are played in stages (stages.ts): the stage sets the level.
+  const staged = isStaged(game);
+  const path = stagePath(baseAge);
+  const cleared = useProgress(childId)[gameId]?.stagesCleared ?? 0;
+  const [stage, setStage] = useState(() => currentStage(getProgress(childId)[gameId]?.stagesCleared ?? 0, baseAge));
+  // The level this play runs at: the stage's level (or the child's age), a step
+  // easier or harder with their results (adaptive.ts). Fixed for the whole
+  // play; a replay picks it up anew.
+  const ageFor = () => {
+    const p = getProgress(childId)[gameId];
+    return { playId, baseAge, adaptive, stage, age: staged ? stageLevel(baseAge, stage, p?.ageStep ?? 0, adaptive) : playAge(baseAge, p, adaptive) };
+  };
   const [played, setPlayed] = useState(ageFor);
-  if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive) setPlayed(ageFor());
+  if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive || played.stage !== stage) setPlayed(ageFor());
   const age = played.age;
-  const [result, setResult] = useState<CompleteResult | null>(null);
+  const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean }) | null>(null);
   // Saved state is read once, on first mount, so a resumed game continues.
   const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
 
+  // What the game's complete() needs about the current play.
+  const stageInfo = useRef({ staged, stage: played.stage, baseAge });
+  useEffect(() => {
+    stageInfo.current = { staged, stage: played.stage, baseAge };
+  }, [staged, played.stage, baseAge]);
+
+  const completed = useRef(false);
   const bus = useMemo(() => createLifecycleBus(), []);
   const activeSince = useRef<number | null>(null);
   const level = useRef(1);
@@ -135,19 +152,32 @@ export function GameContainer({ gameId }: { gameId: string }) {
         track("level_completed", { level: l });
       },
       complete(r) {
+        // Once per play: a game may report twice (React runs state updaters twice in development).
+        if (completed.current) return;
+        completed.current = true;
         const secs = flushTime();
         const stars = Math.max(1, Math.min(3, Math.round(r.stars)));
-        updateGameProgress(childId, gameId, (p) => ({
-          ...p,
-          completions: p.completions + 1,
-          bestStars: Math.max(p.bestStars, stars),
-          ...afterGame(p, stars),
-          savedState: undefined,
-        }));
+        const { staged, stage, baseAge } = stageInfo.current;
+        let before = 0;
+        let after = 0;
+        updateGameProgress(childId, gameId, (p) => {
+          before = p.stagesCleared ?? 0;
+          after = staged ? afterStage(before, stage, stars, baseAge) : before;
+          return {
+            ...p,
+            completions: p.completions + 1,
+            bestStars: Math.max(p.bestStars, stars),
+            ...afterGame(p, stars, staged ? 0 : 1),
+            ...(staged ? { stagesCleared: after } : {}),
+            savedState: undefined,
+          };
+        });
         track("game_completed", { level: level.current, durationSeconds: secs });
         playSfx("tada");
-        setResult({ stars });
-        void speakParts(t.gameDone);
+        const newStage = after > before;
+        const allDone = newStage && after >= stagePath(baseAge).length;
+        setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next: newStage && !allDone });
+        void speakParts(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone);
       },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
@@ -196,7 +226,12 @@ export function GameContainer({ gameId }: { gameId: string }) {
     playSfx("pop");
     setResult(null);
     setPaused(false);
+    completed.current = false;
     setPlayId((n) => n + 1);
+  };
+  const nextStage = () => {
+    setStage((s) => Math.min(s + 1, path.length - 1));
+    replay();
   };
 
   return (
@@ -210,9 +245,34 @@ export function GameContainer({ gameId }: { gameId: string }) {
         >
           🏠
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
-          {gameTitle(game, lang)}
-        </h1>
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+          <h1 className="w-full truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
+            {gameTitle(game, lang)}
+          </h1>
+          {staged && (
+            <ol className="flex items-center gap-1.5" aria-label={ui.stage(Math.min(stage, path.length - 1) + 1, path.length)}>
+              {path.map((_, i) =>
+                i < cleared ? (
+                  // A cleared stage shows the sticker it gave.
+                  <li key={i} className={`text-base leading-none sm:text-lg ${i === stage ? "rounded-full bg-white px-0.5 shadow" : ""}`} aria-hidden>
+                    {stickerFor(gameId, i)}
+                  </li>
+                ) : (
+                  <li
+                    key={i}
+                    className={`grid h-5 w-5 place-items-center rounded-md text-[11px] leading-none font-black sm:h-6 sm:w-6 sm:text-xs ${
+                      i === stage ? "bg-white shadow" : "bg-white/50 text-slate-400"
+                    }`}
+                    style={i === stage ? { color: game.theme.accent, outline: `2px solid ${game.theme.accent}` } : undefined}
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </li>
+                ),
+              )}
+            </ol>
+          )}
+        </div>
         <SoundToggle />
         <button
           type="button"
@@ -291,6 +351,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
             accent={game.theme.accent}
             reducedMotion={reducedMotion}
             onReplay={replay}
+            sticker={result.sticker}
+            onNext={result.next ? nextStage : undefined}
             ui={ui}
           />
         )}

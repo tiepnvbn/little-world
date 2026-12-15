@@ -45,6 +45,9 @@ export const E = {
   greetingRest: "What shall we play today?",
   sample: "Hello! I'm Little Bear.",
   gameDone: "Great job! You did it!",
+  stageClear: "Great job! You cleared a stage and got a new sticker!",
+  stagesAll: "Amazing! You cleared every stage of this game!",
+  albumIntro: "This is your sticker album. Clear a stage to get a new sticker!",
   greatJob: "Great job!",
   gameTitle: (title: string) => title,
   /** A single word being learned, said on its own: "Dog!" */
@@ -210,7 +213,7 @@ const MAX_COUNT = 10;
 
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
-    E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
+    E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.stageClear, E.stagesAll, E.albumIntro, E.greatJob, E.countWrong, E.puzzleIntro,
     E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, E.posWrong, ...FRIENDS.flatMap((f) => [E.word(f.thing.en), ...SPOTS.flatMap((sp) => [E.posAsk(f.thing, sp, f.holder), E.posRight(f.thing, sp, f.holder)])]), E.riddleWrong, ...TOOLS.flatMap((t) => [E.riddleAsk(t), E.riddleRight(t), E.word(bareEn(t))]), E.safetyIntro, E.safetyWrong, ...DEEDS.flatMap((d) => [E.safetyAsk(d), E.safetyRight(d)]), E.bearIntro, E.bearIntroTrick, E.bearGood, E.bearTrickRight, E.bearTrickWrong, E.bearNotTrick, ...MOVES.flatMap((m) => [E.bearSays(m), E.bunnySays(m)]), E.weatherWrong, ...WEATHERS.flatMap((w) => [E.weatherAsk(w), E.weatherAskAll(w), ...w.items.flatMap((i) => [E.weatherRight(i), E.word(i.en)])]), E.seqIntro, E.seqWrong, ...SEQ_STORIES.flatMap((st) => [E.seqStory(st), ...st.steps.map((s) => E.seqStep(s))]), ...PAIRS.flatMap((p) => [E.pairsAsk(p), E.pairsRight(p), E.word(p.b.en)]), E.dotsIntro, ...DOT_SHAPES.flatMap((s) => [E.dotsReveal(s), E.word(s.en)]), E.xyloIntro, ...FEELINGS.flatMap((f) => [E.feelFind(f), E.feelRight(f), E.feelWrong(f), E.word(f.en)]), ...SITUATIONS.map((s) => E.feelStory(s)), E.compareBig, E.compareSmall, E.compareOrder, E.compareMore, E.compareFewer, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,

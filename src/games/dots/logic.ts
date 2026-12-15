@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample } from "@/game-engine/random";
 import type { Rng } from "@/game-engine/random";
 import { DOT_SHAPES } from "./shapes";
@@ -15,15 +15,17 @@ export interface DotsConfig {
   reach: number;
 }
 
-export function dotsConfig(age: AgeGroup): DotsConfig {
+export function dotsConfig(age: PlayLevel): DotsConfig {
   switch (age) {
     case 2:
     case 3:
       return { rounds: 3, minDots: 3, maxDots: 5, letters: false, reach: 11 };
     case 4:
       return { rounds: 4, minDots: 4, maxDots: 9, letters: false, reach: 9 };
-    default:
+    case 5:
       return { rounds: 4, minDots: 8, maxDots: 10, letters: true, reach: 8 };
+    default:
+      return { rounds: 5, minDots: 7, maxDots: 10, letters: true, reach: 7 };
   }
 }
 

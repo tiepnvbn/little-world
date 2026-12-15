@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
 
 export type CompareKind = "big" | "small" | "order" | "more" | "fewer";
@@ -14,7 +14,7 @@ export interface CompareConfig {
   minGap: number;
 }
 
-export function compareConfig(age: AgeGroup): CompareConfig {
+export function compareConfig(age: PlayLevel): CompareConfig {
   switch (age) {
     case 2:
       return { rounds: 5, kinds: ["big", "small"], count: 2, maxGroup: 4, minGap: 2 };
@@ -22,8 +22,10 @@ export function compareConfig(age: AgeGroup): CompareConfig {
       return { rounds: 6, kinds: ["big", "small", "more"], count: 3, maxGroup: 5, minGap: 2 };
     case 4:
       return { rounds: 6, kinds: ["big", "small", "more", "fewer", "order"], count: 3, maxGroup: 7, minGap: 1 };
-    default:
+    case 5:
       return { rounds: 8, kinds: ["big", "small", "more", "fewer", "order"], count: 4, maxGroup: 9, minGap: 1 };
+    default:
+      return { rounds: 10, kinds: ["more", "fewer", "order", "big", "small"], count: 4, maxGroup: 10, minGap: 1 };
   }
 }
 

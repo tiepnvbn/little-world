@@ -1,4 +1,4 @@
-import type { AgeGroup } from "@/game-engine/types";
+import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { SORT_SETS } from "@/games/sorting/data";
 
@@ -8,7 +8,7 @@ export interface OddConfig {
   rounds: number;
 }
 
-export function oddConfig(age: AgeGroup): OddConfig {
+export function oddConfig(age: PlayLevel): OddConfig {
   switch (age) {
     case 2:
       return { options: 3, rounds: 4 };
@@ -16,8 +16,10 @@ export function oddConfig(age: AgeGroup): OddConfig {
       return { options: 4, rounds: 5 };
     case 4:
       return { options: 4, rounds: 6 };
-    default:
+    case 5:
       return { options: 5, rounds: 8 };
+    default:
+      return { options: 6, rounds: 10 };
   }
 }
 
