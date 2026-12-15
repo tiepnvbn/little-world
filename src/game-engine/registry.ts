@@ -116,6 +116,16 @@ export const GAMES: GameDefinition[] = [
     categories: ["logic", "world"],
   },
   {
+    id: "sorting",
+    title: "Phân loại",
+    en: { title: "Sort It Out" },
+    icon: "🧺",
+    theme: { bg: "#E2F7E8", accent: "#3FB466" },
+    minAge: 2,
+    maxAge: 5,
+    categories: ["logic", "world", "language"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },

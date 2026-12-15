@@ -1,6 +1,7 @@
 import type { SpeechPart, Say } from "@/game-engine/audio";
 import type { LangMode } from "@/i18n/lang";
 import type { Animal } from "@/games/animal-sounds/data";
+import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
 import type { Shape } from "@/games/puzzles/shapes";
@@ -58,6 +59,10 @@ export function talk(mode: LangMode) {
     shadowIntro: pick([P.shadowIntro], [en(E.shadowIntro)]),
     shadowRight: (a: Animal) => withWord(P.shadowRight(a), E.shadowRight(a), a.en.name),
     shadowWrong: pick([P.shadowWrong], [en(E.shadowWrong)]),
+    sortIntro: (s: SortSet) => pick([P.sortIntro(s)], [en(E.sortIntro(s))]),
+    sortItem: (i: SortItem) => pick([P.sortItem(i)], [en(E.word(i.en))], [P.sortItem(i), en(E.word(i.en))]),
+    sortRight: (i: SortItem, g: SortGroup) => pick([P.sortRight(i, g)], [en(E.sortRight(i, g))]),
+    sortWrong: pick([P.sortWrong], [en(E.sortWrong)]),
     memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { ANIMALS } from "@/games/animal-sounds/data";
+import { SORT_SETS } from "@/games/sorting/data";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allNamePhrases, allPhrases, clipId, P } from "./phrases";
@@ -66,7 +67,7 @@ describe("voice phrases", () => {
         ...(["bagYes", "bagNo"] as const).map((l) => t.cashier(l, 2, "female")),
         ...TALK.flatMap((step) => ("replies" in step ? step.replies.map((r) => t.reply(r.id, "female")) : [])),
         ...OBJECTS.flatMap((o) => [t.halvesPrompt(o), t.halvesCorrect(o)]),
-        t.memoryIntro, t.patternIntro, t.patternRight, t.patternWrong, t.shadowIntro, t.shadowWrong, ...ANIMALS.map((a) => t.shadowRight(a)), ...ANIMALS.map((a) => t.memoryMatch(a)),
+        t.memoryIntro, t.patternIntro, t.patternRight, t.patternWrong, t.shadowIntro, t.shadowWrong, t.sortWrong, ...SORT_SETS.flatMap((s) => [t.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [t.sortItem(i), t.sortRight(i, g)]))]), ...ANIMALS.map((a) => t.shadowRight(a)), ...ANIMALS.map((a) => t.memoryMatch(a)),
         ...LETTERS.flatMap((l) => [t.letterTap(l), t.findPrompt(l), t.findCorrect(l), t.findWrong(l)]),
       ].flat();
       for (const part of lines) {
