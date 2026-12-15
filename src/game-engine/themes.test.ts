@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lunarToSolar } from "./lunar";
-import { activeTheme, seasonOn } from "./themes";
+import { activeTheme, holidayPickFor, seasonOn, type ThemePrefs } from "./themes";
 
 const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
@@ -46,16 +46,42 @@ describe("seasons", () => {
 describe("activeTheme", () => {
   const xmas = new Date(2026, 11, 15);
   it("switches by itself and back", () => {
-    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: null }, xmas).theme.id).toBe("christmas");
-    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: null }, new Date(2026, 6, 1)).theme.id).toBe("ocean");
+    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: null, holidayPick: null }, xmas).theme.id).toBe("christmas");
+    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: null, holidayPick: null }, new Date(2026, 6, 1)).theme.id).toBe("ocean");
   });
   it("respects the parent's choice", () => {
-    expect(activeTheme({ theme: "ocean", seasonal: false, skipSeason: null }, xmas).theme.id).toBe("ocean");
-    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: "christmas-2026" }, xmas).theme.id).toBe("ocean");
+    expect(activeTheme({ theme: "ocean", seasonal: false, skipSeason: null, holidayPick: null }, xmas).theme.id).toBe("ocean");
+    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: "christmas-2026", holidayPick: null }, xmas).theme.id).toBe("ocean");
     // Skipping Christmas does not skip New Year.
-    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: "christmas-2026" }, new Date(2026, 11, 30)).theme.id).toBe("newyear");
+    expect(activeTheme({ theme: "ocean", seasonal: true, skipSeason: "christmas-2026", holidayPick: null }, new Date(2026, 11, 30)).theme.id).toBe("newyear");
   });
   it("uses the parent's pick on the server", () => {
-    expect(activeTheme({ theme: "garden", seasonal: true, skipSeason: null }, null).theme.id).toBe("garden");
+    expect(activeTheme({ theme: "garden", seasonal: true, skipSeason: null, holidayPick: null }, null).theme.id).toBe("garden");
+  });
+});
+
+describe("after a holiday", () => {
+  const prefs: ThemePrefs = { theme: "garden", seasonal: true, skipSeason: null, holidayPick: null };
+  it("goes back to the parent's last everyday look by itself", () => {
+    expect(activeTheme(prefs, new Date(2026, 11, 20)).theme.id).toBe("christmas");
+    expect(activeTheme(prefs, new Date(2026, 11, 30)).theme.id).toBe("newyear");
+    expect(activeTheme(prefs, new Date(2027, 0, 4)).theme.id).toBe("garden");
+    expect(activeTheme(prefs, new Date(2027, 1, 6)).theme.id).toBe("tet");
+    expect(activeTheme(prefs, new Date(2027, 1, 12)).theme.id).toBe("garden");
+  });
+  it("keeps a holiday look picked by hand only for that day", () => {
+    const picked = { ...prefs, holidayPick: holidayPickFor("christmas", new Date(2026, 6, 10, 15)) };
+    const today = activeTheme(picked, new Date(2026, 6, 10));
+    expect(today.theme.id).toBe("christmas");
+    expect(today.picked).toBe(true);
+    expect(activeTheme(picked, new Date(2026, 6, 11)).theme.id).toBe("garden");
+  });
+  it("never keeps a holiday as the everyday look", () => {
+    expect(activeTheme({ ...prefs, theme: "christmas" }, new Date(2026, 6, 10)).theme.id).toBe("sunny");
+  });
+  it("skipping one holiday does not turn off the next", () => {
+    const skipped = { ...prefs, skipSeason: "christmas-2026" };
+    expect(activeTheme(skipped, new Date(2026, 11, 20)).theme.id).toBe("garden");
+    expect(activeTheme(skipped, new Date(2027, 1, 6)).theme.id).toBe("tet");
   });
 });

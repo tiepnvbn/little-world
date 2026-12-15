@@ -18,7 +18,7 @@ import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
 import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
-import { THEMES, getTheme } from "@/game-engine/themes";
+import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
 import { useAppTheme } from "./Seasonal";
 
 function ageLabel(a: AgeGroup) {
@@ -108,8 +108,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   onClick={() => {
                     // Picking the holiday that is on goes back to switching by itself;
                     // anything else is the parent's look, kept through this holiday too.
-                    if (look.season && th.id === look.season.theme) updateSettings({ seasonal: true, skipSeason: null });
-                    else updateSettings({ theme: th.id, skipSeason: look.season?.key ?? null });
+                    // A holiday look picked by hand lasts today; an everyday look becomes the one
+                    // the app comes back to after every holiday.
+                    const skip = look.season?.key ?? null;
+                    if (look.season && th.id === look.season.theme) updateSettings({ seasonal: true, skipSeason: null, holidayPick: null });
+                    else if (isHolidayTheme(th.id)) updateSettings({ holidayPick: holidayPickFor(th.id, new Date()), skipSeason: skip });
+                    else updateSettings({ theme: th.id, holidayPick: null, skipSeason: skip });
                   }}
                   className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-4 px-2 py-2 text-sm font-bold text-slate-700 ${
                     active ? "border-slate-800" : "border-white shadow"
@@ -124,17 +128,22 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
               );
             })}
           </div>
+          {look.picked && (
+            <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+              Giao diện «{look.theme.label}» dùng trong hôm nay. Từ mai app tự về «{look.base.label}».
+            </p>
+          )}
           {look.auto && look.season && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
               <span>
-                Đang dịp {getTheme(look.season.theme).label}, app tự đổi giao diện. Hết dịp sẽ về lại «{getTheme(s.theme).label}».
+                Đang dịp {getTheme(look.season.theme).label}, app tự đổi giao diện. Hết dịp sẽ về lại «{look.base.label}».
               </span>
               <button
                 type="button"
-                onClick={() => updateSettings({ skipSeason: look.season!.key })}
+                onClick={() => updateSettings({ skipSeason: look.season!.key, holidayPick: null })}
                 className="min-h-11 rounded-full bg-white px-4 font-bold text-amber-900 shadow-sm"
               >
-                Dùng lại «{getTheme(s.theme).label}»
+                Dùng lại «{look.base.label}»
               </button>
             </div>
           )}
@@ -147,7 +156,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           {THEMES.filter((th) => th.season)
             .map((th) => `${th.label} (${th.season})`)
             .join(", ")}
-          . Bố mẹ chọn giao diện khác trong dịp lễ thì app giữ lựa chọn đó đến hết dịp.
+          . Hết dịp lễ, app tự về giao diện thường bố mẹ chọn gần nhất. Bố mẹ chọn giao diện khác trong dịp lễ thì app giữ lựa chọn đó đến hết dịp.
         </p>
 
         <Row label="Tên gọi của bé">

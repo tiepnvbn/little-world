@@ -11,14 +11,14 @@ const useTodayKey = () => useSyncExternalStore(noop, () => dayKey(), () => null)
 
 /** The look to show now: a holiday's by itself, unless the parent switched back. */
 export function useAppTheme() {
-  const { theme, seasonal, skipSeason } = useSettings();
+  const { theme, seasonal, skipSeason, holidayPick } = useSettings();
   const today = useTodayKey();
   let date: Date | null = null;
   if (today) {
     const [y, m, d] = today.split("-").map(Number);
     date = new Date(y, m - 1, d);
   }
-  return activeTheme({ theme, seasonal, skipSeason }, date);
+  return activeTheme({ theme, seasonal, skipSeason, holidayPick }, date);
 }
 
 // Fixed spots so every render places the decorations the same way.

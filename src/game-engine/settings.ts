@@ -53,6 +53,8 @@ export interface Settings {
   seasonal: boolean;
   /** This year's holiday (e.g. "christmas-2026") the parent switched back from. */
   skipSeason: string | null;
+  /** A holiday look picked by hand; it only lasts that day. */
+  holidayPick: { theme: ThemeId; day: string } | null;
 }
 
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
@@ -72,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   seasonal: true,
   skipSeason: null,
+  holidayPick: null,
 };
 
 const KEY = "settings";

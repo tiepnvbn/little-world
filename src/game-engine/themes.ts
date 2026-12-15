@@ -162,8 +162,20 @@ export function seasonOn(date: Date): Season | null {
   return null;
 }
 
+/** Holiday looks come and go by themselves; only everyday looks are kept as the parent's pick. */
+export const isHolidayTheme = (id: ThemeId) => !!getTheme(id).season;
+
+const dayOf = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+/** A holiday look the parent picked by hand: it lasts the day it was picked. */
+export function holidayPickFor(theme: ThemeId, date: Date) {
+  return { theme, day: dayOf(date) };
+}
+
 export interface ThemePrefs {
+  /** The parent's last everyday look; the app comes back to it after every holiday. */
   theme: ThemeId;
+  holidayPick: { theme: ThemeId; day: string } | null;
   /** Switch to holiday looks by themselves. */
   seasonal: boolean;
   /** A holiday (by key) the parent switched back from. */
@@ -171,8 +183,15 @@ export interface ThemePrefs {
 }
 
 /** The look to show: this holiday's, unless turned off or skipped, else the parent's pick. */
-export function activeTheme(prefs: ThemePrefs, date: Date | null): { theme: AppTheme; season: Season | null; auto: boolean } {
+export function activeTheme(
+  prefs: ThemePrefs,
+  date: Date | null,
+): { theme: AppTheme; season: Season | null; auto: boolean; base: AppTheme; picked: boolean } {
+  const base = getTheme(isHolidayTheme(prefs.theme) ? DEFAULT_THEME : prefs.theme);
   const season = date ? seasonOn(date) : null;
+  if (date && prefs.holidayPick && prefs.holidayPick.day === dayOf(date)) {
+    return { theme: getTheme(prefs.holidayPick.theme), season, auto: false, base, picked: true };
+  }
   const auto = !!season && prefs.seasonal && prefs.skipSeason !== season.key;
-  return { theme: getTheme(auto ? season!.theme : prefs.theme), season, auto };
+  return { theme: auto ? getTheme(season!.theme) : base, season, auto, base, picked: false };
 }
