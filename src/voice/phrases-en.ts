@@ -7,6 +7,7 @@ import { LETTERS, type Letter } from "@/games/alphabet/letters";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
 import { FEELINGS, SITUATIONS, type Feeling, type Situation } from "@/games/feelings/data";
 import { DOT_SHAPES, type DotShape } from "@/games/dots/shapes";
+import { PAIRS, type Pair } from "@/games/pairs/data";
 import { SORT_SETS, type SortGroup, type SortItem, type SortSet } from "@/games/sorting/data";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
@@ -74,6 +75,8 @@ export const E = {
   xyloIntro: "Let's play the xylophone! Pick a song, then tap the glowing bar.",
   dotsIntro: "Connect the dots in order! Start at the green dot.",
   dotsReveal: (s: Pick<DotShape, "en">) => `Look! It's a ${s.en}!`,
+  pairsAsk: (p: Pair) => `What goes with the ${p.a.en}?`,
+  pairsRight: (p: Pair) => `Yes! The ${p.a.en} goes with the ${p.b.en}!`,
   traceIntro: "Trace the dots with your finger! Start at the green dot.",
   traceNumber: (n: number) => `Number ${num(n)}.`,
   traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
@@ -176,7 +179,7 @@ const MAX_COUNT = 10;
 export function allEnglishPhrases(): string[] {
   const out: string[] = [
     E.greeting, E.hello, E.greetingRest, E.sample, E.gameDone, E.greatJob, E.countWrong, E.puzzleIntro,
-    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, E.dotsIntro, ...DOT_SHAPES.flatMap((s) => [E.dotsReveal(s), E.word(s.en)]), E.xyloIntro, ...FEELINGS.flatMap((f) => [E.feelFind(f), E.feelRight(f), E.feelWrong(f), E.word(f.en)]), ...SITUATIONS.map((s) => E.feelStory(s)), E.compareBig, E.compareSmall, E.compareOrder, E.compareMore, E.compareFewer, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
+    E.puzzleDone, E.drawIntro, E.drawClearConfirm, E.abcIntro, E.memoryIntro, E.patternIntro, E.patternRight, E.patternWrong, E.shadowIntro, E.shadowWrong, E.sortWrong, E.traceIntro, ...PAIRS.flatMap((p) => [E.pairsAsk(p), E.pairsRight(p), E.word(p.b.en)]), E.dotsIntro, ...DOT_SHAPES.flatMap((s) => [E.dotsReveal(s), E.word(s.en)]), E.xyloIntro, ...FEELINGS.flatMap((f) => [E.feelFind(f), E.feelRight(f), E.feelWrong(f), E.word(f.en)]), ...SITUATIONS.map((s) => E.feelStory(s)), E.compareBig, E.compareSmall, E.compareOrder, E.compareMore, E.compareFewer, E.oddIntro, E.oddWrong, ...NUMBER_WORDS_EN.slice(0, 10).flatMap((_, n) => [E.traceNumber(n), E.traceNumberDone(n), E.number(n)]), ...SORT_SETS.flatMap((s) => [E.sortIntro(s), ...s.groups.flatMap((g) => g.items.flatMap((i) => [E.word(i.en), E.sortRight(i, g)]))]), E.abcDone, E.word("hello"),
     E.partIntro, E.pieceIntro, E.fits, E.notFit, E.bodyIntro, E.bodyDone, E.homeIntro, E.homeDone, E.marketIntro, E.marketDone, E.schoolIntro, E.schoolDone, E.parkIntro, E.parkDone, E.doctorIntro, E.doctorDone, E.vocabFindIntro, E.vocabFindDone, E.yes, E.dayIntro, E.schoolDayIntro, E.parkDayIntro, E.doctorDayIntro,
     ...DAY_SCRIPTS.flatMap((s) => [s.hello, s.bye, ...s.steps.map((d) => d.en), ...s.replies.hello.map((r) => r.text), ...s.replies.bye.map((r) => r.text)].map(E.dayLine)), E.shopPick, E.shopIntro, E.shopWalk, E.shopNotNeeded, E.shopGotAll, E.shopReplyHint, E.shopPayHint, E.shopDone,
     ...Object.values(E.cashier), ...Object.values(E.reply), E.payCoins(2), E.payCoins(3),

@@ -220,6 +220,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["math", "logic"],
   },
   {
+    id: "pairs",
+    title: "Đồ dùng đi đôi",
+    en: { title: "Goes Together" },
+    icon: "🔑",
+    theme: { bg: "#FEF3C7", accent: "#D97706" },
+    minAge: 2,
+    maxAge: 5,
+    bestAge: [2, 3],
+    domain: "thinking",
+    categories: ["logic", "world"],
+  },
+  {
     id: "drawing",
     title: "Vẽ phép thuật",
     en: { title: "Magic Drawing" },

@@ -3,6 +3,7 @@ import type { LangMode } from "@/i18n/lang";
 import type { Animal } from "@/games/animal-sounds/data";
 import type { Feeling, Situation } from "@/games/feelings/data";
 import type { DotShape } from "@/games/dots/shapes";
+import type { Pair } from "@/games/pairs/data";
 import type { SortGroup, SortItem, SortSet } from "@/games/sorting/data";
 import type { KidColor } from "@/games/color-matching/data";
 import type { ITEMS } from "@/games/counting/logic";
@@ -80,6 +81,8 @@ export function talk(mode: LangMode) {
     xyloIntro: pick([P.xyloIntro], [en(E.xyloIntro)]),
     dotsIntro: pick([P.dotsIntro], [en(E.dotsIntro)]),
     dotsReveal: (s: DotShape) => withWord(P.dotsReveal(s), E.dotsReveal(s), s.en),
+    pairsAsk: (p: Pair) => pick([P.pairsAsk(p)], [en(E.pairsAsk(p))]),
+    pairsRight: (p: Pair) => withWord(P.pairsRight(p), E.pairsRight(p), p.b.en),
     traceIntro: pick([P.traceIntro], [en(E.traceIntro)]),
     traceNumber: (n: number) => pick([P.traceNumber(n)], [en(E.traceNumber(n))], [P.traceNumber(n), en(E.number(n))]),
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),
