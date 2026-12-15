@@ -27,6 +27,18 @@ export const TOOLS: Tool[] = [
   tool("bike", "🚲", "xe đạp", "a bike", "đạp đi chơi", "ride to the park"),
   tool("bulb", "💡", "bóng đèn", "a light bulb", "chiếu sáng căn phòng", "light up the room"),
   tool("gloves", "🧤", "găng tay", "gloves", "giữ ấm đôi tay", "keep our hands warm"),
+  tool("pencil", "✏️", "bút chì", "a pencil", "viết chữ", "write letters"),
+  tool("flashlight", "🔦", "đèn pin", "a flashlight", "soi sáng trong bóng tối", "see in the dark"),
+  tool("pan", "🍳", "cái chảo", "a pan", "rán trứng", "fry an egg"),
+  tool("tv", "📺", "ti vi", "a TV", "xem phim hoạt hình", "watch cartoons"),
+  tool("basket", "🧺", "cái giỏ", "a basket", "đựng hoa quả", "carry fruit"),
+  tool("door", "🚪", "cánh cửa", "a door", "ra vào nhà", "go in and out of the house"),
+  tool("glasses", "👓", "cặp kính", "glasses", "nhìn cho rõ", "see clearly"),
+  tool("extinguisher", "🧯", "bình cứu hoả", "a fire extinguisher", "dập lửa", "put out a fire"),
+  tool("helmet", "⛑️", "mũ bảo hiểm", "a helmet", "bảo vệ cái đầu", "protect our head"),
+  tool("hammer", "🔨", "cái búa", "a hammer", "đóng đinh", "hammer nails"),
+  tool("camera", "📷", "máy ảnh", "a camera", "chụp ảnh", "take photos"),
+  tool("shower", "🚿", "vòi hoa sen", "a shower", "tắm cho sạch", "get clean"),
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id)!;

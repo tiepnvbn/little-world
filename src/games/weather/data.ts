@@ -30,6 +30,8 @@ export const WEATHERS: Weather[] = [
       w("cap", "🧢", "mũ", "cap", "Đội mũ để che nắng!", "A cap keeps the sun off!"),
       w("glasses", "🕶️", "kính râm", "sunglasses", "Đeo kính râm để bảo vệ mắt!", "Sunglasses protect your eyes!"),
       w("tshirt", "👕", "áo phông", "T-shirt", "Mặc áo phông cho mát!", "A T-shirt keeps you cool!"),
+      w("sunscreen", "🧴", "kem chống nắng", "sunscreen", "Bôi kem chống nắng để da không bị rát!", "Sunscreen keeps your skin safe!"),
+      w("water", "🥤", "bình nước", "water bottle", "Mang nước để uống cho mát!", "Water keeps you cool!"),
     ],
   },
   {
@@ -53,6 +55,8 @@ export const WEATHERS: Weather[] = [
       w("scarf", "🧣", "khăn quàng", "scarf", "Quàng khăn cho ấm cổ!", "A scarf keeps your neck warm!"),
       w("gloves", "🧤", "găng tay", "gloves", "Đeo găng tay cho ấm tay!", "Gloves keep your hands warm!"),
       w("coat", "🧥", "áo khoác", "coat", "Mặc áo khoác cho ấm!", "A coat keeps you warm!"),
+      w("wool-socks", "🧦", "tất len", "warm socks", "Đi tất len cho ấm chân!", "Warm socks keep your feet cozy!"),
+      w("warm-milk", "☕", "cốc sữa ấm", "warm milk", "Uống sữa ấm cho ấm bụng!", "Warm milk warms your tummy!"),
     ],
   },
 ];

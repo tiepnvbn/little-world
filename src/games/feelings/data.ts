@@ -32,6 +32,17 @@ export const SITUATIONS: Situation[] = [
   { id: "thunder", emoji: "⛈️", feeling: "scared", vi: "Trời có sấm to quá! Bé thấy thế nào?", en: "There's loud thunder! How do you feel?" },
   { id: "bunny", emoji: "🐰", feeling: "surprised", vi: "Một chú thỏ nhảy ra từ chiếc hộp! Bé thấy thế nào?", en: "A bunny jumps out of a box! How do you feel?" },
   { id: "late", emoji: "🌙", feeling: "sleepy", vi: "Đã khuya rồi, bé ngáp mãi. Bé thấy thế nào?", en: "It's late and you keep yawning. How do you feel?" },
+  { id: "icecream", emoji: "🍦", feeling: "happy", vi: "Bé được ăn kem mát lạnh. Bé thấy thế nào?", en: "You get a yummy ice cream. How do you feel?" },
+  { id: "grandma", emoji: "👵", feeling: "happy", vi: "Bà đến chơi và ôm bé thật chặt. Bé thấy thế nào?", en: "Grandma comes and gives you a big hug. How do you feel?" },
+  { id: "balloon", emoji: "🎈", feeling: "sad", vi: "Quả bóng bay của bé bay mất lên trời. Bé thấy thế nào?", en: "Your balloon floats away into the sky. How do you feel?" },
+  { id: "dropped", emoji: "🍨", feeling: "sad", vi: "Cây kem của bé rơi xuống đất. Bé thấy thế nào?", en: "Your ice cream falls on the ground. How do you feel?" },
+  { id: "tower", emoji: "🧱", feeling: "angry", vi: "Bạn làm đổ tháp gạch bé vừa xếp xong. Bé thấy thế nào?", en: "A friend knocks down the tower you just built. How do you feel?" },
+  { id: "pushed", emoji: "🏃", feeling: "angry", vi: "Bạn chen lên trước, không cho bé đến lượt. Bé thấy thế nào?", en: "A friend cuts in front and you don't get a turn. How do you feel?" },
+  { id: "spider", emoji: "🕷️", feeling: "scared", vi: "Có một con nhện to trên tường. Bé thấy thế nào?", en: "There's a big spider on the wall. How do you feel?" },
+  { id: "dark", emoji: "🌑", feeling: "scared", vi: "Mất điện, phòng tối om. Bé thấy thế nào?", en: "The lights go out and the room is dark. How do you feel?" },
+  { id: "party", emoji: "🎉", feeling: "surprised", vi: "Mọi người bỗng hô: Chúc mừng sinh nhật! Bé thấy thế nào?", en: "Everyone jumps out and shouts: Happy birthday! How do you feel?" },
+  { id: "fireworks", emoji: "🎆", feeling: "surprised", vi: "Pháo hoa bỗng nổ bùm trên trời. Bé thấy thế nào?", en: "Fireworks suddenly go boom in the sky. How do you feel?" },
+  { id: "bath", emoji: "🛌", feeling: "sleepy", vi: "Tắm xong, bé nằm trong chăn ấm nghe kể chuyện. Bé thấy thế nào?", en: "After your bath, you snuggle in a warm bed for a story. How do you feel?" },
 ];
 
 export const feelingById = (id: string) => FEELINGS.find((f) => f.id === id)!;

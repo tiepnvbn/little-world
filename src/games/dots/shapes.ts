@@ -28,6 +28,13 @@ export const DOT_SHAPES: DotShape[] = [
   { id: "heart", emoji: "❤️", vi: "trái tim", en: "heart", color: "#FECACA", dots: [[50, 88], [20, 58], [12, 36], [22, 18], [40, 16], [50, 30], [60, 16], [78, 18], [88, 36], [80, 58]] },
   { id: "star", emoji: "⭐", vi: "ngôi sao", en: "star", color: "#FEF08A", dots: star },
   { id: "tree", emoji: "🌲", vi: "cây thông", en: "tree", color: "#BBF7D0", dots: [[50, 6], [76, 40], [62, 40], [84, 68], [56, 68], [56, 92], [44, 92], [44, 68], [16, 68], [38, 40]] },
+  { id: "gift", emoji: "🎁", vi: "hộp quà", en: "present", color: "#FBCFE8", dots: [[18, 30], [82, 30], [82, 88], [18, 88]] },
+  { id: "flag", emoji: "🚩", vi: "lá cờ", en: "flag", color: "#FECACA", dots: [[25, 92], [25, 10], [80, 28], [25, 46]] },
+  { id: "envelope", emoji: "✉️", vi: "phong thư", en: "envelope", color: "#E0E7FF", dots: [[12, 28], [50, 56], [88, 28], [88, 82], [12, 82]] },
+  { id: "bell", emoji: "🔔", vi: "cái chuông", en: "bell", color: "#FDE68A", dots: [[50, 10], [66, 22], [70, 58], [86, 80], [14, 80], [30, 58], [34, 22]] },
+  { id: "rocket", emoji: "🚀", vi: "tên lửa", en: "rocket", color: "#DDD6FE", dots: [[50, 6], [66, 30], [66, 70], [82, 90], [50, 80], [18, 90], [34, 70], [34, 30]] },
+  { id: "mushroom", emoji: "🍄", vi: "cây nấm", en: "mushroom", color: "#FCA5A5", dots: [[10, 52], [24, 26], [50, 12], [76, 26], [90, 52], [62, 52], [64, 90], [36, 90], [38, 52]] },
+  { id: "trophy", emoji: "🏆", vi: "chiếc cúp", en: "trophy", color: "#FEF08A", dots: [[22, 12], [78, 12], [70, 48], [56, 58], [60, 80], [72, 92], [28, 92], [40, 80], [44, 58], [30, 48]] },
 ];
 
 export const shapeById = (id: string) => DOT_SHAPES.find((s) => s.id === id)!;
