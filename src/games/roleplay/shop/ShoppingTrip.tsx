@@ -188,6 +188,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
       if (i === 0 && mode !== "en") void say(t.shopReplyHint);
     } else if (s.action === "scan") {
       for (const id of list) {
+        world.scan(id);
         playSfx("snap");
         if (!(await say(t.scanned(shopWord(id), cashierVoice())))) return;
       }
@@ -204,6 +205,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
     playSfx("whoosh");
     world.walkToCheckout(() => {
       busy.current = false;
+      world.unloadToBelt();
       setPhase("talk");
       api.clearState();
       void runStep(0);

@@ -44,6 +44,10 @@ export interface ShopWorld {
   walkToItem(id: string, then: () => void): void;
   walkToCheckout(then: () => void): void;
   addToCart(id: string): void;
+  /** At the checkout: lifts the shopping out of the cart onto the belt, one by one. */
+  unloadToBelt(then?: () => void): void;
+  /** The cashier scans this thing: it rides the belt to the till and drops into the bag. */
+  scan(id: string): void;
   isWalking(): boolean;
   setView(view: ShopView): void;
 }
@@ -105,6 +109,13 @@ function hitbox(root: THREE.Object3D, id: string, size: V3, at: V3) {
 
 const SKIN = 0xffd2b0;
 
+/** The checkout belt (on the counter) runs from the far end towards the till; place 0 is next to the till. */
+const BELT = { x: 2.6, y: 0.95, firstZ: 1.5, gap: 0.42, tillZ: 1.15 };
+const BAG_AT = new THREE.Vector3(2.25, 0.92, 0.55);
+/** Things on the belt are shown bigger than in the cart, so the child sees them go past. */
+const BELT_SCALE = 1.5;
+const beltSpot = (i: number) => new THREE.Vector3(BELT.x, BELT.y + 0.12, BELT.firstZ + i * BELT.gap);
+
 export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "overview"): ShopWorld {
   let look = initialLook;
   let view = initialView;
@@ -120,6 +131,12 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
   let avatarBody: THREE.Object3D | null = null;
   let cart: THREE.Group | null = null;
   const inCart: string[] = [];
+  /** The 3D thing of each bought item, in the cart or on the belt. */
+  const items = new Map<string, THREE.Object3D>();
+  let onBelt = false;
+  const scanned = new Set<string>();
+  /** Things flying or sliding somewhere (in shop-floor space). */
+  let moves: { obj: THREE.Object3D; from: THREE.Vector3; to: THREE.Vector3; hop: number; t: number; dur: number; delay: number; then?: () => void }[] = [];
   const pos = new THREE.Vector3(...START);
   let facing = Math.PI; // towards the back of the shop
   let route: { points: THREE.Vector3[]; face?: number; then?: () => void } | null = null;
@@ -164,7 +181,13 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
     const m = mini(id);
     const spots: V3[] = [[-0.15, 0.62, -0.25], [0.15, 0.62, 0.0], [-0.12, 0.64, 0.25]];
     m.position.set(...spots[i % spots.length]);
-    cart.add(m);
+    items.set(id, m);
+    if (onBelt && shopRoot) {
+      m.scale.setScalar(BELT_SCALE);
+      m.position.copy(beltSpot(inCart.filter((x, j) => j < i && !scanned.has(x)).length));
+      m.visible = !scanned.has(id);
+      shopRoot.add(m);
+    } else cart.add(m);
   }
 
   function sync() {
@@ -229,39 +252,44 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       hitbox(root, "watermelon", [1.5, 1.0, 1.1], [3.3, 0, -2.4]);
       SPOTS.watermelon = { at: [3.2, 0, -1.05], face: Math.PI };
 
-      // Left wall: fridge (milk, juice, cheese, eggs) and a bakery rack (bread, cookies).
+      // Left wall: an open, stepped cooler (milk, juice, cheese, eggs) and a
+      // stepped bakery stand (bread, cookies). No doors, roof or side walls,
+      // so everything shows from above and the little ones can pick it easily.
       const fz = -0.85;
-      box(root, [0.06, 2.0, 2.4], WHITE, [-3.97, 0, fz]);
-      for (const s of [-1.2, 1.2]) box(root, [0.8, 2.0, 0.08], 0xb0bec5, [-3.6, 0, fz + s]);
-      box(root, [0.85, 0.12, 2.48], 0x90caf9, [-3.6, 2.0, fz]);
-      box(root, [0.8, 0.5, 2.4], 0xb0bec5, [-3.6, 0, fz]);
-      for (const y of [0.5, 1.2]) box(root, [0.75, 0.05, 2.4], 0xeceff1, [-3.6, y, fz]);
-      thing(root, "milk", ART.milk, [-3.55, 1.25, fz - 0.95], Math.PI / 2);
-      thing(root, "juice", ART.juice, [-3.55, 1.25, fz + 0.35], Math.PI / 2);
-      thing(root, "cheese", ART.cheese, [-3.6, 0.55, fz - 0.55], Math.PI / 2);
-      thing(root, "eggs", ART.eggs, [-3.55, 0.55, fz + 0.6], Math.PI / 2);
-      // Drawn bigger than in the supermarket lesson, so they read from across the shop.
-      for (const o of root.children) if (["milk", "juice", "cheese", "eggs"].includes(o.userData.part)) o.scale.setScalar(1.3);
-      hitbox(root, "milk", [0.85, 0.7, 1.2], [-3.55, 1.25, fz - 0.6]);
-      hitbox(root, "juice", [0.85, 0.7, 1.2], [-3.55, 1.25, fz + 0.6]);
-      hitbox(root, "cheese", [0.85, 0.65, 1.2], [-3.55, 0.55, fz - 0.6]);
-      hitbox(root, "eggs", [0.85, 0.65, 1.2], [-3.55, 0.55, fz + 0.6]);
-      SPOTS.milk = { at: [-2.3, 0, fz - 0.7], face: -Math.PI / 2 };
-      SPOTS.juice = { at: [-2.3, 0, fz + 0.6], face: -Math.PI / 2 };
-      SPOTS.cheese = { at: [-2.3, 0, fz - 0.5], face: -Math.PI / 2 };
-      SPOTS.eggs = { at: [-2.3, 0, fz + 0.6], face: -Math.PI / 2 };
+      const BIG = 1.5;
+      const step = (w: number, h: number, len: number, color: number, x: number, z: number) => box(root, [w, h, len], color, [x, 0, z]);
+      box(root, [0.1, 1.5, 2.4], 0x90caf9, [-3.95, 0, fz]); // cold blue back panel
+      box(root, [0.12, 0.25, 2.4], 0xe3f2fd, [-3.95, 1.5, fz]);
+      step(0.6, 0.95, 2.4, 0x64b5f6, -3.6, fz);
+      step(0.5, 0.5, 2.4, 0xbbdefb, -3.05, fz);
+      const stock: [string, number, number, number][] = [
+        ["milk", -3.6, 0.95, fz - 0.6],
+        ["juice", -3.6, 0.95, fz + 0.55],
+        ["cheese", -3.05, 0.5, fz - 0.6],
+        ["eggs", -3.05, 0.5, fz + 0.6],
+      ];
+      for (const [id, x, y, z] of stock) {
+        const it = thing(root, id, ART[id as "milk"], [x, y, z], Math.PI / 2);
+        it.scale.setScalar(BIG);
+        // Centre the row of cartons and bottles on its spot.
+        it.updateMatrixWorld(true);
+        const c = new THREE.Box3().setFromObject(it).getCenter(new THREE.Vector3());
+        it.position.z += z - c.z;
+        it.position.x += x - c.x;
+        hitbox(root, id, [0.6, 0.9, 1.15], [x, y, z]);
+        SPOTS[id] = { at: [-2.3, 0, z], face: -Math.PI / 2 };
+      }
 
       const bz = 1.45;
-      box(root, [0.7, 0.5, 1.9], DARK_WOOD, [-3.62, 0, bz]);
-      box(root, [0.7, 0.06, 1.9], WOOD, [-3.62, 0.5, bz]);
-      box(root, [0.7, 0.06, 1.9], WOOD, [-3.62, 1.2, bz]);
-      for (const s of [-0.95, 0.95]) box(root, [0.7, 1.26, 0.06], DARK_WOOD, [-3.62, 0, bz + s]);
-      const bread = thing(root, "bread", ART.bread, [-3.6, 1.26, bz]);
-      bread.scale.set(1, 1, 0.75);
-      const cookies = thing(root, "cookies", ART.cookies, [-3.55, 0.56, bz]);
-      cookies.scale.set(1, 1, 0.75);
-      hitbox(root, "bread", [0.8, 0.6, 1.9], [-3.6, 1.26, bz]);
-      hitbox(root, "cookies", [0.8, 0.64, 1.9], [-3.6, 0.56, bz]);
+      step(0.6, 0.95, 1.9, DARK_WOOD, -3.6, bz);
+      step(0.5, 0.45, 1.9, WOOD, -3.05, bz);
+      box(root, [0.1, 1.5, 1.9], 0xffe0b2, [-3.95, 0, bz]);
+      const bread = thing(root, "bread", ART.bread, [-3.6, 0.95, bz]);
+      bread.scale.set(1.3, 1.3, 0.85);
+      const cookies = thing(root, "cookies", ART.cookies, [-3.05, 0.45, bz]);
+      cookies.scale.set(1, 1, 0.85);
+      hitbox(root, "bread", [0.6, 0.6, 1.9], [-3.6, 0.95, bz]);
+      hitbox(root, "cookies", [0.5, 0.6, 1.9], [-3.05, 0.45, bz]);
       SPOTS.bread = { at: [-2.3, 0, bz], face: -Math.PI / 2 };
       SPOTS.cookies = { at: [-2.3, 0, bz], face: -Math.PI / 2 };
 
@@ -279,6 +307,9 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       cashier.rotation.y = -Math.PI / 3;
       ART.cashier(cashier);
       counter.add(cashier);
+      // A paper bag at the end of the counter, for the scanned shopping.
+      box(counter, [0.3, 0.36, 0.26], 0xd7b48a, [BAG_AT.x, 0.9, BAG_AT.z]);
+      box(counter, [0.26, 0.02, 0.22], 0x8d6e63, [BAG_AT.x, 1.26, BAG_AT.z]);
       root.add(tagPart(counter, "checkout"));
 
       // The child's character and cart.
@@ -295,6 +326,8 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       root.add(cart);
       shopRoot = root;
       camReady = false;
+      moves = [];
+      items.clear();
       inCart.forEach(placeCartItem);
       sync();
 
@@ -339,6 +372,19 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       };
       model.update = (dt) => {
         t += dt;
+        for (const mv of moves) {
+          if (mv.delay > 0) {
+            mv.delay -= dt;
+            continue;
+          }
+          mv.t = Math.min(1, mv.t + dt / mv.dur);
+          const k = mv.t * mv.t * (3 - 2 * mv.t);
+          mv.obj.position.lerpVectors(mv.from, mv.to, k);
+          mv.obj.position.y += Math.sin(Math.PI * mv.t) * mv.hop;
+        }
+        const finished = moves.filter((mv) => mv.t >= 1);
+        moves = moves.filter((mv) => mv.t < 1);
+        finished.forEach((mv) => mv.then?.());
         if (!avatar || !avatarBody) return;
         let moving = false;
         if (route) {
@@ -409,6 +455,38 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       if (inCart.includes(id)) return;
       inCart.push(id);
       placeCartItem(id, inCart.length - 1);
+    },
+    unloadToBelt(then) {
+      if (onBelt || !shopRoot) return then?.();
+      onBelt = true;
+      const root = shopRoot;
+      root.updateMatrixWorld(true);
+      inCart.forEach((id, i) => {
+        const obj = items.get(id);
+        if (!obj) return;
+        root.attach(obj);
+        obj.scale.setScalar(BELT_SCALE);
+        const last = i === inCart.length - 1;
+        moves.push({ obj, from: obj.position.clone(), to: beltSpot(i), hop: 0.6, t: 0, dur: 0.55, delay: i * 0.35, then: last ? then : undefined });
+      });
+      if (!inCart.length) then?.();
+    },
+    scan(id) {
+      const obj = items.get(id);
+      if (!obj || !onBelt || scanned.has(id)) return;
+      const atTill = new THREE.Vector3(BELT.x, BELT.y + 0.12, BELT.tillZ);
+      moves.push({
+        obj, from: obj.position.clone(), to: atTill, hop: 0, t: 0, dur: 0.45, delay: 0,
+        then: () => moves.push({ obj, from: atTill.clone(), to: BAG_AT.clone().setY(BAG_AT.y + 0.3), hop: 0.35, t: 0, dur: 0.45, delay: 0.15, then: () => (obj.visible = false) }),
+      });
+      // The rest of the belt moves up towards the till.
+      scanned.add(id);
+      inCart
+        .filter((other) => !scanned.has(other))
+        .forEach((other, i) => {
+          const o = items.get(other)!;
+          moves.push({ obj: o, from: o.position.clone(), to: beltSpot(i), hop: 0, t: 0, dur: 0.45, delay: 0 });
+        });
     },
     isWalking: () => route !== null,
     setView(next) {

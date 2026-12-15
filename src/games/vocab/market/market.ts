@@ -42,8 +42,9 @@ export function crate(root: THREE.Object3D, size: [number, number], at: V3) {
 /** Artwork of things also used by the role-play games, each drawn around its own origin. */
 export const ART = {
   apple: (g) => {
-    const spots: V3[] = [[-0.3, 0, -0.17], [0, 0, -0.17], [0.3, 0, -0.17], [-0.3, 0, 0.17], [0, 0, 0.17], [0.3, 0, 0.17], [-0.15, 0.2, 0], [0.15, 0.2, 0]];
-    spots.forEach((p, i) => apple(g, 0.15, p, i % 3 === 2 ? 0xd32f2f : 0xe53935, i * 1.3));
+    // Few, big apples (a heap of small ones reads as tomatoes).
+    const spots: V3[] = [[-0.3, 0, -0.14], [0.02, 0, -0.16], [0.32, 0, -0.12], [-0.17, 0, 0.18], [0.17, 0, 0.16]];
+    spots.forEach((p, i) => apple(g, 0.16, p, i % 2 ? 0xd32f2f : 0xe53935, 0.6 + i * 1.3));
   },
   orange: (g) => {
     const spots: V3[] = [[-0.3, 0, -0.17], [0, 0, -0.17], [0.3, 0, -0.17], [-0.3, 0, 0.17], [0, 0, 0.17], [0.3, 0, 0.17], [-0.15, 0.22, 0], [0.15, 0.22, 0]];

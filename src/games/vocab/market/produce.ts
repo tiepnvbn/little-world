@@ -35,22 +35,24 @@ function stalk(parent: THREE.Object3D, len: number, thick: number, color: number
   return place(parent, m, pos, [0, 0, tilt]);
 }
 
-// Apple: wide shoulders, a dimple on top and below, a brown stalk and a green leaf.
+// Apple: as tall as it is wide, broad shoulders narrowing to the bottom, a
+// deep dimple on top with a long brown stalk and a big green leaf.
 const APPLE: [number, number][] = [
-  [0, 0.14], [0.3, 0.05], [0.62, 0.08], [0.88, 0.3], [1.0, 0.62], [0.98, 0.95], [0.85, 1.2], [0.6, 1.36], [0.3, 1.34], [0.1, 1.2], [0, 1.14],
+  [0, 0.12], [0.22, 0.04], [0.45, 0.0], [0.68, 0.1], [0.86, 0.38], [0.98, 0.78], [1.0, 1.12], [0.94, 1.45], [0.76, 1.7], [0.5, 1.8], [0.28, 1.74], [0.1, 1.56], [0, 1.5],
 ];
 
 export function apple(parent: THREE.Object3D, r: number, pos: V3, color = 0xe53935, turn = 0) {
   const g = new THREE.Group();
   g.position.set(...pos);
   g.rotation.y = turn;
-  lathe(g, APPLE, r, color, [0, 0, 0]);
+  lathe(g, APPLE, r, color, [0, 0, 0], 32);
   // A soft shine on the cheek, as in picture books.
-  const shine = new THREE.Mesh(new THREE.SphereGeometry(r * 0.22, 10, 8), mat(0xffffff, { transparent: true, opacity: 0.45 }));
-  shine.scale.set(0.6, 1, 0.4);
-  place(g, shine, [-r * 0.45, r * 0.95, r * 0.75]);
-  stalk(g, r * 0.45, r * 0.07, 0x6d4c41, [0, r * 1.15, 0], -0.3);
-  leaf(g, r * 0.75, 0x43a047, [r * 0.08, r * 1.42, 0], [0, 0.4, 0.5]);
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(r * 0.25, 10, 8), mat(0xffffff, { transparent: true, opacity: 0.5 }));
+  shine.scale.set(0.55, 1, 0.35);
+  place(g, shine, [-r * 0.5, r * 1.2, r * 0.8]);
+  shine.rotation.z = 0.4;
+  stalk(g, r * 0.6, r * 0.09, 0x5d4037, [0, r * 1.5, 0], -0.25);
+  leaf(g, r * 0.95, 0x43a047, [r * 0.1, r * 1.9, 0], [0, 0.5, 0.45]);
   parent.add(g);
   return g;
 }
