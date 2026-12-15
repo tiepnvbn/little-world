@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { moveById } from "./data";
 import { bearConfig, buildBearRounds } from "./logic";
+import { Mover } from "./Mover";
 
 const ACCENT = "#EA580C";
 
@@ -85,18 +86,17 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
           <SpeakerButton onClick={() => void speakParts(command)} accent={ACCENT} label={ui.listen} />
           <div
             key={index}
-            className={`flex h-[clamp(140px,38vw,250px)] items-center justify-center gap-[clamp(8px,3vw,24px)] rounded-[2rem] px-6 shadow-inner short:h-[40vh] ${
+            className={`flex h-[clamp(180px,52vw,400px)] items-center justify-center gap-[clamp(4px,2vw,16px)] rounded-[2rem] px-[clamp(10px,3vw,24px)] shadow-inner short:h-[52vh] ${
               round.trick ? "bg-pink-50" : "bg-orange-50"
             } ${reducedMotion ? "" : "animate-bounce-in"}`}
             role="img"
             aria-label={say}
           >
-            <span className="text-[clamp(72px,20vw,150px)] leading-none short:text-[17vh]" aria-hidden>
-              {leader}
-            </span>
-            <span className={`text-[clamp(64px,18vw,130px)] leading-none short:text-[15vh] ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
-              {move.emoji}
-            </span>
+            <div className="flex flex-col items-center gap-1" aria-hidden>
+              <span className="text-[clamp(56px,15vw,110px)] leading-none short:text-[14vh]">{leader}</span>
+              <span className={`text-[clamp(36px,10vw,70px)] leading-none short:text-[9vh] ${reducedMotion ? "" : "animate-bob"}`}>{move.emoji}</span>
+            </div>
+            <Mover move={move.id} paused={paused} still={reducedMotion} className="h-full w-auto py-2" />
           </div>
         </div>
         <p className="max-w-md text-center text-[clamp(18px,4.5vw,28px)] font-bold text-orange-900">{say}</p>
