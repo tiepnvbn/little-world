@@ -136,6 +136,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   và tuỳ chọn gửi kèm thông tin kỹ thuật (phiên bản app, độ tuổi, ngôn ngữ, cỡ màn hình, trình duyệt; không bao giờ gửi tên hay tiến trình của bé).
   Góp ý đi qua `POST /api/feedback` và thành một **issue trong kho GitHub riêng tư** (nhãn `góp ý` + `lỗi`/`đề xuất`/`khác`): chủ dự án đọc,
   trả lời, đóng ở tab Issues và nhận thông báo qua email/app GitHub. Không mạng thì góp ý chờ trên máy và tự gửi khi có mạng.
+  Tab **Góp ý đã gửi**: bố mẹ xem lại góp ý của mình kèm trạng thái (Đã nhận / Đã xử lý / Đã đóng theo issue mở, đóng "completed" hay "not planned")
+  và **câu trả lời**: mọi comment của chủ kho/cộng tác viên trên issue hiện cho bố mẹ, trừ comment bắt đầu bằng `[nội bộ]`. Có trả lời mới thì
+  Cài đặt cho bố mẹ báo "Có 1 câu trả lời mới". Máy chỉ đọc được issue có đúng mã góp ý ngẫu nhiên nó đã gửi (`POST /api/feedback/replies`).
   Code: `src/services/feedback/`, `src/app/api/feedback/route.ts`, `FeedbackSheet.tsx`. Cài đặt: xem "Deploy lên Vercel".
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.

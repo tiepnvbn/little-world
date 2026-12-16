@@ -78,3 +78,62 @@ export async function createIssue(cfg: GithubConfig, f: FeedbackInput, fetchImpl
   const data = (await res.json()) as { number?: number };
   return data.number ?? 0;
 }
+
+/** What a parent sees about one note: whether it is still open and what the team answered. */
+export interface NoteThread {
+  status: "open" | "done" | "closed";
+  replies: { body: string; at: string }[];
+}
+
+interface GhComment {
+  body?: string | null;
+  created_at: string;
+  author_association?: string;
+}
+
+/** Comments that start with this stay between the team (notes to self, links to commits). */
+export const INTERNAL_PREFIX = "[nội bộ]";
+const TEAM = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+
+/** The team's answers a parent may read: written by the repo's people, not marked internal, no hidden markup. */
+export function publicReplies(comments: GhComment[]): NoteThread["replies"] {
+  return comments
+    .filter((c) => TEAM.has(c.author_association ?? ""))
+    .map((c) => ({ body: (c.body ?? "").replace(/<!--[\s\S]*?-->/g, "").trim(), at: c.created_at }))
+    .filter((c) => c.body && !c.body.toLowerCase().startsWith(INTERNAL_PREFIX))
+    .map((c) => ({ ...c, body: c.body.slice(0, 4000) }));
+}
+
+/**
+ * Reads one note's issue. The device's random note id is the key: the issue
+ * is only returned when its body carries that id, so knowing an issue number
+ * is not enough to read someone else's note.
+ */
+export async function readThread(
+  cfg: GithubConfig,
+  number: number,
+  id: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<NoteThread | null> {
+  const get = (path: string) =>
+    fetchImpl(`https://api.github.com/repos/${cfg.repo}/issues/${path}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${cfg.token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "little-world-feedback",
+      },
+      cache: "no-store",
+    });
+  const res = await get(String(number));
+  if (res.status === 404 || res.status === 410) return null;
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  const issue = (await res.json()) as { body?: string | null; state?: string; state_reason?: string | null; comments?: number };
+  if (!(issue.body ?? "").includes(`<!-- feedback-id: ${id} -->`)) return null;
+  const status: NoteThread["status"] =
+    issue.state !== "closed" ? "open" : issue.state_reason === "not_planned" ? "closed" : "done";
+  if (!issue.comments) return { status, replies: [] };
+  const cr = await get(`${number}/comments?per_page=100`);
+  if (!cr.ok) throw new Error(`GitHub ${cr.status}`);
+  return { status, replies: publicReplies((await cr.json()) as GhComment[]) };
+}

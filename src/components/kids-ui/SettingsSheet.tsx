@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
@@ -21,6 +21,7 @@ import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
 import { FeedbackSheet } from "./FeedbackSheet";
+import { refreshReplies, unreadReplies, useFeedbackOutbox } from "@/services/feedback/outbox";
 import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
 import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
@@ -64,6 +65,11 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const [unlock, setUnlock] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [feedback, setFeedback] = useState(false);
+  const newReplies = unreadReplies(useFeedbackOutbox().sent);
+  useEffect(() => {
+    // Look for the team's answers each time a parent opens the settings.
+    void refreshReplies();
+  }, []);
   const premium = usePremium();
   const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
   const look = useAppTheme();
@@ -313,13 +319,16 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <div>
             <h3 className="font-semibold text-slate-700">Góp ý cho Little World</h3>
             <p className="text-sm text-slate-500">Gặp lỗi hay có ý tưởng cho bất cứ phần nào của app? Bố mẹ nhắn ở đây nhé.</p>
+            {newReplies > 0 && (
+              <p className="pt-1 text-sm font-bold text-rose-600">💬 Có {newReplies} câu trả lời mới cho góp ý của bố mẹ</p>
+            )}
           </div>
           <button
             type="button"
             onClick={() => setFeedback(true)}
             className="min-h-11 shrink-0 rounded-full bg-sky-600 px-4 text-sm font-bold text-white"
           >
-            ✉️ Gửi góp ý
+            {newReplies > 0 ? "✉️ Xem trả lời" : "✉️ Gửi góp ý"}
           </button>
         </div>
 
