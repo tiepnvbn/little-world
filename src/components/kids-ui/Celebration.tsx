@@ -16,6 +16,7 @@ export function Celebration({
   sticker,
   onNext,
   newItem,
+  bedtime,
   ui,
 }: {
   stars: number;
@@ -28,6 +29,8 @@ export function Celebration({
   onNext?: () => void;
   /** A wardrobe item earned by this play (see rewards.ts). */
   newItem?: string;
+  /** The sitting is over (session.ts): the only way on is to say goodnight to the bear. */
+  bedtime?: boolean;
   ui: UiStrings;
 }) {
   return (
@@ -68,6 +71,17 @@ export function Celebration({
           <ItemPicture id={newItem} className="size-16 short:size-12" />
         </Link>
       )}
+      {bedtime ? (
+        <Link
+          href="/"
+          aria-label={ui.home}
+          className={`kid-btn flex items-center gap-3 rounded-full px-8 py-4 text-3xl font-extrabold text-white shadow-lg short:py-2 ${reducedMotion ? "" : "animate-bob"}`}
+          style={{ background: "linear-gradient(#312e81, #6366f1)" }}
+        >
+          <span aria-hidden>🌙</span>
+          <span aria-hidden>💤</span>
+        </Link>
+      ) : (
       <div className="mt-2 flex gap-6 short:mt-0">
         {onNext && (
           <button
@@ -97,6 +111,7 @@ export function Celebration({
           🏠
         </Link>
       </div>
+      )}
       </div>
     </div>
   );

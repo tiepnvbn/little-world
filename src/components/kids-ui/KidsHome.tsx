@@ -24,6 +24,9 @@ import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
 import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
+import { ComebackRow } from "./ComebackRow";
+import { Goodbye } from "./Goodbye";
+import { stateOf, useMinuteClock, useSitting } from "@/game-engine/session";
 
 /** The hello bubble shows once each time the app is opened, not on every return from a game. */
 let helloShown = false;
@@ -40,6 +43,8 @@ export function KidsHome() {
   const { theme } = useAppTheme();
   const age = settings.child.age;
   const premium = usePremium();
+  const sitting = useSitting(settings.child.id);
+  const minute = useMinuteClock();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
   // "Ready for school" leads the corner at five; younger children find it last.
@@ -74,6 +79,9 @@ export function KidsHome() {
   }, [settings.onboarded]);
 
   if (!settings.onboarded) return <Onboarding />;
+  // The sitting is over: Gấu Nhỏ says goodnight instead of the home screen (session.ts).
+  const sittingState = minute ? stateOf(sitting, settings.sessionLimit, minute * 60000) : "playing";
+  if (sittingState !== "playing") return <Goodbye state={sittingState} />;
 
   const greet = () => {
     unlockAudio();
@@ -204,6 +212,7 @@ export function KidsHome() {
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
         <TodayCard age={age} reducedMotion={reduce} />
+        <ComebackRow />
         <WorldMap reducedMotion={reduce} />
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
           <span aria-hidden>🧩</span> {ui.skills}

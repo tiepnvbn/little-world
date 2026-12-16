@@ -47,6 +47,8 @@ export interface Settings {
   onboarded: boolean;
   /** Daily play limit in minutes; 0 = no limit. */
   dailyLimit: number;
+  /** Minutes in one sitting before Gấu Nhỏ says goodnight (session.ts); 0 = no limit. */
+  sessionLimit: number;
   /** Hide skill games outside the child's ages instead of listing them last. */
   hideOutOfAge: boolean;
   /** Each game gets a step harder or easier with the child's results. */
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   motion: "system",
   onboarded: false,
   dailyLimit: 0,
+  sessionLimit: 20,
   hideOutOfAge: false,
   adaptive: true,
   theme: DEFAULT_THEME,
