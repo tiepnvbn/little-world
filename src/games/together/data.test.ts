@@ -12,3 +12,14 @@ describe("together challenges", () => {
     expect(a.minAge).toBeLessThanOrEqual(2);
   });
 });
+
+import { DEMOS } from "./demos";
+describe("together demos", () => {
+  it("every challenge has an animated demo whose frames move known actors", () => {
+    for (const ch of CHALLENGES) {
+      const d = DEMOS[ch.id];
+      expect(d, ch.id).toBeDefined();
+      for (const f of d.frames) for (const id of Object.keys(f.at)) expect(d.actors[id], `${ch.id}:${id}`).toBeDefined();
+    }
+  });
+});

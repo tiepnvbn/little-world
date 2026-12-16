@@ -79,13 +79,19 @@ export const GROW_SIZE = [0.55, 0.7, 0.85, 1];
 
 const keyFor = (childId: string) => `companion:${childId}`;
 
-export const getCompanion = (childId: string): Companion => ({ ...EMPTY, ...readKey<Partial<Companion>>(keyFor(childId), EMPTY) });
+let memo: { raw: unknown; value: Companion } | null = null;
+/** Saved state over the defaults (older or partial saves), the same object while unchanged. */
+export function getCompanion(childId: string): Companion {
+  const raw = readKey<Partial<Companion> | null>(keyFor(childId), null);
+  if (!memo || memo.raw !== raw) memo = { raw, value: { ...EMPTY, ...(raw ?? {}), today: { ...EMPTY.today, ...(raw?.today ?? {}) } } };
+  return memo.value;
+}
 const save = (childId: string, c: Companion) => writeKey(keyFor(childId), c);
 
 export function useCompanion(childId: string): Companion {
   return useSyncExternalStore(
     (cb) => subscribeKey(keyFor(childId), cb),
-    () => readKey<Companion>(keyFor(childId), EMPTY),
+    () => getCompanion(childId),
     () => EMPTY,
   );
 }

@@ -25,6 +25,8 @@ import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
 import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
 import { ComebackRow } from "./ComebackRow";
+import { TONE_COLOR, cardStatus, lastPlayed } from "@/game-engine/cardStatus";
+import { isStaged } from "@/game-engine/stages";
 import { Goodbye } from "./Goodbye";
 import { stateOf, useMinuteClock, useSitting } from "@/game-engine/session";
 
@@ -89,6 +91,10 @@ export function KidsHome() {
     void speakParts(greetingParts(settings.child.nickname, nameRecording, mode));
   };
 
+  // The game the child just came back from is marked, so they can tell it from the others.
+  const justPlayed = lastPlayed(progress, corner.map((g) => g.id));
+  const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
+
   const cardGrid = (list: GameDefinition[]) => (
       // 2 columns held upright, 3 sideways, 5 in one row on wide screens.
       <ul className="grid grid-cols-2 gap-3 sm:gap-6 landscape:grid-cols-3 lg:portrait:grid-cols-3 lg:landscape:grid-cols-5 short:gap-4">
@@ -97,6 +103,9 @@ export function KidsHome() {
           const outOfAge = !isRecommended(g, age);
           const inProgress = progress[g.id]?.savedState != null;
           const locked = premium != null && !premium.unlocked && !isGameFree(g.id);
+          const status = cardStatus(progress[g.id], age, isStaged(g));
+          const recent = justPlayed === g.id;
+          const ring = status.tone ? TONE_COLOR[status.tone] : status.played ? "#64748B" : null;
           return (
             <li key={g.id}>
               <Link
@@ -106,8 +115,13 @@ export function KidsHome() {
                   playSfx("pop");
                   void speakParts(t.gameTitle(g));
                 }}
-                className={`kid-card theme-frame theme-border @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge ? "opacity-60 saturate-50" : ""}`}
-                style={{ background: g.theme.bg }}
+                className={`kid-card theme-frame theme-border @container relative flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 pt-7 pb-3 shadow-lg sm:aspect-[5/4] sm:gap-2 sm:rounded-[2rem] lg:landscape:aspect-[4/5] short:aspect-[5/4] ${outOfAge && !status.played ? "opacity-60 saturate-50" : ""} ${recent && !reduce ? "animate-recent" : ""}`}
+                style={{
+                  background: g.theme.bg,
+                  // Played games get a ring in the colour of the last result; the one just played, a thick one.
+                  ...(ring ? { outline: `${recent ? 6 : 3}px solid ${ring}`, outlineOffset: recent ? 3 : 1 } : {}),
+                }}
+                aria-label={[gameTitle(g, lang), status.percent != null ? `${status.percent}%` : "", status.tone ? TONE_LABEL[status.tone] : "", recent ? ui.justPlayed : ""].filter(Boolean).join(", ")}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
                   {g.icon}
@@ -120,13 +134,23 @@ export function KidsHome() {
                     {g.en.title}
                   </span>
                 )}
-                <span className="flex gap-1 text-base sm:text-lg" aria-hidden>
-                  {g.categories.map((c) => (
-                    <span key={c} title={CATEGORY_LABELS[c].label}>
-                      {CATEGORY_LABELS[c].icon}
+                {status.percent != null ? (
+                  // How much of the game is done: stages cleared, in the colour of the last result.
+                  <span className="flex w-4/5 items-center gap-1.5" aria-hidden>
+                    <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/80 shadow-inner @[11rem]:h-3">
+                      <span className="block h-full rounded-full" style={{ width: `${Math.max(status.percent, 6)}%`, background: ring ?? "#64748B" }} />
                     </span>
-                  ))}
-                </span>
+                    <span className="text-xs font-black text-slate-600 @[11rem]:text-sm">{status.percent}%</span>
+                  </span>
+                ) : (
+                  <span className="flex gap-1 text-base sm:text-lg" aria-hidden>
+                    {g.categories.map((c) => (
+                      <span key={c} title={CATEGORY_LABELS[c].label}>
+                        {CATEGORY_LABELS[c].icon}
+                      </span>
+                    ))}
+                  </span>
+                )}
                 {rec && (
                   <span
                     className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white @[13rem]:top-3 @[13rem]:left-3 @[13rem]:py-1 @[13rem]:text-sm"
@@ -138,6 +162,14 @@ export function KidsHome() {
                 {locked && (
                   <span className="absolute right-2 bottom-2 text-2xl @[13rem]:right-3 @[13rem]:bottom-3" aria-hidden>
                     🔒
+                  </span>
+                )}
+                {recent && !inProgress && (
+                  <span
+                    className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white shadow @[13rem]:top-3 @[13rem]:right-3 @[13rem]:py-1 @[13rem]:text-sm"
+                    style={{ background: ring ?? "#64748B" }}
+                  >
+                    👋<span className="hidden @[11rem]:inline"> {ui.justPlayed}</span>
                   </span>
                 )}
                 {inProgress && (
@@ -217,6 +249,15 @@ export function KidsHome() {
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
           <span aria-hidden>🧩</span> {ui.skills}
         </h2>
+        {justPlayed && (
+          <p className="theme-ink-soft -mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 sm:text-base" aria-hidden>
+            {(["perfect", "good", "try"] as const).map((k) => (
+              <span key={k} className="flex items-center gap-1.5">
+                <span className="size-3.5 rounded-full" style={{ background: TONE_COLOR[k] }} /> {TONE_LABEL[k]}
+              </span>
+            ))}
+          </p>
+        )}
         {rows.map(({ domain, games }) => (
           <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
             <h3 className="theme-ink-soft flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">

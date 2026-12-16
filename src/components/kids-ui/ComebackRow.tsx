@@ -7,7 +7,6 @@ import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
 import { dayKey } from "@/services/parent/activity";
 import {
   GIFT_STICKERS,
-  GROW_SIZE,
   MEALS_A_DAY,
   PETS,
   TREATS,
@@ -22,6 +21,7 @@ import { GIFT, CALM } from "@/services/comeback/lines";
 import { TOGETHER_TEXT } from "@/games/together/data";
 import type { Line } from "@/voice/lines";
 import { Confetti } from "./Confetti";
+import { PetFigure } from "@/games/pet/PetFigure";
 
 const noop = () => () => {};
 const useToday = () => useSyncExternalStore(noop, () => dayKey(), () => null);
@@ -76,9 +76,13 @@ export function ComebackRow() {
         </li>
         <li>
           <Link href="/pet" onClick={() => playSfx("pop")} className={`${TILE} w-full`} style={{ background: "#E8F7EC" }}>
-            <span className={`leading-none ${reduce ? "" : "animate-bob"}`} style={{ fontSize: `clamp(${2.5 * (pet ? GROW_SIZE[stage] + 0.25 : 1)}rem, 8vw, 4.5rem)` }} aria-hidden>
-              {pet ? pet.stages[stage] : "🥚"}
-            </span>
+            {c.pet ? (
+              <PetFigure kind={c.pet} stage={stage} pose="idle" className="w-[clamp(3.5rem,14vw,6rem)]" />
+            ) : (
+              <span className={`text-[clamp(2.5rem,8vw,4.5rem)] leading-none ${reduce ? "" : "animate-bob"}`} aria-hidden>
+                🥚
+              </span>
+            )}
             <span className={LABEL}>{pet ? (lang === "en" ? pet.en : pet.vi) : lang === "en" ? "My pet" : "Thú cưng"}</span>
             {hungry && (
               <span className="absolute top-2 right-2 rounded-full bg-white px-1.5 text-xl shadow" aria-hidden>

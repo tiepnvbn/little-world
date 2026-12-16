@@ -10,6 +10,8 @@ import { PageShell } from "@/components/kids-ui/PageShell";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { Confetti } from "@/components/kids-ui/Confetti";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { DEMOS } from "./demos";
+import { DemoPlayer } from "./DemoPlayer";
 import { KINDS, TOGETHER_TEXT, challengesFor, todayChallenge, type Challenge, type TogetherKind } from "./data";
 
 const ACCENT = "#F59E0B";
@@ -93,9 +95,9 @@ export function Together() {
         ))}
       </div>
 
-      <div className="relative flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 overflow-y-auto rounded-[2rem] bg-white/90 p-5 pt-9 text-center shadow-lg sm:p-8 sm:pt-10 short:gap-2 short:p-3 short:pt-7">
+      <div className="relative flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center-safe gap-4 overflow-y-auto short:max-w-5xl short:flex-row rounded-[2rem] bg-white/90 p-5 pt-9 text-center shadow-lg sm:p-8 sm:pt-10 short:gap-2 short:p-3 short:pt-7">
         {done ? (
-          <>
+          <div className="flex flex-col items-center gap-3 short:gap-1">
             {!reduce && <Confetti />}
             <div className="flex items-end gap-2">
               <Mascot size={130} mood="cheer" className={`short:h-20 short:w-20 ${reduce ? "" : "animate-bob"}`} />
@@ -115,15 +117,20 @@ export function Together() {
                 {c.pet ? pet.stages[1] : "🏠"}
               </Link>
             </div>
-          </>
+          </div>
         ) : (
           <>
             <span className="absolute top-3 left-4 text-sm font-extrabold tracking-wide text-amber-600 uppercase">
               {KINDS[current.kind].icon} {tx(KINDS[current.kind].title)} {c.together.includes(current.id) ? "⭐" : ""}
             </span>
-            <span key={current.id} className={`leading-none tracking-widest ${reduce ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(15vw, 15vh, 140px)" }} aria-hidden>
-              {current.scene}
-            </span>
+            {DEMOS[current.id] ? (
+              <DemoPlayer key={current.id} demo={DEMOS[current.id]} reduce={reduce} className="max-w-[min(100%,calc(34vh*16/9),40rem)] shrink-0 short:max-w-[calc(42vh*16/9)]" />
+            ) : (
+              <span key={current.id} className={`leading-none tracking-widest ${reduce ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(15vw, 15vh, 140px)" }} aria-hidden>
+                {current.scene}
+              </span>
+            )}
+            <div className="flex flex-col items-center gap-4 short:min-w-0 short:flex-1 short:gap-2">
             <div className="flex items-center gap-3">
               <SpeakerButton onClick={() => void speakParts(t.line(current.say))} accent={ACCENT} label={ui.listen} />
               <p className="text-left text-[clamp(17px,2.8vw,30px)] leading-snug font-extrabold text-slate-700">{tx(current.say)}</p>
@@ -137,13 +144,14 @@ export function Together() {
                     onClick={tick}
                     disabled={i < found}
                     aria-label={tx(TOGETHER_TEXT.found)}
-                    className={`kid-btn grid size-16 place-items-center rounded-full border-4 text-3xl shadow sm:size-20 ${i < found ? "border-emerald-400 bg-emerald-100" : "border-dashed border-amber-300 bg-white"}`}
+                    className={`kid-btn grid size-16 place-items-center rounded-full border-4 text-3xl shadow sm:size-20 short:size-12 short:text-2xl ${i < found ? "border-emerald-400 bg-emerald-100" : "border-dashed border-amber-300 bg-white"}`}
                   >
                     {i < found ? "✓" : "?"}
                   </button>
                 ))}
               </div>
             )}
+            </div>
           </>
         )}
       </div>

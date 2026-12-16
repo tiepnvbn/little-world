@@ -177,6 +177,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             ...p,
             completions: p.completions + 1,
             bestStars: Math.max(p.bestStars, stars),
+            lastStars: stars,
             ...afterGame(p, stars, staged ? 0 : 1),
             ...(staged ? { stagesCleared: after } : {}),
             savedState: undefined,

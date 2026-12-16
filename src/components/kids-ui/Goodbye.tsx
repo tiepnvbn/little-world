@@ -7,13 +7,14 @@ import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
 import { endSitting, giveMoreTime, type SittingState } from "@/game-engine/session";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { useActivity } from "@/services/parent/activity";
-import { GROW_SIZE, PETS, growStage, sayGoodnight, useCompanion, useDay } from "@/services/comeback/companion";
+import { growStage, sayGoodnight, useCompanion, useDay } from "@/services/comeback/companion";
 import { BYE } from "@/services/comeback/lines";
 import { todayChallenge } from "@/games/together/data";
 import type { Line } from "@/voice/lines";
 import { Mascot } from "./Mascot";
 import { MyFriendFace } from "./Avatar";
 import { ParentCheck } from "./ParentGate";
+import { PetFigure } from "@/games/pet/PetFigure";
 
 const NIGHT = "linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%)";
 const STARS = [
@@ -37,7 +38,6 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
   const today = useActivity(childId)[day];
   const companion = useCompanion(childId);
   const [askParent, setAskParent] = useState(false);
-  const pet = companion.pet ? PETS[companion.pet] : null;
   const stage = growStage(companion.careDays);
   const played = Object.keys(today?.games ?? {})
     .map((id) => (id === "calm" ? "📺" : getGame(id)?.icon))
@@ -83,11 +83,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
       >
         <Mascot size={170} mood="sleepy" className={`short:h-28 short:w-28 ${reduce ? "" : "animate-breathe"}`} />
         {!sleeping && <MyFriendFace size={110} className="-ml-6 h-28 w-28 drop-shadow short:h-20 short:w-20" />}
-        {pet && (
-          <span className="-ml-2 leading-none" style={{ fontSize: `${3.5 * GROW_SIZE[stage]}rem` }} aria-hidden>
-            {pet.stages[stage]}
-          </span>
-        )}
+        {companion.pet && <PetFigure kind={companion.pet} stage={stage} pose={sleeping ? "happy" : "idle"} className="-ml-4 w-24 short:w-16" />}
         {sleeping &&
           [0, 1, 2].map((i) => (
             <span

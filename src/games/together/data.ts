@@ -47,7 +47,7 @@ export const CHALLENGES: Challenge[] = [
   c("frog", "act", "🐸⬆️", "Nhảy như con ếch ba lần nào! Ộp, ộp, ộp!", "Jump like a frog three times! Ribbit, ribbit, ribbit!", 2),
   c("penguin", "act", "🐧🚶", "Đi lạch bạch như chim cánh cụt quanh phòng nhé!", "Waddle like a penguin around the room!"),
   c("elephant", "act", "🐘💨", "Làm voi giơ vòi thật cao, rồi kêu thật to nào!", "Be an elephant: lift your trunk up high and trumpet!"),
-  c("tree", "act", "🌳🧍", "Đứng một chân như cái cây, bố mẹ đếm đến năm nhé!", "Stand on one leg like a tree while Mum or Dad counts to five!", 3),
+  c("tree", "act", "🌳🦵", "Đứng một chân như cái cây, bố mẹ đếm đến năm nhé!", "Stand on one leg like a tree while Mum or Dad counts to five!", 3),
   c("mirror", "act", "🙂😢😮", "Bố mẹ làm mặt vui, mặt buồn, mặt ngạc nhiên. Bé bắt chước theo nhé!", "Mum or Dad makes a happy, a sad and a surprised face. Copy them!", 3),
   c("socks", "help", "🧦🧦", "Giúp bố mẹ tìm những chiếc tất giống nhau rồi xếp thành đôi nhé!", "Help Mum or Dad match the socks into pairs!", 3),
   c("table", "help", "🍽️🥢", "Giúp mẹ đặt bát đũa lên bàn trước bữa ăn nhé!", "Help set the bowls and chopsticks on the table before dinner!", 3),

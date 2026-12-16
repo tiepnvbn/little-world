@@ -8,7 +8,6 @@ import { dayKey } from "@/services/parent/activity";
 import {
   GROW_AT,
   GROW_SIZE,
-  GROW_WEAR,
   MAX_TREATS,
   MEALS_A_DAY,
   PETS,
@@ -27,6 +26,7 @@ import { PET } from "@/services/comeback/lines";
 import type { Line } from "@/voice/lines";
 import { PageShell as Shell } from "@/components/kids-ui/PageShell";
 import { Confetti } from "@/components/kids-ui/Confetti";
+import { Ball, BathTub, Bowl, PetFigure, Shower, type PetPose } from "./PetFigure";
 
 type Effect = { id: number; kind: "heart" | "food" | "bubble" | "star"; x: number };
 
@@ -44,7 +44,9 @@ export function PetRoom() {
   const tx = (l: Line) => (lang === "en" ? l.en : l.vi);
   const c = useCompanion(childId);
   const [effects, setEffects] = useState<Effect[]>([]);
-  const [hop, setHop] = useState(0);
+  /** The little scene playing now: eating at the bowl, a bath, chasing the ball, a cuddle. */
+  const [scene, setScene] = useState<{ pose: Exclude<PetPose, "idle">; id: number } | null>(null);
+  const [bowlLeft, setBowlLeft] = useState(0);
   const [grew, setGrew] = useState(false);
   const [said, setSaid] = useState<Line | null>(null);
   const day = useDay();
@@ -80,7 +82,6 @@ export function PetRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c.pet]);
 
-  const jump = () => setHop((h) => h + 1);
 
   if (!day) return null;
   if (!pet) {
@@ -100,9 +101,7 @@ export function PetRoom() {
                 }}
                 className="kid-btn flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[2rem] border-4 border-white bg-white shadow-lg"
               >
-                <span className={`text-[clamp(3.5rem,14vw,8rem)] leading-none ${reduce ? "" : "animate-bob"}`} aria-hidden>
-                  {PETS[k].stages[1]}
-                </span>
+                <PetFigure kind={k} stage={1} pose="idle" className="w-3/4" />
                 <span className="text-xl font-extrabold text-slate-700 sm:text-2xl">{lang === "en" ? PETS[k].en : PETS[k].vi}</span>
               </button>
             </li>
@@ -112,39 +111,61 @@ export function PetRoom() {
     );
   }
 
+  const busy = scene != null;
+  const play = (pose: Exclude<PetPose, "idle">, ms: number) => {
+    const id = Date.now();
+    setScene({ pose, id });
+    setTimeout(() => setScene((cur) => (cur?.id === id ? null : cur)), ms);
+  };
+
   const feed = () => {
+    if (busy) return;
     const r = feedPet(childId);
     if (!r.ok) {
       playSfx("tap");
       return say(c.treats <= 0 ? PET.noTreats : PET.full);
     }
-    playSfx("correct");
-    burst("food", 2);
-    jump();
-    if (r.grew) {
-      setGrew(true);
-      playSfx("tada");
-      say(PET.grew);
-      setTimeout(() => setGrew(false), 3500);
-    } else say(PET.yum);
+    playSfx("pop");
+    // Food drops into the bowl, then the pet eats it up, a bite at a time.
+    setBowlLeft(3);
+    play("eat", 3200);
+    [900, 1600, 2300].forEach((ms, i) => setTimeout(() => setBowlLeft(2 - i), ms));
+    say(PET.yum);
+    setTimeout(() => {
+      playSfx("correct");
+      burst("heart", 2);
+      if (r.grew) {
+        setGrew(true);
+        playSfx("tada");
+        say(PET.grew);
+        play("happy", 2400);
+        setTimeout(() => setGrew(false), 3500);
+      }
+    }, 3200);
   };
   const bath = () => {
+    if (busy) return;
     playSfx("whoosh");
     careFor(childId, "bathed");
-    burst("bubble", 6);
+    play("bath", 4200);
     say(PET.bath);
+    setTimeout(() => burst("star", 4), 3800);
   };
-  const play = () => {
+  const ball = () => {
+    if (busy) return;
     playSfx("pop");
     careFor(childId, "played");
-    jump();
-    burst("star", 4);
-    void playClip(pet.sound);
+    play("play", 2200);
+    setTimeout(() => {
+      void playClip(pet.sound);
+      burst("star", 3);
+    }, 700);
     say(PET.play);
   };
   const pat = () => {
+    if (busy) return;
     burst("heart", 3);
-    jump();
+    play("happy", 1500);
     void playClip(pet.sound);
     say(PET.pat);
   };
@@ -167,8 +188,8 @@ export function PetRoom() {
       <ol className="flex items-end gap-2 rounded-3xl bg-white/70 px-4 py-2 shadow-inner" aria-label={lang === "en" ? "Growing up" : "Lớn lên"}>
         {GROW_AT.map((_, i) => (
           <li key={i} className={`flex flex-col items-center ${i <= stage ? "" : "opacity-30 grayscale"}`} aria-hidden>
-            <span style={{ fontSize: `${1.2 + GROW_SIZE[i] * 1.2}rem` }} className={`leading-none ${i === stage ? "rounded-full bg-amber-100 p-1" : ""}`}>
-              {pet.stages[i]}
+            <span className={`block rounded-full ${i === stage ? "bg-amber-100 p-1" : ""}`} style={{ width: `${1.6 + GROW_SIZE[i] * 1.6}rem` }}>
+              <PetFigure kind={c.pet!} stage={i} pose="idle" className="w-full" />
             </span>
           </li>
         ))}
@@ -185,21 +206,34 @@ export function PetRoom() {
         {said && (
           <p className="mb-6 max-w-md rounded-3xl bg-white px-4 py-2 text-center text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:text-xl">{tx(said)}</p>
         )}
-        <button type="button" onClick={pat} aria-label={tx(PET.pat)} className="relative">
-          <span
-            key={hop}
-            className={`block leading-none select-none ${hop && !reduce ? "animate-hop" : reduce ? "" : "animate-breathe"}`}
-            style={{ fontSize: `min(${GROW_SIZE[stage] * 11}rem, ${GROW_SIZE[stage] * 34}vh)` }}
-            aria-hidden
-          >
-            {pet.stages[stage]}
-          </span>
-          {GROW_WEAR[stage] && (
-            <span className="absolute -top-[8%] -right-[12%] rotate-12 text-[clamp(2rem,6vw,3.5rem)] leading-none drop-shadow" aria-hidden>
-              {GROW_WEAR[stage]}
-            </span>
+        <div className="relative aspect-square" style={{ width: `min(${GROW_SIZE[stage] * 70}vw, ${GROW_SIZE[stage] * 40}vh, ${GROW_SIZE[stage] * 24}rem)` }}>
+          {scene?.pose === "bath" && <Shower reduce={reduce} />}
+          <button type="button" onClick={pat} aria-label={tx(PET.pat)} className="absolute inset-0">
+            <PetFigure
+              key={scene?.id ?? 0}
+              kind={c.pet!}
+              stage={stage}
+              pose={scene?.pose ?? "idle"}
+              className={`h-full w-full ${scene && (scene.pose === "play" || scene.pose === "happy") && !reduce ? "pet-jump" : ""}`}
+              style={scene?.pose === "play" ? { animationDelay: "0.55s" } : undefined}
+            />
+          </button>
+          {scene?.pose === "eat" && (
+            <>
+              <Bowl food={pet.food} left={bowlLeft} className="absolute -bottom-[2%] left-1/2 w-[46%] -translate-x-1/2" />
+              {!reduce &&
+                ["Măm", "măm!"].map((w, i) => (
+                  <span key={i} className="pet-float-up absolute top-[8%] text-xl font-black text-amber-600 sm:text-2xl" style={{ left: `${18 + i * 52}%`, animationDelay: `${0.9 + i * 0.7}s` }} aria-hidden>
+                    {lang === "en" ? (i ? "yum!" : "Yum") : w}
+                  </span>
+                ))}
+            </>
           )}
-        </button>
+          {scene?.pose === "bath" && <BathTub reduce={reduce} />}
+          {scene?.pose === "play" && (
+            <Ball className={`absolute top-[30%] left-1/2 w-[18%] ${reduce ? "hidden" : "pet-ball"}`} />
+          )}
+        </div>
         {effects.map((e) => (
           <span key={e.id} className={`pointer-events-none absolute top-1/3 text-4xl ${reduce ? "" : "animate-zzz"}`} style={{ left: `${e.x}%` }} aria-hidden>
             {ICON[e.kind]}
@@ -216,9 +250,9 @@ export function PetRoom() {
       </div>
 
       <div className="flex shrink-0 gap-4 sm:gap-6">
-        <Action icon={pet.food} label={lang === "en" ? "Feed" : "Cho ăn"} onClick={feed} accent="#F59E0B" />
+        <Action icon={pet.food} label={lang === "en" ? "Feed" : "Cho ăn"} onClick={feed} accent="#F59E0B" done={today.fed >= MEALS_A_DAY} />
         <Action icon="🛁" label={lang === "en" ? "Bath" : "Tắm"} onClick={bath} accent="#38BDF8" done={today.bathed} />
-        <Action icon="🎾" label={lang === "en" ? "Play" : "Chơi"} onClick={play} accent="#22C55E" done={today.played} />
+        <Action icon="⚽" label={lang === "en" ? "Play" : "Chơi"} onClick={ball} accent="#22C55E" done={today.played} />
       </div>
       {c.treats <= 0 && (
         <Link href="/" className="kid-btn rounded-full bg-white px-5 py-2 text-lg font-bold text-slate-600 shadow" onClick={() => playSfx("tap")}>
