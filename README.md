@@ -97,6 +97,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
+- 🎒 **Sẵn sàng vào lớp 1** (hàng riêng trong Góc kỹ năng, lên đầu khi bé 5 tuổi; luôn đọc tiếng Việt):
+  🅰️ **Chữ cái tiếng Việt** (29 chữ, đọc theo cách lớp 1 "bờ", "cờ", "ích xì"; bé 5 tuổi gặp các chữ dễ nhầm a/ă/â, o/ô/ơ, b/d, p/q),
+  ✍️ **Dấu thanh** (nghe "bà", chọn đúng tiếng; đúng thì Gấu Nhỏ đánh vần "bờ a ba, huyền bà"; bé nhỏ chỉ có ngang, sắc, huyền),
+  🔟 **Đếm đến 20** (hai hàng mười chấm: "mười, và năm nữa, là mười lăm"). Code: `src/games/grade1/`, màn chọn dùng chung `src/games/shared/PickGame.tsx`.
 - 🦷 **Thói quen của bé** – 7 thói quen (đánh răng, rửa tay, đi vệ sinh, ăn cơm ngoan, cất đồ chơi, tự mặc quần áo, đi ngủ):
   bé chạm từng bước theo đúng thứ tự, Gấu Nhỏ đọc từng bước, cuối bài gợi ý làm thật hôm nay. Trong Cài đặt cho bố mẹ có mục
   **Thói quen tuần này**: chọn một thói quen (trò chơi đưa nó lên đầu) và đánh dấu những ngày bé làm thật ở nhà.
