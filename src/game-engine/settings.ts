@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
 import type { AgeGroup } from "./types";
+import { ageGroupFromBirth, isValidBirth, type BirthMonth } from "./age";
 import type { VoiceGender } from "@/voice/catalog";
 import { textLang, type LangMode } from "@/i18n/lang";
 import { ui } from "@/i18n/ui";
@@ -23,7 +24,10 @@ export interface ChildProfile {
   id: string;
   nickname: string;
   avatar: string;
+  /** Age group the games play at. Worked out from `birth` when it is set. */
   age: AgeGroup;
+  /** Month and year of birth, so the age group moves up by itself; null = the parent picks the age. */
+  birth: BirthMonth | null;
 }
 
 export interface Settings {
@@ -60,7 +64,7 @@ export interface Settings {
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
 
 export const DEFAULT_SETTINGS: Settings = {
-  child: { id: "local-child", nickname: "Bé", avatar: "🐻", age: 3 },
+  child: { id: "local-child", nickname: "Bé", avatar: "🐻", age: 3, birth: null },
   sound: true,
   voice: true,
   voiceGender: "female",
@@ -79,21 +83,27 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const KEY = "settings";
 
-function normalize(s: Partial<Settings> | null | undefined): Settings {
+function normalize(s: Partial<Settings> | null | undefined, now: Date): Settings {
+  const child = { ...DEFAULT_SETTINGS.child, ...(s?.child ?? {}) };
+  if (!isValidBirth(child.birth, now)) child.birth = null;
+  if (child.birth) child.age = ageGroupFromBirth(child.birth, now);
   return {
     ...DEFAULT_SETTINGS,
     ...s,
-    child: { ...DEFAULT_SETTINGS.child, ...(s?.child ?? {}) },
+    child,
     // Families who saved settings before the first-run setup existed skip it.
     onboarded: s?.onboarded ?? s != null,
   };
 }
 
-let memo: { raw: unknown; value: Settings } | null = null;
+let memo: { raw: unknown; month: number; value: Settings } | null = null;
 
 export function getSettings(): Settings {
   const raw = readKey<Partial<Settings> | null>(KEY, null);
-  if (!memo || memo.raw !== raw) memo = { raw, value: normalize(raw) };
+  const now = new Date();
+  // Re-read each new month too, so a birthday moves the child up a group.
+  const month = now.getFullYear() * 12 + now.getMonth();
+  if (!memo || memo.raw !== raw || memo.month !== month) memo = { raw, month, value: normalize(raw, now) };
   return memo.value;
 }
 

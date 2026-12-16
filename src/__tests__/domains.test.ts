@@ -16,6 +16,16 @@ describe("skill areas and ages", () => {
     }
   });
 
+  it("gives every game, map lessons too, best ages at most two groups wide (see docs/AGE-GUIDE.md)", () => {
+    for (const g of GAMES) {
+      expect(g.bestAge, g.id).toBeDefined();
+      const [lo, hi] = g.bestAge!;
+      expect(lo <= hi && lo >= g.minAge && hi <= g.maxAge && hi - lo <= 1, g.id).toBe(true);
+    }
+    // Every age has games that suit it best.
+    for (const age of AGE_GROUPS) expect(corner.filter((g) => ageFit(g, age) === 2).length, `${age}`).toBeGreaterThanOrEqual(5);
+  });
+
   it("lists best-age games first, out-of-age games last, and hides them on request", () => {
     for (const age of AGE_GROUPS)
       for (const d of DOMAINS) {

@@ -24,6 +24,7 @@ import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
 import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
 import { useAppTheme } from "./Seasonal";
+import { BirthPicker } from "./BirthPicker";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -180,9 +181,13 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </Row>
         <NameRecorder childId={s.child.id} nickname={s.child.nickname} />
 
+        <Row label="Tháng/năm sinh (tuổi tự lên)">
+          <BirthPicker key={s.child.birth ? `${s.child.birth.year}-${s.child.birth.month}` : "none"} birth={s.child.birth} />
+        </Row>
+
         <Row label="Độ tuổi (điều chỉnh độ khó)">
           {AGE_GROUPS.map((a) => (
-            <Chip key={a} active={s.child.age === a} onClick={() => updateSettings({ child: { age: a } })}>
+            <Chip key={a} active={s.child.age === a} onClick={() => updateSettings({ child: { age: a, birth: null } })}>
               {ageLabel(a)}
             </Chip>
           ))}
