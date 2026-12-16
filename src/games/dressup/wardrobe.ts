@@ -50,12 +50,12 @@ export const WARDROBE: WearItem[] = [
   // On the head.
   it("cap", "cap", "mũ lưỡi trai", "hat", 0x1e88e5, [0, HEAD_Y + 0.5, 0.9]),
   it("sun-hat", "sun hat", "mũ rộng vành", "hat", 0xf6e3b4, [0.9, HEAD_Y + 0.45, 0.4]),
-  it("woolly-hat", "woolly hat", "mũ len", "hat", 0xec407a, [0, HEAD_Y + 0.9, 0.3]),
+  it("woolly-hat", "woolly hat", "mũ len", "hat", 0xec407a, [0, HEAD_Y + 0.8, 0.45]),
   it("crown", "crown", "vương miện", "hat", 0xffd54f, [0, HEAD_Y + 0.95, 0.35]),
   it("bow", "bow", "cái nơ", "hat", 0xff6fa8, [0.45, HEAD_Y + 0.7, 0.3]),
   // Glasses.
-  it("glasses", "glasses", "kính mắt", "glasses", 0x37474f, [0.26, HEAD_Y + 0.05, 0.85]),
-  it("sunglasses", "sunglasses", "kính râm", "glasses", 0xe53935, [0.26, HEAD_Y + 0.05, 0.85]),
+  it("glasses", "glasses", "kính mắt", "glasses", 0x37474f, [0.27, HEAD_Y - 0.07, 0.85]),
+  it("sunglasses", "sunglasses", "kính râm", "glasses", 0xe53935, [0.27, HEAD_Y - 0.07, 0.85]),
   // Bags.
   it("backpack", "backpack", "ba lô", "bag", 0x43a047, [0, 0.4, -0.85], Math.PI),
   it("handbag", "handbag", "túi xách", "bag", 0xd81b60, [-0.98, -0.1, 0.4]),

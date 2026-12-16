@@ -26,7 +26,7 @@ import {
   type WearItem,
 } from "./wardrobe";
 
-const VIEW: TapView = { fit: [3.2, 4.9], center: [0, 0.4, 0], elevation: 0.04, step: Math.PI / 2 };
+const VIEW: TapView = { fit: [3.4, 5.1], center: [0, 1.0, 0], elevation: 0.04, step: Math.PI / 2 };
 
 /**
  * "Tủ đồ của bé": pick a friend (two princesses, a prince, a girl, a boy),

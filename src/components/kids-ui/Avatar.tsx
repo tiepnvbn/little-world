@@ -88,24 +88,27 @@ export function FriendFace({ friend, outfit, size = 120, className = "" }: { fri
       {/* fringe */}
       <path d="M19 64 Q18 24 60 24 Q102 24 101 64 Q92 42 70 40 Q64 48 52 42 Q30 42 19 64 Z" fill={H} />
       {/* face */}
-      <circle cx="45" cy="68" r="5.5" fill="#3A2A22" />
-      <circle cx="75" cy="68" r="5.5" fill="#3A2A22" />
-      <circle cx="47" cy="66" r="1.8" fill="#fff" />
-      <circle cx="77" cy="66" r="1.8" fill="#fff" />
+      <ellipse cx="45" cy="70" rx="7" ry="8.5" fill="#2B1D18" />
+      <ellipse cx="75" cy="70" rx="7" ry="8.5" fill="#2B1D18" />
+      <circle cx="47.5" cy="67" r="2.6" fill="#fff" />
+      <circle cx="77.5" cy="67" r="2.6" fill="#fff" />
+      <circle cx="42.8" cy="73.5" r="1.2" fill="#fff" />
+      <circle cx="72.8" cy="73.5" r="1.2" fill="#fff" />
       {friend.lashes && (
         <>
-          <path d="M39 63 l-4 -3" stroke="#3A2A22" strokeWidth="2" strokeLinecap="round" />
-          <path d="M81 63 l4 -3" stroke="#3A2A22" strokeWidth="2" strokeLinecap="round" />
+          <path d="M38.5 66 l-4.5 -2.5 M39.5 63 l-3 -4" stroke="#2B1D18" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M81.5 66 l4.5 -2.5 M80.5 63 l3 -4" stroke="#2B1D18" strokeWidth="1.8" strokeLinecap="round" />
         </>
       )}
-      <circle cx="35" cy="80" r="6" fill="#FF9AA2" opacity="0.6" />
-      <circle cx="85" cy="80" r="6" fill="#FF9AA2" opacity="0.6" />
-      <path d="M52 84 q8 7 16 0" stroke="#B23A48" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <ellipse cx="34" cy="83" rx="7" ry="5" fill="#FF8FA3" opacity="0.55" />
+      <ellipse cx="86" cy="83" rx="7" ry="5" fill="#FF8FA3" opacity="0.55" />
+      <path d="M54 85 q6 0 12 0 q-1 7 -6 7 q-5 0 -6 -7 Z" fill="#A8323E" />
+      <path d="M56.5 89.5 q3.5 -2.5 7 0 q-1.5 2.5 -3.5 2.5 q-2 0 -3.5 -2.5 Z" fill="#FF8A95" />
       {glasses && (
         <g>
-          <circle cx="45" cy="68" r="10" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
-          <circle cx="75" cy="68" r="10" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
-          <path d="M55 67 h10" stroke={color(glasses)} strokeWidth="3" />
+          <circle cx="45" cy="70" r="11.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
+          <circle cx="75" cy="70" r="11.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
+          <path d="M56.5 69 h7" stroke={color(glasses)} strokeWidth="3" />
         </g>
       )}
       {/* on the head */}
