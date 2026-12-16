@@ -21,7 +21,7 @@ export type CategoryId =
  * the free skills corner belongs to one, so parents can see the app covers
  * them all.
  */
-export type DomainId = "thinking" | "language" | "movement" | "feelings" | "arts";
+export type DomainId = "school" | "thinking" | "language" | "movement" | "feelings" | "arts";
 
 /**
  * Static metadata for a game. Kept separate from the runtime component so the

@@ -4,11 +4,11 @@ import { FEELINGS } from "@/games/feelings/data";
 import { SPOTS } from "@/games/position/data";
 import { LETTERS } from "@/games/alphabet/letters";
 import { DEEDS } from "@/games/safety/data";
-import { NUMBER_WORDS } from "@/games/counting/logic";
 import { allWords } from "@/games/english/vocab";
 import { BLEND_WORDS } from "@/games/english/blend";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
 import { HABITS } from "@/games/habits/data";
+import { BASES, NUMBER_VI, TONES, VN_LETTERS, vnLetter } from "@/games/grade1/data";
 import type { SkillId } from "./mastery";
 
 /** How the parent report names a skill and its items, and what to try together off-screen. */
@@ -69,10 +69,10 @@ export const SKILL_INFO: Record<SkillId, SkillInfo> = {
   numbers: {
     title: "Đếm số",
     icon: "🔢",
-    total: 10,
+    total: 20,
     unit: "số",
     label: (id) => ({ text: `số ${id}` }),
-    tip: (id) => `Khi dọn bàn ăn, nhờ bé lấy đúng ${NUMBER_WORDS[num(id)] ?? id} cái thìa và đếm to cùng bé.`,
+    tip: (id) => `Khi dọn bàn ăn, nhờ bé lấy đúng ${NUMBER_VI[num(id)] ?? id} cái thìa và đếm to cùng bé.`,
   },
   feelings: {
     title: "Cảm xúc",
@@ -140,6 +140,22 @@ export const SKILL_INFO: Record<SkillId, SkillInfo> = {
     unit: "nét chữ",
     label: (id) => ({ text: id }),
     tip: (id) => `Cho bé viết ${/\d/.test(id) ? "số" : "chữ"} ${id} bằng ngón tay lên khay cát hoặc bột.`,
+  },
+  vnletters: {
+    title: "Chữ cái tiếng Việt",
+    icon: "🅰️",
+    total: VN_LETTERS.length,
+    unit: "chữ",
+    label: (id) => ({ text: id, emoji: vnLetter(id).emoji }),
+    tip: (id) => `Đọc truyện cùng bé, chỉ vào chữ ${id} và đọc "${vnLetter(id).name}", rồi tìm thêm chữ ${id} khác trên trang.`,
+  },
+  tones: {
+    title: "Dấu thanh và đánh vần",
+    icon: "✍️",
+    total: BASES.length * TONES.length,
+    unit: "tiếng",
+    label: (id) => ({ text: id }),
+    tip: (id) => `Viết tiếng "${id}" lên giấy, cùng bé đánh vần to rồi tìm một từ có tiếng đó.`,
   },
   habits: {
     title: "Thói quen tự phục vụ",

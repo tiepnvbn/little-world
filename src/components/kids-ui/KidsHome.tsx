@@ -40,7 +40,9 @@ export function KidsHome() {
   const age = settings.child.age;
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
-  const rows = DOMAINS.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
+  // "Ready for school" leads the corner at five; younger children find it last.
+  const domains = age >= 5 ? DOMAINS : [...DOMAINS.filter((d) => d.id !== "school"), ...DOMAINS.filter((d) => d.id === "school")];
+  const rows = domains.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
 
   useEffect(() => {
     if (hello === "off") return;
