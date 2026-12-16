@@ -11,6 +11,7 @@ const vi: LegalSection[] = [
         <li>Không quảng cáo, không theo dõi, không bán hay chia sẻ dữ liệu.</li>
         <li>Không cần tài khoản. Mọi dữ liệu của bé chỉ nằm trên thiết bị đang dùng.</li>
         <li>Bố mẹ có thể xoá toàn bộ dữ liệu bất cứ lúc nào trong mục Cài đặt cho bố mẹ.</li>
+        <li>Chỉ góp ý bố mẹ tự viết và bấm gửi mới được gửi đi (xem mục 5).</li>
       </ul>
     ),
   },
@@ -52,7 +53,23 @@ const vi: LegalSection[] = [
     ),
   },
   {
-    title: "5. Trẻ em và quyền của bố mẹ",
+    title: "5. Góp ý của bố mẹ",
+    body: (
+      <>
+        <p>
+          Trong Cài đặt cho bố mẹ có mục Góp ý cho Little World. Khi bố mẹ bấm gửi, chúng tôi nhận được: nội dung bố mẹ viết, loại góp ý, phần
+          của app được nhắc tới, email hoặc số điện thoại nếu bố mẹ tự để lại, và (nếu bố mẹ giữ ô đánh dấu) phiên bản app, độ tuổi và ngôn ngữ
+          đang chọn, cỡ màn hình và loại trình duyệt. Tên, tiến trình và các dữ liệu khác của bé không được gửi.
+        </p>
+        <p>
+          Góp ý được lưu trong một kho riêng tư trên GitHub mà chỉ nhóm làm app xem được, chỉ dùng để sửa lỗi và cải tiến app, và được xoá khi
+          bố mẹ yêu cầu. Bố mẹ đừng viết tên thật hay thông tin riêng của bé vào góp ý.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "6. Trẻ em và quyền của bố mẹ",
     body: (
       <>
         <p>
@@ -67,7 +84,7 @@ const vi: LegalSection[] = [
     ),
   },
   {
-    title: "6. Thay đổi",
+    title: "7. Thay đổi",
     body: (
       <p>
         Khi có tài khoản phụ huynh hoặc thanh toán trực tuyến, một số dữ liệu sẽ cần lưu trên máy chủ. Trước khi điều đó xảy ra, chúng tôi sẽ cập
@@ -84,6 +101,7 @@ const en: LegalSection[] = [
       <ul>
         <li>No ads, no tracking, and we never sell or share data.</li>
         <li>No account needed. Your child&apos;s data stays on this device.</li>
+        <li>Only feedback a parent writes and sends leaves the device.</li>
         <li>Parents can delete all data at any time in the parent settings.</li>
       </ul>
     ),
@@ -113,6 +131,17 @@ const en: LegalSection[] = [
       <p>
         The app is served by Vercel, whose servers may briefly log technical data such as IP address and browser type to run the service and
         prevent abuse. We do not use it to identify or track anyone.
+      </p>
+    ),
+  },
+  {
+    title: "Parent feedback",
+    body: (
+      <p>
+        The parent settings have a feedback form. Only when a parent presses send do we receive what they wrote, the kind of note, the part of
+        the app it is about, any email or phone they choose to leave and, unless they untick it, the app version, the selected age and language,
+        screen size and browser type. The child&apos;s name, progress and other data are never sent. Notes are kept in a private GitHub repository
+        that only the app team can see, used only to fix and improve the app, and deleted on request.
       </p>
     ),
   },

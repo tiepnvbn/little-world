@@ -20,6 +20,7 @@ import { LANG_MODES } from "@/i18n/lang";
 import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
+import { FeedbackSheet } from "./FeedbackSheet";
 import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
 import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
@@ -62,6 +63,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [unlock, setUnlock] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   const premium = usePremium();
   const today = useActivity(s.child.id)[dayKey()]?.seconds ?? 0;
   const look = useAppTheme();
@@ -307,6 +309,20 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           </ul>
         </div>
 
+        <div className="flex flex-col gap-2 border-b border-slate-100 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-semibold text-slate-700">Góp ý cho Little World</h3>
+            <p className="text-sm text-slate-500">Gặp lỗi hay có ý tưởng cho bất cứ phần nào của app? Bố mẹ nhắn ở đây nhé.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(true)}
+            className="min-h-11 shrink-0 rounded-full bg-sky-600 px-4 text-sm font-bold text-white"
+          >
+            ✉️ Gửi góp ý
+          </button>
+        </div>
+
         <AppVersion />
 
         <div className="flex items-center justify-between gap-3 pt-2">
@@ -342,7 +358,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <div className="mt-4 rounded-2xl bg-slate-50 p-4">
           <p className="text-sm font-bold text-slate-700">Dữ liệu và quyền riêng tư</p>
           <p className="pt-1 text-xs leading-relaxed text-slate-500">
-            Mọi dữ liệu của bé (tên gọi, tiến trình, tranh vẽ, bản ghi tên) chỉ lưu trên máy này, không gửi đi đâu.
+            Mọi dữ liệu của bé (tên gọi, tiến trình, tranh vẽ, bản ghi tên) chỉ lưu trên máy này, không gửi đi đâu. Chỉ góp ý bố mẹ tự
+            viết và bấm gửi mới được gửi đi.
           </p>
           {confirmWipe ? (
             <div className="pt-3">
@@ -381,6 +398,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       {unlock && <UnlockSheet onClose={() => setUnlock(false)} />}
+      {feedback && <FeedbackSheet onClose={() => setFeedback(false)} />}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { E } from "@/voice/phrases-en";
 import { P } from "@/voice/phrases";
 import { dailyCheck } from "@/services/offline/app-update";
 import { useAppTheme } from "./Seasonal";
+import { flushFeedback } from "@/services/feedback/outbox";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
@@ -36,6 +37,14 @@ export function AppEffects() {
     html.style.setProperty("--lw-border", theme.border);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.base);
   }, [theme]);
+
+  useEffect(() => {
+    // Parents' notes written offline go out once there is a network.
+    const send = () => void flushFeedback();
+    send();
+    window.addEventListener("online", send);
+    return () => window.removeEventListener("online", send);
+  }, []);
 
   useEffect(() => {
     const onFirst = () => unlockAudio();
