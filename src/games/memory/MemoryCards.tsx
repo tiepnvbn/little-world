@@ -9,8 +9,8 @@ import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
-import { animalById } from "@/games/animal-sounds/logic";
-import { buildBoards, memoryConfig, memoryStars } from "./logic";
+import { metPictures } from "@/games/shared/metPictures";
+import { buildBoards, cardFace, memoryConfig, memoryStars } from "./logic";
 
 const ACCENT = "#9B5DE5";
 
@@ -23,7 +23,7 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildBoards(cfg),
+    build: () => buildBoards(cfg, Math.random, metPictures()),
     savedState,
     api,
     starsFor: (misses) => memoryStars(misses, cfg.pairs),
@@ -64,12 +64,13 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
     const [a, b] = now.map((k) => round.cards[k]);
     if (a === b) {
       const all = [...found, a];
-      api.correct({ item: a });
+      const face = cardFace(a);
+      api.correct(face.kind === "word" ? { item: a, word: face.pic.word } : { item: a });
       timers.schedule(() => {
         setFound(all);
         setOpen([]);
         playSfx("correct");
-        void speakParts(t.memoryMatch(animalById(a)));
+        void speakParts(face.kind === "word" ? t.memoryMatchThing(face.pic) : t.memoryMatch(face.animal));
         if (all.length === cfg.pairs) timers.schedule(() => { playSfx("tada"); next(); }, 1800);
       }, 450);
     } else {
@@ -93,7 +94,8 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
           style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}
         >
           {round.cards.map((id, i) => {
-            const a = animalById(id);
+            const a = cardFace(id);
+            const label = a.kind === "word" ? (lang === "en" ? a.pic.en : a.pic.name) : lang === "en" ? a.animal.en.name : a.animal.name;
             const isFound = found.includes(id);
             const up = peek || isFound || open.includes(i);
             return (
@@ -101,7 +103,7 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
                 key={`${index}-${i}`}
                 type="button"
                 onClick={() => flip(i)}
-                aria-label={up ? (lang === "en" ? a.en.name : a.name) : ui.memoryCard}
+                aria-label={up ? label : ui.memoryCard}
                 aria-pressed={up}
                 style={{ width: size, height: size, perspective: 800 }}
                 className="kid-btn relative"

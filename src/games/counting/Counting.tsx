@@ -9,7 +9,8 @@ import { useI18n } from "@/game-engine/settings";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
-import { ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countConfig, countStars } from "./logic";
+import { metPictures } from "@/games/shared/metPictures";
+import { COUNT_ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countConfig, countIndices, countStars } from "./logic";
 
 const ACCENT = "#F2B705";
 
@@ -28,12 +29,12 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
   const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildCountRounds(cfg),
+    build: () => buildCountRounds(cfg, Math.random, countIndices(metPictures())),
     savedState,
     api,
     starsFor: countStars,
   });
-  const item = ITEMS[round.item];
+  const item = COUNT_ITEMS[round.item] ?? COUNT_ITEMS[0];
   const [tapped, setTapped] = useState<number[]>([]);
   const [picked, setPicked] = useState<{ n: number; ok: boolean } | null>(null);
   const isAdd = round.groups.length > 1;
@@ -65,7 +66,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     if (paused || picked?.ok) return;
     if (n === round.answer) {
       setPicked({ n, ok: true });
-      api.correct({ answer: n });
+      api.correct(item.word ? { answer: n, word: item.word } : { answer: n });
       void speakParts(t.countCorrect(item, n));
       timers.schedule(() => {
         setPicked(null);

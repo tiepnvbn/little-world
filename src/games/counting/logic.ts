@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
 import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
+import { PLACE_PICTURES, type PlacePicture } from "@/games/shared/placePictures";
 
 export const NUMBER_WORDS_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
@@ -17,6 +18,19 @@ export const ITEMS = [
   { emoji: "🍌", name: "quả chuối", en: "banana", enPlural: "bananas" },
   { emoji: "🐞", name: "con bọ rùa", en: "ladybug", enPlural: "ladybugs" },
 ];
+
+/**
+ * Everything the game can count: the classic items, then pictures of words
+ * from the places on the map. Place pictures are only used for plain counting
+ * (no addition), and only once the child has met the word.
+ */
+export type CountItem = (typeof ITEMS)[number] & { word?: string };
+export const COUNT_ITEMS: CountItem[] = [...ITEMS, ...PLACE_PICTURES];
+
+/** Indices in COUNT_ITEMS of the given place pictures. */
+export function countIndices(pics: PlacePicture[]): number[] {
+  return pics.map((p) => COUNT_ITEMS.indexOf(p)).filter((i) => i >= ITEMS.length);
+}
 
 export interface CountConfig {
   min: number;
@@ -43,7 +57,7 @@ export function countConfig(age: PlayLevel): CountConfig {
 }
 
 export interface CountRound {
-  item: number; // index into ITEMS
+  item: number; // index into COUNT_ITEMS
   /** Group sizes: one group for counting, two for addition. */
   groups: number[];
   answer: number;
@@ -60,13 +74,20 @@ export function makeOptions(answer: number, count: number, min: number, max: num
   return shuffle([answer, ...distractors], rng).sort((a, b) => a - b);
 }
 
-export function buildCountRounds(cfg: CountConfig, rng: Rng = Math.random): CountRound[] {
+/**
+ * `met`: indices of place pictures the child has met (see countIndices); about
+ * half of the plain counting rounds count those, so a word from the
+ * supermarket or the park comes back here.
+ */
+export function buildCountRounds(cfg: CountConfig, rng: Rng = Math.random, met: number[] = []): CountRound[] {
   const rounds: CountRound[] = [];
   let lastAnswer = -1;
   for (let i = 0; i < cfg.rounds; i++) {
-    const item = ITEMS.indexOf(pick(ITEMS, rng));
+    let item = ITEMS.indexOf(pick(ITEMS, rng));
     let groups: number[];
-    if (rng() < cfg.addition) {
+    const add = rng() < cfg.addition;
+    if (!add && met.length && rng() < 0.5) item = pick(met, rng);
+    if (add) {
       const a = randInt(1, Math.min(5, cfg.max - 1), rng);
       const b = randInt(1, Math.min(5, cfg.max - a), rng);
       groups = [a, b];

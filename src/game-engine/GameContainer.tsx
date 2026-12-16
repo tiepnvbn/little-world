@@ -11,6 +11,7 @@ import { afterStage, currentStage, isStaged, stageLevel, stagePath, stickerFor }
 import { afterGame, playAge } from "./adaptive";
 import { trackEvent } from "./events";
 import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
+import { recordAnswer } from "@/services/parent/mastery";
 import { ParentCheck } from "@/components/kids-ui/ParentGate";
 import { playSfx, speak, speakParts, stopSpeech, unlockAudio } from "./audio";
 import type { CompleteResult, GameApi, GameEventType } from "./types";
@@ -142,10 +143,12 @@ export function GameContainer({ gameId }: { gameId: string }) {
         playSfx("correct");
         track("answer_correct", { level: level.current, detail });
         recordLearned(childId, detail);
+        recordAnswer(childId, gameId, true, detail);
       },
       incorrect(detail) {
         playSfx("wrong");
         track("answer_incorrect", { level: level.current, detail });
+        recordAnswer(childId, gameId, false, detail);
       },
       levelComplete(l) {
         level.current = l + 1;

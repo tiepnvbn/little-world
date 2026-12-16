@@ -9,6 +9,7 @@ import { BLEND_WORDS } from "@/games/english/blend";
 import { SONGS } from "@/games/songs/songs";
 import { ENGLISH_NICKNAMES } from "./names";
 import { FIND_TOPICS, VOCAB_TOPICS } from "@/games/vocab/words";
+import { PLACE_PICTURES, type PlacePicture } from "@/games/shared/placePictures";
 import { FEELINGS, SITUATIONS, type Feeling, type Situation } from "@/games/feelings/data";
 import { DOT_SHAPES, type DotShape } from "@/games/dots/shapes";
 import { PAIRS, type Pair } from "@/games/pairs/data";
@@ -119,6 +120,7 @@ export const E = {
   traceIntro: "Trace the dots with your finger! Start at the green dot.",
   traceNumber: (n: number) => `Number ${num(n)}.`,
   traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
+  memoryMatchThing: (p: Pick<PlacePicture, "enPlural">) => `A match! Two ${p.enPlural}!`,
   memoryMatch: (a: Pick<Animal, "en">) => `A match! Two ${a.en.name === "sheep" ? "sheep" : a.en.name === "fox" ? "foxes" : `${a.en.name}s`}!`,
 
   colorPrompt: (color: string, object: string | null) =>
@@ -258,6 +260,10 @@ export function allEnglishPhrases(): string[] {
     for (let n = 1; n <= MAX_COUNT; n++) out.push(E.countCorrect(item, n));
     for (let a = 1; a <= MAX_ADDEND; a++)
       for (let b = 1; b <= MAX_ADDEND && a + b <= MAX_COUNT; b++) out.push(E.addPrompt(item, a, b));
+  }
+  for (const pic of PLACE_PICTURES) {
+    out.push(E.countPrompt(pic), E.memoryMatchThing(pic), E.word(pic.say ?? pic.en));
+    for (let n = 1; n <= MAX_COUNT; n++) out.push(E.countCorrect(pic, n));
   }
   for (const s of SHAPES) out.push(E.shapeName(s.en), E.puzzleWrong(s.en));
   for (const t of TEMPLATES) out.push(E.templateName(t.en));

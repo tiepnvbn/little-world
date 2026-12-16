@@ -6,6 +6,8 @@ import { useProgress, resetProgress } from "@/game-engine/progress";
 import { clearEvents } from "@/game-engine/events";
 import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
+import { clearMastery } from "@/services/parent/mastery";
+import { KnowsReport } from "./KnowsReport";
 import { WeekReport, minutes } from "./WeekReport";
 import { SkillsBoard } from "./SkillsBoard";
 import { AppVersion } from "./AppVersion";
@@ -71,6 +73,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
+        <KnowsReport childId={s.child.id} />
         <WeekReport childId={s.child.id} />
         <SkillsBoard childId={s.child.id} age={s.child.age} adaptive={s.adaptive} />
 
@@ -307,6 +310,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   onClick={() => {
                     resetProgress(s.child.id);
                     clearActivity(s.child.id);
+                    clearMastery(s.child.id);
                     clearEvents();
                     setConfirmReset(false);
                   }}
