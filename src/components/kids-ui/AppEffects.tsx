@@ -10,11 +10,12 @@ import { P } from "@/voice/phrases";
 import { dailyCheck } from "@/services/offline/app-update";
 import { useAppTheme } from "./Seasonal";
 import { flushFeedback } from "@/services/feedback/outbox";
+import { downloadVoice, stopVoiceDownload } from "@/services/offline/voice-download";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
  * preference onto <html>, register the service worker in production and
- * have it download the chosen voice for offline play.
+ * download the chosen voice for offline play in the background.
  */
 export function AppEffects() {
   const reduce = useReducedMotion();
@@ -47,9 +48,14 @@ export function AppEffects() {
   }, []);
 
   useEffect(() => {
-    const onFirst = () => unlockAudio();
-    window.addEventListener("pointerdown", onFirst, { passive: true });
-    return () => window.removeEventListener("pointerdown", onFirst);
+    // iPhone browsers only start audio from a finished tap (touchend / click), not
+    // from pointerdown, so listen to all of them. Each call is cheap once running.
+    const onTouch = () => unlockAudio();
+    const events = ["pointerdown", "touchend", "click", "keydown"] as const;
+    for (const e of events) window.addEventListener(e, onTouch, { passive: true, capture: true });
+    return () => {
+      for (const e of events) window.removeEventListener(e, onTouch, { capture: true });
+    };
   }, []);
 
   useEffect(() => {
@@ -71,29 +77,31 @@ export function AppEffects() {
   }, []);
 
   useEffect(() => {
-    // Download the chosen voice in the background so prompts work offline.
-    if (process.env.NODE_ENV !== "production" || !voice || !("serviceWorker" in navigator)) return;
-    let cancelled = false;
-    void navigator.serviceWorker.ready.then((reg) => {
-      if (cancelled || !reg.active) return;
-      // Also keep the greeting for the child's own name, if it is a listed nickname.
-      const extra = known ? [P.helloName(known)] : [];
-      const enExtra = known && ENGLISH_NICKNAMES.includes(known) ? [E.helloName(known)] : [];
-      // English clips: the lessons use them in every mode, the games only in English / bilingual.
-      const lessonsOnly = language === "vi";
-      const genders = Object.keys(VOICES) as VoiceGender[];
-      const keep = [
-        ...genders.flatMap((g) => voiceClipPaths(g, extra)),
-        ...(Object.keys(EN_VOICES) as VoiceGender[]).flatMap((g) => englishClipPaths(g, { extra: enExtra })),
-      ];
-      const urls = [
-        ...(language === "en" ? [] : voiceClipPaths(voiceGender, extra)),
-        ...englishClipPaths(voiceGender, { lessonsOnly, extra: enExtra }),
-      ];
-      reg.active.postMessage({ type: "warm-voice", urls, keep });
-    });
+    // Download the chosen voice in the background so prompts also work offline.
+    // Until a clip is downloaded it plays from the network, so the app works right away.
+    if (process.env.NODE_ENV !== "production" || !voice) return;
+    // Also keep the greeting for the child's own name, if it is a listed nickname.
+    const extra = known ? [P.helloName(known)] : [];
+    const enExtra = known && ENGLISH_NICKNAMES.includes(known) ? [E.helloName(known)] : [];
+    // English clips: the lessons use them in every mode, the games only in English / bilingual.
+    const lessonsOnly = language === "vi";
+    const genders = Object.keys(VOICES) as VoiceGender[];
+    const keep = [
+      ...genders.flatMap((g) => voiceClipPaths(g, extra)),
+      ...(Object.keys(EN_VOICES) as VoiceGender[]).flatMap((g) => englishClipPaths(g, { extra: enExtra })),
+    ];
+    const urls = [
+      ...(language === "en" ? [] : voiceClipPaths(voiceGender, extra)),
+      ...englishClipPaths(voiceGender, { lessonsOnly, extra: enExtra }),
+    ];
+    const start = () => void downloadVoice(urls, keep);
+    // A short wait first, so the first lines the child hears are not queued behind it.
+    const timer = setTimeout(start, 4000);
+    window.addEventListener("online", start);
     return () => {
-      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener("online", start);
+      stopVoiceDownload();
     };
   }, [voice, voiceGender, known, language]);
 
