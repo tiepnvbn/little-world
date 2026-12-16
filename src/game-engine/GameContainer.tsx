@@ -21,6 +21,9 @@ import type { CompleteResult, GameApi, GameEventType } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
+import { treatForGame } from "@/services/comeback/companion";
+import { BYE } from "@/services/comeback/lines";
 
 /**
  * Hosts one game: owns the session (start/pause/resume/destroy), tracks
@@ -82,6 +85,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
     if (secs > 0) {
       updateGameProgress(childId, gameId, (p) => ({ ...p, activeSeconds: p.activeSeconds + secs }));
       recordPlayTime(childId, gameId, secs);
+      recordSittingTime(childId, secs);
     }
     return secs;
   }, [childId, gameId]);
@@ -173,12 +177,15 @@ export function GameContainer({ gameId }: { gameId: string }) {
             ...p,
             completions: p.completions + 1,
             bestStars: Math.max(p.bestStars, stars),
+            lastStars: stars,
             ...afterGame(p, stars, staged ? 0 : 1),
             ...(staged ? { stagesCleared: after } : {}),
             savedState: undefined,
           };
         });
         track("game_completed", { level: level.current, durationSeconds: secs });
+        // Learning feeds the child's pet.
+        treatForGame(childId);
         playSfx("tada");
         const newStage = after > before;
         const allDone = newStage && after >= stagePath(baseAge).length;
@@ -221,6 +228,36 @@ export function GameContainer({ gameId }: { gameId: string }) {
       clearInterval(every);
     };
   }, [limit, paused, resting, result, childId, bus, flushTime, t]);
+
+  // --- Sitting length (session.ts): once time is up the game may finish, then the bear says goodnight.
+  const [bedtime, setBedtime] = useState(false);
+  const [sleepy, setSleepy] = useState(false);
+  const sessionLimit = settings.sessionLimit;
+  useEffect(() => {
+    if (!sessionLimit || sleepy || resting) return;
+    const check = () => {
+      const live = activeSince.current == null ? 0 : (Date.now() - activeSince.current) / 1000;
+      const now = Date.now();
+      const state = stateOf(getSitting(childId), sessionLimit, now, live);
+      if (state === "playing") return setBedtime(false);
+      setBedtime(true);
+      // A finished game shows its stars with a goodnight button; a game still going gets a few more minutes.
+      if (result || paused) return;
+      if (state === "sleeping" || overBy(getSitting(childId), sessionLimit, now, live) >= GRACE_SECONDS) {
+        flushTime();
+        bus.emit("onPause");
+        stopSpeech();
+        setSleepy(true);
+        void speakParts(t.line(BYE.finishUp));
+      }
+    };
+    const first = setTimeout(check, 500);
+    const every = setInterval(check, 10000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(every);
+    };
+  }, [sessionLimit, sleepy, resting, result, paused, childId, bus, flushTime, t]);
 
   const moreTime = () => {
     giveBonus(childId, 10 * 60);
@@ -301,7 +338,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
           <Game
             key={playId}
             age={age}
-            paused={paused || resting || result != null}
+            paused={paused || resting || sleepy || result != null}
             reducedMotion={reducedMotion}
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
@@ -323,6 +360,18 @@ export function GameContainer({ gameId }: { gameId: string }) {
             <button type="button" onClick={() => setAskParent(true)} className="min-h-11 rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm">
               ⚙️ Bố mẹ: cho thêm 10 phút
             </button>
+          </div>
+        )}
+        {sleepy && !resting && (
+          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-6 px-6 text-center short:gap-3" style={{ background: "linear-gradient(#1e1b4b, #4338ca)" }}>
+            <span className="text-6xl" aria-hidden>
+              🌙
+            </span>
+            <Mascot size={150} mood="sleepy" className={`short:h-24 short:w-24 ${reducedMotion ? "" : "animate-bob"}`} />
+            <p className="max-w-md text-2xl font-extrabold text-white sm:text-3xl">{lang === "en" ? BYE.finishUp.en : BYE.finishUp.vi}</p>
+            <Link href="/" aria-label={ui.home} className="kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg">
+              🌙
+            </Link>
           </div>
         )}
         {askParent && <ParentCheck title="Cho bé chơi thêm 10 phút?" onPass={moreTime} onCancel={() => setAskParent(false)} />}
@@ -362,7 +411,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
             onReplay={replay}
             sticker={result.sticker}
             newItem={result.newItem}
-            onNext={result.next ? nextStage : undefined}
+            onNext={result.next && !bedtime ? nextStage : undefined}
+            bedtime={bedtime}
             ui={ui}
           />
         )}

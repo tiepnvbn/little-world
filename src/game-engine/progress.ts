@@ -9,6 +9,8 @@ export interface GameProgress {
   /** Seconds of actual (unpaused) play. */
   activeSeconds: number;
   bestStars: number;
+  /** Stars of the latest finished play (1–3). */
+  lastStars?: number;
   lastPlayedAt?: string;
   /** Difficulty step and latest stars, see adaptive.ts. */
   ageStep?: number;

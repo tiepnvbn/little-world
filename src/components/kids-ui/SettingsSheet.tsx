@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
+import { SESSION_LIMITS } from "@/game-engine/session";
 import { clearEvents } from "@/game-engine/events";
 import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
@@ -57,6 +58,41 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 }
 
 /** Simple settings for parents (behind ParentGate). Full Parent Zone comes later. */
+const TIPS: [string, string][] = [
+  ["📱", "App trước, YouTube sau. Bé chơi app xong mới xem YouTube Kids có hẹn giờ. Đổi thứ tự ngược lại thì bé gần như luôn chọn video."],
+  ["🙊", "Đừng hỏi «có muốn chơi app không» khi bé đang xem video. Lúc đó bé hầu như sẽ nói không. Hãy rủ bé trước khi mở video."],
+  ["🛑", "Để Gấu Nhỏ kết thúc lần chơi (mục «Mỗi lần chơi» ở trên). Bé dừng lúc còn thích thì hôm sau mới muốn quay lại."],
+  ["👨‍👩‍👧", "Ngồi chơi cùng bé 5 phút đầu, hoặc làm một thử thách trong «Chơi cùng bố mẹ». Với bé 2–5 tuổi, bố mẹ chơi cùng hấp dẫn hơn bất kỳ app nào."],
+  ["🐶", "Nhắc bé về thú cưng và quà hôm nay: «Cún đang đói đó, mình cho Cún ăn nhé?». Bé quay lại vì nhớ bạn nhỏ, không phải vì bài học."],
+  ["📺", "Khi bé mệt, mở «Xem cùng Gấu»: truyện tự kể, bài hát, tranh của bé. Mỗi lần xem chỉ vài truyện rồi tự dừng, không tự phát mãi như video."],
+  ["🎉", "Khen việc bé làm («con tìm được ba thứ màu đỏ rồi!»), kể lại cho cả nhà nghe. Bé sẽ muốn chơi tiếp để được khen nữa."],
+];
+
+/** Advice for parents on keeping the app ahead of endless videos. */
+function ParentTips() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-slate-100 py-4">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left font-semibold text-slate-700">
+        <span>💡 Mẹo: giúp bé thích quay lại app hơn YouTube</span>
+        <span aria-hidden>{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <ul className="mt-3 grid gap-2">
+          {TIPS.map(([icon, text]) => (
+            <li key={icon} className="flex gap-3 rounded-2xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">
+              <span className="text-xl" aria-hidden>
+                {icon}
+              </span>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const s = useSettings();
   const { t } = useI18n();
@@ -99,6 +135,19 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <p className="-mt-2 pb-2 text-sm text-slate-500">
           Hôm nay bé đã chơi {minutes(today)}. Hết giờ, Gấu Nhỏ sẽ nhắc bé nghỉ; bố mẹ có thể cho thêm 10 phút.
         </p>
+
+        <Row label="Mỗi lần chơi">
+          {SESSION_LIMITS.map((m) => (
+            <Chip key={m} active={s.sessionLimit === m} onClick={() => updateSettings({ sessionLimit: m })}>
+              {m ? `${m} phút` : "Không giới hạn"}
+            </Chip>
+          ))}
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Hết một lần chơi, bé chơi nốt trò đang dở rồi Gấu Nhỏ chúc ngủ ngon và hẹn mai có quà. Gấu ngủ một tiếng, sau đó bé chơi tiếp được. Dừng lúc bé còn vui thì hôm sau bé mới muốn quay lại.
+        </p>
+
+        <ParentTips />
 
         <Row label="Gói đầy đủ">
           {premium?.unlocked && premium.via !== "trial" ? (

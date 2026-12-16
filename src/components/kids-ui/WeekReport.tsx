@@ -51,7 +51,7 @@ export function WeekReport({ childId }: { childId: string }) {
               return (
                 <li key={g.gameId} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
                   <span>
-                    {game?.icon} {game?.title ?? g.gameId}
+                    {g.gameId === "calm" ? "📺 Xem cùng Gấu" : `${game?.icon ?? ""} ${game?.title ?? g.gameId}`}
                   </span>
                   <span>{minutes(g.seconds)}</span>
                 </li>

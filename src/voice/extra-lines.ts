@@ -5,10 +5,12 @@ import { storyLines } from "@/games/stories/data";
 import { exploreLines } from "@/games/explore/data";
 import { kitchenLines } from "@/games/kitchen/data";
 import { rewardLines } from "@/games/dressup/rewards";
+import { comebackLines } from "@/services/comeback/lines";
+import { togetherLines } from "@/games/together/data";
 
 /** Every two-language line of content modules, for the voice scripts and tests. */
 export function extraLines(): Line[] {
-  return [...habitLines(), ...storyLines(), ...exploreLines(), ...kitchenLines(), ...rewardLines()];
+  return [...habitLines(), ...storyLines(), ...exploreLines(), ...kitchenLines(), ...rewardLines(), ...comebackLines(), ...togetherLines()];
 }
 
 /** Lines said only in Vietnamese, whatever the language mode (first-grade Vietnamese). */
