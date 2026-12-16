@@ -164,35 +164,72 @@ export function buildGarden(): TapModel {
     }
   }, [-1.6, 0, -1.6]);
 
+  // The butterfly and the bee fly in different parts of the garden, so each
+  // is easy to see and tap on its own.
   thing(root, "butterfly", (g) => {
-    cyl(g, 0.02, 0.02, 0.2, 0x3e2723, [0, -0.1, 0]);
+    ball(g, 0.17, 0x4e342e, [0, 0, 0], [0.32, 1, 0.32]);
+    ball(g, 0.06, 0x4e342e, [0, 0.2, 0]);
     for (const s of [-1, 1]) {
-      const w1 = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), mat(0xff9800, { side: THREE.DoubleSide }));
-      w1.position.set(s * 0.13, 0.04, 0);
-      w1.rotation.y = s * 0.5;
-      g.add(w1);
-      const w2 = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), mat(0xffcc80, { side: THREE.DoubleSide }));
-      w2.position.set(s * 0.1, -0.1, 0.01);
-      w2.rotation.y = s * 0.5;
-      g.add(w2);
-      ball(g, 0.03, 0x3e2723, [s * 0.15, 0.06, 0.03 * s], [1, 1, 0.3]);
+      // Antennae with little knobs.
+      const ant = cyl(g, 0.008, 0.008, 0.16, 0x4e342e, [0, 0, 0]);
+      ant.position.set(s * 0.04, 0.3, 0);
+      ant.rotation.z = -s * 0.45;
+      ball(g, 0.022, 0x4e342e, [s * 0.08, 0.37, 0]);
+      // Big upper wing and small lower wing, each with a lighter middle and a spot.
+      const wingSet = (pos: V3, size: [number, number], tilt: number, outer: number, inner: number, spot: number) => {
+        const w = new THREE.Group();
+        w.position.set(...pos);
+        w.rotation.set(0, s * 0.35, s * tilt);
+        const layer = (r: [number, number], color: number, z: number, at: [number, number] = [0, 0]) => {
+          const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), mat(color, { side: THREE.DoubleSide }));
+          m.scale.set(r[0], r[1], 1);
+          m.position.set(at[0], at[1], z);
+          w.add(m);
+        };
+        layer(size, outer, 0);
+        layer([size[0] * 0.72, size[1] * 0.68], inner, 0.004);
+        layer([size[0] * 0.28, size[1] * 0.28], spot, 0.008, [s * size[0] * 0.25, size[1] * 0.15]);
+        g.add(w);
+      };
+      wingSet([s * 0.2, 0.09, 0], [0.22, 0.17], 0.45, 0x8e24aa, 0xce93d8, 0xfff176);
+      wingSet([s * 0.14, -0.1, 0], [0.13, 0.11], -0.4, 0xd81b60, 0xf48fb1, 0xffffff);
     }
-  }, [-0.9, 1.1, -0.9], 0.3);
+  }, [-1.5, 0.95, 1.5], 0.15);
 
   thing(root, "bee", (g) => {
-    ball(g, 0.12, 0xfdd835, [0, 0, 0], [1.4, 1, 1]);
-    for (const x of [-0.05, 0.07]) {
-      const stripe = cyl(g, 0.122, 0.122, 0.04, 0x212121, [0, 0, 0]);
+    ball(g, 0.15, 0xffca28, [0, 0, 0], [1.35, 1, 1]);
+    // Black stripes around the round yellow body.
+    for (const [x, r] of [[0.02, 0.152], [-0.1, 0.132]] as const) {
+      const stripe = cyl(g, r, r, 0.045, 0x212121, [0, 0, 0]);
       stripe.rotation.z = Math.PI / 2;
       stripe.position.set(x, 0, 0);
     }
-    ball(g, 0.02, 0x212121, [0.17, 0.03, 0.05]);
-    for (const z of [-0.08, 0.08]) {
-      const w = ball(g, 0.08, 0xe1f5fe, [0, 0.12, z], [1, 0.3, 0.6]);
-      (w.material as THREE.MeshLambertMaterial).transparent = true;
-      (w.material as THREE.MeshLambertMaterial).opacity = 0.8;
+    cone(g, 0.035, 0.09, 0x212121, [-0.24, 0, 0], [0, 0, Math.PI / 2]);
+    // Head, big eyes and antennae, facing forward.
+    ball(g, 0.1, 0x212121, [0.24, 0.03, 0]);
+    for (const z of [-0.055, 0.055]) {
+      ball(g, 0.035, WHITE, [0.3, 0.07, z]);
+      ball(g, 0.018, 0x212121, [0.325, 0.075, z * 1.1]);
+      const ant = cyl(g, 0.008, 0.008, 0.14, 0x212121, [0, 0, 0]);
+      ant.position.set(0.27, 0.17, z);
+      ant.rotation.z = -0.5;
+      ball(g, 0.02, 0x212121, [0.31, 0.23, z]);
     }
-  }, [-1.2, 0.9, -1.2]);
+    // Two clear wings standing up, with a blue rim so they show against the sky.
+    for (const z of [-1, 1]) {
+      const w = new THREE.Group();
+      w.position.set(-0.02, 0.27, z * 0.07);
+      w.rotation.set(-z * 0.45, 0, 0.25);
+      const rim = new THREE.Mesh(new THREE.CircleGeometry(1, 28), mat(0x64b5f6, { side: THREE.DoubleSide }));
+      rim.scale.set(0.1, 0.17, 1);
+      w.add(rim);
+      const pane = new THREE.Mesh(new THREE.CircleGeometry(1, 28), mat(0xe3f2fd, { side: THREE.DoubleSide }));
+      pane.scale.set(0.085, 0.15, 1);
+      pane.position.z = z * 0.004;
+      w.add(pane);
+      g.add(w);
+    }
+  }, [0.3, 0.95, 0.9], -0.35);
 
   thing(root, "bird", (g) => {
     ball(g, 0.16, 0x42a5f5, [0, 0.16, 0], [1.3, 1, 1]);
