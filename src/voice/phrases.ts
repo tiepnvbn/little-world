@@ -9,6 +9,7 @@ import { BLEND_WORDS } from "@/games/english/blend";
 import { SONGS } from "@/games/songs/songs";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
 import { PLACE_PICTURES } from "@/games/shared/placePictures";
+import { extraLines } from "./extra-lines";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
 import { PLACES } from "@/game-engine/world";
@@ -228,6 +229,7 @@ export function allPhrases(): string[] {
     for (let a = 1; a <= MAX_ADDEND; a++)
       for (let b = 1; b <= MAX_ADDEND && a + b <= MAX_COUNT; b++) out.push(P.addPrompt(name, a, b));
   }
+  for (const l of extraLines()) out.push(l.vi);
   // Place pictures: plain counting only (no addition), and Memory Match.
   for (const pic of PLACE_PICTURES) {
     out.push(P.countPrompt(pic.name), P.memoryMatch(pic));

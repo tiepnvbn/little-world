@@ -27,6 +27,7 @@ import type { VoiceGender } from "./catalog";
 import type { GameDefinition } from "@/game-engine/types";
 import type { Place } from "@/game-engine/world";
 import { P } from "./phrases";
+import type { Line } from "./lines";
 import { E } from "./phrases-en";
 
 /** What to say for one moment of a game, as parts played one after another. */
@@ -53,6 +54,8 @@ export function talk(mode: LangMode) {
 
   return {
     mode,
+    /** A two-language line kept with its content (see voice/lines.ts). */
+    line: (l: Line): Speech => pick([l.vi], [en(l.en)]),
     greeting: pick([P.greeting], [en(E.greeting)], [P.greeting, en(E.word("hello"))]),
     sample: pick([P.sample], [en(E.sample)]),
     gameDone: pick([P.gameDone], [en(E.gameDone)], [P.gameDone, en(E.greatJob)]),

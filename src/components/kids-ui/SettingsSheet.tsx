@@ -8,6 +8,7 @@ import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type 
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { clearMastery } from "@/services/parent/mastery";
 import { KnowsReport } from "./KnowsReport";
+import { HabitsCard } from "./HabitsCard";
 import { WeekReport, minutes } from "./WeekReport";
 import { SkillsBoard } from "./SkillsBoard";
 import { AppVersion } from "./AppVersion";
@@ -74,6 +75,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </div>
 
         <KnowsReport childId={s.child.id} />
+        <HabitsCard childId={s.child.id} />
         <WeekReport childId={s.child.id} />
         <SkillsBoard childId={s.child.id} age={s.child.age} adaptive={s.adaptive} />
 

@@ -292,6 +292,18 @@ export const GAMES: GameDefinition[] = [
     categories: ["world"],
   },
   {
+    id: "habits",
+    title: "Thói quen của bé",
+    en: { title: "Good Habits" },
+    icon: "🦷",
+    theme: { bg: "#DDF7F2", accent: "#0F9D8A" },
+    minAge: 2,
+    maxAge: 5,
+    bestAge: [2, 4],
+    domain: "feelings",
+    categories: ["world", "language"],
+  },
+  {
     id: "bear-says",
     title: "Gấu bảo bé làm",
     en: { title: "Bear Says" },
