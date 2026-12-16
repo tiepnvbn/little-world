@@ -1,0 +1,143 @@
+import { ANIMALS } from "@/games/animal-sounds/data";
+import { COLORS } from "@/games/color-matching/data";
+import { FEELINGS } from "@/games/feelings/data";
+import { SPOTS } from "@/games/position/data";
+import { LETTERS } from "@/games/alphabet/letters";
+import { DEEDS } from "@/games/safety/data";
+import { NUMBER_WORDS } from "@/games/counting/logic";
+import { allWords } from "@/games/english/vocab";
+import { BLEND_WORDS } from "@/games/english/blend";
+import { VOCAB_TOPICS } from "@/games/vocab/words";
+import type { SkillId } from "./mastery";
+
+/** How the parent report names a skill and its items, and what to try together off-screen. */
+export interface ItemLabel {
+  text: string;
+  emoji?: string;
+  hex?: string;
+}
+
+export interface SkillInfo {
+  title: string;
+  icon: string;
+  /** How many things there are to know, when the list is fixed. */
+  total?: number;
+  /** "con vật", "màu"... for "Bé đã biết 8/12 con vật". */
+  unit: string;
+  label(item: string): ItemLabel;
+  /** One idea for playing with this item away from the screen. */
+  tip(item: string): string;
+}
+
+const ENGLISH = new Map<string, { en: string; vi: string; emoji?: string }>();
+for (const t of VOCAB_TOPICS) for (const w of t.words) ENGLISH.set(w.id, w);
+for (const w of allWords()) ENGLISH.set(w.id, w);
+for (const b of BLEND_WORDS) ENGLISH.set(b.word, { en: b.word, vi: b.vi, emoji: b.emoji });
+
+const num = (item: string) => Number(item);
+
+export const SKILL_INFO: Record<SkillId, SkillInfo> = {
+  animals: {
+    title: "Nhận biết con vật",
+    icon: "🐾",
+    total: ANIMALS.length,
+    unit: "con vật",
+    label: (id) => {
+      const a = ANIMALS.find((x) => x.id === id);
+      return { text: a?.name ?? id, emoji: a?.emoji };
+    },
+    tip: (id) => {
+      const a = ANIMALS.find((x) => x.id === id);
+      return a ? `Đọc truyện hoặc xem tranh, chỉ vào ${a.name} và hỏi bé: "Con gì kêu ${a.sound}?"` : "";
+    },
+  },
+  colors: {
+    title: "Màu sắc",
+    icon: "🎨",
+    total: COLORS.length,
+    unit: "màu",
+    label: (id) => {
+      const c = COLORS.find((x) => x.id === id);
+      return { text: c ? `màu ${c.name}` : id, hex: c?.hex };
+    },
+    tip: (id) => {
+      const c = COLORS.find((x) => x.id === id);
+      return c ? `Thi tìm đồ vật màu ${c.name} trong nhà: ai tìm được nhiều hơn?` : "";
+    },
+  },
+  numbers: {
+    title: "Đếm số",
+    icon: "🔢",
+    total: 10,
+    unit: "số",
+    label: (id) => ({ text: `số ${id}` }),
+    tip: (id) => `Khi dọn bàn ăn, nhờ bé lấy đúng ${NUMBER_WORDS[num(id)] ?? id} cái thìa và đếm to cùng bé.`,
+  },
+  feelings: {
+    title: "Cảm xúc",
+    icon: "😊",
+    total: FEELINGS.length,
+    unit: "cảm xúc",
+    label: (id) => {
+      const f = FEELINGS.find((x) => x.id === id);
+      return { text: f?.vi ?? id, emoji: f?.emoji };
+    },
+    tip: (id) => {
+      const f = FEELINGS.find((x) => x.id === id);
+      return f ? `Khi đọc truyện, hỏi bé: "Bạn ấy đang ${f.vi} phải không? Vì sao nhỉ?"` : "";
+    },
+  },
+  position: {
+    title: "Trên, dưới, trong, cạnh",
+    icon: "📦",
+    total: SPOTS.length,
+    unit: "vị trí",
+    label: (id) => ({ text: SPOTS.find((x) => x.id === id)?.vi ?? id }),
+    tip: (id) => {
+      const s = SPOTS.find((x) => x.id === id);
+      return s ? `Chơi trốn tìm gấu bông: "Gấu đang ở ${s.vi} cái ghế, bé tìm đi!"` : "";
+    },
+  },
+  letters: {
+    title: "Chữ cái tiếng Anh",
+    icon: "🔤",
+    total: LETTERS.length,
+    unit: "chữ",
+    label: (id) => ({ text: id.toUpperCase() }),
+    tip: (id) => `Đi đường, cùng bé tìm chữ ${id.toUpperCase()} trên biển hiệu và bao bì.`,
+  },
+  english: {
+    title: "Từ tiếng Anh",
+    icon: "🇬🇧",
+    unit: "từ",
+    label: (id) => {
+      const w = ENGLISH.get(id);
+      return { text: w ? `${w.en} · ${w.vi}` : id, emoji: w?.emoji };
+    },
+    tip: (id) => {
+      const w = ENGLISH.get(id);
+      return w ? `Khi thấy ${w.vi} ngoài đời, hỏi bé: "Tiếng Anh gọi là gì nhỉ?" (${w.en})` : "";
+    },
+  },
+  safety: {
+    title: "An toàn và ngoan",
+    icon: "🛡️",
+    total: DEEDS.length,
+    unit: "điều",
+    label: (id) => {
+      const d = DEEDS.find((x) => x.id === id);
+      return { text: d ? (d.good ? d.vi : `không ${d.vi}`) : id };
+    },
+    tip: (id) => {
+      const d = DEEDS.find((x) => x.id === id);
+      return d ? `Hỏi lại bé lúc thích hợp: "Mình có nên ${d.vi} không?" rồi khen khi bé trả lời đúng.` : "";
+    },
+  },
+  tracing: {
+    title: "Tô chữ số, chữ cái",
+    icon: "✏️",
+    unit: "nét chữ",
+    label: (id) => ({ text: id }),
+    tip: (id) => `Cho bé viết ${/\d/.test(id) ? "số" : "chữ"} ${id} bằng ngón tay lên khay cát hoặc bột.`,
+  },
+};

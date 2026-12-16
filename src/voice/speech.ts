@@ -20,6 +20,7 @@ import type { Topic, Word } from "@/games/english/vocab";
 import type { BlendWord } from "@/games/english/blend";
 import type { Song } from "@/games/songs/songs";
 import type { VocabWord } from "@/games/vocab/words";
+import type { PlacePicture } from "@/games/shared/placePictures";
 import type { CashierLine, ReplyId } from "@/games/roleplay/shop/script";
 import type { DayStep } from "@/games/roleplay/day/script";
 import type { VoiceGender } from "./catalog";
@@ -126,6 +127,7 @@ export function talk(mode: LangMode) {
     traceNumberDone: (n: number) => pick([P.traceNumberDone(n)], [en(E.traceNumberDone(n))], [P.traceNumberDone(n), en(E.number(n))]),
     /** Letters are always said in English, as in the alphabet games. */
     traceLetter: (l: Letter) => [en(E.letterName(l))],
+    memoryMatchThing: (p: PlacePicture) => withWord(P.memoryMatch(p), E.memoryMatchThing(p), p.say ?? p.en),
     memoryMatch: (a: Animal) => withWord(P.memoryMatch(a), E.memoryMatch(a), a.en.name),
 
     colorPrompt: (c: KidColor, object: { name: string; en: string } | null) =>

@@ -149,3 +149,14 @@ export function useActivity(childId: string): ActivityLog {
     () => EMPTY_LOG,
   );
 }
+
+/** Word ids met in the last `days` days, most recent first. */
+export function recentWords(log: ActivityLog, days: number, now: Date): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    for (const w of [...(log[dayKey(d)]?.words ?? [])].reverse()) if (!out.includes(w)) out.push(w);
+  }
+  return out;
+}

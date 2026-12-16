@@ -57,3 +57,14 @@ describe("activity log", () => {
     expect(secondsLeft(log, 20, now)).toBe(600);
   });
 });
+
+describe("recent words", () => {
+  it("lists words of the last days, most recent first", async () => {
+    const { recentWords } = await import("./activity");
+    let log: ActivityLog = {};
+    log = withLearned(log, { word: "apple" }, at("2026-12-01"));
+    log = withLearned(log, { word: "duck" }, at("2026-12-10"));
+    log = withLearned(log, { word: "eggs" }, at("2026-12-15"));
+    expect(recentWords(log, 14, at("2026-12-15"))).toEqual(["eggs", "duck"]);
+  });
+});

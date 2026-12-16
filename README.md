@@ -97,6 +97,13 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
+- **Bé đã biết gì** (đầu Cài đặt cho bố mẹ): báo cáo năng lực thay cho số phút. Mỗi con vật, màu, số, cảm xúc, vị trí, chữ cái,
+  từ tiếng Anh, điều an toàn và nét chữ bé được hỏi đều có trạng thái *đang tập* hoặc *đã biết*. Đã biết là trả lời đúng ngay lần đầu
+  3 lần liền, trong ít nhất 2 ngày khác nhau (đúng sau khi đã sai trong cùng lượt không tính; sai 2 lần liền thì quay lại đang tập).
+  Có mục "Tuần này bé biết thêm" và một gợi ý "Chơi cùng con hôm nay" ngoài màn hình, lấy từ điều bé còn đang tập.
+  Máy đã có dữ liệu chơi từ trước thì báo cáo dựng lại từ hàng đợi sự kiện. Code: `src/services/parent/mastery.ts`, `skillCatalog.ts`, `KnowsReport.tsx`.
+- **Từ vựng đi theo bé**: từ bé gặp ở các nơi trong 14 ngày qua (cam, trứng, vịt, ếch, bút chì, gấu bông...) quay lại trong
+  *Đếm số vui* (khoảng nửa số lượt đếm) và *Lật thẻ tìm cặp* (bàn cuối, khi bé đã gặp đủ từ). 18 hình trong `src/games/shared/placePictures.ts`.
 - **Cài đặt cho bố mẹ** (bấm nút “Bố mẹ” rồi trả lời một phép nhân như 7 × 6, bé không làm được): báo cáo **Tuần này của bé**
   (số phút mỗi ngày, trò chơi nhiều nhất, các từ tiếng Anh đã gặp và từ mới, chữ cái đã nhận ra), **giới hạn thời gian chơi mỗi ngày**
   (15–60 phút; hết giờ Gấu Nhỏ nhắc bé nghỉ, bố mẹ trả lời phép tính để cho thêm 10 phút), tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.

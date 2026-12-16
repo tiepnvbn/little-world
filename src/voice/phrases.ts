@@ -8,6 +8,7 @@ import { TOPICS } from "@/games/english/vocab";
 import { BLEND_WORDS } from "@/games/english/blend";
 import { SONGS } from "@/games/songs/songs";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
+import { PLACE_PICTURES } from "@/games/shared/placePictures";
 import { DAY_SCRIPTS } from "@/games/roleplay/day/scripts";
 import { GAMES } from "@/game-engine/registry";
 import { PLACES } from "@/game-engine/world";
@@ -226,6 +227,11 @@ export function allPhrases(): string[] {
     for (let n = 1; n <= MAX_COUNT; n++) out.push(P.countCorrect(name, n));
     for (let a = 1; a <= MAX_ADDEND; a++)
       for (let b = 1; b <= MAX_ADDEND && a + b <= MAX_COUNT; b++) out.push(P.addPrompt(name, a, b));
+  }
+  // Place pictures: plain counting only (no addition), and Memory Match.
+  for (const pic of PLACE_PICTURES) {
+    out.push(P.countPrompt(pic.name), P.memoryMatch(pic));
+    for (let n = 1; n <= MAX_COUNT; n++) out.push(P.countCorrect(pic.name, n));
   }
   for (const s of SHAPES) out.push(P.shapeName(s.name), P.shapeLabel(s.name), P.puzzleWrong(s.name));
   for (const t of TEMPLATES) out.push(P.templateName(t.name));
