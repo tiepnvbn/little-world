@@ -8,6 +8,7 @@ import { allWords } from "@/games/english/vocab";
 import { BLEND_WORDS } from "@/games/english/blend";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
 import { HABITS } from "@/games/habits/data";
+import { JOBS, SITUATIONS, THINGS } from "@/games/explore/data";
 import { BASES, NUMBER_VI, TONES, VN_LETTERS, vnLetter } from "@/games/grade1/data";
 import type { SkillId } from "./mastery";
 
@@ -169,6 +170,48 @@ export const SKILL_INFO: Record<SkillId, SkillInfo> = {
     tip: (id) => {
       const h = HABITS.find((x) => x.id === id);
       return h ? `Hôm nay để bé tự làm "${h.title.vi.toLowerCase()}", bố mẹ chỉ nhắc từng bước như trong trò chơi.` : "";
+    },
+  },
+  kindness: {
+    title: "Ứng xử với mọi người",
+    icon: "🤝",
+    total: SITUATIONS.length,
+    unit: "tình huống",
+    label: (id) => {
+      const x = SITUATIONS.find((s) => s.id === id);
+      return { text: x ? x.why.vi.replace(/^Đúng rồi! /, "") : id, emoji: x?.choices.find((c) => c.good)?.emoji };
+    },
+    tip: (id) => {
+      const x = SITUATIONS.find((s) => s.id === id);
+      return x ? `Đóng vai cùng bé: "${x.ask.vi}" rồi để bé tự trả lời.` : "";
+    },
+  },
+  science: {
+    title: "Chìm hay nổi",
+    icon: "⛵",
+    total: THINGS.length,
+    unit: "đồ vật",
+    label: (id) => {
+      const x = THINGS.find((t) => t.id === id);
+      return { text: x ? `${x.vi}: ${x.floats ? "nổi" : "chìm"}` : id, emoji: x?.emoji };
+    },
+    tip: (id) => {
+      const x = THINGS.find((t) => t.id === id);
+      return x ? `Lúc tắm, cho bé đoán rồi thả thử ${x.vi} (hoặc đồ tương tự) vào chậu nước.` : "";
+    },
+  },
+  jobs: {
+    title: "Nghề nghiệp",
+    icon: "👩‍⚕️",
+    total: JOBS.length,
+    unit: "nghề",
+    label: (id) => {
+      const x = JOBS.find((j) => j.id === id);
+      return { text: x?.name.vi ?? id, emoji: x?.person };
+    },
+    tip: (id) => {
+      const x = JOBS.find((j) => j.id === id);
+      return x ? `Khi gặp ${x.name.vi} ngoài đời, hỏi bé: "${x.ask.vi}"` : "";
     },
   },
 };
