@@ -111,6 +111,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   ⛵ **Chìm hay nổi?** (12 đồ vật) và 👩‍⚕️ **Ai làm nghề này?** (8 nghề). Code: `src/games/explore/`.
 - 🍳 **Bếp của bé** – chơi giả vờ tự do, không có đúng sai: chọn nồi, chảo, máy xay hay đĩa, chạm đồ ăn để cho vào (nghe tên tiếng Việt / Anh),
   nấu rồi mời Gấu Nhỏ, Thỏ, Mèo, Gấu trúc ăn. Code: `src/games/kitchen/`. Hàng "Âm nhạc và vẽ" đổi tên thành "Sáng tạo và chơi giả vờ".
+- 🧒 **Nhân vật của bé** – bạn nhỏ bé mặc đồ trong Tủ đồ (hoặc chọn làm mặt ở trang chủ) là nhân vật của bé khắp app:
+  đẩy xe ở Đi siêu thị, đứng trong từng phòng của Một ngày ở nhà, ở trường, ở công viên, Đi khám bác sĩ, đứng trên bản đồ ở nơi bé chơi gần nhất,
+  và cùng Gấu Nhỏ vui mừng khi bé chơi xong. Mỗi nơi nhập vai cho một món đồ mới trong Tủ đồ (dép đi trong nhà, túi vải, nơ cổ, mũ bảo hiểm,
+  ống nghe, mũ đầu bếp từ Bếp của bé), và bố mẹ đánh dấu 3 ngày bé làm thói quen thật thì bé có áo choàng. Đồ đã nhận được giữ theo từng bé.
+  Code: `src/games/dressup/rewards.ts`, `kidFigure.ts`, `src/games/roleplay/avatar.ts`.
 - 🦷 **Thói quen của bé** – 7 thói quen (đánh răng, rửa tay, đi vệ sinh, ăn cơm ngoan, cất đồ chơi, tự mặc quần áo, đi ngủ):
   bé chạm từng bước theo đúng thứ tự, Gấu Nhỏ đọc từng bước, cuối bài gợi ý làm thật hôm nay. Trong Cài đặt cho bố mẹ có mục
   **Thói quen tuần này**: chọn một thói quen (trò chơi đưa nó lên đầu) và đánh dấu những ngày bé làm thật ở nhà.

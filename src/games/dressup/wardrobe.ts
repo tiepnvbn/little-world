@@ -62,6 +62,14 @@ export const WARDROBE: WearItem[] = [
   // Round the neck.
   it("scarf", "scarf", "khăn quàng", "neck", 0xe53935, [0.17, 0.75, 0.5]),
   it("necklace", "necklace", "vòng cổ", "neck", 0xfdfdfd, [0, 0.8, 0.5]),
+  // Earned by playing around the app (see rewards.ts).
+  it("slippers", "slippers", "dép đi trong nhà", "shoes", 0x90caf9, [0.28, -1.45, 0.4]),
+  it("tote-bag", "tote bag", "túi vải", "bag", 0xe8d5b0, [-0.98, -0.1, 0.4]),
+  it("bow-tie", "bow tie", "nơ cổ", "neck", 0xe53935, [0, 0.95, 0.5]),
+  it("helmet", "helmet", "mũ bảo hiểm", "hat", 0x43a047, [0, HEAD_Y + 0.95, 0.4]),
+  it("stethoscope", "stethoscope", "ống nghe", "neck", 0x546e7a, [0.2, 0.25, 0.55]),
+  it("chef-hat", "chef's hat", "mũ đầu bếp", "hat", 0xffffff, [0, HEAD_Y + 1.25, 0.3]),
+  it("cape", "cape", "áo choàng", "neck", 0xe53935, [0, 0.1, -0.85], Math.PI),
 ];
 
 export const ITEM_BY_ID = new Map(WARDROBE.map((i) => [i.id, i]));

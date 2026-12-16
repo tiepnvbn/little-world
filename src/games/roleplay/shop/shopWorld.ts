@@ -3,7 +3,7 @@ import { tagPart, type TapModel } from "@/games/vocab/TapScene";
 import { ball, box, cyl, finish, mat, thing, WOOD, DARK_WOOD, WHITE, type V3 } from "@/games/vocab/shapes";
 import { ART, crate } from "@/games/vocab/market/market";
 import { apple, bananas, carrot, cheeseWedge, orange, tomato, watermelon } from "@/games/vocab/market/produce";
-import { buildBody, type BodyLook } from "@/games/vocab/body/bodyModel";
+import { buildKidFigure, disposeKidFigure, sleeveColor, type KidLook } from "@/games/dressup/kidFigure";
 
 /**
  * The role-play supermarket: one shop floor (8 × 6, x -4..4, z -3..3) with
@@ -15,7 +15,7 @@ import { buildBody, type BodyLook } from "@/games/vocab/body/bodyModel";
  * and the counter, till and cashier "checkout".
  */
 
-const AVATAR_SCALE = 0.3;
+const AVATAR_SCALE = 0.27;
 const WALK_SPEED = 1.9;
 /** The open floor the character may walk on. */
 const AREA = { minX: -3.0, maxX: 3.6, minZ: -1.75, maxZ: 2.7 };
@@ -38,7 +38,7 @@ export const SHOP_VIEWS: ShopView[] = ["overview", "follow", "eyes"];
 export interface ShopWorld {
   /** Builds the scene; stable, so the 3D view only builds it once. */
   build(): TapModel;
-  setLook(look: BodyLook): void;
+  setLook(look: KidLook): void;
   /** Walks to a floor point (clamped to the open floor). */
   walkTo(p: THREE.Vector3, then?: () => void): void;
   walkToItem(id: string, then: () => void): void;
@@ -107,7 +107,6 @@ function hitbox(root: THREE.Object3D, id: string, size: V3, at: V3) {
   root.add(tagPart(m, id));
 }
 
-const SKIN = 0xffd2b0;
 
 /** The checkout belt (on the counter) runs from the far end towards the till; place 0 is next to the till. */
 const BELT = { x: 2.6, y: 0.95, firstZ: 1.5, gap: 0.42, tillZ: 1.15 };
@@ -116,7 +115,7 @@ const BAG_AT = new THREE.Vector3(2.25, 0.92, 0.55);
 const BELT_SCALE = 1.5;
 const beltSpot = (i: number) => new THREE.Vector3(BELT.x, BELT.y + 0.12, BELT.firstZ + i * BELT.gap);
 
-export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "overview"): ShopWorld {
+export function createShopWorld(initialLook: KidLook, initialView: ShopView = "overview"): ShopWorld {
   let look = initialLook;
   let view = initialView;
   let hands: THREE.Group | null = null;
@@ -143,21 +142,18 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
   let t = 0;
 
   function makeAvatarBody() {
-    const body = buildBody(look);
-    // The character is not a word here: untag it so taps go to the floor behind.
-    body.root.traverse((o) => {
-      delete o.userData.part;
-      delete o.userData.partAt;
-    });
-    body.root.scale.setScalar(AVATAR_SCALE);
-    body.root.position.y = 1.69 * AVATAR_SCALE;
-    return body.root;
+    // The friend the child dressed in Tủ đồ pushes the cart.
+    const body = buildKidFigure(look, AVATAR_SCALE);
+    const inner = new THREE.Group();
+    inner.add(body);
+    return inner;
   }
 
   /** The character's hands on the cart handle, seen in "eyes" view. */
   function makeHands() {
     const g = new THREE.Group();
-    const shirt = look.shirt ?? 0x4d8df7;
+    const shirt = sleeveColor(look);
+    const SKIN = look.friend.skin;
     for (const sx of [-1, 1]) {
       const hand = new THREE.Vector3(sx * 0.24, 1.1, 0.66);
       const shoulder = new THREE.Vector3(sx * 0.34, 1.45, 1.5);
@@ -414,7 +410,7 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
         if (!moving) lookYaw *= 0.9;
         sync();
         // A little hop while walking, a gentle sway while standing.
-        avatarBody.position.y = 1.69 * AVATAR_SCALE + (moving ? Math.abs(Math.sin(t * 12)) * 0.06 : 0);
+        avatarBody.position.y = (moving ? Math.abs(Math.sin(t * 12)) * 0.06 : 0);
         avatarBody.rotation.z = moving ? Math.sin(t * 12) * 0.06 : Math.sin(t * 1.5) * 0.02;
       };
       return model;
@@ -424,12 +420,7 @@ export function createShopWorld(initialLook: BodyLook, initialView: ShopView = "
       look = next;
       if (!avatar || !avatarBody) return;
       avatar.remove(avatarBody);
-      avatarBody.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
-        }
-      });
+      avatarBody.children.forEach(disposeKidFigure);
       avatarBody = makeAvatarBody();
       avatarBody.visible = view !== "eyes";
       avatar.add(avatarBody);

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
+import { MyFriendFace } from "./Avatar";
+import { ItemPicture } from "@/games/dressup/ItemPicture";
+import { ITEM_BY_ID } from "@/games/dressup/wardrobe";
 import type { UiStrings } from "@/i18n/ui";
 
 export function Celebration({
@@ -12,6 +15,7 @@ export function Celebration({
   onReplay,
   sticker,
   onNext,
+  newItem,
   ui,
 }: {
   stars: number;
@@ -22,6 +26,8 @@ export function Celebration({
   sticker?: string;
   /** Go on to the next stage, when one just opened. */
   onNext?: () => void;
+  /** A wardrobe item earned by this play (see rewards.ts). */
+  newItem?: string;
   ui: UiStrings;
 }) {
   return (
@@ -31,7 +37,11 @@ export function Celebration({
       aria-label={ui.great}
     >
       {!reducedMotion && <Confetti />}
-      <Mascot size={150} mood="cheer" className={`short:h-28 short:w-28 ${reducedMotion ? "" : "animate-bob"}`} />
+      <div className="flex items-end">
+        <Mascot size={150} mood="cheer" className={`short:h-28 short:w-28 ${reducedMotion ? "" : "animate-bob"}`} />
+        {/* The child's own character cheers too, once they have one. */}
+        <MyFriendFace size={110} className={`-ml-4 h-28 w-28 drop-shadow short:h-20 short:w-20 ${reducedMotion ? "" : "animate-bob [animation-delay:200ms]"}`} />
+      </div>
       <div className="flex flex-col items-center gap-5 short:gap-3">
       <p className="text-4xl font-extrabold text-slate-700">{ui.great}</p>
       <div className="flex gap-2 text-6xl short:text-5xl" aria-label={ui.stars(stars)}>
@@ -48,6 +58,15 @@ export function Celebration({
             {sticker}
           </span>
         </div>
+      )}
+      {newItem && ITEM_BY_ID.get(newItem) && (
+        <Link
+          href="/games/dress-up"
+          className={`flex items-center gap-3 rounded-3xl bg-pink-50 px-5 py-2 shadow-inner ${reducedMotion ? "" : "animate-bounce-in"}`}
+        >
+          <span className="text-2xl font-extrabold text-pink-700 short:text-xl">{ui.newItem}</span>
+          <ItemPicture id={newItem} className="size-16 short:size-12" />
+        </Link>
       )}
       <div className="mt-2 flex gap-6 short:mt-0">
         {onNext && (

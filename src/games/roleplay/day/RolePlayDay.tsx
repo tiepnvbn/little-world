@@ -1,5 +1,8 @@
 "use client";
 
+import { buildKidFigure, freeSpot } from "@/games/dressup/kidFigure";
+import { kidLook, myFriendId } from "../avatar";
+import { MyFriendFace } from "@/components/kids-ui/Avatar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, speakParts, type SpeechPart } from "@/game-engine/audio";
@@ -23,6 +26,10 @@ function savedStep(x: unknown, len: number): Saved | null {
   return s && s.v === 1 && typeof s.step === "number" && s.step >= 0 && s.step < len ? s : null;
 }
 
+
+/** The child's figure in the rooms: about as tall as a door handle is high, turned towards the viewer. */
+const KID_SCALE = 0.26;
+const KID_FACING = -0.3;
 /**
  * A role-play day (see day/script.ts): the grown-up (in English, a female
  * voice) talks the child through the day in the 3D places. Say hello, then
@@ -41,6 +48,24 @@ export function RolePlayDay({
   game: GameProps;
 }) {
   const { t, ui, mode } = useI18n();
+  // The child's own dressed friend stands in every place of the day.
+  const scenes = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(builders).map(([id, build]) => [
+          id,
+          () => {
+            const model = build();
+            const kid = buildKidFigure(kidLook(myFriendId()), KID_SCALE);
+            kid.position.copy(freeSpot(model.root));
+            kid.rotation.y = KID_FACING;
+            model.root.add(kid);
+            return model;
+          },
+        ]),
+      ),
+    [builders],
+  );
   const steps = useMemo(() => stepsFor(script, age), [script, age]);
   const resume = useMemo(() => savedStep(savedState, steps.length), [savedState, steps.length]);
   const [phase, setPhase] = useState<Phase>(resume ? "steps" : "morning");
@@ -199,7 +224,7 @@ export function RolePlayDay({
       </div>
       <TapScene
           ref={scene}
-          build={builders[room.id]}
+          build={scenes[room.id]}
           view={DOLLHOUSE_VIEW}
           word={shown?.word ?? null}
           paused={paused}
@@ -208,7 +233,8 @@ export function RolePlayDay({
           onPart={tap}
         >
           {replies && (
-            <div className="absolute inset-x-0 bottom-16 z-10 flex flex-wrap justify-center gap-3 px-3">
+            <div className="absolute inset-x-0 bottom-16 z-10 flex flex-wrap items-center justify-center gap-3 px-3">
+              <MyFriendFace size={64} className="size-14 drop-shadow sm:size-16" />
               {script.replies[replies === "morning" ? "hello" : "bye"].map((r) => (
                 <button
                   key={r.id}

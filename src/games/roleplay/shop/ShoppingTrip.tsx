@@ -6,7 +6,9 @@ import type { GameProps } from "@/game-engine/types";
 import { getSettings, useI18n } from "@/game-engine/settings";
 import { playSfx, speakParts, type SpeechPart } from "@/game-engine/audio";
 import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapScene";
-import { hex, loadAvatar, lookOf, saveAvatar, SHIRTS, type Avatar } from "../avatar";
+import { chooseFriend, kidLook, myFriendId, PLAYABLE } from "../avatar";
+import { FriendFace, useCloset } from "@/components/kids-ui/Avatar";
+import { outfitOf } from "@/games/dressup/wardrobe";
 import { createShopWorld, SHOP_VIEWS, type ShopView } from "./shopWorld";
 import {
   bagAnswer,
@@ -77,10 +79,11 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
   const [resume] = useState(() => savedFrom(savedState));
   const [list] = useState<string[]>(() => resume?.list ?? buildShoppingList(age));
   const [got, setGot] = useState<string[]>(() => resume?.got ?? []);
-  const [avatar, setAvatar] = useState<Avatar>(loadAvatar);
+  const [me, setMe] = useState(myFriendId);
+  const closet = useCloset();
   const [view, setView] = useState<ShopView>(startView);
   const [world] = useState(() => {
-    const w = createShopWorld(lookOf(avatar), view);
+    const w = createShopWorld(kidLook(me), view);
     (resume?.got ?? []).forEach((id) => w.addToCart(id));
     return w;
   });
@@ -132,11 +135,11 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
 
-  const chooseAvatar = (next: Avatar) => {
+  const chooseAvatar = (id: string) => {
     playSfx("tap");
-    setAvatar(next);
-    saveAvatar(next);
-    world.setLook(lookOf(next));
+    setMe(id);
+    chooseFriend(id);
+    world.setLook(kidLook(id));
   };
 
   const startShopping = () => {
@@ -336,29 +339,20 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
 
         {phase === "avatar" && (
           <div className="absolute inset-x-3 bottom-3 flex flex-col items-center gap-3 rounded-3xl bg-white/95 p-3 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-[28rem] sm:-translate-x-1/2 short:w-auto short:flex-row short:gap-2 short:p-2">
-            <div className="flex gap-3">
-              {(["boy", "girl"] as const).map((kind) => (
+            {/* The friends from Tủ đồ, each in the clothes the child gave them. */}
+            <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={showMeaning ? "Bạn nhỏ" : "Friends"}>
+              {PLAYABLE.map((f) => (
                 <button
-                  key={kind}
+                  key={f.id}
                   type="button"
-                  aria-label={kind === "boy" ? "Bạn trai" : "Bạn gái"}
-                  onClick={() => chooseAvatar({ ...avatar, kind })}
-                  className={`kid-btn grid size-16 place-items-center rounded-2xl border-4 text-4xl sm:size-20 sm:text-5xl short:size-14 short:text-3xl ${avatar.kind === kind ? "border-amber-300 bg-amber-50" : "border-slate-100 bg-white"}`}
+                  role="radio"
+                  aria-checked={me === f.id}
+                  aria-label={showMeaning ? f.vi : f.en}
+                  onClick={() => chooseAvatar(f.id)}
+                  className={`kid-btn rounded-full border-4 bg-white p-0.5 shadow ${me === f.id ? "border-amber-400" : "border-slate-100"}`}
                 >
-                  {kind === "boy" ? "👦" : "👧"}
+                  <FriendFace friend={f} outfit={outfitOf(closet, f.id)} size={56} className="size-12 sm:size-14 short:size-11" />
                 </button>
-              ))}
-            </div>
-            <div className="flex gap-3 short:gap-2">
-              {SHIRTS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label="Màu áo"
-                  onClick={() => chooseAvatar({ ...avatar, shirt: c })}
-                  style={{ background: hex(c) }}
-                  className={`kid-btn size-11 rounded-full border-4 sm:size-12 short:size-10 ${avatar.shirt === c ? "border-amber-300" : "border-white"} shadow`}
-                />
               ))}
             </div>
             <button type="button" onClick={startShopping} className="kid-btn rounded-full bg-orange-500 px-6 py-3 text-xl font-extrabold whitespace-nowrap text-white shadow-md short:px-4 short:text-lg">
@@ -380,7 +374,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
         {(phase === "talk" || phase === "pay") && said && (
           <div className={`absolute top-3 max-w-[80%] ${said.who === "cashier" ? "right-3" : "left-3"} ${bubble}`}>
             <span className="mr-1 text-2xl" aria-hidden>
-              {said.who === "cashier" ? "🧑‍💼" : avatar.kind === "boy" ? "👦" : "👧"}
+              {said.who === "cashier" ? "🧑‍💼" : <FriendFace friend={kidLook(me).friend} outfit={outfitOf(closet, me)} size={32} className="inline size-8 align-middle" />}
             </span>
             <span className="text-lg font-extrabold text-slate-700 sm:text-xl">{said.text}</span>
             {showMeaning && (

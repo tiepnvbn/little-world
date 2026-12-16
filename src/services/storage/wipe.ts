@@ -11,7 +11,7 @@
  */
 export const DATA_PREFIX = "lw:v1:";
 /** Older keys written outside local-store. */
-export const LOOSE_KEYS = ["lw-avatar", "lw-shop-view"] as const;
+export const LOOSE_KEYS = ["lw-avatar", "lw-shop-view", "lw-dress-up"] as const;
 export const DATA_DB = "little-world";
 
 /** Keys of localStorage that belong to the app. */

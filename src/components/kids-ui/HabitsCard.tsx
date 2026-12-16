@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import { HABITS, habitById } from "@/games/habits/data";
-import { habitWeek, setHabitFocus, toggleHabitDone, useHabitLog } from "@/services/parent/habits";
+import { getHabitLog, habitWeek, setHabitFocus, toggleHabitDone, useHabitLog } from "@/services/parent/habits";
+import { getProgress } from "@/game-engine/progress";
+import { HABIT_DAYS_FOR_CAPE, syncRewards, useEarned } from "@/games/dressup/rewards";
 
 const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
@@ -13,6 +15,12 @@ export function HabitsCard({ childId }: { childId: string }) {
   const focus = log.focus ? habitById(log.focus) : undefined;
   const week = focus ? habitWeek(log, focus.id, now) : [];
   const count = week.filter((d) => d.done).length;
+  const hasCape = useEarned(childId).items.includes("cape");
+  const tick = (habit: string, day: string) => {
+    toggleHabitDone(childId, habit, day);
+    // Three real days give the child's character a cape in Tủ đồ.
+    syncRewards(childId, getProgress(childId), getHabitLog(childId));
+  };
 
   return (
     <section className="border-b border-slate-100 py-4" aria-label="Thói quen tuần này">
@@ -43,7 +51,7 @@ export function HabitsCard({ childId }: { childId: string }) {
               <button
                 key={d.key}
                 type="button"
-                onClick={() => toggleHabitDone(childId, focus.id, d.key)}
+                onClick={() => tick(focus.id, d.key)}
                 aria-pressed={d.done}
                 aria-label={`${WEEKDAYS[d.date.getDay()]} ${d.date.getDate()}`}
                 className={`flex min-h-11 flex-1 flex-col items-center justify-center rounded-xl text-xs font-bold ${
@@ -55,6 +63,11 @@ export function HabitsCard({ childId }: { childId: string }) {
               </button>
             ))}
           </div>
+          <p className="mt-2 text-xs text-slate-500">
+            {hasCape
+              ? "🦸 Bé đã nhận áo choàng trong Tủ đồ nhờ làm thói quen thật ở nhà."
+              : `🦸 Đánh dấu ${HABIT_DAYS_FOR_CAPE} ngày bé làm thật, nhân vật của bé sẽ có áo choàng mới trong Tủ đồ.`}
+          </p>
         </>
       )}
     </section>
