@@ -131,6 +131,12 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   (số phút mỗi ngày, trò chơi nhiều nhất, các từ tiếng Anh đã gặp và từ mới, chữ cái đã nhận ra), **giới hạn thời gian chơi mỗi ngày**
   (15–60 phút; hết giờ Gấu Nhỏ nhắc bé nghỉ, bố mẹ trả lời phép tính để cho thêm 10 phút), tên gọi, độ tuổi, âm thanh, giọng đọc (bật/tắt, chọn giọng Nữ/Nam, tốc độ đọc Chậm/Vừa/Bình thường), giảm chuyển động, xem thống kê, xóa tiến trình.
 - **Quyền riêng tư**: trang `/privacy` (Chính sách riêng tư) và `/terms` (Điều khoản), tiếng Việt kèm bản tiếng Anh; nút **Xoá toàn bộ dữ liệu** trong Cài đặt cho bố mẹ xoá mọi thứ của bé trên máy (localStorage và bản ghi tên trong IndexedDB). Email liên hệ đặt ở `CONTACT_EMAIL` trong `src/components/legal/LegalPage.tsx`.
+- ✉️ **Góp ý cho Little World** (Cài đặt cho bố mẹ → Gửi góp ý): bố mẹ chọn *Báo lỗi / Đề xuất cải tiến / Ý kiến khác*, chọn phần
+  của app (mặc định gợi ý trò bé vừa chơi, có đủ danh sách trò và các phần chung), viết nội dung, để lại email/điện thoại nếu muốn,
+  và tuỳ chọn gửi kèm thông tin kỹ thuật (phiên bản app, độ tuổi, ngôn ngữ, cỡ màn hình, trình duyệt; không bao giờ gửi tên hay tiến trình của bé).
+  Góp ý đi qua `POST /api/feedback` và thành một **issue trong kho GitHub riêng tư** (nhãn `góp ý` + `lỗi`/`đề xuất`/`khác`): chủ dự án đọc,
+  trả lời, đóng ở tab Issues và nhận thông báo qua email/app GitHub. Không mạng thì góp ý chờ trên máy và tự gửi khi có mạng.
+  Code: `src/services/feedback/`, `src/app/api/feedback/route.ts`, `FeedbackSheet.tsx`. Cài đặt: xem "Deploy lên Vercel".
 - **PWA offline**: manifest, icon, service worker precache mọi trang và chunk game. Sau lần mở đầu tiên có mạng, tắt Wi-Fi vẫn chơi được.
 - Không phần thưởng gây nghiện: luôn ít nhất 1 sao, trả lời sai chỉ “Thử lại nhé”.
 
@@ -167,7 +173,10 @@ node scripts/art/render.mjs   # cần Playwright + Chromium
 ## Deploy lên Vercel
 
 1. Vào vercel.com → **Add New → Project** → chọn repo `little-world`.
-2. Framework: Next.js (tự nhận). Không cần biến môi trường.
+2. Framework: Next.js (tự nhận). Biến môi trường chỉ cần cho mục Góp ý (không có thì góp ý chờ trên máy bố mẹ, app vẫn chạy bình thường):
+   - `FEEDBACK_GITHUB_REPO` – kho **riêng tư** nhận góp ý, ví dụ `tiepnvbn/little-world-feedback` (đừng dùng kho code công khai: góp ý sẽ lộ ra ngoài).
+   - `FEEDBACK_GITHUB_TOKEN` – fine-grained token (github.com/settings/personal-access-tokens), chỉ chọn kho trên, quyền **Issues: Read and write**.
+   Sau khi thêm biến, Redeploy để có hiệu lực.
 3. Deploy. Mở link trên tablet bằng Chrome → menu ⋮ → **Thêm vào màn hình chính** để cài như app (toàn màn hình).
 
 Gợi ý tablet: bật **Ghim ứng dụng** (Cài đặt → Bảo mật → Ghim cửa sổ) hoặc Samsung Kids / Google Family Link để bé không thoát ra ngoài. PWA tự nó không khóa được tablet.
