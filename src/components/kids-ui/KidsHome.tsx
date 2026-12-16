@@ -119,7 +119,9 @@ export function KidsHome() {
                 style={{
                   background: g.theme.bg,
                   // Played games get a ring in the colour of the last result; the one just played, a thick one.
-                  ...(ring ? { outline: `${recent ? 6 : 3}px solid ${ring}`, outlineOffset: recent ? 3 : 1 } : {}),
+                  // Drawn as the card's own border, so it never reaches the next card.
+                  ...(ring ? { borderColor: ring, borderWidth: recent ? 7 : 5 } : {}),
+                  ...(recent ? { boxShadow: `0 0 0 3px #fff, 0 10px 28px -4px ${ring ?? "#64748B"}` } : {}),
                 }}
                 aria-label={[gameTitle(g, lang), status.percent != null ? `${status.percent}%` : "", status.tone ? TONE_LABEL[status.tone] : "", recent ? ui.justPlayed : ""].filter(Boolean).join(", ")}
               >
@@ -164,12 +166,13 @@ export function KidsHome() {
                     🔒
                   </span>
                 )}
-                {recent && !inProgress && (
+                {recent && (
+                  // A ribbon over the top edge: the game the child just came back from.
                   <span
-                    className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white shadow @[13rem]:top-3 @[13rem]:right-3 @[13rem]:py-1 @[13rem]:text-sm"
+                    className="absolute -top-4 left-1/2 z-20 -translate-x-1/2 rounded-full border-[3px] border-white px-3 py-1 text-sm font-black whitespace-nowrap text-white shadow-md @[13rem]:text-base"
                     style={{ background: ring ?? "#64748B" }}
                   >
-                    👋<span className="hidden @[11rem]:inline"> {ui.justPlayed}</span>
+                    👋 {ui.justPlayed}
                   </span>
                 )}
                 {inProgress && (
