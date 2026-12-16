@@ -101,6 +101,13 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   🅰️ **Chữ cái tiếng Việt** (29 chữ, đọc theo cách lớp 1 "bờ", "cờ", "ích xì"; bé 5 tuổi gặp các chữ dễ nhầm a/ă/â, o/ô/ơ, b/d, p/q),
   ✍️ **Dấu thanh** (nghe "bà", chọn đúng tiếng; đúng thì Gấu Nhỏ đánh vần "bờ a ba, huyền bà"; bé nhỏ chỉ có ngang, sắc, huyền),
   🔟 **Đếm đến 20** (hai hàng mười chấm: "mười, và năm nữa, là mười lăm"). Code: `src/games/grade1/`, màn chọn dùng chung `src/games/shared/PickGame.tsx`.
+- 📖 **Truyện kể** – 7 truyện tranh ngắn tự viết (Gấu Nhỏ không sợ tối, Thỏ con biết chia sẻ, Mèo con rửa tay, Gấu Nhỏ đi khám bệnh,
+  Đi siêu thị cùng bà, Hạt mầm bé xíu, Vịt con đi lạc), mỗi trang một câu được đọc to, cuối truyện có một câu hỏi để bố mẹ và bé nói chuyện.
+  Code: `src/games/stories/`.
+- 🤝 **Bé sẽ làm gì?** – 8 tình huống ứng xử (bạn ngã, làm vỡ cốc, chờ đến lượt, hỏi mượn đồ, an ủi bạn, gõ cửa, cảm ơn, dọn chỗ mình làm bẩn);
+  ⛵ **Chìm hay nổi?** (12 đồ vật) và 👩‍⚕️ **Ai làm nghề này?** (8 nghề). Code: `src/games/explore/`.
+- 🍳 **Bếp của bé** – chơi giả vờ tự do, không có đúng sai: chọn nồi, chảo, máy xay hay đĩa, chạm đồ ăn để cho vào (nghe tên tiếng Việt / Anh),
+  nấu rồi mời Gấu Nhỏ, Thỏ, Mèo, Gấu trúc ăn. Code: `src/games/kitchen/`. Hàng "Âm nhạc và vẽ" đổi tên thành "Sáng tạo và chơi giả vờ".
 - 🦷 **Thói quen của bé** – 7 thói quen (đánh răng, rửa tay, đi vệ sinh, ăn cơm ngoan, cất đồ chơi, tự mặc quần áo, đi ngủ):
   bé chạm từng bước theo đúng thứ tự, Gấu Nhỏ đọc từng bước, cuối bài gợi ý làm thật hôm nay. Trong Cài đặt cho bố mẹ có mục
   **Thói quen tuần này**: chọn một thói quen (trò chơi đưa nó lên đầu) và đánh dấu những ngày bé làm thật ở nhà.
