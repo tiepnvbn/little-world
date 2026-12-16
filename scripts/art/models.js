@@ -57,18 +57,38 @@ export const MODELS = {
     }
   },
   body(g) {
-    rbox(g, [0.95, 0.75, 0.55], 0xff8a65, [0, 0.4, 0], [0, 0, 0], 0.25);
-    ball(g, 0.5, SKIN, [0, 1.25, 0]);
-    ball(g, 0.53, 0x5d4037, [0, 1.38, -0.08], [1, 0.82, 1]);
+    // A whole child cheering with both arms up: head, arms, tummy, legs and
+    // feet all show, and the wide pose fills the round tile.
+    const shirt = 0xff8a65;
+    const hair = 0x5d4037;
     for (const s of [-1, 1]) {
-      ball(g, 0.12, SKIN, [s * 0.5, 1.25, 0], [0.6, 1, 0.6]);
-      ball(g, 0.06, 0x2b2b33, [s * 0.17, 1.28, 0.45]);
-      ball(g, 0.02, WHITE, [s * 0.17 + 0.02, 1.3, 0.5]);
-      ball(g, 0.08, 0xf48fb1, [s * 0.3, 1.13, 0.38], [1, 0.6, 0.5]);
-      ball(g, 0.13, SKIN, [s * 0.56, 0.45, 0.15]);
+      rbox(g, [0.26, 0.14, 0.38], 0xe53935, [s * 0.2, 0.07, 0.05], [0, 0, 0], 0.06);
+      cyl(g, 0.1, 0.1, 0.36, SKIN, [s * 0.18, 0.32, 0], [0, 0, s * 0.12]);
     }
-    torus(g, 0.13, 0.03, 0xc62828, [0, 1.12, 0.44], [0, 0, Math.PI], Math.PI);
-    ball(g, 0.06, 0xf5b895, [0, 1.2, 0.5]);
+    rbox(g, [0.66, 0.3, 0.4], 0x1e88e5, [0, 0.6, 0], [0, 0, 0], 0.12);
+    rbox(g, [0.7, 0.5, 0.42], shirt, [0, 0.96, 0], [0, 0, 0], 0.18);
+    ball(g, 0.1, 0xffeb3b, [0, 0.98, 0.21], [1, 1, 0.3]);
+    // Arms up in a cheer.
+    const arm = (shoulder, up) => {
+      const t = Math.atan2(-up[0], up[1]);
+      cyl(g, 0.085, 0.08, 0.42, SKIN, [shoulder[0] + up[0] * 0.24, shoulder[1] + up[1] * 0.24, 0], [0, 0, t]);
+      ball(g, 0.12, shirt, [shoulder[0] + up[0] * 0.05, shoulder[1] + up[1] * 0.05, 0]);
+      ball(g, 0.11, SKIN, [shoulder[0] + up[0] * 0.48, shoulder[1] + up[1] * 0.48, 0]);
+    };
+    arm([-0.36, 1.1], [-0.8, 0.6]);
+    arm([0.36, 1.1], [0.8, 0.6]);
+    // A big head, picture-book style.
+    ball(g, 0.46, SKIN, [0, 1.62, 0]);
+    ball(g, 0.48, hair, [0, 1.74, -0.09], [1, 0.82, 1]);
+    ball(g, 0.15, hair, [-0.15, 2.0, 0.25], [1.3, 0.6, 1]);
+    for (const s of [-1, 1]) {
+      ball(g, 0.1, SKIN, [s * 0.46, 1.6, 0], [0.6, 1, 0.6]);
+      ball(g, 0.06, 0x2b2b33, [s * 0.16, 1.64, 0.41]);
+      ball(g, 0.02, WHITE, [s * 0.16 + 0.02, 1.67, 0.46]);
+      ball(g, 0.075, 0xf48fb1, [s * 0.28, 1.51, 0.36], [1, 0.6, 0.5]);
+    }
+    torus(g, 0.11, 0.026, 0xc62828, [0, 1.5, 0.41], [0, 0, Math.PI], Math.PI);
+    ball(g, 0.055, 0xf5b895, [0, 1.57, 0.46]);
   },
   school(g) {
     rbox(g, [1.7, 0.9, 0.9], 0xffe082, [0, 0.45, 0]);
@@ -84,16 +104,36 @@ export const MODELS = {
     rbox(g, [0.3, 0.18, 0.03], 0xe53935, [0.16, 2.12, 0.03], [0, 0, 0], 0.02);
   },
   park(g) {
-    cyl(g, 0.13, 0.19, 0.9, 0x8d6e63, [0, 0.45, 0]);
-    ball(g, 0.55, 0x66bb6a, [0, 1.25, 0]);
-    ball(g, 0.4, 0x81c784, [0.42, 1.05, 0.15]);
-    ball(g, 0.42, 0x4caf50, [-0.42, 1.08, -0.05]);
-    ball(g, 0.35, 0x81c784, [0.05, 1.65, 0.1]);
-    for (const [x, z, c] of [[0.3, 0.45, 0xe53935], [0.1, 0.62, 0xffca28], [-0.25, 0.5, 0xec407a]]) ball(g, 0.07, c, [x, 1.25 + z * 0.3, z + 0.1]);
-    cyl(g, 1.0, 1.0, 0.08, 0x9ccc65, [0, 0.04, 0]);
-    for (const [x, z, c] of [[0.65, 0.4, 0xff7043], [-0.6, 0.5, 0xffeb3b], [0.4, -0.6, 0xab47bc]]) {
-      cyl(g, 0.015, 0.015, 0.2, 0x388e3c, [x, 0.18, z]);
-      ball(g, 0.07, c, [x, 0.3, z], [1, 0.6, 1]);
+    // A little park: a big tree, a slide and a bench on an oval lawn.
+    add(g, new THREE.CylinderGeometry(1, 1, 0.1, 48), 0x9ccc65, [0.05, 0.05, 0], [0, 0, 0], [1.1, 1, 0.85]);
+    add(g, new THREE.CylinderGeometry(1, 1, 0.02, 32), 0xe8d3a9, [0.3, 0.1, 0.5], [0, 0, 0], [0.75, 1, 0.2]);
+    // Tree.
+    cyl(g, 0.12, 0.19, 1.1, 0x8d6e63, [-0.6, 0.6, -0.35]);
+    ball(g, 0.58, 0x66bb6a, [-0.6, 1.5, -0.35]);
+    ball(g, 0.42, 0x81c784, [-0.2, 1.32, -0.2]);
+    ball(g, 0.44, 0x4caf50, [-1.0, 1.3, -0.35]);
+    ball(g, 0.38, 0x81c784, [-0.58, 1.95, -0.3]);
+    for (const [x, y, z, c] of [[-0.4, 1.55, 0.18, 0xe53935], [-0.85, 1.42, 0.05, 0xffca28], [-0.15, 1.28, 0.2, 0xe53935], [-0.65, 1.85, 0.02, 0xec407a]]) ball(g, 0.065, c, [x, y, z]);
+    // Slide: ladder, platform and a yellow chute.
+    const sx = 0.2, sz = -0.25;
+    for (const x of [sx - 0.17, sx + 0.17]) for (const z of [sz - 0.17, sz + 0.17]) cyl(g, 0.035, 0.035, 0.95, 0x1e88e5, [x, 0.55, z]);
+    rbox(g, [0.42, 0.08, 0.42], 0xe53935, [sx, 1.02, sz], [0, 0, 0], 0.03);
+    for (const s of [-1, 1]) torus(g, 0.19, 0.03, 0xe53935, [sx, 1.06, sz + s * 0.2], [0, 0, 0], Math.PI);
+    for (let i = 0; i < 4; i++) rbox(g, [0.05, 0.04, 0.36], 0x42a5f5, [sx - 0.19, 0.25 + i * 0.22, sz], [0, 0, 0], 0.02);
+    const len = 1.05, ang = 0.8;
+    const cx = sx + 0.2 + Math.cos(ang) * len * 0.5, cy = 1.02 - Math.sin(ang) * len * 0.5;
+    rbox(g, [len, 0.06, 0.4], 0xffca28, [cx, cy, sz], [0, 0, -ang], 0.03);
+    for (const s of [-1, 1]) rbox(g, [len, 0.12, 0.04], 0xffa000, [cx, cy + 0.04, sz + s * 0.2], [0, 0, -ang], 0.02);
+    // Bench.
+    const bx = -0.45, bz = 0.45;
+    for (let i = 0; i < 3; i++) rbox(g, [0.75, 0.04, 0.09], 0xb5713c, [bx, 0.36, bz - 0.1 + i * 0.1], [0, 0, 0], 0.02);
+    for (let i = 0; i < 2; i++) rbox(g, [0.75, 0.08, 0.04], 0xb5713c, [bx, 0.5 + i * 0.12, bz - 0.17], [0, 0, 0], 0.02);
+    for (const x of [-0.3, 0.3]) for (const z of [-0.14, 0.12]) rbox(g, [0.05, 0.28, 0.05], 0x5d4037, [bx + x, 0.22, bz + z], [0, 0, 0], 0.015);
+    for (const x of [-0.3, 0.3]) rbox(g, [0.05, 0.3, 0.04], 0x5d4037, [bx + x, 0.52, bz - 0.19], [0, 0, 0], 0.015);
+    // Flowers.
+    for (const [x, z, c] of [[1.05, 0.35, 0xff7043], [0.75, 0.6, 0xffeb3b], [-1.1, 0.35, 0xab47bc], [0.75, -0.6, 0xec407a]]) {
+      cyl(g, 0.015, 0.015, 0.2, 0x388e3c, [x, 0.2, z]);
+      ball(g, 0.07, c, [x, 0.32, z], [1, 0.6, 1]);
     }
   },
   doctor(g) {
