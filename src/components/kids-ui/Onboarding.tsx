@@ -11,6 +11,7 @@ import { greetingParts } from "@/voice/greeting";
 import { talk } from "@/voice/speech";
 import { Mascot } from "./Mascot";
 import { VoiceStatus } from "./VoiceStatus";
+import { BirthPicker } from "./BirthPicker";
 
 /** A few recorded nicknames to tap instead of typing. */
 const SUGGESTED = ["Bé", "Bin", "Bống", "Chip", "Mít", "Na", "Su", "Tôm"];
@@ -104,11 +105,13 @@ export function Onboarding() {
             <p className="font-bold text-slate-700">Bé bao nhiêu tuổi?</p>
             <div className="grid grid-cols-2 gap-2">
               {AGE_GROUPS.map((a) => (
-                <Choice key={a} active={s.child.age === a} onClick={() => updateSettings({ child: { age: a } })}>
+                <Choice key={a} active={s.child.age === a} onClick={() => updateSettings({ child: { age: a, birth: null } })}>
                   {AGE_LABEL[a]}
                 </Choice>
               ))}
             </div>
+            <p className="text-sm font-semibold text-slate-600">Hoặc chọn tháng/năm sinh để tuổi tự lên khi bé lớn:</p>
+            <BirthPicker key={s.child.birth ? `${s.child.birth.year}-${s.child.birth.month}` : "none"} birth={s.child.birth} />
             <p className="text-sm text-slate-500">Độ khó của mọi trò chơi tự điều chỉnh theo tuổi. Bé vẫn chơi được mọi trò.</p>
           </section>
         )}
