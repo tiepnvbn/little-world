@@ -26,7 +26,7 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
   if (!today) return null;
   const [y, m, d] = today.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  const pick = todayPick(date, age, (p) => !!p.free || !!premium?.unlocked);
+  const pick = todayPick(date, age, (p) => !!p.free || !!premium?.unlocked, !!premium?.unlocked);
 
   const title = pick.kind === "place" ? placeTitle(pick.place, lang) : gameTitle(pick.game, lang);
   const sub = pick.kind === "place" ? `${LAYER_ICON[pick.layer]} ${{ learn: ui.learnMode, find: ui.findMode, play: ui.playMode }[pick.layer]}` : null;

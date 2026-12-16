@@ -20,19 +20,60 @@ export interface PremiumState {
   /** First 8 hex characters of the code's hash, to tell codes apart later. */
   codeId?: string;
   at?: string;
+  /** While the free trial runs ("trial"): whole days left, 1–7. */
+  trialDaysLeft?: number;
 }
 
 const KEY = "premium";
+const TRIAL_KEY = "trial";
 const LOCKED: PremiumState = { unlocked: false };
 
+/** Every family gets the full pack free for a week from the first day they open the app. */
+export const TRIAL_DAYS = 7;
+
+interface Trial {
+  start: string;
+}
+
+/** Whole days of trial left on `now`: 7 on the first day, 0 once it is over. */
+export function trialDaysLeft(trial: Trial | null, now: Date): number {
+  if (!trial) return 0;
+  const start = new Date(trial.start);
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  const used = day(now) - day(start);
+  return used < 0 ? 0 : Math.max(0, TRIAL_DAYS - used);
+}
+
+/** Starts the free week on this device, once. */
+export function startTrial(now = new Date()) {
+  if (!readKey<Trial | null>(TRIAL_KEY, null)) writeKey<Trial>(TRIAL_KEY, { start: now.toISOString() });
+}
+
+// Snapshots must be stable for useSyncExternalStore: reuse the last one while nothing changed.
+let last: { p: PremiumState; t: Trial | null; left: number; out: PremiumState } | null = null;
+
+/** The pack as unlocked by a code, or open while the free week runs. */
 export function getPremium(): PremiumState {
-  return readKey<PremiumState>(KEY, LOCKED);
+  const p = readKey<PremiumState>(KEY, LOCKED);
+  const t = readKey<Trial | null>(TRIAL_KEY, null);
+  const left = p.unlocked ? 0 : trialDaysLeft(t, new Date());
+  if (last && last.p === p && last.t === t && last.left === left) return last.out;
+  const out: PremiumState = left > 0 ? { unlocked: true, via: "trial", trialDaysLeft: left } : p;
+  last = { p, t, left, out };
+  return out;
 }
 
 /** null on the server and before hydration, so a locked screen never flashes. */
 export function usePremium(): PremiumState | null {
   return useSyncExternalStore(
-    (cb) => subscribeKey(KEY, cb),
+    (cb) => {
+      const a = subscribeKey(KEY, cb);
+      const b = subscribeKey(TRIAL_KEY, cb);
+      return () => {
+        a();
+        b();
+      };
+    },
     getPremium,
     () => null,
   );
