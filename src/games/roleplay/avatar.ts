@@ -1,39 +1,35 @@
-import type { BodyLook } from "@/games/vocab/body/bodyModel";
+import { FRIENDS, friendById, loadCloset, outfitOf, saveCloset } from "@/games/dressup/wardrobe";
+import type { KidLook } from "@/games/dressup/kidFigure";
 
 /**
- * The child's character for the role-play games, kept on this device so every
- * role-play game starts with the same friend.
+ * The child's character in the role-play games: the friend they dressed in
+ * Tủ đồ, in the same clothes. Older versions kept a separate boy/girl pick
+ * under "lw-avatar"; it only chooses the first friend now.
  */
-export interface Avatar {
-  kind: "boy" | "girl";
-  shirt: number;
-}
 
-export const SHIRTS = [0x4d8df7, 0xef5350, 0x43a047, 0x9b5de5];
-export const DEFAULT_AVATAR: Avatar = { kind: "boy", shirt: SHIRTS[0] };
+const OLD_KEY = "lw-avatar";
+const CLOSET_KEY = "lw-dress-up";
 
-const KEY = "lw-avatar";
-
-export function loadAvatar(): Avatar {
+/** The friend the child plays as. */
+export function myFriendId(): string {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Avatar> | null;
-    if (raw && (raw.kind === "boy" || raw.kind === "girl") && SHIRTS.includes(raw.shirt as number)) return raw as Avatar;
+    if (localStorage.getItem(CLOSET_KEY) != null) return loadCloset().friend;
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null") as { kind?: string } | null;
+    if (old?.kind === "girl" || old?.kind === "boy") return old.kind;
   } catch {
     /* ignore */
   }
-  return DEFAULT_AVATAR;
+  return "boy";
 }
 
-export function saveAvatar(a: Avatar) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(a));
-  } catch {
-    /* private mode */
-  }
+/** Plays as this friend from now on, everywhere. */
+export function chooseFriend(id: string) {
+  saveCloset({ ...loadCloset(), friend: id });
 }
 
-export function lookOf(a: Avatar): BodyLook {
-  return a.kind === "girl" ? { shirt: a.shirt, hair: 0x3e2723, shorts: 0xf48fb1, pigtails: true } : { shirt: a.shirt };
+export function kidLook(friendId: string): KidLook {
+  const friend = friendById(friendId);
+  return { friend, outfit: outfitOf(loadCloset(), friend.id) };
 }
 
-export const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+export const PLAYABLE = FRIENDS;

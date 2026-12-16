@@ -12,6 +12,9 @@ import { afterGame, playAge } from "./adaptive";
 import { trackEvent } from "./events";
 import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
 import { recordAnswer } from "@/services/parent/mastery";
+import { getHabitLog } from "@/services/parent/habits";
+import { NEW_ITEM_LINE, syncRewards } from "@/games/dressup/rewards";
+import { ITEM_BY_ID } from "@/games/dressup/wardrobe";
 import { ParentCheck } from "@/components/kids-ui/ParentGate";
 import { playSfx, speak, speakParts, stopSpeech, unlockAudio } from "./audio";
 import type { CompleteResult, GameApi, GameEventType } from "./types";
@@ -50,7 +53,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const [played, setPlayed] = useState(ageFor);
   if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive || played.stage !== stage) setPlayed(ageFor());
   const age = played.age;
-  const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean }) | null>(null);
+  const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean; newItem?: string }) | null>(null);
   // Saved state is read once, on first mount, so a resumed game continues.
   const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
 
@@ -179,8 +182,11 @@ export function GameContainer({ gameId }: { gameId: string }) {
         playSfx("tada");
         const newStage = after > before;
         const allDone = newStage && after >= stagePath(baseAge).length;
-        setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next: newStage && !allDone });
-        void speakParts(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone);
+        // A place played for the first time can give a new thing to wear.
+        const newItem = syncRewards(childId, getProgress(childId), getHabitLog(childId))[0];
+        const item = newItem ? ITEM_BY_ID.get(newItem) : undefined;
+        setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next: newStage && !allDone, newItem });
+        void speakParts([...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone), ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : [])]);
       },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
@@ -355,6 +361,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             reducedMotion={reducedMotion}
             onReplay={replay}
             sticker={result.sticker}
+            newItem={result.newItem}
             onNext={result.next ? nextStage : undefined}
             ui={ui}
           />

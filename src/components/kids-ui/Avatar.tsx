@@ -46,6 +46,26 @@ export function useCloset(): Closet {
   return useSyncExternalStore(subscribeCloset, getCloset, () => SERVER_CLOSET);
 }
 
+/** Whether the child has picked or dressed a friend yet (in Tủ đồ, the shop or the home face). */
+const hasCloset = () => typeof localStorage !== "undefined" && localStorage.getItem("lw-dress-up") != null;
+
+/**
+ * The child's own character: the friend last dressed in Tủ đồ, in the outfit
+ * the child gave them. Null until the child has chosen one.
+ */
+export function useMyFriend(): { friend: Friend; outfit: Outfit } | null {
+  const closet = useCloset();
+  const chosen = useSyncExternalStore(subscribeCloset, hasCloset, () => false);
+  if (!chosen) return null;
+  return { friend: friendById(closet.friend), outfit: outfitOf(closet, closet.friend) };
+}
+
+/** The child's character as a face, or nothing before one is chosen. */
+export function MyFriendFace({ size = 96, className = "" }: { size?: number; className?: string }) {
+  const me = useMyFriend();
+  return me ? <FriendFace friend={me.friend} outfit={me.outfit} size={size} className={className} /> : null;
+}
+
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const shade = (n: number, k: number) => {
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => Math.round(Math.min(255, Math.max(0, x * k))));
@@ -136,6 +156,22 @@ export function FriendFace({ friend, outfit, size = 120, className = "" }: { fri
           <ellipse cx="60" cy="40" rx="58" ry="11" fill={color(hat)} />
           <path d="M28 40 Q28 8 60 8 Q92 8 92 40 Z" fill={color(hat)} />
           <rect x="28" y="30" width="64" height="8" fill="#FF7EB3" />
+        </g>
+      )}
+      {hat === "helmet" && (
+        <g>
+          <path d="M14 56 Q14 6 60 6 Q106 6 106 56 Z" fill={color(hat)} />
+          <rect x="12" y="50" width="96" height="8" rx="4" fill={shade(itemColorNum(friend, hat), 0.75)} />
+          <path d="M40 14 v26 M60 10 v30 M80 14 v26" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        </g>
+      )}
+      {hat === "chef-hat" && (
+        <g>
+          <rect x="26" y="26" width="68" height="20" rx="4" fill={color(hat)} stroke="#E0E0E0" strokeWidth="1.5" />
+          <circle cx="36" cy="20" r="14" fill={color(hat)} stroke="#E0E0E0" strokeWidth="1.5" />
+          <circle cx="84" cy="20" r="14" fill={color(hat)} stroke="#E0E0E0" strokeWidth="1.5" />
+          <circle cx="60" cy="12" r="18" fill={color(hat)} stroke="#E0E0E0" strokeWidth="1.5" />
+          <rect x="27" y="22" width="66" height="22" fill={color(hat)} />
         </g>
       )}
       {hat === "bow" && (

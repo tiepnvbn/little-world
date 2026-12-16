@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, speakParts } from "@/game-engine/audio";
-import { useI18n } from "@/game-engine/settings";
+import { useI18n, useSettings } from "@/game-engine/settings";
+import { getProgress } from "@/game-engine/progress";
+import { getHabitLog } from "@/services/parent/habits";
+import { canWear, getEarned, markSeen, REWARD_BY_ITEM, syncRewards, useEarned } from "./rewards";
 import { BODY_PARTS } from "@/games/vocab/words";
 import { WordCard } from "@/games/vocab/WordPanel";
 import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapScene";
@@ -42,14 +45,23 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
   const scene = useRef<TapSceneHandle>(null);
   const doll = useRef<DollModel | null>(null);
   const [closet, setCloset] = useState<Closet>(() => loadCloset());
-  const [shelf, setShelf] = useState(SHELVES[1].id);
+  const childId = useSettings().child.id;
+  const earned = useEarned(childId);
+  // Open on the shelf of something newly earned, so the child sees it first.
+  const [shelf, setShelf] = useState(() => {
+    if (typeof window !== "undefined") syncRewards(childId, getProgress(childId), getHabitLog(childId));
+    const fresh = typeof window === "undefined" ? undefined : WARDROBE.find((i) => getEarned(childId).fresh.includes(i.id));
+    return (fresh && SHELVES.find((s) => s.slots.includes(fresh.slot))?.id) || SHELVES[1].id;
+  });
   const [said, setSaid] = useState<string | null>(null);
   const friend = friendById(closet.friend);
   const outfit = outfitOf(closet, friend.id);
   const showMeaning = mode !== "en";
   const en = lang === "en";
 
-  const { heard, learn } = useVocabLesson({ words: CLOTHES.words, savedState, api, paused, intro: t.dressIntro, done: t.dressDone });
+  // Items not earned yet don't count towards "knows all the clothes".
+  const words = useMemo(() => CLOTHES.words.filter((w) => canWear(earned, w.id)), [earned]);
+  const { heard, learn } = useVocabLesson({ words, savedState, api, paused, intro: t.dressIntro, done: t.dressDone });
 
   // The scene is built once; outfit changes rebuild the clothes in place.
   const closetRef = useRef(closet);
@@ -89,6 +101,14 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
 
   const wear = (item: WearItem) => {
     if (paused) return;
+    const reward = REWARD_BY_ITEM.get(item.id);
+    if (reward && !canWear(earned, item.id)) {
+      playSfx("tap");
+      setSaid(item.en);
+      void speakParts([...t.vocabTap(item), ...t.line(reward.hint)]);
+      return;
+    }
+    if (earned.fresh.includes(item.id)) markSeen(childId, item.id);
     const on = isWorn(outfit, item);
     if (on && item.slot !== "hair") {
       playSfx("whoosh");
@@ -156,7 +176,7 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
             );
           })}
         </div>
-        <WordCard word={said ? { id: said, en: said, vi: wordVi(said) } : null} hint={ui.dressHint} count={heard.length} total={CLOTHES.words.length} showMeaning={showMeaning} />
+        <WordCard word={said ? { id: said, en: said, vi: wordVi(said) } : null} hint={ui.dressHint} count={heard.length} total={words.length} showMeaning={showMeaning} />
       </div>
 
       {/* The friend */}
@@ -198,11 +218,14 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
         <ul className="flex gap-2 overflow-x-auto pb-1 short:grid short:min-h-0 short:flex-1 short:grid-cols-3 short:content-start short:overflow-x-hidden short:overflow-y-auto">
           {items.map((i) => {
             const on = isWorn(outfit, i);
+            const locked = !canWear(earned, i.id);
+            const fresh = earned.fresh.includes(i.id);
             return (
               <li key={i.id} className="shrink-0">
                 <button
                   type="button"
                   aria-pressed={on}
+                  aria-label={locked ? `${i.en}, ${ui.lockedItem}` : undefined}
                   onClick={() => wear(i)}
                   className={`kid-btn relative flex w-22 flex-col items-center rounded-2xl border-4 bg-white px-1 pt-1 pb-1.5 shadow-sm sm:w-28 short:w-full ${
                     on ? "border-amber-400 bg-amber-50" : "border-white"
@@ -210,7 +233,7 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
                 >
                   {thumbs?.get(i.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={thumbs.get(i.id)} alt="" className="size-16 sm:size-20 short:size-12" draggable={false} />
+                    <img src={thumbs.get(i.id)} alt="" className={`size-16 sm:size-20 short:size-12 ${locked ? "opacity-40 grayscale" : ""}`} draggable={false} />
                   ) : (
                     <span className="grid size-16 place-items-center text-3xl sm:size-20 short:size-12" aria-hidden>
                       {SHELVES.find((s) => s.slots.includes(i.slot))?.icon}
@@ -218,6 +241,16 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
                   )}
                   <span className="text-center text-sm leading-tight font-extrabold text-slate-700 sm:text-base short:text-xs">{i.en}</span>
                   {showMeaning && <span className="text-center text-xs leading-tight font-bold text-slate-400 short:hidden">{i.vi}</span>}
+                  {locked && (
+                    <span className="absolute top-6 left-1/2 -translate-x-1/2 text-2xl sm:top-8" aria-hidden>
+                      🔒
+                    </span>
+                  )}
+                  {fresh && (
+                    <span className="absolute -top-2 -left-1 rounded-full bg-pink-500 px-1.5 text-xs font-extrabold text-white shadow" aria-hidden>
+                      ✨
+                    </span>
+                  )}
                   {heard.includes(i.id) && (
                     <span className="absolute top-0.5 right-1 text-xs" aria-hidden>
                       ⭐

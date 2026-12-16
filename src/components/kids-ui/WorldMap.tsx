@@ -8,6 +8,21 @@ import { getGame } from "@/game-engine/registry";
 import { useI18n } from "@/game-engine/settings";
 import { playSfx, speakParts, unlockAudio } from "@/game-engine/audio";
 import { usePremium } from "@/services/premium/premium";
+import { useProgress, type ProgressMap } from "@/game-engine/progress";
+import { useSettings } from "@/game-engine/settings";
+import { MyFriendFace } from "./Avatar";
+
+/** The place the child played in last, where their character stands on the map. */
+export function lastPlace(progress: ProgressMap): string | undefined {
+  let best: { id: string; at: string } | undefined;
+  for (const pl of PLACES) {
+    for (const l of LAYERS) {
+      const at = pl[l] ? progress[pl[l]!]?.lastPlayedAt : undefined;
+      if (at && (!best || at > best.at)) best = { id: pl.id, at };
+    }
+  }
+  return best?.id;
+}
 
 const LAYER_ICON: Record<Layer, string> = { learn: "👂", find: "🔎", play: "🎭" };
 
@@ -20,6 +35,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
   const { t, ui, mode } = useI18n();
   const [open, setOpen] = useState<Place | null>(null);
   const premium = usePremium();
+  const here = lastPlace(useProgress(useSettings().child.id));
   const locked = (pl: Place) => !pl.free && !pl.soon && premium?.unlocked !== true;
 
   const choose = (pl: Place) => {
@@ -61,6 +77,11 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 {locked(pl) && (
                   <span className="absolute -top-1 right-1 text-xl sm:text-2xl" aria-hidden>
                     🔒
+                  </span>
+                )}
+                {here === pl.id && (
+                  <span className={`absolute -top-2 -left-1 drop-shadow-md ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
+                    <MyFriendFace size={64} className="size-12 sm:size-16" />
                   </span>
                 )}
                 {pl.soon && (

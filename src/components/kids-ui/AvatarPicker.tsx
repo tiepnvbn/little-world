@@ -4,6 +4,7 @@ import Link from "next/link";
 import { updateSettings, useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
 import { playSfx } from "@/game-engine/audio";
 import { AVATARS, AvatarFace, normalizeAvatar } from "./Avatar";
+import { loadCloset, saveCloset } from "@/games/dressup/wardrobe";
 
 /**
  * Lets the child choose the face on the home screen: Gấu Nhỏ, a bunny, a
@@ -36,6 +37,8 @@ export function AvatarPicker({ onClose }: { onClose(): void }) {
                 onClick={() => {
                   playSfx("pop");
                   updateSettings({ child: { avatar: a.id } });
+                  // A friend as the face is also the child's character in the places.
+                  if (a.id.startsWith("friend:")) saveCloset({ ...loadCloset(), friend: a.id.slice(7) });
                   onClose();
                 }}
                 className={`kid-card flex w-full flex-col items-center gap-1 rounded-3xl border-4 bg-white p-2 shadow-md ${current === a.id ? "border-amber-400" : "border-white"}`}

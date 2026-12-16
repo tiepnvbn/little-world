@@ -477,7 +477,55 @@ const ITEMS: Record<string, (k: Kit, C: number) => void> = {
     }
     k.sphere(0.07, 0xff6fa8, [0, 0.78, 0.43], { shine: true, scale: [1, 1, 0.6] });
   },
+  // ---- Earned items (rewards.ts) ----
+  slippers(k, C) {
+    for (const s of SIDES) {
+      k.add(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 24), 0xffffff, [s * 0.28, -1.66, 0.12], { scale: [1.0, 1, 1.75] });
+      k.add(new THREE.SphereGeometry(0.23, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), C, [s * 0.28, -1.64, 0.2], { scale: [0.95, 0.7, 1.25], side: THREE.DoubleSide });
+      k.sphere(0.07, 0xffffff, [s * 0.28, -1.5, 0.42]);
+    }
+  },
+  "tote-bag"(k, C) {
+    for (const x of [-0.08, 0.08]) k.limb([0.45 + x, 0.95, 0.05], [-0.85 + x * 0.6, 0.12, 0.3], 0.03, darker(C, 0.3));
+    k.add(new THREE.BoxGeometry(0.55, 0.55, 0.12), C, [-0.98, -0.12, 0.28], { rot: [0, -0.6, 0] });
+    // A carrot and some greens peeping out of the top.
+    k.add(new THREE.ConeGeometry(0.06, 0.3, 10), 0xff8a3d, [-1.02, 0.18, 0.26], { rot: [0, 0, 0.3 + Math.PI] });
+    k.sphere(0.1, 0x66bb6a, [-0.88, 0.22, 0.3], { scale: [1, 0.7, 0.8] });
+  },
+  "bow-tie"(k, C) {
+    const c = new THREE.Vector3(0, 0.95, 0.42);
+    for (const s of SIDES) k.add(new THREE.ConeGeometry(0.12, 0.24, 16), C, v(c.clone().add(new THREE.Vector3(s * 0.13, 0, 0))), { rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.5] });
+    k.sphere(0.06, darker(C, 0.15), v(c));
+  },
+  helmet(k, C) {
+    k.add(new THREE.SphereGeometry(HEAD_R + 0.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.2, -0.02], { side: THREE.DoubleSide, scale: [1, 0.95, 1.08], shine: true });
+    k.add(new THREE.CylinderGeometry(HEAD_R + 0.21, HEAD_R + 0.21, 0.08, 32, 1, true), darker(C, 0.25), [0, HEAD_Y + 0.22, -0.02], { side: THREE.DoubleSide, scale: [1, 1, 1.08] });
+    // Air vents along the top.
+    for (const x of [-0.3, 0, 0.3]) k.add(new THREE.CapsuleGeometry(0.06, 0.6, 4, 8), WHITE, [x, HEAD_Y + 0.98 - Math.abs(x) * 0.35, -0.05], { rot: [Math.PI / 2, 0, 0] });
+    for (const s of SIDES) k.limb([s * 0.78, HEAD_Y + 0.2, 0.05], [s * 0.35, HEAD_Y - 0.7, 0.35], 0.025, 0x37474f);
+  },
+  stethoscope(k, C) {
+    k.add(new THREE.TorusGeometry(0.33, 0.035, 8, 28, Math.PI * 1.3), C, [0, 1.0, 0.02], { rot: [Math.PI / 2, 0, Math.PI * 0.85] });
+    for (const s of SIDES) k.limb([s * 0.3, 0.98, 0.18], [s * 0.12, 0.45, 0.42], 0.03, C);
+    k.limb([0.12, 0.45, 0.42], [0.2, 0.2, 0.43], 0.03, C);
+    k.limb([-0.12, 0.45, 0.42], [0.2, 0.2, 0.43], 0.03, C);
+    k.add(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20), 0xcfd8dc, [0.2, 0.15, 0.45], { rot: [Math.PI / 2, 0, 0], shine: true });
+  },
+  "chef-hat"(k, C) {
+    k.add(new THREE.CylinderGeometry(HEAD_R + 0.06, HEAD_R + 0.08, 0.32, 32, 1, true), C, [0, HEAD_Y + 0.5, 0], { side: THREE.DoubleSide });
+    k.sphere(0.48, C, [0, HEAD_Y + 0.92, 0], { scale: [1.15, 0.75, 1.1] });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      k.sphere(0.3, C, [Math.sin(a) * 0.42, HEAD_Y + 0.86, Math.cos(a) * 0.42]);
+    }
+  },
+  cape(k, C) {
+    k.add(new THREE.CylinderGeometry(0.42, 0.85, 1.75, 32, 1, true, Math.PI - 1.0, 2.0), C, [0, 0.12, -0.08], { side: THREE.DoubleSide });
+    k.add(new THREE.TorusGeometry(0.24, 0.06, 10, 28), darker(C, 0.15), [0, 1.0, 0.02], { rot: [Math.PI / 2, 0, 0] });
+    k.sphere(0.07, 0xffd54f, [0, 0.95, 0.27], { shine: true });
+  },
 };
+
 
 /** One wardrobe item on its own (also used for the picture on its button). */
 export function buildItem(item: WearItem, f: Friend): THREE.Group {

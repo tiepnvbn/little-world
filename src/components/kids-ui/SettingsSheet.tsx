@@ -7,6 +7,7 @@ import { clearEvents } from "@/game-engine/events";
 import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { clearMastery } from "@/services/parent/mastery";
+import { clearEarned } from "@/games/dressup/rewards";
 import { KnowsReport } from "./KnowsReport";
 import { HabitsCard } from "./HabitsCard";
 import { WeekReport, minutes } from "./WeekReport";
@@ -317,6 +318,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                     resetProgress(s.child.id);
                     clearActivity(s.child.id);
                     clearMastery(s.child.id);
+                    clearEarned(s.child.id);
                     clearEvents();
                     setConfirmReset(false);
                   }}
