@@ -77,3 +77,43 @@ describe("createIssue", () => {
     await expect(createIssue({ repo: "a/b", token: "t" }, note.value, fetchImpl as unknown as typeof fetch)).rejects.toThrow("401");
   });
 });
+
+describe("replies", () => {
+  it("shows only the team's public comments", async () => {
+    const { publicReplies } = await import("./github");
+    const r = publicReplies([
+      { body: "Cảm ơn, đã sửa ở bản mới <!-- commit abc -->", created_at: "t1", author_association: "OWNER" },
+      { body: "[Nội bộ] xem lại code đếm", created_at: "t2", author_association: "OWNER" },
+      { body: "spam", created_at: "t3", author_association: "NONE" },
+      { body: "<!-- only -->", created_at: "t4", author_association: "COLLABORATOR" },
+    ]);
+    expect(r).toEqual([{ body: "Cảm ơn, đã sửa ở bản mới", at: "t1" }]);
+  });
+
+  it("only reads an issue whose hidden id matches the device's note", async () => {
+    const { readThread } = await import("./github");
+    const issue = { body: "x\n<!-- feedback-id: abc-123456 -->\n", state: "closed", state_reason: "completed", comments: 1 };
+    const fetchImpl = vi
+      .fn()
+      .mockImplementation(async (url: string) =>
+        url.endsWith("/comments?per_page=100")
+          ? Response.json([{ body: "Đã sửa", created_at: "t", author_association: "OWNER" }])
+          : Response.json(issue),
+      );
+    const f = fetchImpl as unknown as typeof fetch;
+    expect(await readThread({ repo: "a/b", token: "t" }, 3, "abc-123456", f)).toEqual({ status: "done", replies: [{ body: "Đã sửa", at: "t" }] });
+    expect(await readThread({ repo: "a/b", token: "t" }, 3, "someone-else", f)).toBeNull();
+  });
+
+  it("merges answers, keeps notes the server skipped, and counts unread", async () => {
+    const { mergeThreads, unreadReplies } = await import("./outbox");
+    const sent = [
+      { id: "a", kind: "bug" as const, area: "x", sentAt: "t", number: 1, seen: 0 },
+      { id: "b", kind: "idea" as const, area: "y", sentAt: "t", number: 2, status: "open" as const, replies: [{ body: "r", at: "t" }], seen: 1 },
+    ];
+    const merged = mergeThreads(sent, { a: { status: "open", replies: [{ body: "hi", at: "t" }] } });
+    expect(merged[0].replies).toHaveLength(1);
+    expect(merged[1]).toEqual(sent[1]);
+    expect(unreadReplies(merged)).toBe(1);
+  });
+});

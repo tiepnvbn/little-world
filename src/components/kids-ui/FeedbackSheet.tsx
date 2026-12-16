@@ -1,12 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useSettings } from "@/game-engine/settings";
 import { useProgress } from "@/game-engine/progress";
 import { APP_VERSION } from "@/services/offline/app-update";
 import { FEEDBACK_KINDS, GENERAL_AREAS, LIMITS, cleanFeedback, newFeedbackId, type FeedbackKind } from "@/services/feedback/feedback";
-import { sendFeedback, useFeedbackOutbox, type SendResult } from "@/services/feedback/outbox";
+import {
+  markRepliesSeen,
+  refreshReplies,
+  sendFeedback,
+  unreadReplies,
+  useFeedbackOutbox,
+  type NoteStatus,
+  type SendResult,
+  type SentNote,
+} from "@/services/feedback/outbox";
 
 const PLACEHOLDER: Record<FeedbackKind, string> = {
   bug: "Bé đang làm gì thì gặp lỗi? Màn hình hiện ra sao? Ví dụ: Ở Đếm số vui, chạm số 5 nhưng Gấu Nhỏ không đọc.",
@@ -14,11 +23,76 @@ const PLACEHOLDER: Record<FeedbackKind, string> = {
   other: "Bố mẹ muốn nhắn gì cho Little World?",
 };
 
-/** For parents (behind the parent gate): send a bug report or an idea about any part of the app. */
+const STATUS: Record<NoteStatus, { label: string; cls: string }> = {
+  open: { label: "Đã nhận", cls: "bg-sky-50 text-sky-700" },
+  done: { label: "Đã xử lý", cls: "bg-emerald-50 text-emerald-700" },
+  closed: { label: "Đã đóng", cls: "bg-slate-100 text-slate-600" },
+};
+
+const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("vi-VN") : "");
+
+/** One sent note with the team's replies under it. */
+function NoteCard({ note, fresh }: { note: SentNote; fresh: number }) {
+  const kind = FEEDBACK_KINDS.find((k) => k.id === note.kind);
+  const replies = note.replies ?? [];
+  return (
+    <li className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span className="text-slate-700">
+          {kind?.icon} {kind?.label}
+        </span>
+        <span className="font-normal text-slate-500">· {note.area} · {day(note.createdAt ?? note.sentAt)}</span>
+        {note.status && <span className={`rounded-full px-2 py-0.5 ${STATUS[note.status].cls}`}>{STATUS[note.status].label}</span>}
+        {fresh > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-white">Trả lời mới</span>}
+      </div>
+      {note.message ? (
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">{note.message}</p>
+      ) : (
+        <p className="mt-2 text-sm italic text-slate-400">Góp ý này gửi từ bản cũ, máy không giữ lại nội dung.</p>
+      )}
+      {replies.length > 0 && (
+        <ul className="mt-3 grid gap-2">
+          {replies.map((r, i) => (
+            <li
+              key={`${r.at}-${i}`}
+              className={`rounded-xl border-l-4 bg-white p-3 text-sm ${i >= replies.length - fresh ? "border-rose-400" : "border-sky-400"}`}
+            >
+              <p className="text-xs font-bold text-sky-700">
+                🐻 Little World trả lời · {day(r.at)}
+              </p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-slate-700">{r.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** For parents (behind the parent gate): send a bug report or an idea about any part of the app, and read earlier ones with their replies. */
 export function FeedbackSheet({ onClose }: { onClose(): void }) {
   const s = useSettings();
   const progress = useProgress(s.child.id);
   const { waiting, sent } = useFeedbackOutbox();
+  // Open on the list when the team has answered since the parent last looked.
+  const [tab, setTab] = useState<"write" | "list">(() => (unreadReplies(sent) > 0 ? "list" : "write"));
+  // Which notes had unread replies when the list was opened, so the "new" marks stay while the parent reads.
+  const [fresh, setFresh] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    void refreshReplies();
+  }, []);
+
+  useEffect(() => {
+    if (tab !== "list") return;
+    const unread = Object.fromEntries(
+      sent.map((n) => [n.id, Math.max(0, (n.replies?.length ?? 0) - (n.seen ?? 0))] as const).filter(([, c]) => c > 0),
+    );
+    if (Object.keys(unread).length === 0) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remember what was new before marking it read
+    setFresh((f) => ({ ...f, ...unread }));
+    markRepliesSeen();
+  }, [tab, sent]);
   // Start on the game played last: that is usually what a parent writes about.
   const lastGame = useMemo(() => {
     let best: { title: string; at: string } | null = null;
@@ -78,14 +152,57 @@ export function FeedbackSheet({ onClose }: { onClose(): void }) {
           </button>
         </div>
 
-        {state === "sent" || state === "queued" ? (
+        <div className="mb-4 flex gap-2" role="tablist">
+          {(
+            [
+              ["write", "Viết góp ý"],
+              ["list", `Góp ý đã gửi${sent.length ? ` (${sent.length})` : ""}`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`relative min-h-11 rounded-full px-4 text-sm font-bold ${tab === id ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700"}`}
+            >
+              {label}
+              {id === "list" && unreadReplies(sent) > 0 && (
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-rose-500 text-xs text-white">
+                  {unreadReplies(sent)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {tab === "list" ? (
+          <div>
+            {waiting.length > 0 && (
+              <p className="mb-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">⏳ {waiting.length} góp ý đang chờ có mạng để gửi.</p>
+            )}
+            {sent.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">Bố mẹ chưa gửi góp ý nào từ máy này.</p>
+            ) : (
+              <ul className="grid gap-3">
+                {sent.map((n) => (
+                  <NoteCard key={n.id} note={n} fresh={fresh[n.id] ?? 0} />
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-xs text-slate-400">
+              Góp ý và câu trả lời được giữ trên máy này. Xoá toàn bộ dữ liệu cũng xoá danh sách này.
+            </p>
+          </div>
+        ) : state === "sent" || state === "queued" ? (
           <div className="grid gap-3">
             <p
               role="status"
               className={`rounded-2xl p-4 font-semibold ${state === "sent" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}
             >
               {state === "sent"
-                ? "✓ Đã gửi. Cảm ơn bố mẹ! Mỗi góp ý đều được đọc để làm app tốt hơn cho bé."
+                ? "✓ Đã gửi. Cảm ơn bố mẹ! Mỗi góp ý đều được đọc để làm app tốt hơn cho bé. Câu trả lời sẽ hiện ở mục Góp ý đã gửi."
                 : "Chưa gửi được lúc này (có thể máy đang không có mạng). Góp ý đã lưu trên máy và app sẽ tự gửi lại khi có mạng."}
             </p>
             <div className="flex gap-2">
@@ -191,16 +308,6 @@ export function FeedbackSheet({ onClose }: { onClose(): void }) {
           </form>
         )}
 
-        {(waiting.length > 0 || sent.length > 0) && (
-          <div className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-500">
-            {waiting.length > 0 && <p>⏳ {waiting.length} góp ý đang chờ có mạng để gửi.</p>}
-            {sent.length > 0 && (
-              <p>
-                ✓ Đã gửi {sent.length} góp ý từ máy này, gần nhất ngày {new Date(sent[0].sentAt).toLocaleDateString("vi-VN")}.
-              </p>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

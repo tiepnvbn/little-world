@@ -63,7 +63,8 @@ const vi: LegalSection[] = [
         </p>
         <p>
           Góp ý được lưu trong một kho riêng tư trên GitHub mà chỉ nhóm làm app xem được, chỉ dùng để sửa lỗi và cải tiến app, và được xoá khi
-          bố mẹ yêu cầu. Bố mẹ đừng viết tên thật hay thông tin riêng của bé vào góp ý.
+          bố mẹ yêu cầu. Góp ý đã gửi và câu trả lời của chúng tôi được giữ trên máy để bố mẹ xem lại. Bố mẹ đừng viết tên thật hay thông tin
+          riêng của bé vào góp ý.
         </p>
       </>
     ),
