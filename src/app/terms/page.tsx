@@ -15,12 +15,13 @@ const vi: LegalSection[] = [
     ),
   },
   {
-    title: "2. Phần miễn phí và Gói Thế giới đầy đủ",
+    title: "2. Phần miễn phí, dùng thử và Gói đầy đủ",
     body: (
       <>
         <p>
-          Góc kỹ năng, Góc sáng tạo và hai nơi Nhà của bé, Cơ thể của bé luôn miễn phí. Các nơi còn lại thuộc Gói Thế giới đầy đủ, mở bằng gói
-          trả phí hoặc mã kích hoạt.
+          Góc kỹ năng, Thói quen của bé, Góc sáng tạo, hai nơi Nhà của bé, Cơ thể của bé và báo cáo cho bố mẹ luôn miễn phí. Sẵn sàng vào lớp 1,
+          Truyện kể, Bếp của bé và các nơi còn lại trên bản đồ thuộc Gói đầy đủ, mở bằng gói trả phí hoặc mã kích hoạt. Mỗi thiết bị được dùng
+          thử miễn phí toàn bộ Gói đầy đủ trong 7 ngày kể từ lần đầu mở app.
         </p>
         <p>
           Mã kích hoạt dành cho gia đình, lớp học hoặc trường được tặng. Vui lòng không bán lại hay đăng công khai mã. Gói mở trên thiết bị đã
@@ -91,10 +92,11 @@ const en: LegalSection[] = [
     ),
   },
   {
-    title: "Free content and the full World pack",
+    title: "Free content, the free week and the full pack",
     body: (
       <p>
-        The skills corner, the creative corner, My home and My body are always free. The other places are part of the full World pack, unlocked by
+        The skills corner, Good Habits, the creative corner, My home, My body and the parent report are always free. Ready for school, Story Time,
+        My Kitchen and the other places are part of the full pack (free to try for 7 days on each device), unlocked by
         a purchase or an activation code. Codes are gifts for families, classes and schools: please do not resell or publish them. The pack is
         unlocked on the device where the code was entered, and must be entered again after deleting data.
       </p>

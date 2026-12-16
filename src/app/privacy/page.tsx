@@ -25,7 +25,8 @@ const vi: LegalSection[] = [
           <li>Tiến trình: trò đã chơi và số sao; thời gian chơi, từ và chữ cái bé học trong 28 ngày gần nhất.</li>
           <li>Tranh bé vẽ trong Góc sáng tạo.</li>
           <li>Bản ghi âm tên bé, chỉ khi bố mẹ tự ghi trong phần Cài đặt.</li>
-          <li>Trạng thái mở khoá Gói Thế giới đầy đủ, nếu có.</li>
+          <li>Những gì bé đã biết (bé trả lời đúng hay sai từng câu) và các ngày bố mẹ đánh dấu bé làm thật một thói quen.</li>
+          <li>Ngày bắt đầu dùng thử và trạng thái mở khoá Gói đầy đủ, nếu có.</li>
         </ul>
         <p>Những dữ liệu này không được gửi về máy chủ của chúng tôi hay bất kỳ bên nào khác.</p>
       </>
@@ -92,7 +93,7 @@ const en: LegalSection[] = [
     body: (
       <p>
         The child&apos;s nickname, age and avatar; settings; progress and stars; play time and the words learned over the last 28 days; drawings; the
-        parent&apos;s optional recording of the child&apos;s name; and whether the full World pack is unlocked. This data is kept in the browser
+        parent&apos;s optional recording of the child&apos;s name; what the child has learnt (right or wrong answers per question) and the habit days ticked by a parent; and the free-week start date and whether the full pack is unlocked. This data is kept in the browser
         storage of this device and is not sent to us or to anyone else.
       </p>
     ),

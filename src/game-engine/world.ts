@@ -55,11 +55,17 @@ export function startsInFind(): boolean {
 }
 
 /**
- * Free games: every skill and creative game, and the places marked free.
- * Only lessons that belong to a paid place need the world pack.
+ * Games outside the map that are part of the full pack ("lộ trình đầy đủ"):
+ * the ready-for-school row, the story books and the kitchen.
+ */
+export const PACK_GAMES = new Set(["vn-letters", "tone-marks", "count-20", "stories", "kitchen"]);
+
+/**
+ * Free games: every other skill and creative game, and the places marked free.
+ * Lessons of a paid place and the pack games need the full pack (or the free week).
  */
 export function isGameFree(gameId: string): boolean {
-  return !PLACES.some((p) => !p.free && [p.learn, p.find, p.play].includes(gameId));
+  return !PACK_GAMES.has(gameId) && !PLACES.some((p) => !p.free && [p.learn, p.find, p.play].includes(gameId));
 }
 
 /** The place a game belongs to, if any. */

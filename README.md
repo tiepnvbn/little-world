@@ -85,8 +85,11 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   Code: `src/games/vocab/park/`, từ vựng ở `PARK` trong `src/games/vocab/words.ts`.
 - **Phòng khám**: 19 từ trong 3 cảnh 3D (phòng khám bệnh, phòng chờ, nhà thuốc); bác sĩ và y tá luôn cười, không có kim tiêm
   để bé không sợ. Code: `src/games/vocab/doctor/`, từ vựng ở `DOCTOR` trong `src/games/vocab/words.ts`.
-- **Miễn phí và gói Thế giới đầy đủ**: miễn phí mãi mãi Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé. Các nơi khác
-  (hiện là Siêu thị, Trường mầm non, Công viên và Phòng khám) có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
+- **Miễn phí, dùng thử 7 ngày và Gói đầy đủ**: miễn phí mãi mãi Góc kỹ năng (trừ hàng Sẵn sàng vào lớp 1), Thói quen của bé, Góc sáng tạo,
+  Nhà của bé, Cơ thể của bé và báo cáo cho bố mẹ. Gói đầy đủ ("lộ trình chuẩn bị vào lớp 1") gồm Sẵn sàng vào lớp 1, Truyện kể, Bếp của bé
+  (`PACK_GAMES` trong `world.ts`) và các nơi khác trên bản đồ. Mỗi máy được dùng thử cả gói 7 ngày kể từ lần đầu mở trang chủ
+  (`startTrial`, `TRIAL_DAYS` trong `src/services/premium/premium.ts`); trong 7 ngày đó `usePremium()` trả về `via: "trial"`.
+  Phần bị khoá có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
   Bố mẹ bấm nút "Bố mẹ" và trả lời một phép nhân (hoặc vào Cài đặt → Gói Thế giới đầy đủ) để xem thông tin và nhập **mã kích hoạt**.
   Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
   Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).

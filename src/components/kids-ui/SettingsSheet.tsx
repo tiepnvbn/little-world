@@ -90,9 +90,13 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           Hôm nay bé đã chơi {minutes(today)}. Hết giờ, Gấu Nhỏ sẽ nhắc bé nghỉ; bố mẹ có thể cho thêm 10 phút.
         </p>
 
-        <Row label="Gói Thế giới đầy đủ">
-          {premium?.unlocked ? (
+        <Row label="Gói đầy đủ">
+          {premium?.unlocked && premium.via !== "trial" ? (
             <span className="font-semibold text-emerald-700">✓ Đã mở khóa</span>
+          ) : premium?.via === "trial" ? (
+            <Chip active={false} onClick={() => setUnlock(true)}>
+              🎁 Dùng thử, còn {premium.trialDaysLeft} ngày · Nhập mã
+            </Chip>
           ) : (
             <Chip active={false} onClick={() => setUnlock(true)}>
               Xem / nhập mã

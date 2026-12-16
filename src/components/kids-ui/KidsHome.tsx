@@ -18,7 +18,8 @@ import { ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
 import { Onboarding } from "./Onboarding";
 import { WorldMap } from "./WorldMap";
-import { WORLD_GAME_IDS } from "@/game-engine/world";
+import { WORLD_GAME_IDS, isGameFree } from "@/game-engine/world";
+import { startTrial, usePremium } from "@/services/premium/premium";
 import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
@@ -38,6 +39,7 @@ export function KidsHome() {
   const { t, ui, lang, mode } = useI18n();
   const { theme } = useAppTheme();
   const age = settings.child.age;
+  const premium = usePremium();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
   // "Ready for school" leads the corner at five; younger children find it last.
@@ -66,6 +68,11 @@ export function KidsHome() {
     };
   }, []);
 
+  // The free week of the full pack starts the first time the home screen opens.
+  useEffect(() => {
+    if (settings.onboarded) startTrial();
+  }, [settings.onboarded]);
+
   if (!settings.onboarded) return <Onboarding />;
 
   const greet = () => {
@@ -81,6 +88,7 @@ export function KidsHome() {
           const rec = isRecommended(g, age) && isBestAge(g, age);
           const outOfAge = !isRecommended(g, age);
           const inProgress = progress[g.id]?.savedState != null;
+          const locked = premium != null && !premium.unlocked && !isGameFree(g.id);
           return (
             <li key={g.id}>
               <Link
@@ -117,6 +125,11 @@ export function KidsHome() {
                     style={{ background: g.theme.accent }}
                   >
                     ⭐<span className="hidden @[11rem]:inline"> {ui.recommended}</span>
+                  </span>
+                )}
+                {locked && (
+                  <span className="absolute right-2 bottom-2 text-2xl @[13rem]:right-3 @[13rem]:bottom-3" aria-hidden>
+                    🔒
                   </span>
                 )}
                 {inProgress && (

@@ -22,22 +22,31 @@ export function UnlockSheet({ onClose }: { onClose(): void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Gói Thế giới đầy đủ">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Gói đầy đủ">
       <div className="w-full max-w-lg rounded-t-3xl bg-white p-6 text-left font-sans shadow-2xl sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-800">🗺️ Gói Thế giới đầy đủ</h2>
+          <h2 className="text-xl font-bold text-slate-800">🗺️ Gói đầy đủ</h2>
           <button type="button" onClick={onClose} className="min-h-11 rounded-full bg-slate-100 px-4 font-bold text-slate-700">
             Đóng
           </button>
         </div>
 
-        {premium?.unlocked || state === "ok" ? (
-          <p className="rounded-2xl bg-emerald-50 p-4 font-semibold text-emerald-700">✓ Đã mở khóa trên máy này. Bé chơi được mọi nơi trên bản đồ.</p>
+        {(premium?.unlocked && premium.via !== "trial") || state === "ok" ? (
+          <p className="rounded-2xl bg-emerald-50 p-4 font-semibold text-emerald-700">✓ Đã mở khóa trên máy này. Bé chơi được toàn bộ lộ trình.</p>
         ) : (
           <>
+            {premium?.via === "trial" && (
+              <p className="mb-3 rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+                🎁 Bé đang dùng thử miễn phí toàn bộ lộ trình, còn {premium.trialDaysLeft} ngày. Hết hạn, các phần trong gói sẽ khoá lại;
+                mọi tiến trình và báo cáo vẫn được giữ.
+              </p>
+            )}
             <ul className="mb-4 grid gap-1 text-sm text-slate-600">
-              <li>• Miễn phí mãi mãi: Góc kỹ năng, Góc sáng tạo, Nhà của bé, Cơ thể của bé.</li>
-              <li>• Gói đầy đủ mở mọi nơi khác trên bản đồ (Siêu thị...) và thêm nơi mới mỗi tháng.</li>
+              <li>• Miễn phí mãi mãi: Góc kỹ năng, Thói quen của bé, Góc sáng tạo, Nhà của bé, Cơ thể của bé và báo cáo &quot;Bé đã biết gì&quot;.</li>
+              <li>
+                • Gói đầy đủ (lộ trình chuẩn bị vào lớp 1): <b>Sẵn sàng vào lớp 1</b> (chữ cái tiếng Việt, dấu thanh, đếm đến 20),{" "}
+                <b>Truyện kể</b>, <b>Bếp của bé</b>, mọi nơi trên bản đồ (Siêu thị, Trường, Công viên, Phòng khám) và thêm nơi mới mỗi tháng.
+              </li>
               <li>• Giá dự kiến khoảng 199.000đ/năm. Không quảng cáo, không bán dữ liệu.</li>
               <li>• Hiện đang mở sớm bằng mã kích hoạt, tặng cho trường mầm non, giáo viên và gia đình.</li>
             </ul>
