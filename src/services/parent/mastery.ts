@@ -15,7 +15,7 @@ import { dayKey } from "./activity";
  * not shown they know it. A thing counts as known once the child got it right
  * on the first try three times in a row, on at least two different days.
  */
-export type SkillId = "animals" | "colors" | "numbers" | "feelings" | "position" | "letters" | "english" | "safety" | "tracing";
+export type SkillId = "animals" | "colors" | "numbers" | "feelings" | "position" | "letters" | "english" | "safety" | "tracing" | "habits";
 
 interface SkillRule {
   id: SkillId;
@@ -37,6 +37,7 @@ export const SKILL_RULES: SkillRule[] = [
   { id: "english", games: ["word-quiz", "blending", "home-day", "school-day", "park-day", "doctor-visit"], key: "word", findMode: true },
   { id: "safety", games: ["safety"], key: "deed" },
   { id: "tracing", games: ["tracing"], key: "glyph" },
+  { id: "habits", games: ["habits"], key: "habit" },
 ];
 
 export interface ItemRecord {

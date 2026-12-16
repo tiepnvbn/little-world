@@ -97,6 +97,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
+- 🦷 **Thói quen của bé** – 7 thói quen (đánh răng, rửa tay, đi vệ sinh, ăn cơm ngoan, cất đồ chơi, tự mặc quần áo, đi ngủ):
+  bé chạm từng bước theo đúng thứ tự, Gấu Nhỏ đọc từng bước, cuối bài gợi ý làm thật hôm nay. Trong Cài đặt cho bố mẹ có mục
+  **Thói quen tuần này**: chọn một thói quen (trò chơi đưa nó lên đầu) và đánh dấu những ngày bé làm thật ở nhà.
+  Code: `src/games/habits/`, `src/services/parent/habits.ts`, `HabitsCard.tsx`. Câu nói hai thứ tiếng để cạnh dữ liệu (`src/voice/lines.ts`, `extra-lines.ts`).
 - **Bé đã biết gì** (đầu Cài đặt cho bố mẹ): báo cáo năng lực thay cho số phút. Mỗi con vật, màu, số, cảm xúc, vị trí, chữ cái,
   từ tiếng Anh, điều an toàn và nét chữ bé được hỏi đều có trạng thái *đang tập* hoặc *đã biết*. Đã biết là trả lời đúng ngay lần đầu
   3 lần liền, trong ít nhất 2 ngày khác nhau (đúng sau khi đã sai trong cùng lượt không tính; sai 2 lần liền thì quay lại đang tập).

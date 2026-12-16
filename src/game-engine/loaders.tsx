@@ -18,6 +18,7 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   dots: dynamic(() => import("@/games/dots/DotsGame"), { ssr: false, loading: () => <LoadingBear /> }),
   pairs: dynamic(() => import("@/games/pairs/PairsGame"), { ssr: false, loading: () => <LoadingBear /> }),
   sequence: dynamic(() => import("@/games/sequence/SequenceGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  habits: dynamic(() => import("@/games/habits/HabitsGame"), { ssr: false, loading: () => <LoadingBear /> }),
   weather: dynamic(() => import("@/games/weather/WeatherGame"), { ssr: false, loading: () => <LoadingBear /> }),
   position: dynamic(() => import("@/games/position/PositionGame"), { ssr: false, loading: () => <LoadingBear /> }),
   riddle: dynamic(() => import("@/games/riddle/RiddleGame"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -72,6 +73,7 @@ export function preloadAllGames() {
   void import("@/games/dots/DotsGame");
   void import("@/games/pairs/PairsGame");
   void import("@/games/sequence/SequenceGame");
+  void import("@/games/habits/HabitsGame");
   void import("@/games/weather/WeatherGame");
   void import("@/games/position/PositionGame");
   void import("@/games/riddle/RiddleGame");

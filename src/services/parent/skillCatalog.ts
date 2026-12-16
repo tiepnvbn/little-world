@@ -8,6 +8,7 @@ import { NUMBER_WORDS } from "@/games/counting/logic";
 import { allWords } from "@/games/english/vocab";
 import { BLEND_WORDS } from "@/games/english/blend";
 import { VOCAB_TOPICS } from "@/games/vocab/words";
+import { HABITS } from "@/games/habits/data";
 import type { SkillId } from "./mastery";
 
 /** How the parent report names a skill and its items, and what to try together off-screen. */
@@ -139,5 +140,19 @@ export const SKILL_INFO: Record<SkillId, SkillInfo> = {
     unit: "nét chữ",
     label: (id) => ({ text: id }),
     tip: (id) => `Cho bé viết ${/\d/.test(id) ? "số" : "chữ"} ${id} bằng ngón tay lên khay cát hoặc bột.`,
+  },
+  habits: {
+    title: "Thói quen tự phục vụ",
+    icon: "🦷",
+    total: HABITS.length,
+    unit: "thói quen",
+    label: (id) => {
+      const h = HABITS.find((x) => x.id === id);
+      return { text: h?.title.vi ?? id, emoji: h?.icon };
+    },
+    tip: (id) => {
+      const h = HABITS.find((x) => x.id === id);
+      return h ? `Hôm nay để bé tự làm "${h.title.vi.toLowerCase()}", bố mẹ chỉ nhắc từng bước như trong trò chơi.` : "";
+    },
   },
 };
