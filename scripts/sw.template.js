@@ -94,45 +94,41 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Safari asks for audio played by <audio> in byte ranges and will not play a
+// plain full reply from a service worker: answer a Range request with a 206.
+async function withRange(req, res) {
+  const range = req.headers.get("range");
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || res.status !== 200) return res;
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  let start = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let end = m[1] !== "" && m[2] !== "" ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+  const headers = new Headers(res.headers);
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  headers.set("Accept-Ranges", "bytes");
+  return new Response(buf.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers });
+}
+
 async function cacheFirst(req, cacheName = CACHE) {
   const key = assetKey(req.url);
   const cached = (await caches.match(key)) ?? (await caches.match(req));
-  if (cached) return cached;
+  if (cached) return withRange(req, cached);
+  // A Range request (an <audio> element) goes to the network as it is.
+  if (req.headers.has("range")) return fetch(req);
   const res = await fetch(req);
-  if (res.ok) (await caches.open(cacheName)).put(key, res.clone());
+  // The page's offline download stores voice clips itself.
+  if (res.ok && !req.headers.has("x-lw-warm")) (await caches.open(cacheName)).put(key, res.clone());
   return res;
 }
 
-// The page asks us to download the chosen voice for offline play and to drop
-// clips that are no longer used (old phrases or a replaced speaker).
-async function warmVoice({ urls, keep }, client) {
-  const report = (done, total, finished = false) => client?.postMessage({ type: "voice-progress", done, total, finished });
-  const cache = await caches.open(VOICE_CACHE);
-  const keepSet = new Set(keep);
-  for (const req of await cache.keys()) {
-    if (!keepSet.has(new URL(req.url).pathname)) await cache.delete(req);
-  }
-  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
-  const missing = urls.filter((u) => !have.has(u));
-  // Progress counts every clip of the chosen voice, so a half-finished download resumes where it stopped.
-  const total = urls.length;
-  let done = total - missing.length;
-  report(done, total);
-  for (let i = 0; i < missing.length; i += 6) {
-    const ok = await Promise.all(missing.slice(i, i + 6).map((u) => cache.add(u).then(() => true, () => false)));
-    done += ok.filter(Boolean).length;
-    if (i % 60 === 0) report(done, total);
-  }
-  // Fewer than total means some clips failed (offline); the page asks again next time.
-  report(done, total, true);
-}
-
-self.addEventListener("message", (event) => {
-  const data = event.data;
-  if (data && data.type === "warm-voice" && Array.isArray(data.urls) && Array.isArray(data.keep)) {
-    event.waitUntil(warmVoice(data, event.source));
-  }
-});
+// Voice clips are downloaded for offline play by the page itself (see
+// src/services/offline/voice-download.ts): iPhone browsers stop long service
+// worker tasks, which left that download stuck.
 
 async function networkFirst(req, fallbackKey) {
   const cache = await caches.open(CACHE);

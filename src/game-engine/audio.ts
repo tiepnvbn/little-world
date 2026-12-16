@@ -13,7 +13,14 @@ import { timeStretch } from "./timeStretch";
  * (generated with VieNeu-TTS, see scripts/voice/README.md).
  *
  * Browsers block audio until a user gesture, so the AudioContext is created
- * lazily and resumed on the first pointer event (see `unlockAudio`).
+ * lazily and resumed on taps (see `unlockAudio`).
+ *
+ * iPhone notes (Safari, Edge and every iOS browser are WebKit):
+ * - Web Audio is muted by the ring/silent switch unless the page asks for the
+ *   "playback" audio session, so we do (iOS 16.4+).
+ * - The context only starts from a finished tap, and goes "interrupted" (not
+ *   "suspended") after a call, the lock screen or switching apps; we resume it
+ *   from the next tap in any state but "running".
  *
  * Real animal recordings can be dropped into /public/sounds and played with
  * `playClip`.
@@ -32,6 +39,15 @@ function audioCtx(): AudioContext | null {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
+    // Play through the silent switch like a video app, instead of being muted with the ringer.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) {
+      try {
+        session.type = "playback";
+      } catch {
+        /* not supported */
+      }
+    }
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 0.35; // keep it gentle for small ears
@@ -43,9 +59,30 @@ function audioCtx(): AudioContext | null {
   return ctx;
 }
 
+let primed = false;
+
+/** Call from a tap: starts (or restarts) audio. Safe to call often. */
 export function unlockAudio() {
   const c = audioCtx();
-  if (c && c.state === "suspended") void c.resume();
+  if (!c) return;
+  if (c.state !== "running") void c.resume().catch(() => {});
+  if (!primed) {
+    // Older iPhones only unlock once something actually plays during the tap.
+    primed = true;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, 22050);
+      src.connect(c.destination);
+      src.start(0);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** Resume the context if a call, the lock screen or another app paused it. */
+function wake(c: AudioContext) {
+  if (c.state !== "running") void c.resume().catch(() => {});
 }
 
 function tone(
@@ -76,7 +113,7 @@ export function playSfx(name: Sfx) {
   if (!getSettings().sound) return;
   const c = audioCtx();
   if (!c) return;
-  if (c.state === "suspended") void c.resume();
+  wake(c);
   switch (name) {
     case "tap":
       tone(660, 0, 0.08, "sine", 0.3);
@@ -115,7 +152,7 @@ export function playSfx(name: Sfx) {
 export function playMelody(notes: { freq: number; start: number; dur: number }[]): { startAt: number | null; stop: () => void } {
   const c = audioCtx();
   if (!c || !master || !getSettings().sound) return { startAt: null, stop: () => {} };
-  if (c.state === "suspended") void c.resume();
+  wake(c);
   const startAt = c.currentTime + 0.15;
   const oscs: OscillatorNode[] = [];
   for (const n of notes) {
@@ -161,7 +198,7 @@ export function playNote(freq: number) {
   if (!getSettings().sound) return;
   const c = audioCtx();
   if (!c) return;
-  if (c.state === "suspended") void c.resume();
+  wake(c);
   tone(freq, 0, 0.9, "sine", 0.6);
   tone(freq * 4, 0, 0.12, "sine", 0.12);
   tone(freq * 2, 0, 0.35, "triangle", 0.1);
@@ -314,6 +351,8 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
   const s = getSettings();
   if (!s.voice) return;
   stopSpeech();
+  // Still inside the tap that asked for this line: start audio now, before waiting for the clip.
+  unlockAudio();
   const token = ++speakToken;
   const loads = parts.map((part) => {
     if (part instanceof Blob) return decodeBlob(part);
@@ -331,7 +370,7 @@ export async function speakParts(parts: SpeechPart[]): Promise<void> {
     const buf = await load;
     if (token !== speakToken) return;
     if (!buf) continue;
-    if (c.state === "suspended") await c.resume().catch(() => {});
+    if (c.state !== "running") await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
     await playBuffer(c, atSpeed(c, buf, s.voiceSpeed));
     if (token !== speakToken) return;
   }

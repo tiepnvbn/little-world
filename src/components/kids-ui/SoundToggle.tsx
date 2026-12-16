@@ -1,26 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { playSfx, speakParts, stopSpeech, unlockAudio } from "@/game-engine/audio";
 import { updateSettings, useI18n, useSettings } from "@/game-engine/settings";
 
 /**
  * Speaker button with a small panel to switch sound effects and the reading
- * voice on or off separately.
+ * voice on or off separately. The panel is drawn on top of everything (games,
+ * pictures, popups), so it is never hidden under a game's items.
  */
 export function SoundToggle({ className = "" }: { className?: string }) {
   const { sound, voice } = useSettings();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
     };
     window.addEventListener("pointerdown", close);
     return () => window.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  // Keep the panel under the button, measured on screen (it lives outside the header).
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = ref.current?.getBoundingClientRect();
+      if (r) setPos({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right) });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
   }, [open]);
 
   const icon = sound && voice ? "🔊" : sound || voice ? "🔉" : "🔇";
@@ -51,12 +72,19 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       >
         {icon}
       </button>
-      {open && (
-        <div className="absolute top-full right-0 z-40 mt-2 flex gap-2 rounded-3xl bg-white p-2 shadow-xl">
-          <PanelButton on={sound} onClick={toggleSfx} label="Âm thanh hiệu ứng" icon="🎵" />
-          <PanelButton on={voice} onClick={toggleVoice} label="Giọng đọc" icon="🗣️" />
-        </div>
-      )}
+      {open &&
+        pos &&
+        createPortal(
+          <div
+            ref={panelRef}
+            className="fixed z-[1000] flex gap-2 rounded-3xl bg-white p-2 shadow-xl"
+            style={{ top: pos.top, right: pos.right }}
+          >
+            <PanelButton on={sound} onClick={toggleSfx} label="Âm thanh hiệu ứng" icon="🎵" />
+            <PanelButton on={voice} onClick={toggleVoice} label="Giọng đọc" icon="🗣️" />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { percent, useVoiceDownload } from "@/services/offline/voice-download";
 /**
  * Small note for parents while the voice clips download for offline play,
  * then a short "ready offline" confirmation. Hidden when there is nothing to say.
+ * The voice already works online meanwhile, and the note says so.
  */
 export function VoiceStatus({ className = "" }: { className?: string }) {
   const d = useVoiceDownload();
@@ -28,11 +29,12 @@ export function VoiceStatus({ className = "" }: { className?: string }) {
   let text: string;
   if (complete) text = "✓ Đã tải xong, chơi được khi không có mạng";
   else if (d.finished) text = `Đã tải ${p}% giọng đọc. Sẽ tải tiếp khi có mạng`;
-  else text = `Đang tải giọng đọc để chơi không cần mạng · ${p}%`;
+  else text = `Đang tải sẵn giọng đọc để chơi khi không có mạng · ${p}%`;
 
   return (
     <div className={`flex min-w-0 flex-col gap-1 rounded-2xl bg-white/80 px-3 py-2 text-xs font-bold text-slate-500 shadow-sm sm:text-sm ${className}`} role="status">
       <span className="truncate">{text}</span>
+      {!complete && <span className="truncate font-semibold text-slate-400">Có mạng thì bé vẫn nghe và chơi được ngay</span>}
       {!complete && (
         <span className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
           <span className="block h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${p}%` }} />
