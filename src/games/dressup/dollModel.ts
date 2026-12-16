@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { TapModel } from "@/games/vocab/TapScene";
-import { ITEM_BY_ID, itemColor, WARDROBE, type Friend, type Outfit, type WearItem } from "./wardrobe";
+import { ITEM_BY_ID, itemColor, WARDROBE, type Friend, type Outfit, type Slot, type WearItem } from "./wardrobe";
 
 /**
  * The dress-up friend, built from simple shapes like the "My Body" child (no
@@ -12,7 +12,6 @@ import { ITEM_BY_ID, itemColor, WARDROBE, type Friend, type Outfit, type WearIte
 
 const HEAD_Y = 1.85;
 const HEAD_R = 0.75;
-const DARK = 0x3a2a22;
 const WHITE = 0xffffff;
 const VEST = 0xf4f1ec;
 
@@ -22,6 +21,7 @@ interface AddOpts {
   rot?: V3;
   side?: THREE.Side;
   shine?: boolean;
+  opacity?: number;
 }
 
 /** Small toolkit that adds tagged meshes to one group. */
@@ -33,6 +33,11 @@ class Kit {
     const mat = opts.shine
       ? new THREE.MeshPhongMaterial({ color, shininess: 90, specular: 0xffffff, side: opts.side ?? THREE.FrontSide })
       : new THREE.MeshLambertMaterial({ color, side: opts.side ?? THREE.FrontSide });
+    if (opts.opacity !== undefined) {
+      mat.transparent = true;
+      mat.opacity = opts.opacity;
+      mat.depthWrite = false;
+    }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(...pos);
     if (opts.scale) mesh.scale.set(...opts.scale);
@@ -80,30 +85,81 @@ const SIDES = [-1, 1];
 
 // ---- The body ----------------------------------------------------------------
 
-function buildBody(k: Kit, f: Friend) {
+/**
+ * A chibi look: the head (and everything worn on it) is drawn bigger around
+ * the neck, and the body a little shorter and rounder. Shapes are made at the
+ * plain sizes below, then placed with these two transforms.
+ */
+const NECK_Y = 1.1;
+const HEAD_SCALE = 1.3;
+const BODY_SCALE: V3 = [1.08, 0.84, 1.08];
+const HEAD_SLOTS = new Set<Slot>(["hair", "hat", "glasses"]);
+
+function toHead(o: THREE.Object3D) {
+  o.scale.setScalar(HEAD_SCALE);
+  o.position.set(0, NECK_Y * (1 - HEAD_SCALE), 0);
+  return o;
+}
+function toBody(o: THREE.Object3D) {
+  o.scale.set(...BODY_SCALE);
+  o.position.set(0, NECK_Y * (1 - BODY_SCALE[1]), 0);
+  return o;
+}
+/** Where a point of the plain-size shapes ends up on the figure. */
+function placed(p: THREE.Vector3 | V3, onHead: boolean): THREE.Vector3 {
+  const v0 = Array.isArray(p) ? new THREE.Vector3(...p) : p.clone();
+  const scale = onHead ? new THREE.Vector3(HEAD_SCALE, HEAD_SCALE, HEAD_SCALE) : new THREE.Vector3(...BODY_SCALE);
+  return v0.setY(v0.y - NECK_Y).multiply(scale).setY(v0.y + NECK_Y);
+}
+
+const EYE = 0x2b1d18;
+
+function buildFace(k: Kit, f: Friend) {
   const S = f.skin;
   const head = k.add(new THREE.SphereGeometry(HEAD_R, 40, 28), S, [0, HEAD_Y, 0], {}, "head");
   head.userData.partAt = (p: THREE.Vector3) => (p.z > 0.32 && p.y < 0.38 ? "face" : "head");
   for (const s of SIDES) {
-    k.add(new THREE.SphereGeometry(0.17, 16, 12), S, [s * 0.74, HEAD_Y - 0.02, 0.02], { scale: [0.55, 1, 0.8] }, "ear");
-    const eye = k.add(new THREE.SphereGeometry(0.1, 18, 14), DARK, v(onHead(s * 0.26, HEAD_Y + 0.05, -0.02)), { scale: [1, 1.25, 0.6] }, "eye");
+    k.add(new THREE.SphereGeometry(0.16, 16, 12), S, [s * 0.76, HEAD_Y - 0.06, 0.02], { scale: [0.55, 1, 0.8] }, "ear");
+    // Big round eyes, set low on the face, each with two sparkles.
+    const eye = k.add(new THREE.SphereGeometry(0.125, 22, 16), EYE, v(onHead(s * 0.27, HEAD_Y - 0.07, -0.035)), { scale: [1, 1.22, 0.5] }, "eye");
     faceOut(eye);
-    const sparkle = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: WHITE }));
-    sparkle.position.set(0.035, 0.04, 0.09);
-    sparkle.userData.part = "eye";
-    eye.add(sparkle);
-    if (f.lashes) k.limb(onHead(s * 0.36, HEAD_Y + 0.12, 0.0), onHead(s * 0.42, HEAD_Y + 0.17, 0.02), 0.018, DARK, "eye");
-    const browY = HEAD_Y + 0.27;
-    k.limb(onHead(s * 0.36, browY - 0.03, 0.01), onHead(s * 0.16, browY, 0.01), 0.035, f.hairColor, "eyebrow");
-    const cheek = k.add(new THREE.CircleGeometry(0.12, 20), 0xff9aa8, v(onHead(s * 0.43, HEAD_Y - 0.2, 0.004)), {}, "cheek");
+    for (const [r, x, y] of [
+      [0.045, 0.035, 0.05],
+      [0.022, -0.04, -0.055],
+    ]) {
+      const sparkle = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: WHITE }));
+      sparkle.position.set(s * x, y, 0.11);
+      sparkle.userData.part = "eye";
+      eye.add(sparkle);
+    }
+    if (f.lashes) {
+      for (const [dx, dy, len] of [
+        [0.37, 0.03, 0.08],
+        [0.35, 0.09, 0.07],
+      ]) {
+        const a = onHead(s * dx, HEAD_Y + dy - 0.07, -0.005);
+        k.limb(a, onHead(s * (dx + len * 0.8), HEAD_Y + dy - 0.07 + len * 0.6, 0.0), 0.016, EYE, "eye");
+      }
+    }
+    // Soft, thin brows that show the friend is happy.
+    const browY = HEAD_Y + 0.17;
+    k.limb(onHead(s * 0.37, browY - 0.01, 0.0), onHead(s * 0.27, browY + 0.025, 0.0), 0.018, darker(f.hairColor, 0.1), "eyebrow");
+    k.limb(onHead(s * 0.27, browY + 0.025, 0.0), onHead(s * 0.17, browY + 0.0, 0.0), 0.018, darker(f.hairColor, 0.1), "eyebrow");
+    const cheek = k.add(new THREE.CircleGeometry(0.13, 24), 0xff8fa3, v(onHead(s * 0.44, HEAD_Y - 0.23, 0.012)), { opacity: 0.5, scale: [1.15, 0.85, 1] }, "cheek");
     faceOut(cheek);
   }
-  const nose = k.sphere(0.08, 0xffb892, v(onHead(0, HEAD_Y - 0.1, -0.02)), { scale: [1.1, 0.9, 1] }, "nose");
-  (nose.material as THREE.MeshLambertMaterial).color.setHex(S).multiplyScalar(0.94);
-  const mouth = k.add(new THREE.TorusGeometry(0.13, 0.035, 10, 24, Math.PI), 0xe2595f, v(onHead(0, HEAD_Y - 0.28, -0.01)), {}, "mouth");
+  const nose = k.sphere(0.045, S, v(onHead(0, HEAD_Y - 0.18, -0.015)), { scale: [1.3, 0.9, 1] }, "nose");
+  (nose.material as THREE.MeshLambertMaterial).color.setHex(S).multiplyScalar(0.9);
+  // A small open smile with a pink tongue.
+  const mouth = k.add(new THREE.CircleGeometry(0.095, 24, Math.PI, Math.PI), 0xa8323e, v(onHead(0, HEAD_Y - 0.27, 0.004)), { scale: [1, 0.85, 1] }, "mouth");
   faceOut(mouth);
-  mouth.rotateZ(Math.PI);
+  const tongue = k.add(new THREE.CircleGeometry(0.05, 16, Math.PI, Math.PI), 0xff8a95, v(onHead(0, HEAD_Y - 0.33, 0.007)), { scale: [1, 0.6, 1] }, "mouth");
+  faceOut(tongue);
+  tongue.rotateZ(Math.PI);
+}
 
+function buildBody(k: Kit, f: Friend) {
+  const S = f.skin;
   k.add(new THREE.CylinderGeometry(0.17, 0.2, 0.35, 20), S, [0, 1.08, 0], {}, "neck");
   // A plain vest and briefs underneath everything.
   const vest = k.add(new THREE.CapsuleGeometry(0.5, 0.55, 8, 28), VEST, [0, 0.3, 0], { scale: [1, 1, 0.78] }, "tummy");
@@ -113,38 +169,49 @@ function buildBody(k: Kit, f: Friend) {
 
   for (const s of SIDES) {
     k.sphere(0.19, S, v(SHOULDER(s)), {}, "shoulder");
-    k.limb(SHOULDER(s), ELBOW(s), 0.14, S, "arm");
-    k.limb(ELBOW(s), WRIST(s), 0.13, S, "arm");
-    k.sphere(0.145, S, v(ELBOW(s)), {}, "elbow");
-    const hand = WRIST(s).add(new THREE.Vector3(s * 0.03, -0.13, 0.02));
-    k.sphere(0.16, S, v(hand), { scale: [0.75, 1, 0.55] }, "hand");
+    k.limb(SHOULDER(s), ELBOW(s), 0.15, S, "arm");
+    k.limb(ELBOW(s), WRIST(s), 0.145, S, "arm");
+    k.sphere(0.15, S, v(ELBOW(s)), {}, "elbow");
+    // A round little hand with short, chubby fingers.
+    const hand = WRIST(s).add(new THREE.Vector3(s * 0.02, -0.12, 0.02));
+    k.sphere(0.17, S, v(hand), { scale: [0.8, 0.95, 0.62] }, "hand");
     for (let i = 0; i < 4; i++) {
-      const a = hand.clone().add(new THREE.Vector3(s * 0.02, -0.1, 0.06 - i * 0.045));
-      k.limb(a, a.clone().add(new THREE.Vector3(s * 0.01, -0.1 + Math.abs(i - 1.5) * 0.02, 0)), 0.024, S, "finger");
+      const a = hand.clone().add(new THREE.Vector3(s * 0.01, -0.08, 0.06 - i * 0.045));
+      k.limb(a, a.clone().add(new THREE.Vector3(s * 0.005, -0.05 + Math.abs(i - 1.5) * 0.012, 0)), 0.034, S, "finger");
     }
-    const t0 = hand.clone().add(new THREE.Vector3(-s * 0.04, -0.02, 0.07));
-    k.limb(t0, t0.clone().add(new THREE.Vector3(-s * 0.03, -0.07, 0.05)), 0.03, S, "finger");
+    const t0 = hand.clone().add(new THREE.Vector3(-s * 0.05, -0.0, 0.08));
+    k.limb(t0, t0.clone().add(new THREE.Vector3(-s * 0.03, -0.04, 0.04)), 0.036, S, "finger");
 
-    k.limb(HIP(s), KNEE(s), 0.17, S, "leg");
-    k.limb(KNEE(s), ANKLE(s), 0.15, S, "leg");
-    k.sphere(0.175, S, v(KNEE(s).add(new THREE.Vector3(0, 0, 0.02))), {}, "knee");
-    k.sphere(0.2, S, [s * 0.28, -1.58, 0.1], { scale: [0.85, 0.55, 1.5] }, "foot");
-    for (let i = 0; i < 5; i++) k.sphere(i === 0 ? 0.05 : 0.038, S, [s * (0.18 + i * 0.05), -1.6, 0.39 - i * 0.015], {}, "toe");
+    k.limb(HIP(s), KNEE(s), 0.18, S, "leg");
+    k.limb(KNEE(s), ANKLE(s), 0.165, S, "leg");
+    k.sphere(0.18, S, v(KNEE(s).add(new THREE.Vector3(0, 0, 0.01))), {}, "knee");
+    k.sphere(0.2, S, [s * 0.28, -1.58, 0.1], { scale: [0.9, 0.6, 1.45] }, "foot");
+    for (let i = 0; i < 5; i++) k.sphere(i === 0 ? 0.048 : 0.038, S, [s * (0.19 + i * 0.045), -1.6, 0.37 - i * 0.015], {}, "toe");
   }
 }
 
 // ---- Hair -------------------------------------------------------------------
 
-function hairCap(k: Kit, H: number) {
-  k.add(new THREE.SphereGeometry(HEAD_R + 0.05, 40, 16, 0, Math.PI * 2, 0, Math.PI * 0.33), H, [0, HEAD_Y + 0.02, 0], { side: THREE.DoubleSide });
-  k.add(new THREE.SphereGeometry(HEAD_R + 0.05, 40, 20, Math.PI, Math.PI, 0, Math.PI * 0.62), H, [0, HEAD_Y + 0.02, 0], { side: THREE.DoubleSide });
-  for (const s of SIDES) k.sphere(0.22, H, [s * 0.58, HEAD_Y + 0.42, 0.12], { scale: [1, 0.8, 1.1] });
+function hairCap(k: Kit, H: number, sideLocks = 0.35) {
+  k.add(new THREE.SphereGeometry(HEAD_R + 0.06, 40, 16, 0, Math.PI * 2, 0, Math.PI * 0.36), H, [0, HEAD_Y + 0.02, 0], { side: THREE.DoubleSide, scale: [1.04, 1, 1] });
+  k.add(new THREE.SphereGeometry(HEAD_R + 0.06, 40, 20, Math.PI, Math.PI, 0, Math.PI * 0.62), H, [0, HEAD_Y + 0.02, 0], { side: THREE.DoubleSide, scale: [1.04, 1, 1] });
+  for (const s of SIDES) k.sphere(0.24, H, [s * 0.6, HEAD_Y + 0.4, 0.1], { scale: [1, 0.85, 1.15] });
+  // A soft fringe of rounded locks over the forehead, so the face is framed.
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1) - 0.5; // -0.5..0.5
+    const x = t * 1.05;
+    const low = HEAD_Y + 0.3 + Math.abs(t) * 0.12 - (i % 2 ? 0.03 : 0);
+    k.limb(onHead(x * 0.8, HEAD_Y + 0.58, 0.02), onHead(x, low, 0.03), 0.1, H);
+  }
+  // Locks in front of the ears, down the cheeks.
+  for (const s of SIDES) k.limb(onHead(s * 0.6, HEAD_Y + 0.38, 0.04), onHead(s * 0.66, HEAD_Y + 0.35 - sideLocks, 0.04), 0.1, H);
 }
 
 const tie = (k: Kit, pos: V3) => k.sphere(0.08, 0xff6fa8, pos, { scale: [1.3, 1, 1.3] });
 
 const HAIR: Record<string, (k: Kit, H: number) => void> = {
-  "short-hair": hairCap,
+  "short-hair": (k, H) => hairCap(k, H, 0.18),
   "long-hair"(k, H) {
     hairCap(k, H);
     // A curtain of hair down the back, and a lock in front of each shoulder.
@@ -175,7 +242,7 @@ const HAIR: Record<string, (k: Kit, H: number) => void> = {
     }
   },
   "curly-hair"(k, H) {
-    hairCap(k, H);
+    hairCap(k, H, 0.4);
     // Little curls all over, leaving the face free.
     for (let lat = 0.15; lat < 2.1; lat += 0.32) {
       const n = Math.max(1, Math.round(Math.sin(lat) * 14));
@@ -336,20 +403,22 @@ const ITEMS: Record<string, (k: Kit, C: number) => void> = {
     }
   },
   cap(k, C) {
-    k.add(new THREE.SphereGeometry(HEAD_R + 0.09, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.12, 0], { side: THREE.DoubleSide });
-    k.add(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 28, 1, false, -Math.PI / 2, Math.PI), C, [0, HEAD_Y + 0.15, 0.62], { scale: [1.05, 1, 1.15], rot: [0.12, 0, 0] });
-    k.sphere(0.07, WHITE, [0, HEAD_Y + 0.96, 0]);
+    // Big enough to cover the fringe.
+    k.add(new THREE.SphereGeometry(HEAD_R + 0.17, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.2, 0], { side: THREE.DoubleSide, scale: [1, 0.92, 1] });
+    k.add(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 28, 1, false, -Math.PI / 2, Math.PI), C, [0, HEAD_Y + 0.22, 0.72], { scale: [1.05, 1, 1.2], rot: [0.32, 0, 0] });
+    k.add(new THREE.CylinderGeometry(HEAD_R + 0.175, HEAD_R + 0.175, 0.07, 32, 1, true), darker(C, 0.15), [0, HEAD_Y + 0.24, 0], { side: THREE.DoubleSide });
+    k.sphere(0.08, WHITE, [0, HEAD_Y + 1.03, 0]);
   },
   "sun-hat"(k, C) {
-    k.add(new THREE.SphereGeometry(HEAD_R + 0.08, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.22, 0], { side: THREE.DoubleSide, scale: [1, 0.85, 1] });
-    k.add(new THREE.CylinderGeometry(1.35, 1.35, 0.03, 40), C, [0, HEAD_Y + 0.26, 0], { rot: [0.12, 0, 0] });
-    k.add(new THREE.CylinderGeometry(0.84, 0.84, 0.14, 32, 1, true), 0xff7eb3, [0, HEAD_Y + 0.34, 0], { side: THREE.DoubleSide });
-    k.sphere(0.12, 0xff7eb3, [0.62, HEAD_Y + 0.38, 0.55], { scale: [1.4, 1, 0.6] });
+    k.add(new THREE.SphereGeometry(HEAD_R + 0.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.26, 0], { side: THREE.DoubleSide, scale: [1, 0.85, 1] });
+    k.add(new THREE.CylinderGeometry(1.4, 1.4, 0.03, 40), C, [0, HEAD_Y + 0.3, 0], { rot: [0.12, 0, 0] });
+    k.add(new THREE.CylinderGeometry(0.91, 0.91, 0.14, 32, 1, true), 0xff7eb3, [0, HEAD_Y + 0.38, 0], { side: THREE.DoubleSide });
+    k.sphere(0.12, 0xff7eb3, [0.66, HEAD_Y + 0.42, 0.6], { scale: [1.4, 1, 0.6] });
   },
   "woolly-hat"(k, C) {
-    k.add(new THREE.SphereGeometry(HEAD_R + 0.08, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.12, 0], { side: THREE.DoubleSide, scale: [1, 1.12, 1] });
-    k.add(new THREE.TorusGeometry(0.82, 0.1, 10, 36), lighter(C, 0.5), [0, HEAD_Y + 0.18, 0], { rot: [Math.PI / 2 - 0.08, 0, 0] });
-    k.sphere(0.2, WHITE, [0, HEAD_Y + 1.12, 0]);
+    k.add(new THREE.SphereGeometry(HEAD_R + 0.16, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), C, [0, HEAD_Y + 0.2, 0], { side: THREE.DoubleSide, scale: [1, 0.92, 1] });
+    k.add(new THREE.TorusGeometry(0.9, 0.1, 10, 36), lighter(C, 0.5), [0, HEAD_Y + 0.25, 0], { rot: [Math.PI / 2 - 0.08, 0, 0] });
+    k.sphere(0.17, WHITE, [0, HEAD_Y + 1.06, 0]);
   },
   crown(k, C) {
     const y = HEAD_Y + 0.74;
@@ -369,14 +438,14 @@ const ITEMS: Record<string, (k: Kit, C: number) => void> = {
   },
   glasses(k, C) {
     for (const s of SIDES) {
-      k.add(new THREE.TorusGeometry(0.15, 0.028, 8, 28), C, [s * 0.26, HEAD_Y + 0.05, 0.77]);
-      k.limb([s * 0.41, HEAD_Y + 0.07, 0.74], [s * 0.74, HEAD_Y + 0.06, 0.08], 0.022, C);
+      k.add(new THREE.TorusGeometry(0.17, 0.03, 8, 28), C, [s * 0.27, HEAD_Y - 0.07, 0.76]);
+      k.limb([s * 0.44, HEAD_Y - 0.05, 0.72], [s * 0.74, HEAD_Y - 0.04, 0.08], 0.022, C);
     }
-    k.limb([-0.11, HEAD_Y + 0.08, 0.8], [0.11, HEAD_Y + 0.08, 0.8], 0.022, C);
+    k.limb([-0.1, HEAD_Y - 0.04, 0.79], [0.1, HEAD_Y - 0.04, 0.79], 0.024, C);
   },
   sunglasses(k, C) {
     ITEMS.glasses(k, C);
-    for (const s of SIDES) k.add(new THREE.CircleGeometry(0.14, 24), 0x263238, [s * 0.26, HEAD_Y + 0.05, 0.775], { shine: true });
+    for (const s of SIDES) k.add(new THREE.CircleGeometry(0.16, 24), 0x263238, [s * 0.27, HEAD_Y - 0.07, 0.765], { shine: true });
   },
   backpack(k, C) {
     k.add(new THREE.CapsuleGeometry(0.33, 0.35, 8, 20), C, [0, 0.38, -0.62], { scale: [1.15, 1, 0.55] });
@@ -420,11 +489,7 @@ export function buildItem(item: WearItem, f: Friend): THREE.Group {
 /** A bare head, so hair, hats and glasses have something to sit on in their pictures. */
 export function buildHead(f: Friend): THREE.Group {
   const k = new Kit("head");
-  k.add(new THREE.SphereGeometry(HEAD_R, 32, 24), f.skin, [0, HEAD_Y, 0]);
-  for (const s of SIDES) {
-    k.add(new THREE.SphereGeometry(0.1, 14, 10), DARK, v(onHead(s * 0.26, HEAD_Y + 0.05, -0.02)), { scale: [1, 1.25, 0.6] });
-    k.add(new THREE.SphereGeometry(0.17, 14, 10), f.skin, [s * 0.74, HEAD_Y - 0.02, 0.02], { scale: [0.55, 1, 0.8] });
-  }
+  buildFace(k, f);
   return k.group;
 }
 
@@ -442,9 +507,9 @@ export interface DollModel extends TapModel {
 }
 
 const BODY_ANCHORS: TapModel["anchors"] = {
-  head: { point: new THREE.Vector3(0.5, HEAD_Y + 0.35, -0.4), yaw: -Math.PI / 4 },
-  face: { point: new THREE.Vector3(0, HEAD_Y + 0.18, HEAD_R - 0.05), yaw: 0 },
-  hand: { point: new THREE.Vector3(0.92, -0.45, 0.15), yaw: 0 },
+  head: { point: placed([0.5, HEAD_Y + 0.35, -0.4], true), yaw: -Math.PI / 4 },
+  face: { point: placed([0, HEAD_Y + 0.18, HEAD_R - 0.05], true), yaw: 0 },
+  hand: { point: placed([0.92, -0.45, 0.15], false), yaw: 0 },
 };
 
 export function createDoll(): DollModel {
@@ -454,13 +519,13 @@ export function createDoll(): DollModel {
   // A soft shadow on the floor (not tappable).
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.0, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.12 }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -1.7;
+  shadow.position.y = placed([0, -1.7, 0], false).y;
   root.add(shadow);
 
   const targets: THREE.Object3D[] = [];
   const byPart = new Map<string, THREE.Mesh[]>();
   const anchors: TapModel["anchors"] = { ...BODY_ANCHORS };
-  for (const i of WARDROBE) anchors[i.id] = { point: new THREE.Vector3(...i.anchor), yaw: i.yaw ?? 0 };
+  for (const i of WARDROBE) anchors[i.id] = { point: placed(i.anchor, HEAD_SLOTS.has(i.slot)), yaw: i.yaw ?? 0 };
 
   return {
     root,
@@ -471,10 +536,13 @@ export function createDoll(): DollModel {
       content.clear();
       const body = new Kit("body");
       buildBody(body, f);
-      content.add(body.group);
+      content.add(toBody(body.group));
+      const head = new Kit("head");
+      buildFace(head, f);
+      content.add(toHead(head.group));
       for (const id of Object.values(outfit)) {
         const item = id ? ITEM_BY_ID.get(id) : undefined;
-        if (item) content.add(buildItem(item, f));
+        if (item) content.add((HEAD_SLOTS.has(item.slot) ? toHead : toBody)(buildItem(item, f)));
       }
       targets.length = 0;
       byPart.clear();
