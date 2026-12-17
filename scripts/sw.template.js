@@ -130,20 +130,70 @@ async function cacheFirst(req, cacheName = CACHE) {
 // src/services/offline/voice-download.ts): iPhone browsers stop long service
 // worker tasks, which left that download stuck.
 
-async function networkFirst(req, fallbackKey) {
+// How long a page waits for the network before the saved copy is used. A
+// phone on Wi-Fi without internet (or a weak signal) can leave a request
+// hanging for half a minute, which looked like a game that never opens.
+const NET_WAIT = 2500;
+
+// After the network was too slow once, saved copies are used straight away for a while.
+const SLOW_FOR = 30000;
+let slowUntil = 0;
+const offline = () => (self.navigator && self.navigator.onLine === false) || Date.now() < slowUntil;
+
+// Resolves with the network reply, or null once `ms` have passed (the request goes on).
+function within(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => resolve(null), ms);
+    promise.then(
+      (r) => {
+        clearTimeout(t);
+        resolve(r);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
+}
+
+async function networkFirst(req, fallbackKey, event) {
   const cache = await caches.open(CACHE);
-  try {
-    const res = await fetch(req);
-    if (res.ok) cache.put(fallbackKey ?? req, res.clone());
-    return res;
-  } catch (err) {
-    const cached = (await cache.match(fallbackKey ?? req, { ignoreSearch: true })) ?? (await cache.match(req));
+  // Pages are kept by path; RSC payloads by their exact address.
+  const cached = fallbackKey ? await cache.match(fallbackKey, { ignoreSearch: true }) : await cache.match(req);
+  const lastResort = async (err) => {
     if (cached) return cached;
     if (req.mode === "navigate") {
       const home = await cache.match("/");
       if (home) return home;
     }
+    // An RSC payload not saved: fail now so Next.js loads the saved page instead.
+    if (!fallbackKey) return Response.error();
     throw err;
+  };
+  // No connection at all: the saved copy, without waiting (a fresh copy is still fetched for next time).
+  const skip = offline();
+  const net = fetch(req).then((res) => {
+    slowUntil = 0;
+    if (res.ok) {
+      const copy = res.clone();
+      const put = cache.put(fallbackKey ?? req, copy);
+      if (event) event.waitUntil(put.catch(() => {}));
+    }
+    return res;
+  });
+  net.catch(() => {});
+  if (skip && (cached || !fallbackKey)) return lastResort(new Error("offline"));
+  try {
+    // With a saved copy, only wait a little; the reply still refreshes the copy.
+    // An RSC payload not saved also gives up soon: the saved page then loads instead.
+    const res = cached || !fallbackKey ? await within(net, NET_WAIT) : await net;
+    if (res && (res.ok || !cached)) return res;
+    if (!res) slowUntil = Date.now() + SLOW_FOR;
+    return lastResort(new Error("slow"));
+  } catch (err) {
+    slowUntil = Date.now() + SLOW_FOR;
+    return lastResort(err);
   }
 }
 
@@ -177,13 +227,13 @@ self.addEventListener("fetch", (event) => {
   }
   if (req.mode === "navigate") {
     // Cache by path so "/games/x?y" still works offline.
-    event.respondWith(networkFirst(req, url.pathname));
+    event.respondWith(networkFirst(req, url.pathname, event));
     return;
   }
   if (req.headers.get("RSC") === "1" || url.searchParams.has("_rsc")) {
     // Client-side navigation payloads. If offline and not cached, Next.js
     // falls back to a full navigation, which the cached HTML then serves.
-    event.respondWith(networkFirst(req));
+    event.respondWith(networkFirst(req, undefined, event));
     return;
   }
   event.respondWith(staleWhileRevalidate(req));

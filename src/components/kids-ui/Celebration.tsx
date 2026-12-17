@@ -181,13 +181,6 @@ export function Celebration({
           🔁
         </button>
         {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}
-        <Link
-          href="/"
-          aria-label={ui.home}
-          className="kid-btn grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:h-16 short:w-16 short:text-3xl"
-        >
-          🏠
-        </Link>
       </div>
       {nextGame && <NextGame {...nextGame} prev={prevGame} reducedMotion={reducedMotion} ui={ui} />}
       </>
