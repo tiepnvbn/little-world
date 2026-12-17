@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gameTitle, getGame } from "./registry";
 import { GAME_COMPONENTS } from "./loaders";
@@ -23,6 +24,11 @@ import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
+import { useMarkVisit } from "./lastVisit";
+import { neighbour, type Step } from "./flow";
+import { startsInFind } from "./world";
+import { usePremium } from "@/services/premium/premium";
+import { FLOW } from "@/services/comeback/lines";
 import { BYE } from "@/services/comeback/lines";
 
 /**
@@ -39,6 +45,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const adaptive = settings.adaptive;
   const baseAge = settings.child.age;
 
+  useMarkVisit(gameId);
   const [paused, setPaused] = useState(false);
   const [playId, setPlayId] = useState(0);
   // Skills games are played in stages (stages.ts): the stage sets the level.
@@ -56,7 +63,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const [played, setPlayed] = useState(ageFor);
   if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive || played.stage !== stage) setPlayed(ageFor());
   const age = played.age;
-  const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean; newItem?: string }) | null>(null);
+  const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean; newItem?: string; finished?: boolean }) | null>(null);
   // Saved state is read once, on first mount, so a resumed game continues.
   const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
 
@@ -192,8 +199,18 @@ export function GameContainer({ gameId }: { gameId: string }) {
         // A place played for the first time can give a new thing to wear.
         const newItem = syncRewards(childId, getProgress(childId), getHabitLog(childId))[0];
         const item = newItem ? ITEM_BY_ID.get(newItem) : undefined;
-        setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next: newStage && !allDone, newItem });
-        void speakParts([...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone), ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : [])]);
+        const len = stagePath(baseAge).length;
+        // The next stage is open once this one is cleared (or was cleared before).
+        const next = staged && stage + 1 < len && stage + 1 <= after;
+        // The whole game is done: every stage cleared, or a game without stages.
+        const finished = !staged || after >= len;
+        setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next, newItem, finished });
+        const following = nextRef.current;
+        void speakParts([
+          ...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone),
+          ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : []),
+          ...(finished && following && getGame(following.id) ? [...t.line(FLOW.nextGame), ...t.gameTitle(getGame(following.id)!)] : []),
+        ]);
       },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
@@ -279,6 +296,38 @@ export function GameContainer({ gameId }: { gameId: string }) {
     setStage((s) => Math.min(s + 1, path.length - 1));
     replay();
   };
+  const prevStage = () => {
+    setStage((s) => Math.max(s - 1, 0));
+    replay();
+  };
+
+  // --- Going straight to the game before or after (flow.ts), without the home screen.
+  const router = useRouter();
+  const premium = usePremium();
+  const [findMode] = useState(startsInFind);
+  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge, unlocked: !!premium?.unlocked };
+  const nextStep = neighbour(gameId, findMode, 1, flowOpts);
+  const prevStep = neighbour(gameId, findMode, -1, flowOpts);
+  const nextRef = useRef<Step | null>(null);
+  useEffect(() => {
+    nextRef.current = nextStep;
+  });
+  const goTo = useCallback(
+    (step: Step) => {
+      playSfx("whoosh");
+      stopSpeech();
+      // The same lesson in another layer (learn → find) needs a fresh page to start in that mode.
+      if (step.id === gameId) window.location.assign(step.href);
+      else router.push(step.href);
+    },
+    [gameId, router],
+  );
+  const link = (step: Step | null) => {
+    const g = step ? getGame(step.id) : undefined;
+    return step && g ? { icon: g.icon, title: gameTitle(g, lang), go: () => goTo(step) } : undefined;
+  };
+  const nextLink = link(nextStep);
+  const prevLink = link(prevStep);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden" style={{ background: game.theme.bg }}>
@@ -400,6 +449,25 @@ export function GameContainer({ gameId }: { gameId: string }) {
                 🏠
               </Link>
             </div>
+            {/* Or straight to another game. */}
+            <div className="flex gap-4">
+              {[prevLink && { ...prevLink, sign: "⏮", label: ui.prevGame }, nextLink && { ...nextLink, sign: "⏭", label: ui.nextGame }].map(
+                (l) =>
+                  l && (
+                    <button
+                      key={l.sign}
+                      type="button"
+                      onClick={l.go}
+                      aria-label={`${l.label}: ${l.title}`}
+                      className="kid-btn flex h-16 items-center gap-2 rounded-full bg-white px-4 text-3xl shadow-md short:h-14"
+                    >
+                      {l.sign === "⏮" && <span className="text-xl text-slate-500">⏮</span>}
+                      <span aria-hidden>{l.icon}</span>
+                      {l.sign === "⏭" && <span className="text-xl text-slate-500">⏭</span>}
+                    </button>
+                  ),
+              )}
+            </div>
           </div>
         )}
 
@@ -412,6 +480,9 @@ export function GameContainer({ gameId }: { gameId: string }) {
             sticker={result.sticker}
             newItem={result.newItem}
             onNext={result.next && !bedtime ? nextStage : undefined}
+            onPrevStage={staged && played.stage > 0 && !bedtime ? prevStage : undefined}
+            nextGame={nextLink && !bedtime ? { ...nextLink, auto: !!result.finished } : undefined}
+            prevGame={prevLink}
             bedtime={bedtime}
             ui={ui}
           />

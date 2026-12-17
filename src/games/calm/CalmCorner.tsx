@@ -14,6 +14,7 @@ import { STORIES, type Story } from "@/games/stories/data";
 import { SONGS, schedule, type Song } from "@/games/songs/songs";
 import { getGallery, type SavedDrawing } from "@/games/drawing/gallery";
 import type { Line } from "@/voice/lines";
+import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell } from "@/components/kids-ui/PageShell";
 import { Mascot } from "@/components/kids-ui/Mascot";
 
@@ -45,6 +46,7 @@ export function CalmCorner({ bedtime = false }: { bedtime?: boolean }) {
   const router = useRouter();
   const [show, setShow] = useState<Show | null>(bedtime ? "stories" : null);
   usePlayClock(childId, "calm");
+  useMarkVisit("calm");
 
   useEffect(() => {
     const id = setTimeout(() => void speakParts(t.line(bedtime ? BYE.storyFirst : CALM.intro)), 400);

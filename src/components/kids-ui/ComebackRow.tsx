@@ -27,18 +27,29 @@ const noop = () => () => {};
 const useToday = () => useSyncExternalStore(noop, () => dayKey(), () => null);
 
 const TILE = "kid-card theme-frame theme-border relative flex flex-col items-center justify-center gap-1 rounded-[1.75rem] border-4 border-white px-2 py-3 shadow-lg aspect-[5/4] sm:aspect-[4/3] short:aspect-[2/1]";
+const RECENT_TILE = { borderColor: "#334155", borderWidth: 6 };
 const LABEL = "text-center text-[clamp(0.95rem,2.4vw,1.4rem)] leading-tight font-extrabold text-slate-700";
+
+/** The "Vừa chơi" ribbon over a tile the child just came back from. */
+function JustPlayed({ on, label }: { on: boolean; label: string }) {
+  if (!on) return null;
+  return (
+    <span className="absolute -top-4 left-1/2 z-20 -translate-x-1/2 rounded-full border-[3px] border-white bg-slate-700 px-3 py-1 text-sm font-black whitespace-nowrap text-white shadow-md">
+      👋 {label}
+    </span>
+  );
+}
 
 /**
  * "Góc của bé" on the home screen: today's gift, the child's pet, the calm
  * corner and things to do with Mum or Dad. These are the reasons to come
  * back that are not lessons.
  */
-export function ComebackRow() {
+export function ComebackRow({ justPlayed }: { justPlayed: string | null }) {
   const settings = useSettings();
   const childId = settings.child.id;
   const reduce = useReducedMotion();
-  const { t, lang } = useI18n();
+  const { t, lang, ui } = useI18n();
   const tx = (l: Line) => (lang === "en" ? l.en : l.vi);
   const today = useToday();
   const c = useCompanion(childId);
@@ -75,7 +86,8 @@ export function ComebackRow() {
           </button>
         </li>
         <li>
-          <Link href="/pet" onClick={() => playSfx("pop")} className={`${TILE} w-full`} style={{ background: "#E8F7EC" }}>
+          <Link href="/pet" onClick={() => playSfx("pop")} className={`${TILE} w-full`} style={{ background: "#E8F7EC", ...(justPlayed === "pet" ? RECENT_TILE : {}) }}>
+            <JustPlayed on={justPlayed === "pet"} label={ui.justPlayed} />
             {c.pet ? (
               <PetFigure kind={c.pet} stage={stage} pose="idle" className="w-[clamp(3.5rem,14vw,6rem)]" />
             ) : (
@@ -92,7 +104,8 @@ export function ComebackRow() {
           </Link>
         </li>
         <li>
-          <Link href="/calm" onClick={() => playSfx("pop")} aria-label={tx(CALM.intro)} className={`${TILE} w-full`} style={{ background: "#E6EEFF" }}>
+          <Link href="/calm" onClick={() => playSfx("pop")} aria-label={tx(CALM.intro)} className={`${TILE} w-full`} style={{ background: "#E6EEFF", ...(justPlayed === "calm" ? RECENT_TILE : {}) }}>
+            <JustPlayed on={justPlayed === "calm"} label={ui.justPlayed} />
             <span className="text-[clamp(2.5rem,8vw,4.5rem)] leading-none" aria-hidden>
               📺
             </span>
@@ -100,7 +113,8 @@ export function ComebackRow() {
           </Link>
         </li>
         <li>
-          <Link href="/together" onClick={() => playSfx("pop")} aria-label={tx(TOGETHER_TEXT.intro)} className={`${TILE} w-full`} style={{ background: "#FFF4D6" }}>
+          <Link href="/together" onClick={() => playSfx("pop")} aria-label={tx(TOGETHER_TEXT.intro)} className={`${TILE} w-full`} style={{ background: "#FFF4D6", ...(justPlayed === "together" ? RECENT_TILE : {}) }}>
+            <JustPlayed on={justPlayed === "together"} label={ui.justPlayed} />
             <span className="text-[clamp(2.5rem,8vw,4.5rem)] leading-none" aria-hidden>
               👨‍👩‍👧
             </span>

@@ -7,6 +7,71 @@ import { MyFriendFace } from "./Avatar";
 import { ItemPicture } from "@/games/dressup/ItemPicture";
 import { ITEM_BY_ID } from "@/games/dressup/wardrobe";
 import type { UiStrings } from "@/i18n/ui";
+import { useEffect, useRef, useState } from "react";
+
+export interface GameLink {
+  icon: string;
+  title: string;
+  go: () => void;
+}
+
+/** Seconds before the next game opens by itself once a game is finished. */
+const AUTO_SECONDS = 8;
+
+/**
+ * "Trò tiếp": the next game, so the child goes on without the home screen.
+ * Once the whole game is done it counts down and opens by itself; any tap
+ * on the card goes now.
+ */
+function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink & { auto: boolean; prev?: GameLink; reducedMotion: boolean; ui: UiStrings }) {
+  const [left, setLeft] = useState(auto ? AUTO_SECONDS : null);
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  });
+  useEffect(() => {
+    if (left == null) return;
+    if (left <= 0) {
+      goRef.current();
+      return;
+    }
+    const id = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  return (
+    <div className="flex items-center gap-3">
+      {prev && (
+        <button
+          type="button"
+          onClick={prev.go}
+          aria-label={`${ui.prevGame}: ${prev.title}`}
+          className="kid-btn flex h-16 items-center gap-1 rounded-full bg-white/90 px-3 text-3xl shadow-md short:h-12 short:text-2xl"
+        >
+          <span className="text-xl text-slate-500">⏮</span>
+          <span aria-hidden>{prev.icon}</span>
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={go}
+        aria-label={`${ui.nextGame}: ${title}`}
+        className={`kid-btn relative flex h-20 items-center gap-3 overflow-hidden rounded-full border-4 border-white bg-gradient-to-r from-amber-300 to-orange-400 pr-6 pl-3 shadow-lg short:h-16 ${auto && !reducedMotion ? "animate-bob" : ""}`}
+      >
+        {left != null && (
+          // The countdown fills the button from the left.
+          <span className="absolute inset-y-0 left-0 bg-white/35" style={{ width: `${((AUTO_SECONDS - left) / AUTO_SECONDS) * 100}%`, transition: "width 1s linear" }} aria-hidden />
+        )}
+        <span className="relative grid size-14 place-items-center rounded-full bg-white text-4xl shadow short:size-11 short:text-3xl" aria-hidden>
+          {icon}
+        </span>
+        <span className="relative flex flex-col items-start leading-tight">
+          <span className="text-xs font-black tracking-wide text-orange-900/70 uppercase">{ui.nextGame} ⏭</span>
+          <span className="max-w-[11rem] truncate text-xl font-extrabold text-white drop-shadow sm:max-w-[16rem]">{title}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
 
 export function Celebration({
   stars,
@@ -17,6 +82,9 @@ export function Celebration({
   onNext,
   newItem,
   bedtime,
+  onPrevStage,
+  nextGame,
+  prevGame,
   ui,
 }: {
   stars: number;
@@ -31,6 +99,11 @@ export function Celebration({
   newItem?: string;
   /** The sitting is over (session.ts): the only way on is to say goodnight to the bear. */
   bedtime?: boolean;
+  /** Back to the stage before. */
+  onPrevStage?: () => void;
+  /** The next game, offered (and with `auto`, opened after a countdown). */
+  nextGame?: GameLink & { auto: boolean };
+  prevGame?: GameLink;
   ui: UiStrings;
 }) {
   return (
@@ -82,7 +155,27 @@ export function Celebration({
           <span aria-hidden>💤</span>
         </Link>
       ) : (
-      <div className="mt-2 flex gap-6 short:mt-0">
+      <>
+      <div className="mt-1 flex items-center gap-4 sm:gap-6 short:mt-0">
+        {onPrevStage && (
+          <button
+            type="button"
+            onClick={onPrevStage}
+            aria-label={ui.prevStage}
+            className="kid-btn grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:h-16 short:w-16 short:text-3xl"
+          >
+            ◀
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onReplay}
+          aria-label={ui.replay}
+          className={`kid-btn grid h-24 w-24 place-items-center rounded-full text-5xl shadow-lg short:h-18 short:w-18 short:text-4xl ${onNext ? "bg-white" : "text-white"}`}
+          style={onNext ? undefined : { background: accent }}
+        >
+          🔁
+        </button>
         {onNext && (
           <button
             type="button"
@@ -94,23 +187,16 @@ export function Celebration({
             ▶
           </button>
         )}
-        <button
-          type="button"
-          onClick={onReplay}
-          aria-label={ui.replay}
-          className={`kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl shadow-lg short:h-20 short:w-20 short:text-4xl ${onNext ? "bg-white" : "text-white"}`}
-          style={onNext ? undefined : { background: accent }}
-        >
-          🔁
-        </button>
         <Link
           href="/"
           aria-label={ui.home}
-          className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-20 short:w-20 short:text-4xl"
+          className="kid-btn grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:h-16 short:w-16 short:text-3xl"
         >
           🏠
         </Link>
       </div>
+      {nextGame && <NextGame {...nextGame} prev={prevGame} reducedMotion={reducedMotion} ui={ui} />}
+      </>
       )}
       </div>
     </div>
