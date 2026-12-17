@@ -22,6 +22,9 @@ import { WORLD_GAME_IDS, isGameFree } from "@/game-engine/world";
 import { startTrial, usePremium } from "@/services/premium/premium";
 import { VoiceStatus } from "./VoiceStatus";
 import { TodayCard } from "./TodayCard";
+import { NextUpCard } from "./NextUpCard";
+import { nextUp } from "@/game-engine/nextUp";
+import { useMastery } from "@/services/parent/mastery";
 import { albumCount } from "./StickerAlbum";
 import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
 import { ComebackRow } from "./ComebackRow";
@@ -42,6 +45,9 @@ export function KidsHome() {
   const [showSettings, setShowSettings] = useState(false);
   const [pickAvatar, setPickAvatar] = useState(false);
   const [hello, setHello] = useState<"on" | "leaving" | "off">(() => (helloShown ? "off" : "on"));
+  // Only when the app has just opened does the picked game start by itself.
+  const [justOpened] = useState(() => !helloShown);
+  const mastery = useMastery(settings.child.id);
   const { t, ui, lang, mode } = useI18n();
   const { theme } = useAppTheme();
   const age = settings.child.age;
@@ -95,6 +101,8 @@ export function KidsHome() {
 
   // The game the child just came back from is marked, so they can tell it from the others.
   const justPlayed = recentId(lastVisit, minute * 60000);
+  // The game to play next, from what the child played before (nextUp.ts).
+  const upNext = minute ? nextUp(progress, mastery, age, (id) => isGameFree(id) || !!premium?.unlocked, minute * 60000) : null;
   const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
 
   const cardGrid = (list: GameDefinition[]) => (
@@ -248,6 +256,7 @@ export function KidsHome() {
 
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
+        {upNext && <NextUpCard key={upNext.game.id} pick={upNext} auto={justOpened && settings.autoStart && Object.keys(progress).length > 0} reducedMotion={reduce} />}
         <TodayCard age={age} reducedMotion={reduce} />
         <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />
