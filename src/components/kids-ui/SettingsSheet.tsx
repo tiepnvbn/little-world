@@ -258,6 +258,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           Bé được 3 sao ba lần liền thì trò đó khó lên một bậc; hai lần liền chỉ 1 sao thì dễ đi một bậc. Không lệch quá một bậc so với tuổi đã chọn.
         </p>
 
+        <Row label="Mở app là vào chơi luôn">
+          <Chip active={s.autoStart} onClick={() => updateSettings({ autoStart: true })}>Bật</Chip>
+          <Chip active={!s.autoStart} onClick={() => updateSettings({ autoStart: false })}>Tắt</Chip>
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Mỗi lần mở app, Gấu Nhỏ chọn sẵn một trò: chơi tiếp trò đang dở, luyện thêm kỹ năng bé còn chưa vững, hoặc thử trò ở mảng bé ít chơi. Sau 5 giây trò tự mở; bé bấm ✕ để ở lại màn hình chính.
+        </p>
+
         <Row label="Trò chưa hợp tuổi của bé">
           <Chip active={!s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: false })}>Để cuối danh sách</Chip>
           <Chip active={s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: true })}>Ẩn đi</Chip>

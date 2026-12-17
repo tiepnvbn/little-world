@@ -7,7 +7,7 @@ import { MyFriendFace } from "./Avatar";
 import { ItemPicture } from "@/games/dressup/ItemPicture";
 import { ITEM_BY_ID } from "@/games/dressup/wardrobe";
 import type { UiStrings } from "@/i18n/ui";
-import { useEffect, useRef, useState } from "react";
+import { AUTO_SECONDS, CountdownFill as Fill, useCountdown } from "./countdown";
 
 export interface GameLink {
   icon: string;
@@ -15,41 +15,13 @@ export interface GameLink {
   go: () => void;
 }
 
-/** Seconds before the next round (or, once a game is finished, the next game) starts by itself. */
-const AUTO_SECONDS = 8;
-
-/** Counts down from AUTO_SECONDS while `on`, then calls `go`; null when off. */
-function useCountdown(on: boolean, go: () => void) {
-  const [left, setLeft] = useState(on ? AUTO_SECONDS : null);
-  const goRef = useRef(go);
-  useEffect(() => {
-    goRef.current = go;
-  });
-  useEffect(() => {
-    if (left == null) return;
-    if (left <= 0) {
-      goRef.current();
-      return;
-    }
-    const id = setTimeout(() => setLeft(left - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left]);
-  return left;
-}
-
-/** The countdown filling a button from the left. */
-const Fill = ({ left }: { left: number | null }) =>
-  left == null ? null : (
-    <span className="absolute inset-y-0 left-0 bg-white/35" style={{ width: `${((AUTO_SECONDS - left) / AUTO_SECONDS) * 100}%`, transition: "width 1s linear" }} aria-hidden />
-  );
-
 /**
  * "Trò tiếp": the next game, so the child goes on without the home screen.
  * Once the whole game is done it counts down and opens by itself; any tap
  * on the card goes now.
  */
 function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink & { auto: boolean; prev?: GameLink; reducedMotion: boolean; ui: UiStrings }) {
-  const left = useCountdown(auto, go);
+  const [left] = useCountdown(auto ? AUTO_SECONDS.game : null, go);
   return (
     <div className="flex items-center gap-3">
       {prev && (
@@ -69,7 +41,7 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
         aria-label={`${ui.nextGame}: ${title}`}
         className={`kid-btn relative flex h-20 items-center gap-3 overflow-hidden rounded-full border-4 border-white bg-gradient-to-r from-amber-300 to-orange-400 pr-6 pl-3 shadow-lg short:h-16 ${auto && !reducedMotion ? "animate-bob" : ""}`}
       >
-        <Fill left={left} />
+        <Fill left={left} from={auto ? AUTO_SECONDS.game : 0} />
         <span className="relative grid size-14 place-items-center rounded-full bg-white text-4xl shadow short:size-11 short:text-3xl" aria-hidden>
           {icon}
         </span>
@@ -84,7 +56,7 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
 
 /** "Bài tiếp": the next round of this game, started by itself after a countdown unless the next game is. */
 function NextRound({ go, auto, accent, reducedMotion, ui }: { go: () => void; auto: boolean; accent: string; reducedMotion: boolean; ui: UiStrings }) {
-  const left = useCountdown(auto, go);
+  const [left] = useCountdown(auto ? AUTO_SECONDS.round : null, go);
   return (
     <button
       type="button"
@@ -93,7 +65,7 @@ function NextRound({ go, auto, accent, reducedMotion, ui }: { go: () => void; au
       className={`kid-btn relative flex h-28 flex-col items-center justify-center overflow-hidden rounded-full px-6 text-white shadow-lg short:h-20 ${reducedMotion ? "" : "animate-bob"}`}
       style={{ background: accent }}
     >
-      <Fill left={left} />
+      <Fill left={left} from={AUTO_SECONDS.round} />
       <span className="relative text-5xl leading-none short:text-4xl" aria-hidden>
         ▶
       </span>

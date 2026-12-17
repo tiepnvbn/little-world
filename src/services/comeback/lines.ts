@@ -53,6 +53,13 @@ export const FLOW = {
   nextGame: line("Mình sang trò tiếp theo nhé!", "Let's go on to the next game!"),
 };
 
+/** Said with the game's title when the app opens on the game to play next (nextUp.ts). */
+export const NEXT_UP = {
+  continue: line("Mình chơi tiếp nhé!", "Let's keep playing!"),
+  practice: line("Mình luyện thêm một chút nhé!", "Let's practise a little more!"),
+  new: line("Mình thử trò mới nhé!", "Let's try a new game!"),
+};
+
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW)];
+  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(NEXT_UP)];
 }
