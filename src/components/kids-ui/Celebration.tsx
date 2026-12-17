@@ -15,16 +15,12 @@ export interface GameLink {
   go: () => void;
 }
 
-/** Seconds before the next game opens by itself once a game is finished. */
+/** Seconds before the next round (or, once a game is finished, the next game) starts by itself. */
 const AUTO_SECONDS = 8;
 
-/**
- * "Trò tiếp": the next game, so the child goes on without the home screen.
- * Once the whole game is done it counts down and opens by itself; any tap
- * on the card goes now.
- */
-function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink & { auto: boolean; prev?: GameLink; reducedMotion: boolean; ui: UiStrings }) {
-  const [left, setLeft] = useState(auto ? AUTO_SECONDS : null);
+/** Counts down from AUTO_SECONDS while `on`, then calls `go`; null when off. */
+function useCountdown(on: boolean, go: () => void) {
+  const [left, setLeft] = useState(on ? AUTO_SECONDS : null);
   const goRef = useRef(go);
   useEffect(() => {
     goRef.current = go;
@@ -38,6 +34,22 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
     const id = setTimeout(() => setLeft(left - 1), 1000);
     return () => clearTimeout(id);
   }, [left]);
+  return left;
+}
+
+/** The countdown filling a button from the left. */
+const Fill = ({ left }: { left: number | null }) =>
+  left == null ? null : (
+    <span className="absolute inset-y-0 left-0 bg-white/35" style={{ width: `${((AUTO_SECONDS - left) / AUTO_SECONDS) * 100}%`, transition: "width 1s linear" }} aria-hidden />
+  );
+
+/**
+ * "Trò tiếp": the next game, so the child goes on without the home screen.
+ * Once the whole game is done it counts down and opens by itself; any tap
+ * on the card goes now.
+ */
+function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink & { auto: boolean; prev?: GameLink; reducedMotion: boolean; ui: UiStrings }) {
+  const left = useCountdown(auto, go);
   return (
     <div className="flex items-center gap-3">
       {prev && (
@@ -57,10 +69,7 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
         aria-label={`${ui.nextGame}: ${title}`}
         className={`kid-btn relative flex h-20 items-center gap-3 overflow-hidden rounded-full border-4 border-white bg-gradient-to-r from-amber-300 to-orange-400 pr-6 pl-3 shadow-lg short:h-16 ${auto && !reducedMotion ? "animate-bob" : ""}`}
       >
-        {left != null && (
-          // The countdown fills the button from the left.
-          <span className="absolute inset-y-0 left-0 bg-white/35" style={{ width: `${((AUTO_SECONDS - left) / AUTO_SECONDS) * 100}%`, transition: "width 1s linear" }} aria-hidden />
-        )}
+        <Fill left={left} />
         <span className="relative grid size-14 place-items-center rounded-full bg-white text-4xl shadow short:size-11 short:text-3xl" aria-hidden>
           {icon}
         </span>
@@ -73,6 +82,26 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
   );
 }
 
+/** "Bài tiếp": the next round of this game, started by itself after a countdown unless the next game is. */
+function NextRound({ go, auto, accent, reducedMotion, ui }: { go: () => void; auto: boolean; accent: string; reducedMotion: boolean; ui: UiStrings }) {
+  const left = useCountdown(auto, go);
+  return (
+    <button
+      type="button"
+      onClick={go}
+      aria-label={ui.nextRound}
+      className={`kid-btn relative flex h-28 flex-col items-center justify-center overflow-hidden rounded-full px-6 text-white shadow-lg short:h-20 ${reducedMotion ? "" : "animate-bob"}`}
+      style={{ background: accent }}
+    >
+      <Fill left={left} />
+      <span className="relative text-5xl leading-none short:text-4xl" aria-hidden>
+        ▶
+      </span>
+      <span className="relative mt-1 text-sm font-black tracking-wide uppercase drop-shadow short:text-xs">{ui.nextRound}</span>
+    </button>
+  );
+}
+
 export function Celebration({
   stars,
   accent,
@@ -80,6 +109,7 @@ export function Celebration({
   onReplay,
   sticker,
   onNext,
+  nextAuto = false,
   newItem,
   bedtime,
   onPrevStage,
@@ -93,8 +123,10 @@ export function Celebration({
   onReplay: () => void;
   /** A sticker earned for clearing a stage. */
   sticker?: string;
-  /** Go on to the next stage, when one just opened. */
+  /** Go on to the next round: the next stage when one is open, else a fresh round. */
   onNext?: () => void;
+  /** Start the next round by itself after a countdown. */
+  nextAuto?: boolean;
   /** A wardrobe item earned by this play (see rewards.ts). */
   newItem?: string;
   /** The sitting is over (session.ts): the only way on is to say goodnight to the bear. */
@@ -176,17 +208,7 @@ export function Celebration({
         >
           🔁
         </button>
-        {onNext && (
-          <button
-            type="button"
-            onClick={onNext}
-            aria-label={ui.nextStage}
-            className={`kid-btn grid h-28 w-28 place-items-center rounded-full text-5xl text-white shadow-lg short:h-20 short:w-20 short:text-4xl ${reducedMotion ? "" : "animate-bob"}`}
-            style={{ background: accent }}
-          >
-            ▶
-          </button>
-        )}
+        {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}
         <Link
           href="/"
           aria-label={ui.home}

@@ -31,6 +31,9 @@ import { usePremium } from "@/services/premium/premium";
 import { FLOW } from "@/services/comeback/lines";
 import { BYE } from "@/services/comeback/lines";
 
+/** Rounds in a row of a game with nothing left to clear before the next game opens by itself. */
+const ROUNDS_IN_A_ROW = 3;
+
 /**
  * Hosts one game: owns the session (start/pause/resume/destroy), tracks
  * active play time, persists progress and shows pause / celebration screens.
@@ -63,6 +66,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const [played, setPlayed] = useState(ageFor);
   if (played.playId !== playId || played.baseAge !== baseAge || played.adaptive !== adaptive || played.stage !== stage) setPlayed(ageFor());
   const age = played.age;
+  const rounds = useRef(0);
   const [result, setResult] = useState<(CompleteResult & { sticker?: string; next?: boolean; newItem?: string; finished?: boolean }) | null>(null);
   // Saved state is read once, on first mount, so a resumed game continues.
   const [initialSaved] = useState<unknown>(() => getProgress(childId)[gameId]?.savedState);
@@ -202,8 +206,11 @@ export function GameContainer({ gameId }: { gameId: string }) {
         const len = stagePath(baseAge).length;
         // The next stage is open once this one is cleared (or was cleared before).
         const next = staged && stage + 1 < len && stage + 1 <= after;
-        // The whole game is done: every stage cleared, or a game without stages.
-        const finished = !staged || after >= len;
+        // Rounds played in a row here: after a few the next game is offered by itself.
+        rounds.current += 1;
+        // Move on to the next game once every stage was just cleared, or after a
+        // few rounds of a game with nothing left to clear; else the next round starts.
+        const finished = allDone || (rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
         setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next, newItem, finished });
         const following = nextRef.current;
         void speakParts([
@@ -479,7 +486,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
             onReplay={replay}
             sticker={result.sticker}
             newItem={result.newItem}
-            onNext={result.next && !bedtime ? nextStage : undefined}
+            onNext={bedtime ? undefined : result.next ? nextStage : replay}
+            nextAuto={!(result.finished && nextLink)}
             onPrevStage={staged && played.stage > 0 && !bedtime ? prevStage : undefined}
             nextGame={nextLink && !bedtime ? { ...nextLink, auto: !!result.finished } : undefined}
             prevGame={prevLink}
