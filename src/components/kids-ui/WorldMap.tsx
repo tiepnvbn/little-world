@@ -11,6 +11,8 @@ import { usePremium } from "@/services/premium/premium";
 import { useProgress, type ProgressMap } from "@/game-engine/progress";
 import { useSettings } from "@/game-engine/settings";
 import { MyFriendFace } from "./Avatar";
+import { recentId, useLastVisit } from "@/game-engine/lastVisit";
+import { useMinuteClock } from "@/game-engine/session";
 
 /** The place the child played in last, where their character stands on the map. */
 export function lastPlace(progress: ProgressMap): string | undefined {
@@ -36,6 +38,9 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
   const [open, setOpen] = useState<Place | null>(null);
   const premium = usePremium();
   const here = lastPlace(useProgress(useSettings().child.id));
+  const minute = useMinuteClock();
+  const recent = recentId(useLastVisit(), minute * 60000);
+  const justHere = (pl: Place) => !!recent && LAYERS.some((l) => pl[l] === recent);
   const locked = (pl: Place) => !pl.free && !pl.soon && premium?.unlocked !== true;
 
   const choose = (pl: Place) => {
@@ -68,8 +73,13 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 className={`kid-card theme-round theme-border @container relative flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-full border-4 border-white shadow-md ${
                   pl.soon ? "opacity-55 grayscale-[60%]" : ""
                 }`}
-                style={{ background: pl.theme.bg }}
+                style={{ background: pl.theme.bg, ...(justHere(pl) ? { borderColor: pl.theme.accent, borderWidth: 6 } : {}) }}
               >
+                {justHere(pl) && (
+                  <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-white px-2 py-0.5 text-xs font-black whitespace-nowrap text-white shadow-md sm:text-sm" style={{ background: pl.theme.accent }}>
+                    👋 {ui.justPlayed}
+                  </span>
+                )}
                 <PlaceArt place={pl} className="h-[58%] w-[58%]" />
                 <span className="px-1 text-center text-[clamp(0.75rem,10cqw,1.35rem)] leading-tight font-extrabold text-slate-700">
                   {placeTitle(pl, mode)}

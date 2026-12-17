@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Demo, Pose } from "./demos";
+import { Figure, type FigureName } from "./Figures";
 
 /**
  * Plays a demo storyboard (demos.ts) in a loop: each frame slides the actors
@@ -37,11 +38,13 @@ export function DemoPlayer({ demo, reduce, className = "" }: { demo: Demo; reduc
             fontSize: `${p.size ?? 15}cqw`,
             opacity: p.o ?? 1,
             filter: p.f,
-            transform: `translate(-50%, -50%) rotate(${p.r ?? 0}deg)`,
+            transform: `translate(-50%, -50%) rotate(${p.r ?? 0}deg)${p.flip ? " scaleX(-1)" : ""}`,
             transition: `left ${ms}ms ease-in-out, top ${ms}ms ease-in-out, transform ${ms}ms ease-in-out, opacity ${ms}ms, font-size ${ms}ms`,
           }}
         >
-          {p.e === "#table" ? (
+          {p.e.startsWith("@") ? (
+            <Figure name={p.e.slice(1).split(":")[0] as FigureName} pose={p.e.split(":")[1] ?? "stand"} />
+          ) : p.e === "#table" ? (
             <span className="block h-[0.12em] w-[1em] rounded-full bg-amber-700 shadow-md" />
           ) : p.e === "#swatch" ? (
             <span className="block size-[1em] rounded-full border-4 border-white bg-red-500 shadow-md" />

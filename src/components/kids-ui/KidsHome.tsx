@@ -25,7 +25,8 @@ import { TodayCard } from "./TodayCard";
 import { albumCount } from "./StickerAlbum";
 import { SeasonDecor, SeasonGreeting, useAppTheme } from "./Seasonal";
 import { ComebackRow } from "./ComebackRow";
-import { TONE_COLOR, cardStatus, lastPlayed } from "@/game-engine/cardStatus";
+import { TONE_COLOR, cardStatus } from "@/game-engine/cardStatus";
+import { recentId, useLastVisit } from "@/game-engine/lastVisit";
 import { isStaged } from "@/game-engine/stages";
 import { Goodbye } from "./Goodbye";
 import { stateOf, useMinuteClock, useSitting } from "@/game-engine/session";
@@ -47,6 +48,7 @@ export function KidsHome() {
   const premium = usePremium();
   const sitting = useSitting(settings.child.id);
   const minute = useMinuteClock();
+  const lastVisit = useLastVisit();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
   // "Ready for school" leads the corner at five; younger children find it last.
@@ -92,7 +94,7 @@ export function KidsHome() {
   };
 
   // The game the child just came back from is marked, so they can tell it from the others.
-  const justPlayed = lastPlayed(progress, corner.map((g) => g.id));
+  const justPlayed = recentId(lastVisit, minute * 60000);
   const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
 
   const cardGrid = (list: GameDefinition[]) => (
@@ -119,7 +121,9 @@ export function KidsHome() {
                 style={{
                   background: g.theme.bg,
                   // Played games get a ring in the colour of the last result; the one just played, a thick one.
-                  ...(ring ? { outline: `${recent ? 6 : 3}px solid ${ring}`, outlineOffset: recent ? 3 : 1 } : {}),
+                  // Drawn as the card's own border, so it never reaches the next card.
+                  ...(ring ? { borderColor: ring, borderWidth: recent ? 7 : 5 } : {}),
+                  ...(recent ? { boxShadow: `0 0 0 3px #fff, 0 10px 28px -4px ${ring ?? "#64748B"}` } : {}),
                 }}
                 aria-label={[gameTitle(g, lang), status.percent != null ? `${status.percent}%` : "", status.tone ? TONE_LABEL[status.tone] : "", recent ? ui.justPlayed : ""].filter(Boolean).join(", ")}
               >
@@ -164,12 +168,13 @@ export function KidsHome() {
                     🔒
                   </span>
                 )}
-                {recent && !inProgress && (
+                {recent && (
+                  // A ribbon over the top edge: the game the child just came back from.
                   <span
-                    className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white shadow @[13rem]:top-3 @[13rem]:right-3 @[13rem]:py-1 @[13rem]:text-sm"
+                    className="absolute -top-4 left-1/2 z-20 -translate-x-1/2 rounded-full border-[3px] border-white px-3 py-1 text-sm font-black whitespace-nowrap text-white shadow-md @[13rem]:text-base"
                     style={{ background: ring ?? "#64748B" }}
                   >
-                    👋<span className="hidden @[11rem]:inline"> {ui.justPlayed}</span>
+                    👋 {ui.justPlayed}
                   </span>
                 )}
                 {inProgress && (
@@ -244,7 +249,7 @@ export function KidsHome() {
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
         <TodayCard age={age} reducedMotion={reduce} />
-        <ComebackRow />
+        <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
           <span aria-hidden>🧩</span> {ui.skills}

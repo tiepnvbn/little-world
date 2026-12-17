@@ -24,6 +24,7 @@ import {
 } from "@/services/comeback/companion";
 import { PET } from "@/services/comeback/lines";
 import type { Line } from "@/voice/lines";
+import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell as Shell } from "@/components/kids-ui/PageShell";
 import { Confetti } from "@/components/kids-ui/Confetti";
 import { Ball, BathTub, Bowl, PetFigure, Shower, type PetPose } from "./PetFigure";
@@ -43,6 +44,7 @@ export function PetRoom() {
   const { t, lang, ui } = useI18n();
   const tx = (l: Line) => (lang === "en" ? l.en : l.vi);
   const c = useCompanion(childId);
+  useMarkVisit("pet");
   const [effects, setEffects] = useState<Effect[]>([]);
   /** The little scene playing now: eating at the bowl, a bath, chasing the ball, a cuddle. */
   const [scene, setScene] = useState<{ pose: Exclude<PetPose, "idle">; id: number } | null>(null);

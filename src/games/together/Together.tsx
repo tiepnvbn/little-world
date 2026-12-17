@@ -6,6 +6,7 @@ import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { PETS, TREATS, finishTogether, useCompanion, useDay } from "@/services/comeback/companion";
 import type { Line } from "@/voice/lines";
+import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell } from "@/components/kids-ui/PageShell";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { Confetti } from "@/components/kids-ui/Confetti";
@@ -28,6 +29,7 @@ export function Together() {
   const { t, lang, ui } = useI18n();
   const tx = (l: Line) => (lang === "en" ? l.en : l.vi);
   const c = useCompanion(childId);
+  useMarkVisit("together");
   const [kind, setKind] = useState<TogetherKind | null>(null);
   const day = useDay();
   const [picked, setCurrent] = useState<Challenge | null>(null);

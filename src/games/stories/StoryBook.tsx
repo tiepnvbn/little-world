@@ -9,10 +9,18 @@ import { STORIES, STORY_TEXT, type Story } from "./data";
 
 const ACCENT = "#C2410C";
 
+/** The story read last, so the next round goes straight on to the one after it. */
+let lastRead: string | null = null;
+const after = (id: string | null) => {
+  const i = STORIES.findIndex((s) => s.id === id);
+  return i < 0 ? null : STORIES[(i + 1) % STORIES.length];
+};
+
 /** Truyện kể: pick a story, each page is read aloud; tap the arrow for the next page. */
 export default function StoryBook({ paused, api, reducedMotion, playId }: GameProps) {
   const { t, lang, ui } = useI18n();
-  const [story, setStory] = useState<Story | null>(null);
+  // The first round starts at the shelf; later rounds open the next story.
+  const [story, setStory] = useState<Story | null>(() => (playId > 0 ? after(lastRead) : null));
   const [page, setPage] = useState(0);
   const [play, setPlay] = useState(playId);
   if (play !== playId) {
@@ -40,7 +48,10 @@ export default function StoryBook({ paused, api, reducedMotion, playId }: GamePr
     if (next === page) return;
     playSfx("tap");
     setPage(next);
-    if (next === story.pages.length) api.correct({ story: story.id });
+    if (next === story.pages.length) {
+      lastRead = story.id;
+      api.correct({ story: story.id });
+    }
   };
 
   if (!story) {

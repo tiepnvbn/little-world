@@ -48,6 +48,11 @@ export const CALM = {
   picturesDone: line("Bé vẽ giỏi thật! Bé vẽ thêm tranh tặng bố mẹ nhé.", "You are a great artist! Draw another one for Mum and Dad."),
 };
 
+export const FLOW = {
+  /** Said with the next game's title when a game is finished. */
+  nextGame: line("Mình sang trò tiếp theo nhé!", "Let's go on to the next game!"),
+};
+
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM)];
+  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW)];
 }
