@@ -14,11 +14,15 @@ export function useCountdown(seconds: number | null, go: () => void) {
   });
   useEffect(() => {
     if (left == null) return;
-    if (left <= 0) {
+    // `go` runs from the timer, never from the effect itself, and the countdown
+    // is off afterwards. Pages stay alive in the background (cacheComponents):
+    // when the child comes back to one, its effects run again, and a countdown
+    // left at 0 used to open the game again at once, so 🏠 seemed to do nothing.
+    const id = setTimeout(() => {
+      if (left > 1) return setLeft(left - 1);
+      setLeft(null);
       goRef.current();
-      return;
-    }
-    const id = setTimeout(() => setLeft(left - 1), 1000);
+    }, 1000);
     return () => clearTimeout(id);
   }, [left]);
   return [left, () => setLeft(null)] as const;

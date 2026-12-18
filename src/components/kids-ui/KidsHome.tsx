@@ -37,6 +37,22 @@ import { stateOf, useMinuteClock, useSitting } from "@/game-engine/session";
 /** The hello bubble shows once each time the app is opened, not on every return from a game. */
 let helloShown = false;
 
+/**
+ * Whether this page load began on the home screen. When the app opened on a
+ * game (a reload, a link, a tablet bringing the app back), tapping 🏠 must
+ * stay home, not open a game again after the countdown.
+ */
+function openedOnHome() {
+  if (typeof performance === "undefined" || !performance.getEntriesByType) return true;
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (!nav) return true;
+  try {
+    return new URL(nav.name).pathname === "/";
+  } catch {
+    return true;
+  }
+}
+
 export function KidsHome() {
   const settings = useSettings();
   const reduce = useReducedMotion();
@@ -45,8 +61,9 @@ export function KidsHome() {
   const [showSettings, setShowSettings] = useState(false);
   const [pickAvatar, setPickAvatar] = useState(false);
   const [hello, setHello] = useState<"on" | "leaving" | "off">(() => (helloShown ? "off" : "on"));
-  // Only when the app has just opened does the picked game start by itself.
-  const [justOpened] = useState(() => !helloShown);
+  // Only when the app has just opened on the home screen does the picked game start by itself,
+  // and only once: after ✕ (or once it opened) a new pick later is a plain card.
+  const [autoOpen, setAutoOpen] = useState(() => !helloShown && openedOnHome());
   const mastery = useMastery(settings.child.id);
   const { t, ui, lang, mode } = useI18n();
   const { theme } = useAppTheme();
@@ -256,7 +273,15 @@ export function KidsHome() {
 
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
-        {upNext && <NextUpCard key={upNext.game.id} pick={upNext} auto={justOpened && settings.autoStart && Object.keys(progress).length > 0} reducedMotion={reduce} />}
+        {upNext && (
+          <NextUpCard
+            key={upNext.game.id}
+            pick={upNext}
+            auto={autoOpen && settings.autoStart && Object.keys(progress).length > 0}
+            onAutoEnd={() => setAutoOpen(false)}
+            reducedMotion={reduce}
+          />
+        )}
         <TodayCard age={age} reducedMotion={reduce} />
         <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />

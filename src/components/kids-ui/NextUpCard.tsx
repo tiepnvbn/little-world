@@ -16,7 +16,18 @@ const REASON_ICON = { continue: "▶", practice: "💪", new: "✨" } as const;
  * When the app has just opened it says so and opens the game after a short
  * countdown; ✕ stays on the home screen. Later it is a plain card.
  */
-export function NextUpCard({ pick, auto, reducedMotion }: { pick: NextUp; auto: boolean; reducedMotion: boolean }) {
+export function NextUpCard({
+  pick,
+  auto,
+  onAutoEnd,
+  reducedMotion,
+}: {
+  pick: NextUp;
+  auto: boolean;
+  /** The countdown ran out or was stopped: it does not start again on this visit. */
+  onAutoEnd?: () => void;
+  reducedMotion: boolean;
+}) {
   const { t, ui, lang } = useI18n();
   const router = useRouter();
   const { game, reason } = pick;
@@ -24,6 +35,7 @@ export function NextUpCard({ pick, auto, reducedMotion }: { pick: NextUp; auto: 
     unlockAudio();
     playSfx("whoosh");
     stopSpeech();
+    onAutoEnd?.();
     router.push(`/games/${game.id}`);
   };
   const [left, stop] = useCountdown(auto ? AUTO_SECONDS.open : null, go);
@@ -68,6 +80,7 @@ export function NextUpCard({ pick, auto, reducedMotion }: { pick: NextUp; auto: 
             playSfx("tap");
             stopSpeech();
             stop();
+            onAutoEnd?.();
           }}
           aria-label={ui.stayHome}
           className="kid-btn absolute -top-3 -right-2 z-10 grid size-11 place-items-center rounded-full bg-white text-xl font-black text-slate-500 shadow-md"
