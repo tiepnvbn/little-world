@@ -4,7 +4,8 @@ import generated from "./phrases.generated.json";
 import { clipId } from "./phrases-core";
 import type { Lang } from "@/i18n/lang";
 
-export type VoiceGender = "female" | "male";
+/** Which voice reads: a northern woman, a northern man, or a southern woman (English lines use the woman's voice). */
+export type VoiceGender = "female" | "male" | "south";
 
 export interface VoiceInfo {
   /** Folder under /public/voice. Change it when the speaker changes so caches refresh. */
