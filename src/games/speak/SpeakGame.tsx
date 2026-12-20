@@ -8,6 +8,7 @@ import { shuffle } from "@/game-engine/random";
 import { Mascot } from "@/components/kids-ui/Mascot";
 import { SPEAK_ITEMS, SPEAK_TEXT, type SpeakItem } from "./data";
 import { openListener, type Listener } from "./listen";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** Words (or sentences) in one round. */
 const ROUND = 5;
@@ -106,7 +107,7 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
           aria-label={lang === "en" ? "Start with the microphone" : "Bắt đầu với micro"}
           className={`kid-btn grid size-32 place-items-center rounded-full bg-rose-500 text-6xl text-white shadow-lg ${reducedMotion ? "" : "animate-bob"}`}
         >
-          🎤
+          <Icon3D e="🎤" />
         </button>
         <p className="max-w-md text-sm font-bold text-slate-500">
           {lang === "en"
@@ -139,7 +140,7 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
             style={{ fontSize: "min(34vw, 26vh)" }}
             aria-hidden
           >
-            {item.e}
+            <Icon3D e={item.e} />
           </span>
         </div>
         <p className="text-center text-[clamp(22px,4vw,40px)] font-extrabold text-slate-700">{text(say)}</p>
@@ -159,7 +160,7 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
             }`}
             style={{ transform: `scale(${ring})` }}
           >
-            🎤
+            <Icon3D e="🎤" />
           </button>
           <ol className="flex gap-1.5" aria-label={`${index + 1}/${items.length}`}>
             {items.map((_, i) => (

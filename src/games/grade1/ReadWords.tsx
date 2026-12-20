@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { PickGame, type PickSpec } from "@/games/shared/PickGame";
 import { READ_TEXT, readRounds, readWord, type ReadRound } from "./more";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** Đọc chữ: a picture, and its name written among other words; the bear reads the right one out. */
 export default function ReadWords(props: GameProps) {
@@ -18,7 +19,7 @@ export default function ReadWords(props: GameProps) {
       label: (id) => id,
       top: (r) => (
         <span className="rounded-[2rem] bg-white/90 px-6 py-2 leading-none shadow" style={{ fontSize: "min(22vw, 18vh, 140px)" }} aria-hidden>
-          {readWord(r.word)?.emoji}
+          <Icon3D e={(readWord(r.word)?.emoji) ?? ""} />
         </span>
       ),
       option: (id, size) => (

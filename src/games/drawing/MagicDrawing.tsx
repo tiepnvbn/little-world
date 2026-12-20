@@ -8,6 +8,7 @@ import { useI18n } from "@/game-engine/settings";
 import { LINE_WIDTH, TEMPLATES } from "./templates";
 import { floodFill, hexToRgb } from "./floodFill";
 import { addToGallery, getGallery, type SavedDrawing } from "./gallery";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const PALETTE = ["#EF4444", "#FB923C", "#FACC15", "#22C55E", "#3B82F6", "#A855F7", "#F472B6", "#8B5E3C", "#1F2937"];
 const STAMPS = ["⭐", "❤️", "🌸", "🦋", "🐟", "☁️"];
@@ -379,9 +380,9 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
 
       {/* tools: under the colours, or a column on the right when the phone is sideways */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1 short:grid short:grid-cols-2 short:content-start short:gap-1.5 short:overflow-y-auto short:px-0">
-        <ToolBtn label={L("Bút vẽ", "Brush")} active={tool === "brush"} onClick={() => setTool("brush")}>🖌️</ToolBtn>
-        <ToolBtn label={L("Bút cầu vồng", "Rainbow brush")} active={tool === "rainbow"} onClick={() => setTool("rainbow")}>🌈</ToolBtn>
-        <ToolBtn label={L("Đổ màu", "Paint bucket")} active={tool === "bucket"} onClick={() => setTool("bucket")}>🪣</ToolBtn>
+        <ToolBtn label={L("Bút vẽ", "Brush")} active={tool === "brush"} onClick={() => setTool("brush")}><Icon3D e="🖌️" /></ToolBtn>
+        <ToolBtn label={L("Bút cầu vồng", "Rainbow brush")} active={tool === "rainbow"} onClick={() => setTool("rainbow")}><Icon3D e="🌈" /></ToolBtn>
+        <ToolBtn label={L("Đổ màu", "Paint bucket")} active={tool === "bucket"} onClick={() => setTool("bucket")}><Icon3D e="🪣" /></ToolBtn>
         <ToolBtn
           label={L("Con dấu", "Stamp")}
           active={tool === "stamp"}
@@ -392,13 +393,13 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
         >
           {STAMPS[stamp]}
         </ToolBtn>
-        <ToolBtn label={L("Cục tẩy", "Eraser")} active={tool === "eraser"} onClick={() => setTool("eraser")}>🧽</ToolBtn>
+        <ToolBtn label={L("Cục tẩy", "Eraser")} active={tool === "eraser"} onClick={() => setTool("eraser")}><Icon3D e="🧽" /></ToolBtn>
         <ToolBtn label={L("Hoàn tác", "Undo")} onClick={undo}>↩️</ToolBtn>
         <ToolBtn label={confirmClear ? L("Chạm lần nữa để xóa", "Tap again to clear") : L("Xóa hết", "Clear all")} active={confirmClear} onClick={clear}>
-          🗑️
+          <Icon3D e="🗑️" />
         </ToolBtn>
         <span className="mx-1 h-10 w-px shrink-0 bg-slate-300 short:hidden" />
-        <ToolBtn label={L("Chọn tranh tô màu", "Pick a picture to color")} onClick={() => setPanel("templates")}>{tpl.icon}</ToolBtn>
+        <ToolBtn label={L("Chọn tranh tô màu", "Pick a picture to color")} onClick={() => setPanel("templates")}><Icon3D e={tpl.icon} /></ToolBtn>
         <ToolBtn
           label={L("Tủ tranh", "My pictures")}
           onClick={() => {
@@ -406,7 +407,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
             setPanel("gallery");
           }}
         >
-          🖼️
+          <Icon3D e="🖼️" />
         </ToolBtn>
         <button
           type="button"
@@ -428,7 +429,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
               onClick={() => setPanel(null)}
               className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow"
             >
-              ✖️
+              <Icon3D e="✖️" />
             </button>
           </div>
           {panel === "templates" ? (
@@ -454,7 +455,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
                       <path d={t.d} fill="none" stroke="#334155" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   ) : (
-                    <span className="text-6xl">{t.icon}</span>
+                    <span className="text-6xl"><Icon3D e={t.icon} /></span>
                   )}
                   <span className="text-lg font-bold text-slate-600">{en ? t.en : t.name}</span>
                 </button>

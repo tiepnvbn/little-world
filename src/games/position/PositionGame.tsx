@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { friendById, spotById, type Spot, type Thing } from "./data";
 import { buildPositionRounds, positionConfig } from "./logic";
+import { Icon3D, SvgIcon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#B45309";
 const LOOK: Record<string, { body: string; dark: string; line: string }> = {
@@ -25,9 +26,7 @@ export function Scene({ thing, holder, spot }: { thing: Thing; holder: Thing; sp
   const x0 = spot === "next" ? 6 : 24;
   const w = 52;
   const emoji = (x: number, y: number, size: number) => (
-    <text x={x} y={y} fontSize={size} textAnchor="middle" dominantBaseline="central">
-      {thing.emoji}
-    </text>
+    <SvgIcon3D e={thing.emoji} x={x} y={y} size={size} />
   );
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
@@ -125,7 +124,7 @@ export default function PositionGame({ age, paused, savedState, api, reducedMoti
             aria-label={label(round.spot)}
           >
             <span className="text-[clamp(56px,14vw,104px)] leading-none short:text-[64px]" aria-hidden>
-              {thing.emoji}
+              <Icon3D e={thing.emoji} />
             </span>
             <span className="rounded-full bg-amber-100 px-4 py-2 text-[clamp(22px,5vw,36px)] font-black text-amber-800" aria-hidden>
               {lang === "en" ? spot.en : spot.vi}

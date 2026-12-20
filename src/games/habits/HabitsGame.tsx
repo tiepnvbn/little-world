@@ -9,6 +9,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { getHabitLog } from "@/services/parent/habits";
 import { HABITS, HABIT_TEXT, type Habit, type HabitStep } from "./data";
 import { choiceCount, habitStars, stepChoices } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#0F9D8A";
 
@@ -100,11 +101,11 @@ export default function HabitsGame({ age, paused, api, reducedMotion, playId }: 
               >
                 {h.id === focus && (
                   <span className="absolute top-2 right-3 text-2xl" aria-hidden>
-                    ⭐
+                    <Icon3D e="⭐" />
                   </span>
                 )}
                 <span className="leading-none" style={{ fontSize: "min(14vw, 15vh, 96px)" }} aria-hidden>
-                  {h.icon}
+                  <Icon3D e={h.icon} />
                 </span>
                 <span className="px-2 text-center text-[clamp(14px,2.6vw,22px)] font-bold text-slate-700">{lang === "en" ? h.title.en : h.title.vi}</span>
               </button>
@@ -126,7 +127,7 @@ export default function HabitsGame({ age, paused, api, reducedMotion, playId }: 
           label={ui.listen}
         />
         <span className="text-xl font-bold text-slate-700">
-          {habit.icon} {lang === "en" ? habit.title.en : habit.title.vi}
+          <Icon3D e={habit.icon} /> {lang === "en" ? habit.title.en : habit.title.vi}
         </span>
       </div>
       <div className="flex min-h-0 w-full max-w-5xl flex-1 flex-col justify-center gap-4 sm:gap-8">
@@ -145,7 +146,7 @@ export default function HabitsGame({ age, paused, api, reducedMotion, playId }: 
               <span className="absolute top-1 left-2 text-sm font-black text-teal-500 sm:text-lg">{i + 1}</span>
               {i < at && (
                 <span className={`leading-none ${reducedMotion ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(10vw, 13vh, 84px)" }} aria-hidden>
-                  {s.emoji}
+                  <Icon3D e={s.emoji} />
                 </span>
               )}
             </li>
@@ -169,7 +170,7 @@ export default function HabitsGame({ age, paused, api, reducedMotion, playId }: 
                 } ${!reducedMotion && wrong === s.emoji ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: "min(14vw, 16vh, 110px)" }} aria-hidden>
-                  {s.emoji}
+                  <Icon3D e={s.emoji} />
                 </span>
               </button>
             ))}

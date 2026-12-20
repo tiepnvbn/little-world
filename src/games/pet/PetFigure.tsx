@@ -1,6 +1,7 @@
 "use client";
 
 import type { PetKind } from "@/services/comeback/companion";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 export type PetPose = "idle" | "eat" | "bath" | "happy" | "play";
 
@@ -215,7 +216,7 @@ export function BathTub({ reduce }: { reduce: boolean }) {
         <rect x="36" y="88" width="14" height="20" rx="6" fill="#94A3B8" />
         <rect x="190" y="88" width="14" height="20" rx="6" fill="#94A3B8" />
       </svg>
-      <span className={`absolute -top-[18%] left-[10%] text-[min(9vw,3rem)] leading-none ${reduce ? "" : "animate-bob"}`}>🦆</span>
+      <span className={`absolute -top-[18%] left-[10%] text-[min(9vw,3rem)] leading-none ${reduce ? "" : "animate-bob"}`}><Icon3D e="🦆" /></span>
     </div>
   );
 }
@@ -231,7 +232,7 @@ export function Shower({ reduce }: { reduce: boolean }) {
       {!reduce &&
         [20, 32, 44, 56, 68, 80].map((x, i) => (
           <span key={x} className="pet-drop absolute top-[12%] text-lg" style={{ left: `${x}%`, animationDelay: `${(i * 0.17) % 0.8}s` }}>
-            💧
+            <Icon3D e="💧" />
           </span>
         ))}
     </div>

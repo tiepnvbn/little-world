@@ -22,7 +22,7 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
   return (
     <div className="flex items-center gap-1.5" aria-label={`${label} ${at + 1}/${trip.stops.length}`}>
       <span className="text-lg leading-none max-[400px]:hidden sm:text-xl" aria-hidden>
-        🚂
+        <Icon3D e="🚂" />
       </span>
       <ol className="flex items-center gap-1" aria-hidden>
         {trip.stops.map((s, i) => (
@@ -35,7 +35,7 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
             <Icon3D e={i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")} />
           </li>
         ))}
-        <li className="text-xs opacity-50 max-[400px]:hidden sm:text-sm">🏁</li>
+        <li className="text-xs opacity-50 max-[400px]:hidden sm:text-sm"><Icon3D e="🏁" /></li>
       </ol>
       {canSkip && onSkip && (
         <button
@@ -44,7 +44,7 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
           aria-label={label}
           className={`kid-btn ml-1 grid h-9 shrink-0 place-items-center rounded-full bg-amber-400 px-3 text-lg text-white shadow ${reducedMotion ? "" : "animate-bob"}`}
         >
-          ⏭
+          <Icon3D e="⏭" />
         </button>
       )}
     </div>

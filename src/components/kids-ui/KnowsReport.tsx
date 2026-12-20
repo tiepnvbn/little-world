@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { summarize, useMastery, type SkillSummary } from "@/services/parent/mastery";
 import { SKILL_INFO, type ItemLabel } from "@/services/parent/skillCatalog";
 import { isActionPic, Pic } from "@/games/shared/ActionPic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const SHOW = 12;
 
@@ -73,7 +74,7 @@ export function KnowsReport({ childId }: { childId: string }) {
             <li key={s.skill} className="rounded-2xl bg-slate-50 p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold text-slate-700">
-                  <span aria-hidden>{info.icon}</span> {info.title}
+                  <span aria-hidden><Icon3D e={info.icon} /></span> {info.title}
                 </span>
                 <span className="text-sm text-slate-600">
                   {info.total ? `${s.known.length}/${info.total} ${info.unit}` : `${s.known.length} ${info.unit}`}

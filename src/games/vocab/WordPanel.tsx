@@ -2,6 +2,7 @@
 
 import type { VocabWord } from "./words";
 import { useI18n } from "@/game-engine/settings";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /**
  * Which name of a word leads: Vietnamese in "Tiếng Việt" mode (the English one under it, smaller),
@@ -63,7 +64,7 @@ export function WordCard({
           aria-label={more.label}
           className="kid-btn grid h-14 shrink-0 animate-bob place-items-center rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
         >
-          🔎
+          <Icon3D e="🔎" />
         </button>
       )}
     </div>
@@ -101,7 +102,7 @@ export function WordChips({
           >
             <span className="text-lg leading-tight font-extrabold text-slate-700">
               {big}
-              {done && <span className="ml-1 text-sm" aria-hidden>⭐</span>}
+              {done && <span className="ml-1 text-sm" aria-hidden><Icon3D e="⭐" /></span>}
             </span>
             {small && <span className="text-xs font-bold text-slate-400">{small}</span>}
           </button>
@@ -148,7 +149,7 @@ export function ModeTabs({
             }`}
           >
             <span className="text-xl sm:text-2xl" aria-hidden>
-              {tab.icon}
+              <Icon3D e={tab.icon} />
             </span>
             <span className="short:hidden">{tab.label}</span>
           </button>
@@ -208,7 +209,7 @@ export function FindCard({
             {"⭐".repeat(stars)}
           </span>
           <button type="button" onClick={onAgain} aria-label={againLabel} className={btn}>
-            🔁
+            <Icon3D e="🔁" />
           </button>
           {next && (
             <button
@@ -217,15 +218,15 @@ export function FindCard({
               aria-label={`${nextLabel ?? ""}: ${next.title}`}
               className="kid-btn flex h-14 shrink-0 animate-bob items-center gap-1 rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
             >
-              <span aria-hidden>{next.icon}</span>
-              <span aria-hidden className="text-xl">⏭</span>
+              <span aria-hidden><Icon3D e={next.icon} /></span>
+              <span aria-hidden className="text-xl"><Icon3D e="⏭" /></span>
             </button>
           )}
         </>
       ) : (
         <>
           <button type="button" onClick={onListen} aria-label={listenLabel} className={btn}>
-            🔈
+            <Icon3D e="🔈" />
           </button>
           <span className="min-w-0 flex-1 text-center" aria-live="polite">
             {found ? (

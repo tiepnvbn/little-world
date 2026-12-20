@@ -11,6 +11,7 @@ import { FindCard, ModeTabs, WordCard, WordChips, bubble, type LessonMode } from
 import { TapScene, type TapModel, type TapSceneHandle, type TapView } from "./TapScene";
 import { useVocabLesson } from "./useVocabLesson";
 import { useFindGame } from "./useFindGame";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** Cut-away scenes only turn part way, so the open side always faces the child. */
 export const DOLLHOUSE_VIEW: TapView = { fit: [6.6, 4.4], center: [0, 0.9, 0], elevation: 0.5, yawRange: [-0.75, 0.35], startYaw: -0.3, step: 0.35 };
@@ -133,12 +134,12 @@ export function SceneLesson({
                 }`}
               >
                 <span className="text-2xl leading-none sm:text-3xl" aria-hidden>
-                  {r.emoji}
+                  <Icon3D e={r.emoji} />
                 </span>
                 <span className="text-center text-xs leading-tight font-extrabold text-slate-600 sm:text-sm short:hidden">{label}</span>
                 {complete && (
                   <span className="absolute top-0 right-1 text-sm" aria-hidden>
-                    ⭐
+                    <Icon3D e="⭐" />
                   </span>
                 )}
               </button>

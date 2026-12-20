@@ -32,6 +32,7 @@ import { usePremium } from "@/services/premium/premium";
 import { FLOW, TRIP } from "@/services/comeback/lines";
 import { advanceTrip, getTrip, stopIndex, tripStars, useTrip } from "./trip";
 import { BYE } from "@/services/comeback/lines";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** The ride's last "next stop": the finish line. */
 const TRIP_END = "__trip-end";
@@ -388,7 +389,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
           onClick={() => playSfx("tap")}
           className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
-          🏠
+          <Icon3D e="🏠" />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           <h1 className="w-full truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
@@ -444,7 +445,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
           }}
           className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
-          ⏸️
+          <Icon3D e="⏸️" />
         </button>
       </header>
 
@@ -471,7 +472,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
               aria-label={ui.home}
               className="kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg"
             >
-              🏠
+              <Icon3D e="🏠" />
             </Link>
             <button type="button" onClick={() => setAskParent(true)} className="min-h-11 rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm">
               ⚙️ Bố mẹ: cho thêm 10 phút
@@ -481,12 +482,12 @@ export function GameContainer({ gameId }: { gameId: string }) {
         {sleepy && !resting && (
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-6 px-6 text-center short:gap-3" style={{ background: "linear-gradient(#1e1b4b, #4338ca)" }}>
             <span className="text-6xl" aria-hidden>
-              🌙
+              <Icon3D e="🌙" />
             </span>
             <Mascot size={150} mood="sleepy" className={`short:h-24 short:w-24 ${reducedMotion ? "" : "animate-bob"}`} />
             <p className="max-w-md text-2xl font-extrabold text-white sm:text-3xl">{lang === "en" ? BYE.finishUp.en : BYE.finishUp.vi}</p>
             <Link href="/" aria-label={ui.home} className="kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg">
-              🌙
+              <Icon3D e="🌙" />
             </Link>
           </div>
         )}
@@ -513,7 +514,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
                 aria-label={ui.home}
                 className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-24 short:w-24"
               >
-                🏠
+                <Icon3D e="🏠" />
               </Link>
             </div>
             {/* Or straight to another game. */}
@@ -528,9 +529,9 @@ export function GameContainer({ gameId }: { gameId: string }) {
                       aria-label={`${l.label}: ${l.title}`}
                       className="kid-btn flex h-16 items-center gap-2 rounded-full bg-white px-4 text-3xl shadow-md short:h-14"
                     >
-                      {l.sign === "⏮" && <span className="text-xl text-slate-500">⏮</span>}
-                      <span aria-hidden>{l.icon}</span>
-                      {l.sign === "⏭" && <span className="text-xl text-slate-500">⏭</span>}
+                      {l.sign === "⏮" && <span className="text-xl text-slate-500"><Icon3D e="⏮" /></span>}
+                      <span aria-hidden><Icon3D e={l.icon} /></span>
+                      {l.sign === "⏭" && <span className="text-xl text-slate-500"><Icon3D e="⏭" /></span>}
                     </button>
                   ),
               )}

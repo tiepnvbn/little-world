@@ -12,6 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { LETTERS } from "@/games/alphabet/letters";
 import { shapeById } from "./shapes";
 import { buildDotsRounds, dotLabel, dotsConfig } from "./logic";
+import { SvgIcon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#0EA5E9";
 
@@ -161,9 +162,9 @@ export default function DotsGame({ age, paused, savedState, api, reducedMotion }
             );
           })}
           {finished && (
-            <text x={50} y={60} textAnchor="middle" fontSize={30} className={reducedMotion ? "" : "animate-bounce-in"} style={{ transformOrigin: "50px 50px" }}>
-              {shape.emoji}
-            </text>
+            <g className={reducedMotion ? "" : "animate-bounce-in"} style={{ transformOrigin: "50px 50px" }}>
+              <SvgIcon3D e={shape.emoji} x={50} y={50} size={30} />
+            </g>
           )}
         </svg>
       </div>

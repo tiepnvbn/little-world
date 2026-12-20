@@ -10,6 +10,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { buildSortRounds, findItem, setOfGroup, sortConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#3FB466";
 
@@ -78,7 +79,7 @@ export default function SortingGame({ age, paused, savedState, api, reducedMotio
           aria-label={lang === "en" ? item.en : item.vi}
         >
           <span className="text-[clamp(80px,22vw,140px)] leading-none" aria-hidden>
-            {item.emoji}
+            <Icon3D e={item.emoji} />
           </span>
         </div>
         <div className="grid w-full grid-cols-2 gap-3 sm:gap-6">
@@ -94,7 +95,7 @@ export default function SortingGame({ age, paused, savedState, api, reducedMotio
                 } ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span className="text-[clamp(48px,12vw,88px)] leading-none" aria-hidden>
-                  {landed === g.id ? item.emoji : g.emoji}
+                  <Icon3D e={(landed === g.id ? item.emoji : g.emoji) ?? ""} />
                 </span>
                 <span className="text-center text-lg font-extrabold text-slate-700 sm:text-2xl">{lang === "en" ? g.label.en : g.label.vi}</span>
               </button>

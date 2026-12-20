@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { letterById, LETTERS, TILE_COLORS } from "./letters";
 import { buildFindRounds, findConfig, findStars } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#14A08E";
 
@@ -100,7 +101,7 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
                 </span>
                 {cfg.pictures && (
                   <span className="leading-none" style={{ fontSize: size * 0.2 }} aria-hidden>
-                    {l.emoji}
+                    <Icon3D e={l.emoji} />
                   </span>
                 )}
               </button>

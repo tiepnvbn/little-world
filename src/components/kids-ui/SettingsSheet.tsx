@@ -29,6 +29,7 @@ import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/
 import { useAppTheme } from "./Seasonal";
 import { BirthPicker } from "./BirthPicker";
 import { ChildrenCard } from "./ChildrenCard";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -190,7 +191,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   style={{ background: th.bg }}
                 >
                   <span className="text-2xl" aria-hidden>
-                    {th.icon}
+                    <Icon3D e={th.icon} />
                   </span>
                   {th.label}
                 </button>
@@ -364,7 +365,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
               return (
                 <li key={g.id} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
                   <span>
-                    {g.icon} {g.title}
+                    <Icon3D e={g.icon} /> {g.title}
                   </span>
                   <span>
                     {p ? `${p.plays} lần · xong ${p.completions} · ${minutes(p.activeSeconds)}` : "Chưa chơi"}

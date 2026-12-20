@@ -17,6 +17,7 @@ import type { Line } from "@/voice/lines";
 import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell } from "@/components/kids-ui/PageShell";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 type Show = "stories" | "songs" | "pictures";
 
@@ -108,7 +109,7 @@ export function CalmCorner({ bedtime = false }: { bedtime?: boolean }) {
                   style={{ background: color }}
                 >
                   <span className="text-[clamp(3rem,12vw,7rem)] leading-none" aria-hidden>
-                    {icon}
+                    <Icon3D e={icon} />
                   </span>
                   <span className="text-center text-[clamp(1rem,2.6vw,1.6rem)] font-extrabold text-slate-700">{label}</span>
                 </button>
@@ -177,7 +178,7 @@ function StoryShow({ stories, night, onEnd }: { stories: Story[]; night: boolean
       ) : story && page ? (
         <>
           <p className={`text-lg font-bold ${night ? "text-indigo-200" : "text-slate-500"}`}>
-            {story.icon} {tx(story.title)}
+            <Icon3D e={story.icon} /> {tx(story.title)}
           </p>
           <span key={`${at?.story}-${at?.page}`} className={`leading-none tracking-widest ${reduce ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(15vw, 24vh, 160px)" }} aria-hidden>
             <span className={reduce ? "" : "animate-drift inline-block"}>{page.scene}</span>
@@ -245,7 +246,7 @@ function SongShow({ onEnd }: { onEnd: () => void }) {
           <div className="flex items-end gap-4">
             <Mascot size={130} mood="cheer" className={reduce ? "" : "animate-bob"} />
             <span className={`text-[clamp(4rem,14vw,8rem)] leading-none ${reduce ? "" : "animate-wiggle"}`} aria-hidden>
-              {song.icon}
+              <Icon3D e={song.icon} />
             </span>
           </div>
           <p className="text-[clamp(22px,4vw,40px)] font-extrabold text-pink-600">{lineText(song.lines[at!.line])}</p>
@@ -294,7 +295,7 @@ function PictureShow({ onEnd }: { onEnd: () => void }) {
         <Mascot size={140} />
         <p className="max-w-md text-2xl font-extrabold text-slate-700">{lang === "en" ? CALM.noPictures.en : CALM.noPictures.vi}</p>
         <Link href="/games/drawing" onClick={() => playSfx("pop")} className="kid-btn grid size-24 place-items-center rounded-full bg-sky-400 text-5xl shadow-lg">
-          🎨
+          <Icon3D e="🎨" />
         </Link>
       </div>
     );

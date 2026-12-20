@@ -5,6 +5,7 @@ import { HABITS, habitById } from "@/games/habits/data";
 import { getHabitLog, habitWeek, setHabitFocus, toggleHabitDone, useHabitLog } from "@/services/parent/habits";
 import { getProgress } from "@/game-engine/progress";
 import { HABIT_DAYS_FOR_CAPE, syncRewards, useEarned } from "@/games/dressup/rewards";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
@@ -37,7 +38,7 @@ export function HabitsCard({ childId }: { childId: string }) {
             className={`min-h-11 rounded-full px-3 text-sm font-semibold ${log.focus === h.id ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700"}`}
             aria-pressed={log.focus === h.id}
           >
-            {h.icon} {h.title.vi}
+            <Icon3D e={h.icon} /> {h.title.vi}
           </button>
         ))}
       </div>

@@ -14,6 +14,7 @@ import { Mascot } from "@/components/kids-ui/Mascot";
 import { DEMOS } from "./demos";
 import { DemoPlayer } from "./DemoPlayer";
 import { KINDS, TOGETHER_TEXT, challengesFor, todayChallenge, type Challenge, type TogetherKind } from "./data";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#F59E0B";
 
@@ -92,7 +93,7 @@ export function Together() {
             }}
             className={`kid-btn flex min-h-12 items-center gap-1 rounded-full px-4 text-lg font-extrabold shadow short:min-h-10 short:px-3 short:text-base ${kind === k ? "bg-amber-500 text-white" : "bg-white text-slate-700"}`}
           >
-            <span aria-hidden>{KINDS[k].icon}</span> {tx(KINDS[k].title)}
+            <span aria-hidden><Icon3D e={KINDS[k].icon} /></span> {tx(KINDS[k].title)}
           </button>
         ))}
       </div>
@@ -104,7 +105,7 @@ export function Together() {
             <div className="flex items-end gap-2">
               <Mascot size={130} mood="cheer" className={`short:h-20 short:w-20 ${reduce ? "" : "animate-bob"}`} />
               <span className="text-6xl" aria-hidden>
-                👨‍👩‍👧
+                <Icon3D e="👨‍👩‍👧" />
               </span>
             </div>
             <p className="text-[clamp(20px,3.4vw,34px)] font-extrabold text-amber-700">{tx(TOGETHER_TEXT.done)}</p>
@@ -113,7 +114,7 @@ export function Together() {
             </p>
             <div className="flex gap-4">
               <button type="button" onClick={() => another()} aria-label={lang === "en" ? "Another one" : "Thử thách khác"} className="kid-btn grid size-24 place-items-center rounded-full text-5xl text-white shadow-lg" style={{ background: ACCENT }}>
-                🔀
+                <Icon3D e="🔀" />
               </button>
               <Link href={c.pet ? "/pet" : "/"} onClick={() => playSfx("tap")} aria-label={c.pet ? (lang === "en" ? pet.en : pet.vi) : ui.home} className="kid-btn grid size-24 place-items-center rounded-full bg-white text-5xl shadow-lg">
                 {c.pet ? pet.stages[1] : "🏠"}
@@ -123,7 +124,7 @@ export function Together() {
         ) : (
           <>
             <span className="absolute top-3 left-4 text-sm font-extrabold tracking-wide text-amber-600 uppercase">
-              {KINDS[current.kind].icon} {tx(KINDS[current.kind].title)} {c.together.includes(current.id) ? "⭐" : ""}
+              <Icon3D e={KINDS[current.kind].icon} /> {tx(KINDS[current.kind].title)} {c.together.includes(current.id) ? "⭐" : ""}
             </span>
             {DEMOS[current.id] ? (
               <DemoPlayer key={current.id} demo={DEMOS[current.id]} reduce={reduce} className="max-w-[min(100%,calc(34vh*16/9),40rem)] shrink-0 short:max-w-[calc(42vh*16/9)]" />
@@ -161,7 +162,7 @@ export function Together() {
       {!done && (
         <div className="flex shrink-0 items-center gap-4">
           <button type="button" onClick={() => another()} aria-label={lang === "en" ? "Another one" : "Thử thách khác"} className="kid-btn grid size-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:size-14 short:text-3xl">
-            🔀
+            <Icon3D e="🔀" />
           </button>
           <button
             type="button"

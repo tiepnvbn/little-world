@@ -7,6 +7,7 @@ import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { FOODS, GUESTS, KITCHEN_TEXT, MAX_IN, TOOLS, foodById, type Guest, type Tool } from "./data";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#EA580C";
 
@@ -108,7 +109,7 @@ export default function Kitchen({ paused, api, reducedMotion, playId }: GameProp
               tool.id === x.id ? "border-orange-400" : "border-white"
             }`}
           >
-            <span aria-hidden>{x.emoji}</span>
+            <span aria-hidden><Icon3D e={x.emoji} /></span>
           </button>
         ))}
       </div>
@@ -125,7 +126,7 @@ export default function Kitchen({ paused, api, reducedMotion, playId }: GameProp
               className="kid-btn flex aspect-square items-center justify-center rounded-2xl bg-white shadow"
             >
               <span className="leading-none" style={{ fontSize: "min(8vw, 7vh, 56px)" }} aria-hidden>
-                {f.emoji}
+                <Icon3D e={f.emoji} />
               </span>
             </button>
           ))}
@@ -139,13 +140,13 @@ export default function Kitchen({ paused, api, reducedMotion, playId }: GameProp
               style={{ fontSize: "min(18vw, 16vh, 130px)" }}
               aria-hidden
             >
-              {dish ? tool.dish.emoji : tool.emoji}
+              <Icon3D e={(dish ? tool.dish.emoji : tool.emoji) ?? ""} />
             </span>
             {!dish && inside.length > 0 && (
               <div className="absolute -top-3 flex gap-0.5 text-3xl sm:text-4xl" aria-hidden>
                 {inside.map((id, i) => (
                   <span key={i} className={reducedMotion ? "" : "animate-bounce-in"}>
-                    {foodById(id).emoji}
+                    <Icon3D e={(foodById(id).emoji) ?? ""} />
                   </span>
                 ))}
               </div>

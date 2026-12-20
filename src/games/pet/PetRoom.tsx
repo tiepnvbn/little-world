@@ -28,6 +28,7 @@ import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell as Shell } from "@/components/kids-ui/PageShell";
 import { Confetti } from "@/components/kids-ui/Confetti";
 import { Ball, BathTub, Bowl, PetFigure, Shower, type PetPose } from "./PetFigure";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 type Effect = { id: number; kind: "heart" | "food" | "bubble" | "star"; x: number };
 
@@ -270,7 +271,7 @@ function Action({ icon, label, onClick, accent, done }: { icon: string; label: s
   return (
     <button type="button" onClick={onClick} aria-label={label} className="kid-btn relative flex flex-col items-center gap-1">
       <span className="grid size-20 place-items-center rounded-full text-4xl text-white shadow-lg sm:size-24 sm:text-5xl short:size-16 short:text-3xl" style={{ background: accent }}>
-        {icon}
+        <Icon3D e={icon} />
       </span>
       <span className="text-base font-extrabold text-slate-700 sm:text-lg">{label}</span>
       {done && (

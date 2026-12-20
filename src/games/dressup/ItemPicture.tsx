@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMyFriend } from "@/components/kids-ui/Avatar";
 import { FRIENDS, ITEM_BY_ID } from "./wardrobe";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** A picture of one wardrobe item, drawn in the child's character's colours. */
 export function ItemPicture({ id, className = "" }: { id: string; className?: string }) {
@@ -30,7 +31,7 @@ export function ItemPicture({ id, className = "" }: { id: string; className?: st
     <img src={src} alt="" className={className} draggable={false} />
   ) : (
     <span className={`grid place-items-center text-5xl ${className}`} aria-hidden>
-      🎁
+      <Icon3D e="🎁" />
     </span>
   );
 }

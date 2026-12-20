@@ -67,7 +67,7 @@ export function TripFinish() {
           onClick={() => playSfx("tap")}
           className={`kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg ${reduce ? "" : "animate-bob"}`}
         >
-          🏠
+          <Icon3D e="🏠" />
         </Link>
       </div>
     </div>

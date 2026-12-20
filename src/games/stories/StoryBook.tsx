@@ -6,6 +6,7 @@ import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { STORIES, STORY_TEXT, type Story } from "./data";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#C2410C";
 
@@ -71,7 +72,7 @@ export default function StoryBook({ paused, api, reducedMotion, playId }: GamePr
                 className="kid-btn flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border-4 border-white bg-white p-2 shadow-lg"
               >
                 <span className="leading-none" style={{ fontSize: "min(14vw, 14vh, 90px)" }} aria-hidden>
-                  {s.icon}
+                  <Icon3D e={s.icon} />
                 </span>
                 <span className="text-center text-[clamp(14px,2.4vw,20px)] leading-tight font-bold text-slate-700">{text(s.title)}</span>
               </button>
@@ -92,7 +93,7 @@ export default function StoryBook({ paused, api, reducedMotion, playId }: GamePr
           label={ui.listen}
         />
         <span className="text-lg font-bold text-slate-700 sm:text-xl">
-          {story.icon} {text(story.title)}
+          <Icon3D e={story.icon} /> {text(story.title)}
         </span>
       </div>
       <div className="flex min-h-0 w-full max-w-5xl flex-1 items-center gap-2 sm:gap-4">
@@ -109,7 +110,7 @@ export default function StoryBook({ paused, api, reducedMotion, playId }: GamePr
           {last ? (
             <>
               <span className="leading-none" style={{ fontSize: "min(16vw, 22vh, 140px)" }} aria-hidden>
-                💬
+                <Icon3D e="💬" />
               </span>
               <p className="text-center text-[clamp(20px,3.6vw,36px)] font-extrabold text-orange-800">{text(story.ask)}</p>
               <button

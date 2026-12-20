@@ -9,6 +9,7 @@ import type { AgeGroup } from "@/game-engine/types";
 import { useActivity } from "@/services/parent/activity";
 import { missedAreas, skillsReport } from "@/services/parent/skills";
 import { minutes } from "./WeekReport";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const CORNER = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
 
@@ -34,7 +35,7 @@ export function SkillsBoard({ childId, age, adaptive }: { childId: string; age: 
           <li key={a.domain.id} className="rounded-xl bg-slate-50 px-3 py-2">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="font-semibold text-slate-700">
-                {a.domain.icon} {a.domain.vi}
+                <Icon3D e={a.domain.icon} /> {a.domain.vi}
               </span>
               <span className="shrink-0 text-slate-500">{minutes(a.weekSeconds)}</span>
             </div>
@@ -77,7 +78,7 @@ export function SkillsBoard({ childId, age, adaptive }: { childId: string; age: 
                     href={`/games/${a.suggest.id}`}
                     className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 font-bold text-amber-900 shadow-sm"
                   >
-                    {a.suggest.icon} {a.suggest.title}
+                    <Icon3D e={a.suggest.icon} /> {a.suggest.title}
                   </Link>
                 ),
             )}

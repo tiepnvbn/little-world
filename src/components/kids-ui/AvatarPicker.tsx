@@ -5,6 +5,7 @@ import { switchChild, updateSettings, useI18n, useReducedMotion, useSettings } f
 import { playSfx } from "@/game-engine/audio";
 import { AVATARS, AvatarFace, normalizeAvatar } from "./Avatar";
 import { loadCloset, saveCloset } from "@/games/dressup/wardrobe";
+import { Icon3D } from "./Icon3D";
 
 /**
  * Lets the child choose the face on the home screen: Gấu Nhỏ, a bunny, a
@@ -25,7 +26,7 @@ export function AvatarPicker({ onClose }: { onClose(): void }) {
         <div className="flex items-center gap-3">
           <h3 className="flex-1 text-2xl font-extrabold text-slate-700 sm:text-3xl">{ui.pickAvatar}</h3>
           <button type="button" aria-label={ui.close} onClick={onClose} className="kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md">
-            ✖️
+            <Icon3D e="✖️" />
           </button>
         </div>
         {settings.others.length > 0 && (

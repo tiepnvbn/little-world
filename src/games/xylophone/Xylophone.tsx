@@ -6,6 +6,7 @@ import { usePausableTimers } from "@/game-engine/lifecycle";
 import { playNote, playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { BARS, SONGS, songById } from "./songs";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** How much of a song each age plays along to. */
 const songLength = (age: number, full: number) => (age <= 2 ? 7 : age === 3 ? Math.ceil(full / 2) : full);
@@ -67,7 +68,7 @@ export default function Xylophone({ age, paused, api, reducedMotion }: GameProps
                 on ? "border-violet-400 bg-violet-50" : "border-white bg-white"
               }`}
             >
-              {id ? songById(id).emoji : "🎹"}
+              <Icon3D e={(id ? songById(id).emoji : "🎹") ?? ""} />
             </button>
           );
         })}

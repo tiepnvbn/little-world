@@ -5,6 +5,7 @@ import type { GameProps } from "@/game-engine/types";
 import { useI18n } from "@/game-engine/settings";
 import { PickGame, type PickSpec } from "@/games/shared/PickGame";
 import { FLOAT, FLOAT_TEXT, floatAsk, floatRight, floatRounds, thingById, type FloatRound } from "./data";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** Chìm hay nổi?: drop a thing in the water; does it sink or float? */
 export default function SinkFloat(props: GameProps) {
@@ -29,7 +30,7 @@ export default function SinkFloat(props: GameProps) {
               style={{ fontSize: "min(12vw, 12vh, 84px)", top: down ? "70%" : solved ? "28%" : "4%" }}
               aria-hidden
             >
-              {th.emoji}
+              <Icon3D e={th.emoji} />
             </span>
             <div className="mt-auto h-3/5 bg-sky-400/60" />
           </div>

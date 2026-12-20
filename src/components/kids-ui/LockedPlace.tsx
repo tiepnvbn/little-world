@@ -9,6 +9,7 @@ import { playSfx, speakParts } from "@/game-engine/audio";
 import { Mascot } from "./Mascot";
 import { ParentGate } from "./ParentGate";
 import { UnlockSheet } from "./UnlockSheet";
+import { Icon3D } from "./Icon3D";
 
 /**
  * Shown to the child instead of a lesson from a place that is not unlocked:
@@ -30,10 +31,10 @@ export function LockedPlace({ gameId }: { gameId: string }) {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-5 p-6 text-center" style={{ background: place?.theme.bg ?? game.theme.bg }}>
       <div className="relative">
         <span className="text-8xl" aria-hidden>
-          {place?.icon ?? game.icon}
+          <Icon3D e={(place?.icon ?? game.icon) ?? ""} />
         </span>
         <span className="absolute -right-3 -bottom-2 text-5xl" aria-hidden>
-          🔒
+          <Icon3D e="🔒" />
         </span>
       </div>
       <h1 className="text-2xl font-extrabold text-slate-700 sm:text-3xl">{place ? placeTitle(place, mode) : gameTitle(game, lang)}</h1>
@@ -47,7 +48,7 @@ export function LockedPlace({ gameId }: { gameId: string }) {
         onClick={() => playSfx("tap")}
         className="kid-btn grid h-16 w-16 place-items-center rounded-full bg-white text-3xl shadow-md"
       >
-        🏠
+        <Icon3D e="🏠" />
       </Link>
       <div className="fixed right-4 bottom-4">
         <ParentGate onOpen={() => setParents(true)} />

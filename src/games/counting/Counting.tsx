@@ -11,6 +11,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { metPictures } from "@/games/shared/metPictures";
 import { COUNT_ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countConfig, countIndices, countStars } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#F2B705";
 
@@ -122,7 +123,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
                         order >= 0 && !reducedMotion ? "animate-bounce-in" : ""
                       }`}
                     >
-                      {item.emoji}
+                      <Icon3D e={item.emoji} />
                       {order >= 0 && (
                         <span className="absolute -top-2 -right-2 grid h-10 w-10 place-items-center rounded-full bg-amber-500 text-xl font-extrabold text-white">
                           {order + 1}

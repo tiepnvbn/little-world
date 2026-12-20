@@ -13,6 +13,7 @@ import { useSettings } from "@/game-engine/settings";
 import { MyFriendFace } from "./Avatar";
 import { recentId, useLastVisit } from "@/game-engine/lastVisit";
 import { useMinuteClock } from "@/game-engine/session";
+import { Icon3D } from "./Icon3D";
 
 /** The place the child played in last, where their character stands on the map. */
 export function lastPlace(progress: ProgressMap): string | undefined {
@@ -60,7 +61,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section aria-label={ui.world} className="flex flex-col gap-3">
       <h2 className="theme-ink flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:text-2xl">
-        <span aria-hidden>🗺️</span> {ui.world}
+        <span aria-hidden><Icon3D e="🗺️" /></span> {ui.world}
       </h2>
       <div className="theme-frame theme-map theme-border relative rounded-[2rem] border-4 border-white bg-[radial-gradient(circle_at_15%_20%,#DFF5D8_0,transparent_40%),radial-gradient(circle_at_85%_80%,#D7EEFF_0,transparent_45%),linear-gradient(135deg,#EAF7E1,#F4FBEA)] p-3 shadow-lg sm:p-5">
         <ul className="grid grid-cols-3 gap-3 sm:gap-5 lg:landscape:grid-cols-6">
@@ -86,7 +87,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 </span>
                 {locked(pl) && (
                   <span className="absolute -top-1 right-1 text-xl sm:text-2xl" aria-hidden>
-                    🔒
+                    <Icon3D e="🔒" />
                   </span>
                 )}
                 {here === pl.id && (
@@ -130,7 +131,7 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                 }}
                 className="kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md"
               >
-                ✖️
+                <Icon3D e="✖️" />
               </button>
             </div>
             <div className="grid w-full grid-cols-3 gap-3 sm:gap-4">
@@ -149,8 +150,8 @@ export function WorldMap({ reducedMotion }: { reducedMotion: boolean }) {
                     className="kid-card flex aspect-square flex-col items-center justify-center gap-1 rounded-[1.5rem] border-4 border-white bg-white shadow-lg"
                   >
                     <span className="relative text-5xl sm:text-6xl" aria-hidden>
-                      {l === "play" ? game.icon : LAYER_ICON[l]}
-                      {locked(open) && <span className="absolute -right-3 -bottom-1 text-2xl">🔒</span>}
+                      <Icon3D e={(l === "play" ? game.icon : LAYER_ICON[l]) ?? ""} />
+                      {locked(open) && <span className="absolute -right-3 -bottom-1 text-2xl"><Icon3D e="🔒" /></span>}
                     </span>
                     <span className="text-center text-base leading-tight font-extrabold text-slate-700 sm:text-xl">{layerLabel(l)}</span>
                   </Link>

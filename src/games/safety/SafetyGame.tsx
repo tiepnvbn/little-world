@@ -12,6 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { deedById } from "./data";
 import { isActionPic, Scene } from "@/games/shared/ActionPic";
 import { buildSafetyRounds, safetyRounds } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#15803D";
 
@@ -98,7 +99,7 @@ export default function SafetyGame({ age, paused, savedState, api, reducedMotion
               </svg>
             ) : (
               <span className="text-[clamp(72px,20vw,150px)] leading-none tracking-tight short:text-[16vh]" aria-hidden>
-                {deed.emoji}
+                <Icon3D e={deed.emoji} />
               </span>
             )}
           </div>

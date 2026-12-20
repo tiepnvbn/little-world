@@ -193,7 +193,7 @@ export function KidsHome() {
                 )}
                 {locked && (
                   <span className="absolute right-2 bottom-2 text-2xl @[13rem]:right-3 @[13rem]:bottom-3" aria-hidden>
-                    🔒
+                    <Icon3D e="🔒" />
                   </span>
                 )}
                 {recent && (
@@ -245,7 +245,7 @@ export function KidsHome() {
             aria-label={ui.pickAvatar}
             className="kid-btn absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-white text-base shadow-md sm:size-9"
           >
-            🔄
+            <Icon3D e="🔄" />
           </button>
         </div>
         {hello === "off" ? (
@@ -266,7 +266,7 @@ export function KidsHome() {
           aria-label={`${ui.album}: ${ui.albumCount(albumCount(progress, age).got, albumCount(progress, age).total)}`}
           className="kid-btn relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl shadow-md max-[400px]:ml-auto sm:h-16 sm:w-16"
         >
-          📒
+          <Icon3D e="📒" />
           <span className="absolute -right-1 -bottom-1 min-w-6 rounded-full bg-amber-400 px-1.5 text-center text-xs font-black text-white shadow" aria-hidden>
             {albumCount(progress, age).got}
           </span>
@@ -290,7 +290,7 @@ export function KidsHome() {
         <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
-          <span aria-hidden>🧩</span> {ui.skills}
+          <span aria-hidden><Icon3D e="🧩" /></span> {ui.skills}
         </h2>
         {justPlayed && (
           <p className="theme-ink-soft -mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 sm:text-base" aria-hidden>
@@ -304,7 +304,7 @@ export function KidsHome() {
         {rows.map(({ domain, games }) => (
           <section key={domain.id} aria-label={lang === "en" ? domain.en : domain.vi} className="flex flex-col gap-2 sm:gap-3">
             <h3 className="theme-ink-soft flex items-center gap-2 text-lg font-extrabold text-slate-500 sm:text-xl">
-              <span aria-hidden>{domain.icon}</span> {lang === "en" ? domain.en : domain.vi}
+              <span aria-hidden><Icon3D e={domain.icon} /></span> {lang === "en" ? domain.en : domain.vi}
             </h3>
             {cardGrid(games)}
           </section>
