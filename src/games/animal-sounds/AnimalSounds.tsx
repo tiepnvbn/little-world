@@ -45,8 +45,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
     if (id === round.answer) {
       setPicked({ id, ok: true });
       api.correct({ animal: id });
-      void speakParts(t.animalCorrect(a));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.animalCorrect(a)), () => {
         setPicked(null);
         next();
       }, 2200);

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { useI18n } from "@/game-engine/settings";
 import { PickGame, type PickSpec } from "@/games/shared/PickGame";
+import { Pic } from "@/games/shared/ActionPic";
 import { kindRounds, situationById, type KindRound } from "./data";
 
 /** Bé sẽ làm gì?: a little situation, two things to do; pick the kind one. */
@@ -20,14 +21,12 @@ export default function KindChoices(props: GameProps) {
       label: () => "",
       max: 240,
       top: (r) => (
-        <div className="rounded-3xl bg-white/80 px-6 py-2 leading-none shadow" style={{ fontSize: "min(14vw, 16vh, 110px)" }} aria-hidden>
-          {situationById(r.situation).scene}
+        <div className="rounded-3xl bg-white/80 p-1 shadow" aria-hidden>
+          <Pic id={situationById(r.situation).scene} size={140} className="size-[min(30vw,20vh,170px)]" />
         </div>
       ),
       option: (id, size) => (
-        <span className="leading-none" style={{ fontSize: size * 0.5 }} aria-hidden>
-          {id}
-        </span>
+        <Pic id={id} size={Math.round(size * 0.92)} />
       ),
     }),
     [t],

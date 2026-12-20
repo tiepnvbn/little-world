@@ -57,15 +57,13 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
     if (ok) {
       playSfx("correct");
       api.correct({ move: move.id, trick: round.trick });
-      void speakParts(round.trick ? t.bearTrickRight : t.bearGood);
-      timers.schedule(next, round.trick ? 2800 : 1800);
+      timers.afterSpeech(speakParts(round.trick ? t.bearTrickRight : t.bearGood), next, round.trick ? 2800 : 1800);
     } else if (round.trick) {
       // The child already moved: say why, then go on.
       playSfx("wrong");
       addMistake();
       api.incorrect({ move: move.id, trick: true });
-      void speakParts(t.bearTrickWrong);
-      timers.schedule(next, 3200);
+      timers.afterSpeech(speakParts(t.bearTrickWrong), next, 3200);
     } else {
       playSfx("wrong");
       addMistake();

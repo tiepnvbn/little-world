@@ -76,8 +76,7 @@ export default function DotsGame({ age, paused, savedState, api, reducedMotion }
       setFinger(null);
       playSfx("correct");
       api.correct({ shape: shape.id });
-      void speakParts(t.dotsReveal(shape));
-      timers.schedule(next, 2800);
+      timers.afterSpeech(speakParts(t.dotsReveal(shape)), next, 2800);
     } else {
       playSfx("pop");
       if (now <= n) sayDot(now - 1);

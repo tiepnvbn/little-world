@@ -47,8 +47,7 @@ export default function PairsGame({ age, paused, savedState, api, reducedMotion 
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ pair: id });
-      void speakParts(t.pairsRight(pair));
-      timers.schedule(next, 2200);
+      timers.afterSpeech(speakParts(t.pairsRight(pair)), next, 2200);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

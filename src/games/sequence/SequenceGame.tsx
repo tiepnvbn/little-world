@@ -65,8 +65,7 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
     } else {
       playSfx("correct");
       api.correct({ story: story.id });
-      void speakParts(t.seqStory(story));
-      timers.schedule(next, 1500 + n * 1400);
+      timers.afterSpeech(speakParts(t.seqStory(story)), next, 1500 + n * 1400);
     }
   };
 

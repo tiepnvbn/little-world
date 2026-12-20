@@ -88,8 +88,7 @@ export default function PositionGame({ age, paused, savedState, api, reducedMoti
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ spot: id });
-      void speakParts(t.posRight(thing, spot, holder));
-      timers.schedule(next, 2400);
+      timers.afterSpeech(speakParts(t.posRight(thing, spot, holder)), next, 2400);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

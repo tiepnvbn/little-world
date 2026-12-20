@@ -43,8 +43,7 @@ export default function PatternGame({ age, paused, savedState, api, reducedMotio
       setPicked({ pic, ok: true });
       playSfx("correct");
       api.correct({ item: pic });
-      void speakParts(t.patternRight);
-      timers.schedule(next, 1800);
+      timers.afterSpeech(speakParts(t.patternRight), next, 1800);
     } else {
       setPicked({ pic, ok: false });
       playSfx("wrong");

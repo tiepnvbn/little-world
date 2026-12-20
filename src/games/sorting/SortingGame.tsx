@@ -49,8 +49,7 @@ export default function SortingGame({ age, paused, savedState, api, reducedMotio
       setPicked({ group: groupId, ok: true });
       playSfx("correct");
       api.correct({ item: item.id, word: item.en });
-      void speakParts(t.sortRight(item, g));
-      timers.schedule(next, 2300);
+      timers.afterSpeech(speakParts(t.sortRight(item, g)), next, 2300);
     } else {
       setPicked({ group: groupId, ok: false });
       playSfx("wrong");

@@ -52,8 +52,7 @@ export default function CompareGame({ age, paused, savedState, api, reducedMotio
   const win = (extra: ReturnType<typeof t.number> = []) => {
     playSfx("correct");
     api.correct({ kind: round.kind });
-    void speakParts([...t.compareRight, ...extra]);
-    timers.schedule(next, 2000);
+    timers.afterSpeech(speakParts([...t.compareRight, ...extra]), next, 2000);
   };
   const miss = (i: number) => {
     setPicked({ i, ok: false });

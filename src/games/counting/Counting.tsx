@@ -67,8 +67,7 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
     if (n === round.answer) {
       setPicked({ n, ok: true });
       api.correct(item.word ? { answer: n, word: item.word } : { answer: n });
-      void speakParts(t.countCorrect(item, n));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.countCorrect(item, n)), () => {
         setPicked(null);
         setTapped([]);
         next();

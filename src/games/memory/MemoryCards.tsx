@@ -70,8 +70,8 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
         setFound(all);
         setOpen([]);
         playSfx("correct");
-        void speakParts(face.kind === "word" ? t.memoryMatchThing(face.pic) : t.memoryMatch(face.animal));
-        if (all.length === cfg.pairs) timers.schedule(() => { playSfx("tada"); next(); }, 1800);
+        const said = speakParts(face.kind === "word" ? t.memoryMatchThing(face.pic) : t.memoryMatch(face.animal));
+        if (all.length === cfg.pairs) timers.afterSpeech(said, () => { playSfx("tada"); next(); }, 1800);
       }, 450);
     } else {
       addMistake();
