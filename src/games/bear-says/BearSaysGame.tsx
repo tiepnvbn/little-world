@@ -12,6 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { moveById } from "./data";
 import { bearConfig, buildBearRounds } from "./logic";
 import { Mover } from "./Mover";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#EA580C";
 
@@ -93,7 +94,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
             {/* The leader says the move: the move's picture sits in a speech bubble, not under the head. */}
             <div className="flex flex-col items-center" aria-hidden>
               <span className="relative mb-2 rounded-[1.2rem] border-4 border-white bg-white px-[clamp(6px,1.5vw,12px)] py-1 shadow-md">
-                <span className={`block text-[clamp(32px,9vw,64px)] leading-none short:text-[8vh] ${reducedMotion ? "" : "animate-bob"}`}>{move.emoji}</span>
+                <span className={`block text-[clamp(32px,9vw,64px)] leading-none short:text-[8vh] ${reducedMotion ? "" : "animate-bob"}`}><Icon3D e={move.emoji} /></span>
                 <span className="absolute -bottom-3 left-1/2 size-4 -translate-x-1/2 rotate-45 bg-white" />
               </span>
               <span className="text-[clamp(56px,15vw,110px)] leading-none short:text-[14vh]">{leader}</span>
@@ -115,7 +116,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
               } ${mine && !mine.still ? (mine.ok ? "border-green-500" : "border-rose-400") : "border-white"}`}
             >
               <span className="text-[clamp(56px,14vw,100px)] leading-none" aria-hidden>
-                ✅
+                <Icon3D e="✅" />
               </span>
               <span className="text-[clamp(18px,4vw,26px)] font-black">{lang === "en" ? "Done!" : "Xong rồi!"}</span>
             </button>
@@ -129,7 +130,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
                 } ${mine?.still ? (mine.ok ? "border-green-500" : "border-rose-400") : "border-white"} ${!reducedMotion && mine?.still && !mine.ok ? "animate-wiggle" : ""}`}
               >
                 <span className="text-[clamp(56px,14vw,100px)] leading-none" aria-hidden>
-                  🛑
+                  <Icon3D e="🛑" />
                 </span>
                 <span className="text-[clamp(18px,4vw,26px)] font-black">{lang === "en" ? "Stayed still" : "Đứng yên"}</span>
               </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Backdrop } from "./data";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /**
  * The painted set behind each scene of "Phim cùng Gấu": sky, hills, sun and
@@ -158,7 +159,7 @@ function Room({ party }: { party?: boolean }) {
           <div aria-hidden className="absolute top-[8%] left-[28cqmin] h-[38cqmin] w-[7cqmin] rounded-b-[3cqmin] bg-rose-300/90" />
           {/* A picture on the wall. */}
           <div aria-hidden className="absolute top-[14%] right-[10%] grid h-[14cqmin] w-[18cqmin] place-items-center rounded-[1cqmin] border-[1.4cqmin] border-amber-700 bg-amber-50 text-[8cqmin] leading-none">
-            🌻
+            <Icon3D e="🌻" />
           </div>
         </>
       )}

@@ -8,6 +8,7 @@ import { playSfx, speakParts, stopSpeech, unlockAudio } from "@/game-engine/audi
 import type { NextUp } from "@/game-engine/nextUp";
 import { NEXT_UP } from "@/services/comeback/lines";
 import { AUTO_SECONDS, CountdownFill, useCountdown } from "./countdown";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const REASON_ICON = { continue: "▶", practice: "💪", new: "✨" } as const;
 
@@ -59,7 +60,7 @@ export function NextUpCard({
       >
         <CountdownFill left={left} from={AUTO_SECONDS.open} />
         <span className="relative text-5xl leading-none drop-shadow-sm min-[400px]:text-6xl sm:text-7xl" aria-hidden>
-          {game.icon}
+          <Icon3D e={game.icon} />
         </span>
         <span className="relative flex min-w-0 flex-1 flex-col">
           <span className="truncate text-xs font-extrabold tracking-wide text-slate-500 uppercase min-[400px]:text-sm sm:text-base">

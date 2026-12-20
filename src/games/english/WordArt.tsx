@@ -1,4 +1,5 @@
 import type { Word } from "./vocab";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** Picture for a word: an emoji, a colour swatch or a big digit. Sized by the parent's font size. */
 export function WordArt({ word, size }: { word: Word; size: number }) {
@@ -20,7 +21,7 @@ export function WordArt({ word, size }: { word: Word; size: number }) {
   }
   return (
     <span aria-hidden className="leading-none" style={{ fontSize: size * 0.55 }}>
-      {word.emoji}
+      <Icon3D e={word.emoji ?? ""} />
     </span>
   );
 }

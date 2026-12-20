@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { toolById } from "./data";
 import { buildRiddleRounds, riddleConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#7C3AED";
 
@@ -74,7 +75,7 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
           >
             {/* The job to do (paper to cut, rain to keep off), then the thing that does it. */}
             <span className="text-[clamp(64px,16vw,120px)] leading-none short:text-[76px]" aria-hidden>
-              {tool.cue}
+              <Icon3D e={tool.cue} />
             </span>
             <span className="text-[clamp(28px,7vw,52px)] leading-none font-black text-violet-300" aria-hidden>
               +
@@ -87,7 +88,7 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
               style={solved ? { fontSize: "clamp(64px,16vw,120px)" } : undefined}
               aria-hidden
             >
-              {solved ? tool.emoji : "?"}
+              <Icon3D e={(solved ? tool.emoji : "?") ?? ""} />
             </span>
           </div>
         </div>
@@ -109,7 +110,7 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
                 } ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: size * 0.6 }}>
-                  {x.emoji}
+                  <Icon3D e={x.emoji} />
                 </span>
               </button>
             );

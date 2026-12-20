@@ -9,6 +9,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { LETTERS, TILE_COLORS, type Letter } from "./letters";
 import { heardFrom } from "./logic";
 import SONG from "./song.json";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const SONG_URL = "/sounds/abc-song.mp3";
 
@@ -100,7 +101,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
         {current ? (
           <>
             <span className="text-5xl leading-none short:text-6xl" aria-hidden>
-              {current.emoji}
+              <Icon3D e={current.emoji} />
             </span>
             <span className="text-center">
               <span className="block text-2xl font-extrabold text-slate-700 sm:text-3xl">
@@ -145,7 +146,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
                 </span>
                 {done && (
                   <span className="absolute top-0.5 right-1 leading-none" style={{ fontSize: Math.max(12, size * 0.16) }} aria-hidden>
-                    ⭐
+                    <Icon3D e="⭐" />
                   </span>
                 )}
               </button>

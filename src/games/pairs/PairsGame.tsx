@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { pairById } from "./data";
 import { buildPairsRounds, pairsConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#D97706";
 
@@ -73,7 +74,7 @@ export default function PairsGame({ age, paused, savedState, api, reducedMotion 
             aria-label={lang === "en" ? pair.a.en : pair.a.vi}
           >
             <span className="text-[clamp(70px,18vw,130px)] leading-none short:text-[84px]" aria-hidden>
-              {pair.a.emoji}
+              <Icon3D e={pair.a.emoji} />
             </span>
             <span className="text-4xl font-black text-amber-500" aria-hidden>
               +
@@ -85,7 +86,7 @@ export default function PairsGame({ age, paused, savedState, api, reducedMotion 
               style={solved ? { fontSize: "clamp(70px,18vw,130px)" } : undefined}
               aria-hidden
             >
-              {solved ? pair.b.emoji : "?"}
+              <Icon3D e={(solved ? pair.b.emoji : "?") ?? ""} />
             </span>
           </div>
         </div>
@@ -107,7 +108,7 @@ export default function PairsGame({ age, paused, savedState, api, reducedMotion 
                 } ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: size * 0.6 }}>
-                  {b.emoji}
+                  <Icon3D e={b.emoji} />
                 </span>
               </button>
             );

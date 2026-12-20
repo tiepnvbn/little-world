@@ -22,6 +22,7 @@ import {
   type Reply,
 } from "./script";
 import { E } from "@/voice/phrases-en";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const VIEW: TapView = {
   fit: [8.4, 5.4],
@@ -282,7 +283,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
       {/* Mum's shopping list */}
       <div className="flex w-full max-w-4xl shrink-0 items-center gap-2 rounded-3xl bg-white px-3 py-2 shadow-md short:py-1">
         <span className="text-3xl" aria-hidden>
-          📝
+          <Icon3D e="📝" />
         </span>
         <div className="flex flex-1 gap-2 overflow-x-auto">
           {list.map((id) => {
@@ -312,7 +313,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
           })}
         </div>
         <span className="text-2xl" aria-hidden>
-          🛒
+          <Icon3D e="🛒" />
         </span>
         <span className="text-sm font-bold text-slate-400">
           {got.length}/{list.length}
@@ -331,7 +332,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
                 onClick={() => chooseView(v)}
                 className={`kid-btn grid size-11 place-items-center rounded-xl text-2xl sm:size-12 ${view === v ? "bg-amber-200" : "bg-transparent"}`}
               >
-                {VIEW_ICONS[v].icon}
+                <Icon3D e={VIEW_ICONS[v].icon} />
               </button>
             ))}
           </div>
@@ -388,7 +389,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
             {replies.map((r) => (
               <button key={r.id} type="button" onClick={() => void answer(r)} className={`kid-btn flex items-center gap-2 border-4 border-sky-200 ${bubble}`}>
                 <span className="text-3xl" aria-hidden>
-                  {r.emoji}
+                  <Icon3D e={r.emoji} />
                 </span>
                 <span className="text-left">
                   <span className="block text-lg font-extrabold text-slate-700 sm:text-xl">{E.reply[r.id]}</span>

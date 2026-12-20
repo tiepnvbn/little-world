@@ -9,6 +9,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { EPISODES, EP_TEXT, type Actor, type Beat, type Episode } from "./data";
 import { CRITTER_OF, Critter, type Pose } from "./Critter";
 import { Scenery, sceneSky } from "./Scenery";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#7C3AED";
 
@@ -134,7 +135,7 @@ function Sprite({
     cls = `absolute -translate-x-1/2 -translate-y-1/2 select-none ${big ? "drop-shadow-lg" : "drop-shadow"}`;
     body = (
       <span key={burst ? `k${burst.n}` : "e"} className={`block leading-none ${burst && !reduce ? "animate-pop" : move}`} style={actor.flip ? { transform: "scaleX(-1)" } : undefined}>
-        {actor.e}
+        <Icon3D e={actor.e} />
       </span>
     );
   }
@@ -148,7 +149,7 @@ function Sprite({
   return (
     <button type="button" onClick={onTap} className={`${cls} kid-btn rounded-full`} style={style} aria-label={actor.e}>
       {body}
-      {done && <span className="absolute -top-1 -right-1 text-[4cqmin] leading-none">✅</span>}
+      {done && <span className="absolute -top-1 -right-1 text-[4cqmin] leading-none"><Icon3D e="✅" /></span>}
     </button>
   );
 }
@@ -316,7 +317,7 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
                   <span className="absolute top-2 right-2 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-black text-white">{lang === "en" ? "NEW" : "MỚI"}</span>
                 )}
                 <span className="leading-none" style={{ fontSize: "min(14vw, 14vh, 90px)" }} aria-hidden>
-                  {e.icon}
+                  <Icon3D e={e.icon} />
                 </span>
                 <span className="text-center text-[clamp(14px,2.4vw,20px)] leading-tight font-bold text-slate-700">{text(e.title)}</span>
               </button>
@@ -409,7 +410,7 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
                     tapped.includes(i) ? "border-green-400" : wrong === i ? "border-rose-300" : "border-white"
                   } ${wrong === i && !reducedMotion ? "animate-wiggle" : ""}`}
                 >
-                  {o.e}
+                  <Icon3D e={o.e} />
                 </button>
               ))}
             </div>

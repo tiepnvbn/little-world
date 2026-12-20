@@ -12,6 +12,7 @@ import { DOLLHOUSE_VIEW } from "@/games/vocab/SceneLesson";
 import { TapScene, type TapModel, type TapSceneHandle } from "@/games/vocab/TapScene";
 import { HINT_AFTER } from "@/games/vocab/findLogic";
 import { dayStars, scriptWord, stepsFor, type DayReply, type DayScript } from "./script";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 type Phase = "morning" | "steps" | "night" | "done";
 
@@ -213,7 +214,7 @@ export function RolePlayDay({
           </span>
         </div>
         <div className="flex items-center justify-center gap-2 text-base font-extrabold text-slate-600 sm:text-lg short:text-sm">
-          <span aria-hidden>{room.emoji}</span>
+          <span aria-hidden><Icon3D e={room.emoji} /></span>
           <span>{showMeaning ? room.name.vi : room.name.en}</span>
           {phase === "steps" && shown?.ok && (
             <span className="rounded-full bg-green-100 px-3 py-0.5 text-green-700">
@@ -244,7 +245,7 @@ export function RolePlayDay({
                     reducedMotion ? "" : "animate-bounce-in"
                   }`}
                 >
-                  <span aria-hidden>{r.emoji}</span>
+                  <span aria-hidden><Icon3D e={r.emoji} /></span>
                   {r.text}
                 </button>
               ))}

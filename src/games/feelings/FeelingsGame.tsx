@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { feelingById, situationById } from "./data";
 import { buildFeelingsRounds, feelingsConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#E0A800";
 
@@ -77,7 +78,7 @@ export default function FeelingsGame({ age, paused, savedState, api, reducedMoti
               aria-label={lang === "en" ? story.en : story.vi}
             >
               <span className="text-[clamp(70px,18vw,130px)] leading-none short:text-[90px]" aria-hidden>
-                {story.emoji}
+                <Icon3D e={story.emoji} />
               </span>
             </div>
           )}
@@ -100,7 +101,7 @@ export default function FeelingsGame({ age, paused, savedState, api, reducedMoti
                 } ${!reducedMotion && state === "no" ? "animate-wiggle" : ""} ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: size * (state ? 0.5 : 0.62) }} aria-hidden>
-                  {f.emoji}
+                  <Icon3D e={f.emoji} />
                 </span>
                 {state && (
                   <span className="font-bold text-slate-700" style={{ fontSize: Math.max(14, size * 0.12) }}>

@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { storyById } from "./data";
 import { buildSeqRounds, seqConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#7C3AED";
 
@@ -90,7 +91,7 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
               <span className="absolute top-1 left-2 text-sm font-black text-violet-400 sm:text-lg">{i + 1}</span>
               {i < placed ? (
                 <span className={`leading-none ${reducedMotion ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(12vw, 16vh, 96px)" }} aria-hidden>
-                  {story.steps[i].emoji}
+                  <Icon3D e={story.steps[i].emoji} />
                 </span>
               ) : null}
               {i < placed && finished && (
@@ -115,7 +116,7 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
                 } ${!reducedMotion && wrong === step ? "animate-wiggle" : ""} ${used ? "opacity-0" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: "min(12vw, 16vh, 100px)" }} aria-hidden>
-                  {story.steps[step].emoji}
+                  <Icon3D e={story.steps[step].emoji} />
                 </span>
               </button>
             );

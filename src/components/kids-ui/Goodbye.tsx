@@ -15,6 +15,7 @@ import { Mascot } from "./Mascot";
 import { MyFriendFace } from "./Avatar";
 import { ParentCheck } from "./ParentGate";
 import { PetFigure } from "@/games/pet/PetFigure";
+import { Icon3D } from "./Icon3D";
 
 const NIGHT = "linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%)";
 const STARS = [
@@ -72,7 +73,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
         </span>
       ))}
       <span className="absolute top-6 right-8 text-6xl sm:text-7xl short:top-2 short:text-5xl" aria-hidden>
-        🌙
+        <Icon3D e="🌙" />
       </span>
 
       <button
@@ -111,7 +112,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
         <>
           <p className="flex items-center gap-2 text-xl font-bold text-amber-200 sm:text-2xl short:text-lg">
             <span className={`text-4xl ${reduce ? "" : "animate-shake"}`} aria-hidden>
-              🎁
+              <Icon3D e="🎁" />
             </span>
             {tx(BYE.tomorrow)}
           </p>
@@ -122,7 +123,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
               aria-label={tx(BYE.storyFirst)}
               className="kid-btn grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-20 short:w-20"
             >
-              📖
+              <Icon3D e="📖" />
             </Link>
             <button
               type="button"
@@ -130,7 +131,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
               aria-label={tx(BYE.goodnight)}
               className={`kid-btn flex h-24 items-center gap-2 rounded-full bg-amber-300 px-8 text-5xl shadow-lg short:h-20 ${reduce ? "" : "animate-bob"}`}
             >
-              🌙<span className="text-4xl">💤</span>
+              🌙<span className="text-4xl"><Icon3D e="💤" /></span>
             </button>
           </div>
         </>
@@ -141,7 +142,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
           className="kid-btn flex max-w-lg items-center gap-4 rounded-[2rem] bg-white/90 px-5 py-3 text-left shadow-lg"
         >
           <span className="text-5xl" aria-hidden>
-            👨‍👩‍👧
+            <Icon3D e="👨‍👩‍👧" />
           </span>
           <span className="flex flex-col">
             <span className="text-sm font-extrabold tracking-wide text-indigo-500 uppercase">{lang === "en" ? "Play with Mum or Dad" : "Chơi cùng bố mẹ"}</span>

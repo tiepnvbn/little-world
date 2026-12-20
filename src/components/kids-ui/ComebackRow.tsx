@@ -22,6 +22,7 @@ import { TOGETHER_TEXT } from "@/games/together/data";
 import type { Line } from "@/voice/lines";
 import { Confetti } from "./Confetti";
 import { PetFigure } from "@/games/pet/PetFigure";
+import { Icon3D } from "./Icon3D";
 
 const noop = () => () => {};
 const useToday = () => useSyncExternalStore(noop, () => dayKey(), () => null);
@@ -75,7 +76,7 @@ export function ComebackRow({ justPlayed }: { justPlayed: string | null }) {
             style={{ background: unopened ? "#FFE7F0" : "#F5F0FF" }}
           >
             <span className={`text-[clamp(2.5rem,8vw,4.5rem)] leading-none ${unopened && !reduce ? "animate-shake" : ""}`} aria-hidden>
-              🎁
+              <Icon3D e="🎁" />
             </span>
             <span className={LABEL}>{lang === "en" ? "Today's gift" : "Quà hôm nay"}</span>
             {unopened && (
@@ -92,7 +93,7 @@ export function ComebackRow({ justPlayed }: { justPlayed: string | null }) {
               <PetFigure kind={c.pet} stage={stage} pose="idle" className="w-[clamp(3.5rem,14vw,6rem)]" />
             ) : (
               <span className={`text-[clamp(2.5rem,8vw,4.5rem)] leading-none ${reduce ? "" : "animate-bob"}`} aria-hidden>
-                🥚
+                <Icon3D e="🥚" />
               </span>
             )}
             <span className={LABEL}>{pet ? (lang === "en" ? pet.en : pet.vi) : lang === "en" ? "My pet" : "Thú cưng"}</span>
@@ -107,7 +108,7 @@ export function ComebackRow({ justPlayed }: { justPlayed: string | null }) {
           <Link href="/calm" onClick={() => playSfx("pop")} aria-label={tx(CALM.intro)} className={`${TILE} w-full`} style={{ background: "#E6EEFF", ...(justPlayed === "calm" ? RECENT_TILE : {}) }}>
             <JustPlayed on={justPlayed === "calm"} label={ui.justPlayed} />
             <span className="text-[clamp(2.5rem,8vw,4.5rem)] leading-none" aria-hidden>
-              📺
+              <Icon3D e="📺" />
             </span>
             <span className={LABEL}>{lang === "en" ? "Watch with Bear" : "Xem cùng Gấu"}</span>
           </Link>
@@ -116,7 +117,7 @@ export function ComebackRow({ justPlayed }: { justPlayed: string | null }) {
           <Link href="/together" onClick={() => playSfx("pop")} aria-label={tx(TOGETHER_TEXT.intro)} className={`${TILE} w-full`} style={{ background: "#FFF4D6", ...(justPlayed === "together" ? RECENT_TILE : {}) }}>
             <JustPlayed on={justPlayed === "together"} label={ui.justPlayed} />
             <span className="text-[clamp(2.5rem,8vw,4.5rem)] leading-none" aria-hidden>
-              👨‍👩‍👧
+              <Icon3D e="👨‍👩‍👧" />
             </span>
             <span className={LABEL}>{lang === "en" ? "Play with Mum & Dad" : "Chơi cùng bố mẹ"}</span>
           </Link>
@@ -190,7 +191,7 @@ function GiftSheet({ today, onClose, speak }: { today: string; onClose: () => vo
         ) : (
           <button type="button" onClick={open} aria-label={lang === "en" ? GIFT.ready.en : GIFT.ready.vi} className="kid-btn flex flex-col items-center gap-2">
             <span className={`text-[8rem] leading-none short:text-8xl ${reduce ? "" : "animate-shake"}`} aria-hidden>
-              🎁
+              <Icon3D e="🎁" />
             </span>
             <span className="text-xl font-extrabold text-rose-600">{lang === "en" ? GIFT.ready.en : GIFT.ready.vi}</span>
           </button>

@@ -6,6 +6,7 @@ import { audioNow, playMelody, playSfx, speakParts, stopSpeech } from "@/game-en
 import { getSettings, useI18n } from "@/game-engine/settings";
 import { Mascot } from "@/components/kids-ui/Mascot";
 import { SONGS, schedule, songById, type Song } from "./songs";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#D94C8A";
 
@@ -110,7 +111,7 @@ export default function SingAlong({ paused, reducedMotion }: GameProps) {
                 className="kid-btn flex w-full items-center gap-4 rounded-3xl border-4 border-white bg-white p-4 text-left shadow-md"
               >
                 <span className="text-5xl" aria-hidden>
-                  {s.icon}
+                  <Icon3D e={s.icon} />
                 </span>
                 <span>
                   <span className="block text-xl font-extrabold text-slate-700">{s.title}</span>
@@ -137,7 +138,7 @@ export default function SingAlong({ paused, reducedMotion }: GameProps) {
           }}
           className="kid-btn grid h-14 w-14 place-items-center rounded-full bg-white text-2xl shadow-md"
         >
-          🎶
+          <Icon3D e="🎶" />
         </button>
         <Mascot size={96} mood={playing ? "cheer" : undefined} className={`h-20 w-20 ${playing && !reducedMotion ? "animate-bob" : ""}`} />
         <button
@@ -152,7 +153,7 @@ export default function SingAlong({ paused, reducedMotion }: GameProps) {
       </div>
       <div className="min-h-0 w-full max-w-4xl flex-1 overflow-y-auto rounded-[2rem] bg-white/80 p-4 shadow-inner sm:p-6">
         <h2 className="mb-3 text-center text-2xl font-extrabold text-slate-700 sm:text-3xl">
-          {song.icon} {song.title}
+          <Icon3D e={song.icon} /> {song.title}
         </h2>
         {song.lines.map((line, li) => (
           <p key={li} className="text-center text-2xl leading-relaxed font-extrabold text-slate-400 sm:text-4xl short:text-2xl">

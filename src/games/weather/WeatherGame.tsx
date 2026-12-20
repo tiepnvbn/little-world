@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { wearById, weatherById } from "./data";
 import { buildWeatherRounds, weatherConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#0284C7";
 
@@ -79,16 +80,16 @@ export default function WeatherGame({ age, paused, savedState, api, reducedMotio
             aria-label={lang === "en" ? weather.en : weather.vi}
           >
             <span className="text-[clamp(60px,16vw,120px)] leading-none short:text-[76px]" aria-hidden>
-              {weather.emoji}
+              <Icon3D e={weather.emoji} />
             </span>
             <span className="text-[clamp(50px,13vw,96px)] leading-none short:text-[60px]" aria-hidden>
-              🧒
+              <Icon3D e="🧒" />
             </span>
             {found.length > 0 && (
               <span className="flex flex-col text-[clamp(28px,7vw,52px)] leading-none" aria-hidden>
                 {found.map((id) => (
                   <span key={id} className={reducedMotion ? "" : "animate-bounce-in"}>
-                    {wearById(id).emoji}
+                    <Icon3D e={(wearById(id).emoji) ?? ""} />
                   </span>
                 ))}
               </span>
@@ -113,7 +114,7 @@ export default function WeatherGame({ age, paused, savedState, api, reducedMotio
                 } ${!reducedMotion && wrong === id ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: size * 0.58 }} aria-hidden>
-                  {item.emoji}
+                  <Icon3D e={item.emoji} />
                 </span>
               </button>
             );

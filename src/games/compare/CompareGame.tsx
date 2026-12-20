@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { isCount, answerOf, buildCompareRounds, compareConfig, orderOf, type CompareRound } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#2E86DE";
 
@@ -105,7 +106,7 @@ export default function CompareGame({ age, paused, savedState, api, reducedMotio
             >
               {Array.from({ length: n }, (_, k) => (
                 <span key={k} className="text-[clamp(30px,10vmin,72px)] leading-none" aria-hidden>
-                  {round.emoji}
+                  <Icon3D e={round.emoji} />
                 </span>
               ))}
             </button>
@@ -125,7 +126,7 @@ export default function CompareGame({ age, paused, savedState, api, reducedMotio
                         className={`leading-none ${reducedMotion ? "" : "animate-bounce-in"}`}
                         style={{ fontSize: `${(round.sizes[i] * 13).toFixed(1)}vmin` }}
                       >
-                        {round.emoji}
+                        <Icon3D e={round.emoji} />
                       </span>
                     )}
                   </div>
@@ -172,7 +173,7 @@ function Shelf({
             }`}
           >
             <span className="leading-none" style={{ fontSize: size * 0.78 * s }} aria-hidden>
-              {emoji}
+              <Icon3D e={emoji} />
             </span>
           </button>
         ))}

@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { metPictures } from "@/games/shared/metPictures";
 import { buildBoards, cardFace, memoryConfig, memoryStars } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#9B5DE5";
 
@@ -131,7 +132,7 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                   >
                     <span className={`leading-none ${isFound && !reducedMotion ? "animate-bounce-in" : ""}`} style={{ fontSize: size * 0.58 }} aria-hidden>
-                      {a.emoji}
+                      <Icon3D e={a.emoji} />
                     </span>
                   </span>
                 </span>

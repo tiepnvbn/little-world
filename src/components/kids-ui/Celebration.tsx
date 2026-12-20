@@ -32,8 +32,8 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
           aria-label={`${ui.prevGame}: ${prev.title}`}
           className="kid-btn flex h-16 items-center gap-1 rounded-full bg-white/90 px-3 text-3xl shadow-md short:h-12 short:text-2xl"
         >
-          <span className="text-xl text-slate-500">⏮</span>
-          <span aria-hidden>{prev.icon}</span>
+          <span className="text-xl text-slate-500"><Icon3D e="⏮" /></span>
+          <span aria-hidden><Icon3D e={prev.icon} /></span>
         </button>
       )}
       <button
@@ -134,7 +134,7 @@ export function Celebration({
       <div className="flex gap-2 text-6xl short:text-5xl" aria-label={ui.stars(stars)}>
         {[1, 2, 3].map((i) => (
           <span key={i} className={i <= stars ? (reducedMotion ? "" : "animate-pop") : "opacity-25 grayscale"}>
-            ⭐
+            <Icon3D e="⭐" />
           </span>
         ))}
       </div>
@@ -162,8 +162,8 @@ export function Celebration({
           className={`kid-btn flex items-center gap-3 rounded-full px-8 py-4 text-3xl font-extrabold text-white shadow-lg short:py-2 ${reducedMotion ? "" : "animate-bob"}`}
           style={{ background: "linear-gradient(#312e81, #6366f1)" }}
         >
-          <span aria-hidden>🌙</span>
-          <span aria-hidden>💤</span>
+          <span aria-hidden><Icon3D e="🌙" /></span>
+          <span aria-hidden><Icon3D e="💤" /></span>
         </Link>
       ) : (
       <>
@@ -186,7 +186,7 @@ export function Celebration({
           className={`kid-btn grid h-24 w-24 place-items-center rounded-full text-5xl shadow-lg short:h-18 short:w-18 short:text-4xl ${onNext ? "bg-white" : "text-white"}`}
           style={onNext ? undefined : { background: accent }}
         >
-          🔁
+          <Icon3D e="🔁" />
         </button>
         )}
         {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useI18n, useSettings } from "@/game-engine/settings";
 import { activeTheme, type AppTheme } from "@/game-engine/themes";
 import { dayKey } from "@/services/parent/activity";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const noop = () => () => {};
 /** Today's date, only on the device (the server's clock and time zone differ). */
@@ -68,9 +69,9 @@ export function SeasonGreeting({ theme }: { theme: AppTheme }) {
   if (!theme.greeting) return null;
   return (
     <p className="flex items-center justify-center gap-2 self-center rounded-full border-4 border-white bg-white/80 px-5 py-2 text-center text-lg font-extrabold text-slate-700 shadow-md sm:text-2xl short:py-1 short:text-lg">
-      <span aria-hidden>{theme.icon}</span>
+      <span aria-hidden><Icon3D e={theme.icon} /></span>
       {lang === "en" ? theme.greeting.en : theme.greeting.vi}
-      <span aria-hidden>{theme.icon}</span>
+      <span aria-hidden><Icon3D e={theme.icon} /></span>
     </p>
   );
 }

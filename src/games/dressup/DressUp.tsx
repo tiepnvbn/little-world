@@ -28,6 +28,7 @@ import {
   type Closet,
   type WearItem,
 } from "./wardrobe";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const VIEW: TapView = { fit: [3.4, 5.1], center: [0, 1.0, 0], elevation: 0.04, step: Math.PI / 2 };
 
@@ -183,10 +184,10 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
       <TapScene ref={scene} build={build} view={VIEW} word={said && mode === "vi" ? wordVi(said) : said} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button type="button" onClick={twirl} aria-label={ui.twirl} className={`${roundBtn} size-14 text-3xl sm:size-16`}>
-            💃
+            <Icon3D e="💃" />
           </button>
           <button type="button" onClick={undress} aria-label={ui.undress} className={`${roundBtn} size-14 text-2xl sm:size-16`}>
-            🧺
+            <Icon3D e="🧺" />
           </button>
         </div>
       </TapScene>
@@ -209,7 +210,7 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
               }`}
             >
               <span className="text-xl" aria-hidden>
-                {s.icon}
+                <Icon3D e={s.icon} />
               </span>
               <span className="short:hidden">{en ? s.en : s.vi}</span>
             </button>
@@ -236,24 +237,24 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
                     <img src={thumbs.get(i.id)} alt="" className={`size-16 sm:size-20 short:size-12 ${locked ? "opacity-40 grayscale" : ""}`} draggable={false} />
                   ) : (
                     <span className="grid size-16 place-items-center text-3xl sm:size-20 short:size-12" aria-hidden>
-                      {SHELVES.find((s) => s.slots.includes(i.slot))?.icon}
+                      <Icon3D e={(SHELVES.find((s) => s.slots.includes(i.slot))?.icon) ?? ""} />
                     </span>
                   )}
                   <span className="text-center text-sm leading-tight font-extrabold text-slate-700 sm:text-base short:text-xs">{mode === "vi" ? i.vi : i.en}</span>
                   {showMeaning && <span className="text-center text-xs leading-tight font-bold text-slate-400 short:hidden">{mode === "vi" ? i.en : i.vi}</span>}
                   {locked && (
                     <span className="absolute top-6 left-1/2 -translate-x-1/2 text-2xl sm:top-8" aria-hidden>
-                      🔒
+                      <Icon3D e="🔒" />
                     </span>
                   )}
                   {fresh && (
                     <span className="absolute -top-2 -left-1 rounded-full bg-pink-500 px-1.5 text-xs font-extrabold text-white shadow" aria-hidden>
-                      ✨
+                      <Icon3D e="✨" />
                     </span>
                   )}
                   {heard.includes(i.id) && (
                     <span className="absolute top-0.5 right-1 text-xs" aria-hidden>
-                      ⭐
+                      <Icon3D e="⭐" />
                     </span>
                   )}
                 </button>

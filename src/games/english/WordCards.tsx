@@ -7,6 +7,7 @@ import { useI18n } from "@/game-engine/settings";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { TOPICS, topicById, type Word } from "./vocab";
 import { WordArt } from "./WordArt";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#F08A24";
 
@@ -61,7 +62,7 @@ export default function WordCards({ paused, savedState, api, reducedMotion }: Ga
             }`}
             style={tp.id === topicId ? { background: ACCENT } : undefined}
           >
-            <span aria-hidden>{tp.icon}</span>
+            <span aria-hidden><Icon3D e={tp.icon} /></span>
             {mode === "en" ? tp.en : tp.vi}
           </button>
         ))}

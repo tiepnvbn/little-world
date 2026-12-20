@@ -12,6 +12,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { TILE_COLORS } from "@/games/alphabet/letters";
 import { blendByWord } from "./blend";
 import { blendConfig, buildBlendRounds, lessonStars } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#2E9E57";
 
@@ -107,7 +108,7 @@ export default function Blending({ age, paused, savedState, api, reducedMotion }
                 } ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""} ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span aria-hidden className="leading-none" style={{ fontSize: size * 0.55 }}>
-                  {b.emoji}
+                  <Icon3D e={b.emoji} />
                 </span>
               </button>
             );

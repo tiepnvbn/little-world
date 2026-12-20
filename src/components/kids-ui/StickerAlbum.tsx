@@ -10,6 +10,7 @@ import { playSfx, speakParts } from "@/game-engine/audio";
 import type { AgeGroup } from "@/game-engine/types";
 import { SoundToggle } from "./SoundToggle";
 import { useAppTheme } from "./Seasonal";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const STAGED = GAMES.filter(isStaged);
 
@@ -49,7 +50,7 @@ export function StickerAlbum() {
           onClick={() => playSfx("tap")}
           className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl"
         >
-          🏠
+          <Icon3D e="🏠" />
         </Link>
         <div className="min-w-0 flex-1 text-center">
           <h1 className="theme-ink truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">📒 {ui.album}</h1>
@@ -70,7 +71,7 @@ export function StickerAlbum() {
             >
               <span className="flex items-center gap-2 text-lg font-extrabold text-slate-700">
                 <span className="text-2xl" aria-hidden>
-                  {g.icon}
+                  <Icon3D e={g.icon} />
                 </span>
                 <span className="truncate">{gameTitle(g, lang)}</span>
               </span>

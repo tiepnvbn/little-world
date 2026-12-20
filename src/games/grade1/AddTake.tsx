@@ -4,12 +4,13 @@ import { useMemo } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { PickGame, type PickSpec } from "@/games/shared/PickGame";
 import { SUM_TEXT, sumRounds, type SumRound } from "./more";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** The story as a picture: the apples there first, then the ones added (green) or eaten (faded, crossed). */
 function Apples({ r, solved }: { r: SumRound; solved: boolean }) {
   const apple = (key: string, cls = "") => (
     <span key={key} className={`leading-none ${cls}`} style={{ fontSize: "min(9vw, 7vh, 56px)" }}>
-      🍎
+      <Icon3D e="🍎" />
     </span>
   );
   return (
@@ -24,7 +25,7 @@ function Apples({ r, solved }: { r: SumRound; solved: boolean }) {
         <span className="flex flex-wrap gap-1">
           {Array.from({ length: r.a }, (_, i) => (i >= r.a - r.b ? apple(`x${i}`, "opacity-30 grayscale") : apple(`k${i}`)))}
           <span className="ml-2 text-4xl" aria-hidden>
-            🐻
+            <Icon3D e="🐻" />
           </span>
         </span>
       )}

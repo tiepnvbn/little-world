@@ -10,6 +10,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { animalById, animalConfig, buildAnimalRounds, starsFor } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#FF8A5B";
 
@@ -91,7 +92,7 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
               } ${!reducedMotion && state === "ok" ? "animate-bounce-in" : ""} ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
             >
               <span className="leading-none" style={{ fontSize: size * 0.6 }}>
-                {a.emoji}
+                <Icon3D e={a.emoji} />
               </span>
               {mode === "bi" && <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-2 text-sm font-extrabold whitespace-nowrap text-slate-600 sm:text-base">{a.en.name}</span>}
             </button>

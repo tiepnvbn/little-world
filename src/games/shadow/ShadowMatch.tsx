@@ -11,6 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { animalById, starsFor } from "@/games/animal-sounds/logic";
 import { buildShadowRounds, shadowConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#475569";
 
@@ -78,7 +79,7 @@ export default function ShadowMatch({ age, paused, savedState, api, reducedMotio
               style={{ filter: solved ? "none" : "brightness(0) opacity(0.78)" }}
               aria-hidden
             >
-              {answer.emoji}
+              <Icon3D e={answer.emoji} />
             </span>
           </div>
         </div>
@@ -100,7 +101,7 @@ export default function ShadowMatch({ age, paused, savedState, api, reducedMotio
                 } ${!reducedMotion && state === "no" ? "animate-wiggle" : ""}`}
               >
                 <span className="leading-none" style={{ fontSize: size * 0.6 }}>
-                  {a.emoji}
+                  <Icon3D e={a.emoji} />
                 </span>
               </button>
             );

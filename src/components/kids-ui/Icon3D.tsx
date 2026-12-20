@@ -21,3 +21,16 @@ export function Icon3D({ e, className = "" }: { e: string; className?: string })
     <img src={`/art/icons3d/${key}.webp`} alt="" width={144} height={144} loading="lazy" decoding="async" draggable={false} className={`inline-block h-[1.15em] w-[1.15em] align-middle select-none ${className}`} />
   );
 }
+
+/** The same picture inside an SVG, centred on (x, y) and `size` units tall, like a centred emoji <text>. */
+export function SvgIcon3D({ e, x, y, size, className }: { e: string; x: number; y: number; size: number; className?: string }) {
+  const key = emojiKey(e);
+  if (!ICONS_3D.has(key))
+    return (
+      <text x={x} y={y} fontSize={size} textAnchor="middle" dominantBaseline="central" className={className}>
+        {e}
+      </text>
+    );
+  const s = size * 1.15;
+  return <image href={`/art/icons3d/${key}.webp`} x={x - s / 2} y={y - s / 2} width={s} height={s} className={className} />;
+}
