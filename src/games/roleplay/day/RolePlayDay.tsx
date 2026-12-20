@@ -147,7 +147,7 @@ export function RolePlayDay({
     if (!tapped) return;
     if (part === step.word) {
       busy.current = true;
-      setShown({ word: tapped.en, ok: true });
+      setShown({ word: mode === "vi" ? tapped.vi : tapped.en, ok: true });
       api.correct({ word: part, step: step.id });
       void say(t.vocabFound(tapped)).then((ok) => {
         if (!ok) return;
@@ -172,7 +172,7 @@ export function RolePlayDay({
         }, 500);
       });
     } else {
-      setShown({ word: tapped.en, ok: false });
+      setShown({ word: mode === "vi" ? tapped.vi : tapped.en, ok: false });
       setMistakes((m) => m + 1);
       api.incorrect({ word: part, expected: step.word });
       void say(t.vocabNotThis(tapped));

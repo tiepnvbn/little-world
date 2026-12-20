@@ -59,7 +59,7 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
   };
 
   const solved = picked?.ok === true;
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: 200 });
+  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: 260 });
 
   return (
     <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:gap-4 sm:px-4 sm:pb-6 short:flex-row short:gap-4 short:pb-3">
@@ -72,8 +72,12 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
             role="img"
             aria-label={lang === "en" ? `What do we use to ${tool.useEn}?` : `Cái gì dùng để ${tool.useVi}?`}
           >
+            {/* The job to do (paper to cut, rain to keep off), then the thing that does it. */}
             <span className="text-[clamp(64px,16vw,120px)] leading-none short:text-[76px]" aria-hidden>
-              🐻
+              {tool.cue}
+            </span>
+            <span className="text-[clamp(28px,7vw,52px)] leading-none font-black text-violet-300" aria-hidden>
+              +
             </span>
             <span
               key={`${index}-${solved}`}

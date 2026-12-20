@@ -47,7 +47,7 @@ export const WEATHERS: Weather[] = [
   },
   {
     id: "cold",
-    emoji: "❄️",
+    emoji: "🌬️",
     vi: "Trời lạnh quá!",
     en: "It's so cold!",
     bg: "#E0F2FE",

@@ -38,6 +38,10 @@ describe("buildTrip", () => {
     }
   });
 
+  it("never asks for the microphone (a parent turns it on)", () => {
+    for (const d of days) for (const age of [2, 3, 4, 5] as const) expect(buildTrip(d, age, all, true, "vi").map((s) => s.id)).not.toContain("speak");
+  });
+
   it("changes from day to day", () => {
     const a = buildTrip(days[0], 4, all, true).map((s) => s.id).join();
     const b = buildTrip(days[1], 4, all, true).map((s) => s.id).join();

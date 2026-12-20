@@ -38,6 +38,10 @@ const TRIP_END = "__trip-end";
 
 /** Rounds in a row of a game with nothing left to clear before the next game opens by itself. */
 const ROUNDS_IN_A_ROW = 3;
+/** On the ride: right answers after which a stop that never ends by itself is done. */
+export const STOP_ANSWERS = 8;
+/** On the ride: playing time after which any stop is done (a 2-year-old can't find ⏭). */
+export const STOP_MAX_MS = 150_000;
 
 /**
  * Hosts one game: owns the session (start/pause/resume/destroy), tracks
@@ -87,6 +91,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   }, [staged, played.stage, baseAge]);
 
   const completed = useRef(false);
+  const stopAnswers = useRef(0);
   const bus = useMemo(() => createLifecycleBus(), []);
   const activeSince = useRef<number | null>(null);
   const level = useRef(1);
@@ -164,13 +169,16 @@ export function GameContainer({ gameId }: { gameId: string }) {
     };
   }, [pause]);
 
-  const api: GameApi = useMemo(
-    () => ({
+  const api: GameApi = useMemo(() => {
+    const self: GameApi = {
       correct(detail) {
         playSfx("correct");
         track("answer_correct", { level: level.current, detail });
         recordLearned(childId, detail);
         recordAnswer(childId, gameId, true, detail);
+        // On the ride, a stop that never ends by itself (a place, a word lesson) ends after enough right answers.
+        stopAnswers.current += 1;
+        if (tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
       },
       incorrect(detail) {
         playSfx("wrong");
@@ -242,9 +250,16 @@ export function GameContainer({ gameId }: { gameId: string }) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: undefined }));
       },
       speak: (text: string) => speak(text),
-    }),
-    [childId, gameId, flushTime, track, t],
-  );
+    };
+    return self;
+  }, [childId, gameId, flushTime, track, t]);
+
+  // On the ride, a stop with no end (songs, the xylophone, a place to explore) closes by itself after a while.
+  useEffect(() => {
+    if (tripAt < 0 || paused || result) return;
+    const id = setTimeout(() => api.complete({ stars: 3 }), STOP_MAX_MS);
+    return () => clearTimeout(id);
+  }, [tripAt, paused, result, api]);
 
   // --- Daily play limit: when today's time is up, the bear says it is time to rest.
   const [resting, setResting] = useState(false);

@@ -34,8 +34,8 @@ export interface Trip {
 /** Every ride ends with an episode of "Phim cùng Gấu": the treat at the end of the line. */
 export const EPISODE_STOP: TripStop = { id: "episodes", href: "/games/episodes?ep=next" };
 
-/** Games that are not a stop: open-ended corners and the calm story shelf. */
-const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen", EPISODE_STOP.id]);
+/** Games that are not a stop: open-ended corners, the calm story shelf, and the microphone game (a parent turns the mic on). */
+const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen", "speak", EPISODE_STOP.id]);
 
 /** Stops in a ride for the age: about 15 minutes for a small child. */
 export function tripLength(age: AgeGroup): number {

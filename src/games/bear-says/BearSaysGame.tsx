@@ -90,9 +90,13 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
             role="img"
             aria-label={say}
           >
-            <div className="flex flex-col items-center gap-1" aria-hidden>
+            {/* The leader says the move: the move's picture sits in a speech bubble, not under the head. */}
+            <div className="flex flex-col items-center" aria-hidden>
+              <span className="relative mb-2 rounded-[1.2rem] border-4 border-white bg-white px-[clamp(6px,1.5vw,12px)] py-1 shadow-md">
+                <span className={`block text-[clamp(32px,9vw,64px)] leading-none short:text-[8vh] ${reducedMotion ? "" : "animate-bob"}`}>{move.emoji}</span>
+                <span className="absolute -bottom-3 left-1/2 size-4 -translate-x-1/2 rotate-45 bg-white" />
+              </span>
               <span className="text-[clamp(56px,15vw,110px)] leading-none short:text-[14vh]">{leader}</span>
-              <span className={`text-[clamp(36px,10vw,70px)] leading-none short:text-[9vh] ${reducedMotion ? "" : "animate-bob"}`}>{move.emoji}</span>
             </div>
             <Mover move={move.id} paused={paused} still={reducedMotion} className="h-full w-auto py-2" />
           </div>
