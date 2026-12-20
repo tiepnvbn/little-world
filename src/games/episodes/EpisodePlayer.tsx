@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import { useI18n, useSettings } from "@/game-engine/settings";
 import { readKey, writeKey } from "@/services/storage/local-store";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
-import { EPISODES, EP_TEXT, type Actor, type Backdrop, type Beat, type Episode } from "./data";
+import { EPISODES, EP_TEXT, type Actor, type Beat, type Episode } from "./data";
+import { CRITTER_OF, Critter, type Pose } from "./Critter";
+import { Scenery, sceneSky } from "./Scenery";
 
 const ACCENT = "#7C3AED";
 
-const BACKDROP: Record<Backdrop, string> = {
-  meadow: "linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #86efac 56%, #4ade80 100%)",
-  rain: "linear-gradient(180deg, #94a3b8 0%, #cbd5e1 55%, #6ee7b7 56%, #34d399 100%)",
-  rainbow: "linear-gradient(180deg, #fde68a 0%, #e0f2fe 55%, #86efac 56%, #4ade80 100%)",
-  party: "linear-gradient(180deg, #fce7f3 0%, #fef3c7 62%, #fbcfe8 63%, #f9a8d4 100%)",
-  evening: "linear-gradient(180deg, #fb923c 0%, #fdba74 45%, #a78bfa 56%, #7c3aed 100%)",
-  night: "linear-gradient(180deg, #1e1b4b 0%, #312e81 62%, #4c1d95 63%, #3b0764 100%)",
-  room: "linear-gradient(180deg, #fef3c7 0%, #fde68a 62%, #d6a77a 63%, #b7845a 100%)",
-};
-
+/** How an emoji moves (animals use poses instead, see `poseOf`). */
 const MOVE_CLASS: Record<string, string> = {
   "in-left": "ep-in-left",
   "in-right": "ep-in-right",
@@ -31,6 +24,20 @@ const MOVE_CLASS: Record<string, string> = {
   none: "",
 };
 
+/** An animal's body: walking on, then what the scene asks (hop = jumping). */
+const poseOf = (actor: Actor): Pose => actor.pose ?? (actor.move === "hop" ? "jump" : "idle");
+
+/** How long walking on takes (matches .ep-in-left / .ep-in-right). */
+const WALK_MS = 1800;
+
+/** A one-off move on top of an animal's pose: a jump, a wave, a breath. */
+interface Kick {
+  n: number;
+  pose: Pose;
+  /** Which sprites: "a<i>" for actors, "i<i>" for items. */
+  who: string[];
+}
+
 const watchedKey = (childId: string) => `episodes:${childId}`;
 
 /** The episode a ride (or "next") opens: the first one not watched yet, else the one after the last watched. */
@@ -41,42 +48,107 @@ export function nextEpisode(watched: string[]): Episode {
   return EPISODES[(last + 1) % EPISODES.length];
 }
 
+/** In development only, `?ep=apples&beat=2` opens one scene (to check how it looks). */
+function devScene(): { ep: Episode; beat: number } | null {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const ep = EPISODES.find((e) => e.id === q.get("ep"));
+  return ep ? { ep, beat: Math.min(Number(q.get("beat")) || 0, ep.beats.length - 1) } : null;
+}
+
 /** `?ep=next` (from the train ride) opens an episode straight away. */
 function startsWithNext(): boolean {
   if (typeof window === "undefined") return false;
   return new URLSearchParams(window.location.search).get("ep") === "next";
 }
 
-function Sprite({ actor, onTap, done, reduce, big, flip }: { actor: Actor; onTap?: () => void; done?: boolean; reduce: boolean; big?: boolean; flip?: boolean }) {
-  const move = reduce ? "" : MOVE_CLASS[actor.move ?? "none"];
-  const style = {
-    left: `${actor.x}%`,
-    top: `${actor.y}%`,
-    fontSize: `${actor.s}cqmin`,
-  };
-  const face = (
-    <span className={`block leading-none ${move}`} style={actor.flip || flip ? { transform: "scaleX(-1)" } : undefined}>
-      {actor.e}
-    </span>
-  );
-  const cls = `absolute -translate-x-1/2 -translate-y-1/2 select-none ${big ? "drop-shadow-lg" : "drop-shadow"}`;
+function Sprite({
+  actor,
+  onTap,
+  done,
+  reduce,
+  big,
+  kick,
+  dim,
+  glow,
+  fly,
+}: {
+  actor: Actor;
+  onTap?: () => void;
+  done?: boolean;
+  reduce: boolean;
+  big?: boolean;
+  /** A one-off pose (restarts when its number changes). */
+  kick?: { n: number; pose: Pose };
+  /** Not lit yet (candles, stars) or blown out. */
+  dim?: boolean;
+  glow?: boolean;
+  /** Moves smoothly to a new place: "arc" flies up then down (into the basket), "hop" jumps forward. */
+  fly?: "arc" | "hop";
+}) {
+  const species = CRITTER_OF[actor.e];
+  const walkIn = actor.move === "in-left" || actor.move === "in-right";
+  const [walking, setWalking] = useState(walkIn && !reduce);
+  useEffect(() => {
+    if (!walking) return;
+    const id = setTimeout(() => setWalking(false), WALK_MS);
+    return () => clearTimeout(id);
+  }, [walking]);
+  // A tapped animal does its move for a moment, then goes back.
+  const [burst, setBurst] = useState<{ n: number; pose: Pose } | null>(null);
+  const [seen, setSeen] = useState(kick?.n ?? 0);
+  if (kick && kick.n !== seen) {
+    setSeen(kick.n);
+    setBurst(kick);
+  }
+  useEffect(() => {
+    if (!burst) return;
+    const id = setTimeout(() => setBurst(null), burst.pose === "breathe" ? 3200 : 800);
+    return () => clearTimeout(id);
+  }, [burst]);
+
+  const move = reduce || (species && !walkIn && actor.move !== "wiggle" && actor.move !== "pop") ? "" : MOVE_CLASS[actor.move ?? "none"];
+  const transition =
+    fly === "arc"
+      ? "left 0.8s linear, top 0.8s cubic-bezier(0.3, -0.9, 0.7, 1), font-size 0.8s ease-in"
+      : fly === "hop"
+        ? "left 0.7s ease-in-out"
+        : undefined;
+  const filter = dim ? "grayscale(1) brightness(0.75)" : glow ? "drop-shadow(0 0 2.5cqmin rgba(253,224,71,0.95))" : undefined;
+  let style: CSSProperties;
+  let cls: string;
+  let body: ReactNode;
+  if (species) {
+    // Placed by the feet: the scene's y is about the chest, as the emoji's head was.
+    const h = actor.s * 1.7;
+    style = { left: `${actor.x}%`, top: `${actor.y + actor.s * 0.4}%`, height: `${h}cqmin`, width: `${(h * 100) / 140}cqmin`, transition, filter };
+    cls = "absolute -translate-x-1/2 -translate-y-full select-none";
+    const pose: Pose = walking ? "walk" : burst ? burst.pose : poseOf(actor);
+    body = (
+      <span className={`block h-full w-full ${move}`} style={actor.flip ? { transform: "scaleX(-1)" } : undefined}>
+        <Critter key={burst ? `k${burst.n}` : pose} species={species} pose={pose} mood={actor.mood} reducedMotion={reduce} />
+      </span>
+    );
+  } else {
+    style = { left: `${actor.x}%`, top: `${actor.y}%`, fontSize: `${actor.s}cqmin`, transition, filter };
+    cls = `absolute -translate-x-1/2 -translate-y-1/2 select-none ${big ? "drop-shadow-lg" : "drop-shadow"}`;
+    body = (
+      <span key={burst ? `k${burst.n}` : "e"} className={`block leading-none ${burst && !reduce ? "animate-pop" : move}`} style={actor.flip ? { transform: "scaleX(-1)" } : undefined}>
+        {actor.e}
+      </span>
+    );
+  }
   if (!onTap) {
     return (
-      <span className={cls} style={style} aria-hidden>
-        {face}
+      <span className={`pointer-events-none ${cls}`} style={style} aria-hidden>
+        {body}
       </span>
     );
   }
   return (
-    <button
-      type="button"
-      onClick={onTap}
-      className={`${cls} kid-btn rounded-full ${done ? "opacity-60" : ""}`}
-      style={style}
-      aria-label={actor.e}
-    >
-      {face}
-      {done && <span className="absolute -top-1 -right-1 text-[0.35em]">✅</span>}
+    <button type="button" onClick={onTap} className={`${cls} kid-btn rounded-full`} style={style} aria-label={actor.e}>
+      {body}
+      {done && <span className="absolute -top-1 -right-1 text-[4cqmin] leading-none">✅</span>}
     </button>
   );
 }
@@ -87,13 +159,16 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
   const settings = useSettings();
   const childId = settings.child.id;
   const [watched, setWatched] = useState<string[]>(() => readKey<string[]>(watchedKey(childId), []));
-  const [episode, setEpisode] = useState<Episode | null>(() => (startsWithNext() || playId > 0 ? nextEpisode(readKey<string[]>(watchedKey(childId), [])) : null));
-  const [beat, setBeat] = useState(0);
+  const [episode, setEpisode] = useState<Episode | null>(
+    () => devScene()?.ep ?? (startsWithNext() || playId > 0 ? nextEpisode(readKey<string[]>(watchedKey(childId), [])) : null),
+  );
+  const [beat, setBeat] = useState(() => devScene()?.beat ?? 0);
   // Taps in the current beat: counted things, a found thing, jumps.
   const [tapped, setTapped] = useState<number[]>([]);
   const [jumps, setJumps] = useState(0);
   const [wrong, setWrong] = useState<number | null>(null);
   const [cleared, setCleared] = useState(false);
+  const [kick, setKick] = useState<Kick | null>(null);
   const [play, setPlay] = useState(playId);
   if (play !== playId) {
     setPlay(playId);
@@ -109,8 +184,14 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
     setJumps(0);
     setWrong(null);
     setCleared(false);
+    setKick(null);
     busy.current = false;
   };
+
+  /** Makes some animals do a move once (a jump when picking, all jumping together...). */
+  const doKick = (pose: Pose, who: string[]) => setKick((k) => ({ n: (k?.n ?? 0) + 1, pose, who }));
+  /** All the animals on stage. */
+  const animals = (beat: Beat) => beat.actors.flatMap((ac, i) => (CRITTER_OF[ac.e] ? [`a${i}`] : []));
 
   const goOn = () => {
     if (!episode) return;
@@ -183,6 +264,9 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
     setTapped(list);
     playSfx("pop");
     stopSpeech();
+    // The animal picking jumps up to reach; a counted animal hops.
+    if (CRITTER_OF[b.items[i].e]) doKick("jump", [`i${i}`]);
+    else if (b.into !== undefined) doKick("jump", animals(b).slice(0, 1));
     void speakParts(t.number(list.length)).then(() => {
       if (list.length === b.items.length) finish(b.done);
     });
@@ -206,6 +290,7 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
     const n = jumps + 1;
     setJumps(n);
     playSfx("pop");
+    doKick(b.tapPose ?? "jump", animals(b));
     if (n >= b.taps) finish(b.done);
   };
 
@@ -250,47 +335,63 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
       <div className="relative flex min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch">
         <div
           className="relative aspect-[16/10] h-full max-h-full max-w-full portrait:aspect-[4/5] portrait:h-auto portrait:w-full portrait:max-w-5xl overflow-hidden rounded-[2rem] border-4 border-white shadow-lg [container-type:size]"
-          style={{ background: BACKDROP[shown.bg] }}
+          style={{ background: sceneSky(shown.bg) }}
         >
-          {shown.bg === "rain" && !reducedMotion && (
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 14 }, (_, i) => (
-                <span key={i} className="ep-rain absolute text-[5cqmin]" style={{ left: `${(i * 7.3) % 100}%`, animationDelay: `${(i % 5) * 0.23}s` }}>
-                  💧
-                </span>
-              ))}
-            </div>
-          )}
-          {shown.bg === "night" && (
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} className={`absolute text-[3cqmin] ${reducedMotion ? "" : "animate-twinkle"}`} style={{ left: `${(i * 11 + 5) % 96}%`, top: `${(i * 17) % 45}%` }}>
-                  ✨
-                </span>
-              ))}
-            </div>
-          )}
+          <Scenery bg={shown.bg} reduce={reducedMotion} />
           <div key={beat} className="absolute inset-0">
-            {shown.actors.map((ac, i) =>
-              shown.kind === "act" && i === 0 ? (
-                <Sprite key={i} actor={{ ...ac, move: "none" }} onTap={jump} reduce={reducedMotion} big />
-              ) : (
-                <Sprite key={i} actor={ac} reduce={reducedMotion} />
-              ),
-            )}
-            {items.map((it, i) => (
-              <Sprite
-                key={`i${i}`}
-                actor={{ ...it, move: wrong === i ? "wiggle" : tapped.includes(i) ? "hop" : it.move }}
-                onTap={() => (shown.kind === "count" ? count(i) : find(i))}
-                done={shown.kind === "count" && tapped.includes(i)}
-                reduce={reducedMotion}
-              />
-            ))}
+            {shown.actors.map((ac, i) => {
+              const k = kick?.who.includes(`a${i}`) ? kick : undefined;
+              if (shown.kind === "act" && i === 0) {
+                // The one the child taps; with `step` it hops forward each time.
+                const at = { ...ac, x: ac.x + (shown.step ?? 0) * jumps, move: "none" as const };
+                return <Sprite key={i} actor={at} onTap={jump} reduce={reducedMotion} big kick={k} fly={shown.step ? "hop" : undefined} />;
+              }
+              const out = shown.kind === "act" && shown.off ? shown.off.indexOf(i) : -1;
+              return <Sprite key={i} actor={ac} reduce={reducedMotion} kick={k} dim={out >= 0 && out < jumps} />;
+            })}
+            {items.map((it, i) => {
+              const got = tapped.includes(i);
+              const into = shown.kind === "count" && shown.into !== undefined ? shown.actors[shown.into] : undefined;
+              // Picked things pile up in the basket, a little to each side.
+              const order = tapped.indexOf(i);
+              const at: Actor =
+                into && got
+                  ? { ...it, x: into.x + (order - 1) * into.s * 0.22, y: into.y - into.s * 0.32 - (order % 2) * 1.5, s: it.s * 0.62, move: "none" }
+                  : { ...it, move: wrong === i ? "wiggle" : got && !CRITTER_OF[it.e] && !into ? "hop" : it.move, mood: got && CRITTER_OF[it.e] ? "cheer" : it.mood };
+              const light = shown.kind === "count" && shown.light;
+              return (
+                <Sprite
+                  key={`i${i}`}
+                  actor={at}
+                  onTap={into && got ? undefined : () => (shown.kind === "count" ? count(i) : find(i))}
+                  done={shown.kind === "count" && got && !into && !light}
+                  reduce={reducedMotion}
+                  kick={kick?.who.includes(`i${i}`) ? kick : undefined}
+                  dim={light && !got}
+                  glow={light && got}
+                  fly={into ? "arc" : undefined}
+                />
+              );
+            })}
             {shown.kind === "act" && (
               <>
-                {/* The bear jumps with each tap. */}
-                <span key={jumps} aria-hidden className={`pointer-events-none absolute text-[8cqmin] ${jumps && !reducedMotion ? "animate-pop" : ""}`} style={{ left: `${shown.actors[0].x + 12}%`, top: `${shown.actors[0].y - 26}%` }}>
+                {/* A puff, a splash or a sparkle with each tap. */}
+                {shown.fx && jumps > 0 && (
+                  <span
+                    key={`fx${jumps}`}
+                    aria-hidden
+                    className={`pointer-events-none absolute text-[9cqmin] leading-none ${reducedMotion ? "" : "ep-fx"}`}
+                    style={{ left: `${shown.actors[0].x + (shown.step ?? 0) * jumps + (shown.step ? -shown.step / 2 : 0)}%`, top: `${shown.actors[0].y - (CRITTER_OF[shown.actors[0].e] ? 0 : shown.actors[0].s * 0.6)}%` }}
+                  >
+                    {shown.fx}
+                  </span>
+                )}
+                <span
+                  key={jumps}
+                  aria-hidden
+                  className={`pointer-events-none absolute rounded-full bg-white/85 px-[1.5cqmin] text-[6cqmin] leading-tight font-black text-violet-600 ${jumps && !reducedMotion ? "animate-pop" : ""}`}
+                  style={{ left: `${Math.min(88, shown.actors[0].x + (shown.step ?? 0) * jumps + 10)}%`, top: `${Math.max(4, shown.actors[0].y - shown.actors[0].s * 1.1)}%` }}
+                >
                   {cleared ? "🎉" : jumps ? `${jumps}/${shown.taps}` : "👆"}
                 </span>
               </>

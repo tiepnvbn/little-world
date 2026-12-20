@@ -1,4 +1,5 @@
 import { line, type Line } from "@/voice/lines";
+import type { Mood, Pose } from "./Critter";
 
 /**
  * "Phim cùng Gấu": short episodes with Gấu Nhỏ, played like a cartoon (each
@@ -6,7 +7,8 @@ import { line, type Line } from "@/voice/lines";
  * helps: picks the right thing, counts, finds something, or moves with the
  * bear. Each episode carries one idea (sharing, dressing for rain, feelings,
  * bedtime) and a little counting, colours and words on the way.
- * Pictures are emoji (Unicode 12 or older) laid out on a stage.
+ * Animals (🐻 🐰 🐸 🐶 🐱 🐼) are drawn whole-body by Critter, so they walk,
+ * jump and wave; other things are emoji (Unicode 12 or older) on a painted set.
  */
 
 /** Where the scene happens: sets the stage colours (and rain or stars). */
@@ -25,6 +27,9 @@ export interface Actor {
   move?: Move;
   /** Mirror (an animal walking the other way). */
   flip?: boolean;
+  /** For animals: what the body does (else it follows `move`) and the face. */
+  pose?: Pose;
+  mood?: Mood;
 }
 
 export type Beat =
@@ -32,12 +37,21 @@ export type Beat =
   | { kind: "say"; bg: Backdrop; actors: Actor[]; say: Line }
   /** Pick one. Every option says its line; a right one goes on. */
   | { kind: "choose"; bg: Backdrop; actors: Actor[]; say: Line; options: { e: string; ok: boolean; react: Line }[] }
-  /** Tap each thing once, counting aloud. */
-  | { kind: "count"; bg: Backdrop; actors: Actor[]; say: Line; items: Actor[]; done: Line }
+  /**
+   * Tap each thing once, counting aloud. `into`: a tapped thing flies into
+   * that actor (apples into the basket). `light`: things start dim and light
+   * up when tapped (candles, stars).
+   */
+  | { kind: "count"; bg: Backdrop; actors: Actor[]; say: Line; items: Actor[]; done: Line; into?: number; light?: boolean }
   /** Find the one thing asked for among the others. */
   | { kind: "find"; bg: Backdrop; actors: Actor[]; say: Line; items: Actor[]; target: number; done: Line }
-  /** Tap the bear a few times: he jumps (the child jumps too). */
-  | { kind: "act"; bg: Backdrop; actors: Actor[]; say: Line; taps: number; done: Line };
+  /**
+   * Tap the first actor a few times: every animal does `tapPose` (a jump by
+   * default; the child moves too). `step`: the first actor moves this far
+   * right each tap (over the puddles). `off`: actors that go dark one per tap
+   * (candles blown out). `fx`: a little picture that pops out on each tap.
+   */
+  | { kind: "act"; bg: Backdrop; actors: Actor[]; say: Line; taps: number; done: Line; tapPose?: Pose; step?: number; off?: number[]; fx?: string };
 
 export interface Episode {
   id: string;
@@ -48,6 +62,8 @@ export interface Episode {
 
 const bear = (x = 30, y = 66, move: Move = "bob"): Actor => ({ e: "🐻", x, y, s: 30, move });
 const a = (e: string, x: number, y: number, s = 18, move: Move = "none", flip = false): Actor => ({ e, x, y, s, move, flip });
+/** An animal with a pose or a feeling. */
+const with_ = (actor: Actor, more: Partial<Actor>): Actor => ({ ...actor, ...more });
 
 export const EPISODES: Episode[] = [
   {
@@ -58,27 +74,28 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(25, 66, "in-left"), a("🌳", 72, 52, 55), a("🧺", 40, 80, 12)],
+        actors: [a("🌳", 72, 50, 55), bear(24, 66, "in-left"), a("🧺", 31, 70, 11, "in-left")],
         say: line("Sáng nay trời đẹp quá! Gấu Nhỏ xách giỏ đi hái táo.", "What a lovely morning! Little Bear takes his basket to pick apples."),
       },
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(22, 66), a("🌳", 66, 50, 62), a("🍎", 58, 38, 10, "wiggle"), a("🍎", 72, 32, 10, "wiggle"), a("🍎", 78, 48, 10, "wiggle")],
+        actors: [a("🌳", 66, 48, 62), with_(bear(24, 66), { pose: "wave", mood: "cheer" }), a("🧺", 34, 80, 12), a("🍎", 58, 36, 10, "wiggle"), a("🍎", 72, 30, 10, "wiggle"), a("🍎", 78, 46, 10, "wiggle")],
         say: line("Ồ! Cây táo này có nhiều quả chín đỏ quá!", "Oh! This tree has lots of red, ripe apples!"),
       },
       {
         kind: "count",
         bg: "meadow",
-        actors: [bear(18, 70), a("🌳", 64, 50, 62)],
-        items: [a("🍎", 52, 36, 13), a("🍎", 66, 28, 13), a("🍎", 80, 38, 13)],
+        actors: [bear(18, 70), a("🌳", 64, 48, 62), a("🧺", 36, 82, 14)],
+        into: 2,
+        items: [a("🍎", 52, 34, 13), a("🍎", 66, 26, 13), a("🍎", 80, 36, 13)],
         say: line("Bé giúp Gấu hái táo nhé. Chạm vào từng quả và đếm cùng Gấu!", "Help Little Bear pick the apples. Tap each one and count with him!"),
         done: line("Bé đếm giỏi quá! Giỏ đầy táo rồi.", "Great counting! The basket is full."),
       },
       {
         kind: "choose",
         bg: "meadow",
-        actors: [bear(25, 66), a("🧺", 50, 78, 14)],
+        actors: [bear(25, 66), a("🧺", 48, 80, 14), a("🍎", 45, 74, 8), a("🍎", 51, 73, 8)],
         say: line("Quả táo nào đã chín? Bé chạm vào quả táo màu đỏ nhé!", "Which apple is ripe? Tap the red one!"),
         options: [
           { e: "🍏", ok: false, react: line("Quả này còn xanh, chưa ăn được đâu.", "This one is still green. It's not ready yet.") },
@@ -88,13 +105,13 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(25, 66), a("🐰", 72, 68, 24, "in-right"), a("😢", 80, 44, 9, "pop")],
+        actors: [bear(25, 66), a("🧺", 38, 80, 12), with_(a("🐰", 72, 66, 24, "in-right"), { mood: "sad" })],
         say: line("Ơ kìa, Thỏ con đang buồn. Cây cao quá, Thỏ con không hái được táo.", "Oh look, Little Rabbit is sad. The tree is too tall for her."),
       },
       {
         kind: "choose",
         bg: "meadow",
-        actors: [bear(25, 66), a("🐰", 72, 68, 24), a("🧺", 45, 80, 12)],
+        actors: [bear(25, 66), with_(a("🐰", 72, 66, 24), { mood: "sad" }), a("🧺", 45, 80, 12)],
         say: line("Gấu Nhỏ nên làm gì nhỉ?", "What should Little Bear do?"),
         options: [
           { e: "🤝", ok: true, react: line("Đúng rồi! Gấu Nhỏ chia táo cho Thỏ con.", "Yes! Little Bear shares his apples with Little Rabbit.") },
@@ -104,13 +121,14 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(32, 66, "hop"), a("🐰", 66, 68, 24, "hop"), a("🍎", 49, 58, 10, "bob"), a("💕", 49, 34, 12, "float")],
+        actors: [with_(bear(32, 66, "hop"), { mood: "cheer" }), with_(a("🐰", 66, 66, 24, "hop"), { mood: "cheer" }), a("🍎", 49, 66, 10, "bob"), a("💕", 49, 28, 12, "float")],
         say: line("Thỏ con cười tươi: Cảm ơn Gấu Nhỏ! Hai bạn cùng ăn táo, ngọt ơi là ngọt.", "Little Rabbit smiles: Thank you! They eat the apples together. So sweet!"),
       },
       {
         kind: "act",
         bg: "meadow",
-        actors: [bear(50, 64), a("🐰", 78, 68, 20, "bob")],
+        actors: [bear(46, 64), a("🐰", 76, 66, 20)],
+        fx: "⭐",
         say: line("Ăn táo xong, mình cùng nhảy lên thật cao nào! Bé chạm vào Gấu ba lần, và nhảy cùng Gấu nhé!", "Now let's jump up high! Tap Little Bear three times, and jump with him!"),
         taps: 3,
         done: line("Hay quá! Bé nhảy giỏi lắm!", "Wonderful! Great jumping!"),
@@ -118,7 +136,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(36, 66, "bob"), a("🐰", 64, 68, 24, "bob"), a("☀️", 82, 18, 16, "float")],
+        actors: [with_(bear(36, 66), { pose: "wave" }), with_(a("🐰", 64, 66, 24), { pose: "wave" })],
         say: line("Hôm nay Gấu Nhỏ biết thêm một điều: chia sẻ thì ai cũng vui. Hẹn gặp bé ở tập sau nhé!", "Today Little Bear learned that sharing makes everyone happy. See you next time!"),
       },
     ],
@@ -131,19 +149,19 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "meadow",
-        actors: [bear(35, 66, "hop"), a("⚽", 62, 76, 10, "hop"), a("☀️", 80, 18, 16, "float")],
+        actors: [with_(bear(35, 66, "hop"), { mood: "cheer" }), a("⚽", 60, 80, 10, "hop")],
         say: line("Gấu Nhỏ đang đá bóng ngoài sân thì...", "Little Bear is playing ball in the garden, when..."),
       },
       {
         kind: "say",
         bg: "rain",
-        actors: [bear(35, 66, "wiggle"), a("☁️", 30, 16, 18, "in-left"), a("☁️", 70, 14, 20, "in-right")],
+        actors: [with_(bear(35, 66, "wiggle"), { pose: "wave" }), a("⚽", 60, 80, 10)],
         say: line("Ào ào! Trời đổ mưa rồi!", "Splash! Here comes the rain!"),
       },
       {
         kind: "choose",
         bg: "rain",
-        actors: [bear(30, 66, "wiggle")],
+        actors: [with_(bear(30, 66), { mood: "sad" })],
         say: line("Đi dưới mưa, Gấu cần mang gì nhỉ?", "What does Little Bear need in the rain?"),
         options: [
           { e: "🕶️", ok: false, react: line("Kính râm để đeo khi trời nắng cơ.", "Sunglasses are for sunny days.") },
@@ -153,7 +171,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "choose",
         bg: "rain",
-        actors: [bear(30, 66), a("☂️", 30, 38, 18)],
+        actors: [bear(30, 66), a("☂️", 32, 27, 22)],
         say: line("Còn chân thì đi gì cho khỏi ướt?", "And what keeps his feet dry?"),
         options: [
           { e: "👢", ok: true, react: line("Đôi ủng đi mưa! Bé giỏi quá!", "Rain boots! Well done!") },
@@ -163,13 +181,15 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "rain",
-        actors: [bear(28, 66), a("☂️", 28, 38, 18), a("🐸", 70, 76, 16, "hop")],
+        actors: [bear(28, 66), a("☂️", 30, 27, 22), a("👢", 36, 84, 7), a("🐸", 72, 74, 16, "hop")],
         say: line("Ộp ộp! Bạn Ếch rủ Gấu nhảy qua vũng nước.", "Ribbit! Frog asks Little Bear to jump over the puddles."),
       },
       {
         kind: "act",
         bg: "rain",
-        actors: [bear(45, 64), a("🐸", 75, 76, 14, "hop")],
+        actors: [{ ...bear(14, 68), s: 24 }, a("🐸", 92, 76, 11, "hop")],
+        step: 22,
+        fx: "💦",
         say: line("Bé chạm vào Gấu để nhảy qua vũng nước nhé! Nhảy ba lần nào!", "Tap Little Bear to jump over the puddles! Three jumps!"),
         taps: 3,
         done: line("Tõm tõm! Vui quá đi!", "Splish splash! What fun!"),
@@ -194,7 +214,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "room",
-        actors: [bear(35, 66, "bob"), a("🧼", 60, 70, 12, "wiggle"), a("🥛", 75, 70, 12, "bob")],
+        actors: [with_(bear(42, 66), { pose: "wave" }), a("🧼", 62, 76, 11, "wiggle"), a("🥛", 76, 76, 11, "bob"), a("👢", 82, 90, 8)],
         say: line("Về nhà, Gấu Nhỏ cởi ủng, rửa tay rồi uống một cốc sữa ấm. Hẹn gặp bé tập sau nhé!", "At home, Little Bear takes off his boots, washes his paws and drinks warm milk. See you next time!"),
       },
     ],
@@ -207,13 +227,13 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "room",
-        actors: [bear(30, 66, "in-left"), a("🎁", 62, 74, 16, "wiggle")],
+        actors: [bear(34, 66, "in-left"), a("🎁", 64, 78, 16, "wiggle")],
         say: line("Hôm nay là sinh nhật Thỏ con. Gấu Nhỏ muốn tặng bạn một món quà.", "Today is Little Rabbit's birthday. Little Bear wants to give her a present."),
       },
       {
         kind: "choose",
         bg: "room",
-        actors: [bear(25, 66), a("🎁", 60, 72, 18)],
+        actors: [bear(25, 66), a("🎁", 60, 76, 18)],
         say: line("Mình gói quà bằng giấy màu gì nhỉ? Bé chọn màu bé thích nhé!", "What colour paper shall we wrap it in? Pick the one you like!"),
         options: [
           { e: "🟥", ok: true, react: line("Màu đỏ! Đẹp quá!", "Red! Beautiful!") },
@@ -234,13 +254,14 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "party",
-        actors: [a("🐰", 50, 64, 26, "hop"), bear(22, 68), a("🐶", 74, 72, 18, "in-right"), a("🐱", 88, 72, 16, "in-right"), a("🎈", 12, 22, 14, "float"), a("🎈", 88, 20, 14, "float")],
+        actors: [with_(a("🐰", 48, 64, 26, "hop"), { mood: "cheer" }), with_(bear(20, 68), { pose: "wave" }), a("🐶", 72, 70, 18, "in-right"), a("🐱", 88, 70, 16, "in-right"), a("🎈", 10, 26, 14, "float"), a("🎈", 90, 26, 14, "float")],
         say: line("Các bạn đến dự tiệc: có Cún con và Mèo con.", "The friends arrive for the party: Puppy and Kitten."),
       },
       {
         kind: "count",
         bg: "party",
-        actors: [a("🎂", 50, 66, 30), a("🐰", 84, 70, 20, "bob")],
+        actors: [a("🎂", 50, 66, 30), a("🐰", 84, 68, 20)],
+        light: true,
         items: [a("🕯️", 38, 38, 11), a("🕯️", 46, 34, 11), a("🕯️", 54, 34, 11), a("🕯️", 62, 38, 11)],
         say: line("Thỏ con tròn bốn tuổi. Bé chạm để thắp từng ngọn nến nhé!", "Little Rabbit is four today. Tap to light each candle!"),
         done: line("Bốn ngọn nến sáng rồi!", "Four candles are lit!"),
@@ -248,15 +269,17 @@ export const EPISODES: Episode[] = [
       {
         kind: "act",
         bg: "party",
-        actors: [a("🎂", 50, 66, 30), a("🐰", 84, 70, 20, "bob")],
+        actors: [a("🎂", 50, 66, 30), a("🐰", 84, 68, 20), a("🕯️", 38, 38, 11), a("🕯️", 46, 34, 11), a("🕯️", 54, 34, 11), a("🕯️", 62, 38, 11)],
+        off: [2, 3, 4, 5],
+        fx: "💨",
         say: line("Mình cùng thổi nến nào! Bé chạm vào bánh và thổi phù phù phù nhé!", "Let's blow out the candles! Tap the cake and blow: whoo, whoo, whoo!"),
-        taps: 3,
+        taps: 4,
         done: line("Tắt hết rồi! Chúc mừng sinh nhật Thỏ con!", "All out! Happy birthday, Little Rabbit!"),
       },
       {
         kind: "choose",
         bg: "party",
-        actors: [a("🐶", 35, 66, 24), a("💦", 55, 76, 10, "wiggle")],
+        actors: [with_(a("🐶", 35, 64, 24), { mood: "sad" }), a("🥛", 55, 80, 9, "wiggle"), a("💦", 62, 84, 10, "wiggle")],
         say: line("Ối! Cún con làm đổ cốc nước. Cún đang thấy thế nào nhỉ?", "Oops! Puppy spilled the water. How does Puppy feel?"),
         options: [
           { e: "😂", ok: false, react: line("Cún không vui đâu. Bé nhìn mặt Cún kìa.", "Puppy isn't happy. Look at his face.") },
@@ -266,7 +289,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "find",
         bg: "party",
-        actors: [a("🐰", 20, 68, 22, "bob")],
+        actors: [with_(a("🐰", 20, 66, 22), { pose: "wave" })],
         items: [a("🎈", 40, 30, 14), a("🎈", 56, 22, 14), a("💖", 72, 34, 14), a("🎈", 86, 24, 14)],
         target: 2,
         say: line("Bé tìm giúp Thỏ con quả bóng hình trái tim nhé!", "Can you find the heart balloon for Little Rabbit?"),
@@ -275,7 +298,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "party",
-        actors: [bear(24, 68, "hop"), a("🐰", 50, 64, 26, "hop"), a("🐶", 74, 70, 18, "hop"), a("🎉", 50, 22, 16, "pop")],
+        actors: [with_(bear(22, 68, "hop"), { mood: "cheer" }), with_(a("🐰", 48, 64, 26), { pose: "dance", mood: "cheer" }), with_(a("🐶", 70, 68, 18, "hop"), { mood: "cheer" }), with_(a("🐱", 86, 68, 16), { pose: "dance", mood: "cheer" }), a("🎉", 50, 22, 16, "pop")],
         say: line("Cả nhà cùng hát chúc mừng sinh nhật. Thỏ con vui lắm! Hẹn gặp bé tập sau nhé!", "Everyone sings Happy Birthday. Little Rabbit is so happy! See you next time!"),
       },
     ],
@@ -288,7 +311,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "evening",
-        actors: [bear(35, 66, "in-left"), a("🌆", 75, 40, 30)],
+        actors: [with_(bear(35, 66, "in-left"), { mood: "sleep" })],
         say: line("Trời tối rồi. Gấu Nhỏ chơi cả ngày, giờ đã thấy mệt.", "It's getting dark. Little Bear played all day and now he's tired."),
       },
       {
@@ -304,7 +327,9 @@ export const EPISODES: Episode[] = [
       {
         kind: "act",
         bg: "room",
-        actors: [bear(45, 64), a("🦷", 70, 50, 14, "wiggle")],
+        actors: [bear(45, 64), a("🦷", 70, 46, 14, "wiggle")],
+        tapPose: "wave",
+        fx: "✨",
         say: line("Bé đánh răng cùng Gấu nhé! Chạm vào Gấu bốn lần: trên, dưới, trong, ngoài!", "Brush with Little Bear! Tap him four times: top, bottom, inside, outside!"),
         taps: 4,
         done: line("Răng sạch bóng rồi!", "Sparkly clean teeth!"),
@@ -312,7 +337,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "choose",
         bg: "night",
-        actors: [bear(28, 66), a("🛏️", 66, 72, 26)],
+        actors: [a("🛏️", 68, 74, 30), bear(28, 66)],
         say: line("Gấu ôm bạn nào đi ngủ nhỉ?", "Who does Little Bear cuddle at bedtime?"),
         options: [
           { e: "⚽", ok: false, react: line("Quả bóng để mai mình chơi tiếp nhé.", "The ball can wait until tomorrow.") },
@@ -322,13 +347,14 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "night",
-        actors: [bear(40, 68), a("📖", 60, 60, 14, "bob"), a("🐼", 72, 66, 22)],
+        actors: [bear(36, 68), a("📖", 56, 66, 13, "bob"), with_(a("🐼", 74, 64, 28), { pose: "wave" })],
         say: line("Mẹ đọc cho Gấu nghe một câu chuyện nhỏ.", "Mum reads Little Bear a little story."),
       },
       {
         kind: "count",
         bg: "night",
         actors: [bear(16, 72)],
+        light: true,
         items: [a("⭐", 34, 22, 11), a("⭐", 50, 14, 11), a("⭐", 64, 28, 11), a("⭐", 80, 16, 11), a("⭐", 88, 36, 11)],
         say: line("Ngoài cửa sổ có những ngôi sao. Bé đếm sao cùng Gấu nhé!", "There are stars outside the window. Count them with Little Bear!"),
         done: line("Năm ngôi sao lấp lánh!", "Five twinkling stars!"),
@@ -346,6 +372,8 @@ export const EPISODES: Episode[] = [
         kind: "act",
         bg: "night",
         actors: [bear(50, 66)],
+        tapPose: "breathe",
+        fx: "🌬️",
         say: line("Mình cùng hít thở thật chậm nào. Hít vào, rồi thở ra. Bé chạm vào Gấu mỗi lần thở ra nhé.", "Let's breathe slowly. Breathe in, and breathe out. Tap Little Bear each time you breathe out."),
         taps: 3,
         done: line("Bé thở thật đều và êm.", "Nice and calm."),
@@ -353,7 +381,7 @@ export const EPISODES: Episode[] = [
       {
         kind: "say",
         bg: "night",
-        actors: [a("🐻", 50, 70, 30, "none"), a("💤", 66, 44, 12, "float"), a("🌙", 82, 16, 14, "float")],
+        actors: [a("🛏️", 50, 78, 44), with_(a("🐻", 46, 64, 26, "none"), { mood: "sleep", pose: "breathe" }), a("💤", 64, 30, 12, "float"), a("🌙", 82, 16, 14, "float")],
         say: line("Gấu Nhỏ nhắm mắt lại. Chúc Gấu ngủ ngon. Chúc bé ngủ ngon nhé!", "Little Bear closes his eyes. Good night, Little Bear. Good night to you too!"),
       },
     ],
