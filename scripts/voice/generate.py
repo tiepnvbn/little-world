@@ -74,7 +74,7 @@ def encode(wav: Path, mp3: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--voice", choices=["female", "male"], action="append", help="only this voice (repeatable)")
+    ap.add_argument("--voice", choices=["female", "male", "south"], action="append", help="only this voice (repeatable)")
     ap.add_argument("--force", action="store_true", help="re-record clips that already exist")
     ap.add_argument("--only", help="only phrases containing this text")
     args = ap.parse_args()

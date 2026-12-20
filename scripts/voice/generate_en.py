@@ -100,7 +100,7 @@ def plain(tts, chunk: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--voice", choices=["female", "male"], action="append", help="only this voice (repeatable)")
+    ap.add_argument("--voice", choices=["female", "male", "south"], action="append", help="only this voice (repeatable)")
     ap.add_argument("--force", action="store_true", help="re-record clips that already exist")
     ap.add_argument("--only", help="only phrases containing this text")
     ap.add_argument("--model-dir", type=Path, help="folder with kokoro-v1.0.onnx and voices-v1.0.bin")
