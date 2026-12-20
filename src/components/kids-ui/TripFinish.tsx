@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import Link from "next/link";
 import { useEffect } from "react";
 import { getGame } from "@/game-engine/registry";
@@ -50,7 +51,7 @@ export function TripFinish() {
               return (
                 <li key={i} className="flex flex-col items-center gap-1 rounded-2xl bg-white px-3 py-2 shadow-md">
                   <span className="text-4xl leading-none sm:text-5xl" aria-hidden>
-                    {g?.icon ?? "⭐"}
+                    <Icon3D e={g?.icon ?? "⭐"} />
                   </span>
                   <span className="text-sm leading-none" aria-label={ui.stars(trip.stars[i] ?? 0)}>
                     {i < trip.at ? "⭐".repeat(Math.max(1, trip.stars[i] ?? 0)) : "·"}

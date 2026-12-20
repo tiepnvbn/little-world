@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isRecommended } from "@/game-engine/registry";
@@ -163,7 +164,7 @@ export function KidsHome() {
                 aria-label={[gameTitle(g, lang), status.percent != null ? `${status.percent}%` : "", status.tone ? TONE_LABEL[status.tone] : "", recent ? ui.justPlayed : ""].filter(Boolean).join(", ")}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
-                  {g.icon}
+                  <Icon3D e={g.icon} />
                 </span>
                 <span className="text-center text-[clamp(1rem,9cqw,1.75rem)] leading-tight font-extrabold text-slate-700">
                   {gameTitle(g, lang)}

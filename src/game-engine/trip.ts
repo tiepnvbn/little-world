@@ -31,8 +31,11 @@ export interface Trip {
   stars: number[];
 }
 
+/** Every ride ends with an episode of "Phim cùng Gấu": the treat at the end of the line. */
+export const EPISODE_STOP: TripStop = { id: "episodes", href: "/games/episodes?ep=next" };
+
 /** Games that are not a stop: open-ended corners and the calm story shelf. */
-const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen"]);
+const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen", EPISODE_STOP.id]);
 
 /** Stops in a ride for the age: about 15 minutes for a small child. */
 export function tripLength(age: AgeGroup): number {
@@ -61,7 +64,8 @@ export function buildTrip(
   pack = PLACES.every(open),
   lang: LangMode = "vi",
 ): TripStop[] {
-  const n = tripLength(age);
+  // The last stop is always an episode.
+  const n = tripLength(age) - 1;
   const day = dayIndex(d);
   const first = todayPick(d, age, open, pack, lang);
   const firstId = first.kind === "place" ? first.gameId : first.game.id;
@@ -103,7 +107,7 @@ export function buildTrip(
     k++;
     if (s) stops.push(s);
   }
-  return stops.slice(0, n);
+  return [...stops.slice(0, n), EPISODE_STOP];
 }
 
 const keyFor = (childId: string) => `trip:${childId}`;

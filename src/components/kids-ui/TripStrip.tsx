@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import { useEffect, useState } from "react";
 import { getGame } from "@/game-engine/registry";
 import type { Trip } from "@/game-engine/trip";
@@ -30,7 +31,7 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
               i === at ? "size-7 bg-white text-base shadow ring-2 ring-amber-400 sm:size-8 sm:text-lg" : "size-5 text-xs sm:size-6 sm:text-sm"
             } ${i < at ? "opacity-90" : i > at ? "opacity-40 grayscale" : ""}`}
           >
-            {i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")}
+            <Icon3D e={i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")} />
           </li>
         ))}
         <li className="text-xs opacity-50 sm:text-sm">🏁</li>

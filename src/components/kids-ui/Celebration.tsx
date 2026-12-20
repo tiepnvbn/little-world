@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import Link from "next/link";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
@@ -43,7 +44,7 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
       >
         <Fill left={left} from={auto ? AUTO_SECONDS.game : 0} />
         <span className="relative grid size-14 place-items-center rounded-full bg-white text-4xl shadow short:size-11 short:text-3xl" aria-hidden>
-          {icon}
+          <Icon3D e={icon} />
         </span>
         <span className="relative flex flex-col items-start leading-tight">
           <span className="text-xs font-black tracking-wide text-orange-900/70 uppercase">{ui.nextGame} ⏭</span>

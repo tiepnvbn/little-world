@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { getGame } from "@/game-engine/registry";
@@ -51,7 +52,7 @@ export function TripCard({ reducedMotion }: { reducedMotion: boolean }) {
       >
         <span className="flex items-center gap-3 sm:gap-4">
           <span className={`text-5xl leading-none drop-shadow-sm min-[400px]:text-6xl sm:text-7xl ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
-            🚂
+            <Icon3D e="🚂" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-xs font-extrabold tracking-wide text-slate-500 uppercase min-[400px]:text-sm sm:text-base">
@@ -75,10 +76,12 @@ export function TripCard({ reducedMotion }: { reducedMotion: boolean }) {
               key={i}
               className={`grid size-10 place-items-center rounded-xl bg-white text-2xl shadow-sm sm:size-12 sm:text-3xl ${i < at ? "opacity-50" : ""} ${i === at && !done ? "ring-4 ring-orange-400" : ""}`}
             >
-              {i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")}
+              <Icon3D e={i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")} />
             </li>
           ))}
-          <li className="text-2xl sm:text-3xl">🏁</li>
+          <li className="text-2xl sm:text-3xl">
+            <Icon3D e="🏁" />
+          </li>
         </ol>
       </button>
     </section>
