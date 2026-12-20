@@ -160,11 +160,11 @@ function GiftSheet({ today, onClose, speak }: { today: string; onClose: () => vo
         <button type="button" onClick={onClose} aria-label={lang === "en" ? "Close" : "Đóng"} className="kid-btn absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-slate-100 text-2xl">
           ✕
         </button>
-        <ol className="flex gap-1.5 sm:gap-2" aria-hidden>
+        <ol className="flex gap-1 max-[400px]:mt-10 sm:gap-2" aria-hidden>
           {week.map((d) => (
             <li
               key={d.day}
-              className={`grid size-10 place-items-center rounded-xl text-xl sm:size-12 sm:text-2xl ${d.today ? "ring-4 ring-rose-300" : ""} ${d.opened ? "bg-amber-100" : "bg-slate-100 opacity-60"}`}
+              className={`grid size-10 place-items-center rounded-xl text-xl max-[400px]:size-8 max-[400px]:text-base sm:size-12 sm:text-2xl ${d.today ? "ring-4 ring-rose-300" : ""} ${d.opened ? "bg-amber-100" : "bg-slate-100 opacity-60"}`}
             >
               {d.opened ? "✓" : "🎁"}
             </li>

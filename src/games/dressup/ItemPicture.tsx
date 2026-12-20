@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useMyFriend } from "@/components/kids-ui/Avatar";
 import { FRIENDS, ITEM_BY_ID } from "./wardrobe";
-import { renderThumbs } from "./thumbs";
 
 /** A picture of one wardrobe item, drawn in the child's character's colours. */
 export function ItemPicture({ id, className = "" }: { id: string; className?: string }) {
@@ -13,8 +12,18 @@ export function ItemPicture({ id, className = "" }: { id: string; className?: st
   useEffect(() => {
     const item = ITEM_BY_ID.get(id);
     if (!item) return;
-    const t = window.setTimeout(() => setSrc(renderThumbs([item], friend)?.get(id) ?? null), 30);
-    return () => clearTimeout(t);
+    // three.js is loaded only when a picture is drawn, so screens that may show one (the
+    // celebration, the home screen) do not download it up front.
+    let live = true;
+    const t = window.setTimeout(() => {
+      void import("./thumbs").then(({ renderThumbs }) => {
+        if (live) setSrc(renderThumbs([item], friend)?.get(id) ?? null);
+      });
+    }, 30);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
   }, [id, friend]);
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element

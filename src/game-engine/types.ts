@@ -86,6 +86,11 @@ export interface GameProps {
   /** State saved by a previous session (only for the first play). */
   savedState: unknown;
   api: GameApi;
+  /**
+   * The game after this one. Lessons that end inside themselves (a "find it"
+   * round in a place) show it next to their stars, so the child is never stuck.
+   */
+  next?: { icon: string; title: string; go(): void };
 }
 
 export type GameComponent = ComponentType<GameProps>;

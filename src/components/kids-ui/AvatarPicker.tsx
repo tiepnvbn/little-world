@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { updateSettings, useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
+import { switchChild, updateSettings, useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
 import { playSfx } from "@/game-engine/audio";
 import { AVATARS, AvatarFace, normalizeAvatar } from "./Avatar";
 import { loadCloset, saveCloset } from "@/games/dressup/wardrobe";
@@ -28,6 +28,28 @@ export function AvatarPicker({ onClose }: { onClose(): void }) {
             ✖️
           </button>
         </div>
+        {settings.others.length > 0 && (
+          // Brothers and sisters: tap your own face to play as yourself.
+          <ul className="flex flex-wrap justify-center gap-3" aria-label={lang === "en" ? "Who is playing?" : "Bé nào đang chơi?"}>
+            {[settings.child, ...settings.others].map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  aria-pressed={c.id === settings.child.id}
+                  onClick={() => {
+                    playSfx("pop");
+                    switchChild(c.id);
+                    onClose();
+                  }}
+                  className={`kid-card flex flex-col items-center gap-1 rounded-3xl border-4 bg-white px-3 py-2 shadow-md ${c.id === settings.child.id ? "border-amber-400" : "border-white"}`}
+                >
+                  <AvatarFace avatar={c.avatar} size={64} className="size-14 sm:size-16" />
+                  <span className="text-sm font-extrabold text-slate-600">{c.nickname}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <ul className="grid grid-cols-4 gap-3 sm:gap-4">
           {AVATARS.map((a) => (
             <li key={a.id}>

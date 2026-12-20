@@ -1,11 +1,25 @@
 "use client";
 
 import type { VocabWord } from "./words";
+import { useI18n } from "@/game-engine/settings";
+
+/**
+ * Which name of a word leads: Vietnamese in "Tiếng Việt" mode (the English one under it, smaller),
+ * English otherwise. Returns [big, small]; small is null when it should not show.
+ */
+function useNames() {
+  const { mode } = useI18n();
+  return (w: { en: string; vi: string }, showMeaning: boolean): [string, string | null] =>
+    mode === "vi" ? [w.vi, w.en] : [w.en, showMeaning ? w.vi : null];
+}
 
 /**
  * Shared UI for the picture-word lessons: the card showing the word just heard
  * and the list of every word in the topic (tap one to hear and find it).
  */
+
+/** Words heard before the lesson offers the "find it" game. */
+export const MORE_AFTER = 5;
 
 export function WordCard({
   word,
@@ -13,19 +27,24 @@ export function WordCard({
   count,
   total,
   showMeaning,
+  more,
 }: {
   word: VocabWord | null;
   hint: string;
   count: number;
   total: number;
   showMeaning: boolean;
+  /** Once a few words were heard: a big button on to the "find it" game. */
+  more?: { label: string; go(): void };
 }) {
+  const names = useNames();
+  const [big, small] = word ? names(word, showMeaning) : ["", null];
   return (
     <div className="flex min-h-16 w-full max-w-4xl shrink-0 items-center justify-center gap-3 rounded-3xl bg-white px-4 py-2 shadow-md short:min-h-0 short:w-full short:max-w-40 short:flex-col short:py-3">
       {word ? (
         <span className="text-center" aria-live="polite">
-          <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{word.en}</span>
-          {showMeaning && <span className="block text-base font-bold text-slate-500 sm:text-lg">{word.vi}</span>}
+          <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{big}</span>
+          {small && <span className="block text-base font-bold text-slate-500 sm:text-lg">{small}</span>}
         </span>
       ) : (
         <span className="text-center text-lg font-bold text-slate-500 sm:text-xl short:text-sm">{hint}</span>
@@ -33,6 +52,16 @@ export function WordCard({
       <span className="ml-auto text-sm font-bold whitespace-nowrap text-slate-400 short:mt-auto short:ml-0">
         ⭐ {count}/{total}
       </span>
+      {more && count >= Math.min(MORE_AFTER, total) && (
+        <button
+          type="button"
+          onClick={more.go}
+          aria-label={more.label}
+          className="kid-btn grid h-14 shrink-0 animate-bob place-items-center rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
+        >
+          🔎
+        </button>
+      )}
     </div>
   );
 }
@@ -50,11 +79,13 @@ export function WordChips({
   showMeaning: boolean;
   onPick(w: VocabWord): void;
 }) {
+  const names = useNames();
   return (
     <div className="flex w-full max-w-4xl shrink-0 gap-2 overflow-x-auto pb-1 short:w-44 short:flex-col short:self-stretch short:overflow-x-hidden short:overflow-y-auto short:pb-0">
       {words.map((w) => {
         const active = current === w.id;
         const done = heard.includes(w.id);
+        const [big, small] = names(w, showMeaning);
         return (
           <button
             key={w.id}
@@ -65,10 +96,10 @@ export function WordChips({
             }`}
           >
             <span className="text-lg leading-tight font-extrabold text-slate-700">
-              {w.en}
+              {big}
               {done && <span className="ml-1 text-sm" aria-hidden>⭐</span>}
             </span>
-            {showMeaning && <span className="text-xs font-bold text-slate-400">{w.vi}</span>}
+            {small && <span className="text-xs font-bold text-slate-400">{small}</span>}
           </button>
         );
       })}
@@ -83,11 +114,15 @@ export function ModeTabs({
   mode,
   labels,
   onChange,
+  hidden,
 }: {
   mode: LessonMode;
   labels: { learnMode: string; findMode: string };
   onChange(m: LessonMode): void;
+  /** Little ones (2–3) tapped it by mistake all the time: the lesson leads them on instead. */
+  hidden?: boolean;
 }) {
+  if (hidden) return null;
   const tabs: { id: LessonMode; icon: string; label: string }[] = [
     { id: "learn", icon: "👂", label: labels.learnMode },
     { id: "find", icon: "🔎", label: labels.findMode },
@@ -135,6 +170,8 @@ export function FindCard({
   againLabel,
   onListen,
   onAgain,
+  next,
+  nextLabel,
 }: {
   found: VocabWord | null;
   /** The tapped thing was the one asked for (green) or not (pink). */
@@ -148,7 +185,12 @@ export function FindCard({
   againLabel: string;
   onListen(): void;
   onAgain(): void;
+  /** The next game, shown as a big button once the round is over. */
+  next?: { icon: string; title: string; go(): void };
+  nextLabel?: string;
 }) {
+  const names = useNames();
+  const [big, small] = found ? names(found, showMeaning) : ["", null];
   const btn = "kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-400 text-2xl text-white shadow-md sm:h-14 sm:w-14 sm:text-3xl";
   return (
     <div
@@ -164,6 +206,17 @@ export function FindCard({
           <button type="button" onClick={onAgain} aria-label={againLabel} className={btn}>
             🔁
           </button>
+          {next && (
+            <button
+              type="button"
+              onClick={next.go}
+              aria-label={`${nextLabel ?? ""}: ${next.title}`}
+              className="kid-btn flex h-14 shrink-0 animate-bob items-center gap-1 rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
+            >
+              <span aria-hidden>{next.icon}</span>
+              <span aria-hidden className="text-xl">⏭</span>
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -173,8 +226,8 @@ export function FindCard({
           <span className="min-w-0 flex-1 text-center" aria-live="polite">
             {found ? (
               <>
-                <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{found.en}</span>
-                {showMeaning && <span className="block text-base font-bold text-slate-500 sm:text-lg">{found.vi}</span>}
+                <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{big}</span>
+                {small && <span className="block text-base font-bold text-slate-500 sm:text-lg">{small}</span>}
               </>
             ) : (
               <span className="text-lg font-bold text-slate-500 sm:text-xl short:text-sm">{hint}</span>

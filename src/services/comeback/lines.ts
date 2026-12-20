@@ -22,7 +22,6 @@ export const BYE = {
 export const PET = {
   choose: line("Bé muốn nuôi bạn nào? Chạm vào một bạn nhé!", "Which pet would you like? Tap one!"),
   hello: line("Bạn nhỏ chờ bé nãy giờ đó! Bé chăm bạn ấy nhé.", "Your pet was waiting for you! Let's look after it."),
-  missed: line("Bạn nhỏ nhớ bé quá! Bé đi đâu mà lâu thế?", "Your pet missed you so much! Where have you been?"),
   hungry: line("Bạn nhỏ đói bụng rồi. Bé cho bạn ấy ăn nhé!", "Your pet is hungry. Let's feed it!"),
   yum: line("Ngon quá! Cảm ơn bé!", "Yummy! Thank you!"),
   full: line("Bạn nhỏ no rồi! Mai bé lại cho ăn nhé.", "Your pet is full! Feed it again tomorrow."),
@@ -53,6 +52,16 @@ export const FLOW = {
   nextGame: line("Mình sang trò tiếp theo nhé!", "Let's go on to the next game!"),
 };
 
+/** The day's train ride (trip.ts). */
+export const TRIP = {
+  start: line("Lên tàu nào! Mình cùng đi chuyến tàu hôm nay nhé!", "All aboard! Let's go on today's train ride!"),
+  next: line("Tút tút! Tàu đến trạm tiếp theo rồi!", "Toot toot! Here comes the next stop!"),
+  last: line("Trạm cuối cùng rồi đó!", "This is the last stop!"),
+  done: line("Về đích rồi! Hôm nay bé học được thật nhiều điều hay. Gấu Nhỏ thương bé lắm!", "We made it! You learned so many new things today. Little Bear is so proud of you!"),
+  tomorrow: line("Mai mình lại đi chuyến tàu mới nhé!", "Tomorrow we'll take a new train ride!"),
+  skip: line("Mình đi tiếp nhé!", "Let's go on!"),
+};
+
 /** Said with the game's title when the app opens on the game to play next (nextUp.ts). */
 export const NEXT_UP = {
   continue: line("Mình chơi tiếp nhé!", "Let's keep playing!"),
@@ -61,5 +70,5 @@ export const NEXT_UP = {
 };
 
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(NEXT_UP)];
+  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(NEXT_UP)];
 }

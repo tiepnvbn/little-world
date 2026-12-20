@@ -22,6 +22,10 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   "tone-marks": dynamic(() => import("@/games/grade1/ToneMarks"), { ssr: false, loading: () => <LoadingBear /> }),
   "count-20": dynamic(() => import("@/games/grade1/Count20"), { ssr: false, loading: () => <LoadingBear /> }),
   stories: dynamic(() => import("@/games/stories/StoryBook"), { ssr: false, loading: () => <LoadingBear /> }),
+  "read-words": dynamic(() => import("@/games/grade1/ReadWords"), { ssr: false, loading: () => <LoadingBear /> }),
+  "add-take": dynamic(() => import("@/games/grade1/AddTake"), { ssr: false, loading: () => <LoadingBear /> }),
+  speak: dynamic(() => import("@/games/speak/SpeakGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  episodes: dynamic(() => import("@/games/episodes/EpisodePlayer"), { ssr: false, loading: () => <LoadingBear /> }),
   "kind-choices": dynamic(() => import("@/games/explore/KindChoices"), { ssr: false, loading: () => <LoadingBear /> }),
   "sink-float": dynamic(() => import("@/games/explore/SinkFloat"), { ssr: false, loading: () => <LoadingBear /> }),
   jobs: dynamic(() => import("@/games/explore/Jobs"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -83,6 +87,10 @@ export function preloadAllGames() {
   void import("@/games/sequence/SequenceGame");
   void import("@/games/habits/HabitsGame");
   void import("@/games/stories/StoryBook");
+  void import("@/games/episodes/EpisodePlayer");
+  void import("@/games/speak/SpeakGame");
+  void import("@/games/grade1/ReadWords");
+  void import("@/games/grade1/AddTake");
   void import("@/games/explore/KindChoices");
   void import("@/games/explore/SinkFloat");
   void import("@/games/explore/Jobs");

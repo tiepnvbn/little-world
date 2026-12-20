@@ -1,8 +1,9 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORY_LABELS, DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isRecommended } from "@/game-engine/registry";
+import { DOMAINS, GAMES, domainGames, gameTitle, isBestAge, isRecommended } from "@/game-engine/registry";
 import type { GameDefinition } from "@/game-engine/types";
 import { useProgress } from "@/game-engine/progress";
 import { useI18n, useReducedMotion, useSettings } from "@/game-engine/settings";
@@ -14,14 +15,15 @@ import { preloadAllGames } from "@/game-engine/loaders";
 import { AvatarPicker } from "./AvatarPicker";
 import { AvatarFace } from "./Avatar";
 import { SoundToggle } from "./SoundToggle";
-import { ParentGate } from "./ParentGate";
+import { ParentCheck, ParentGate } from "./ParentGate";
 import { SettingsSheet } from "./SettingsSheet";
 import { Onboarding } from "./Onboarding";
 import { WorldMap } from "./WorldMap";
 import { WORLD_GAME_IDS, isGameFree } from "@/game-engine/world";
 import { startTrial, usePremium } from "@/services/premium/premium";
 import { VoiceStatus } from "./VoiceStatus";
-import { TodayCard } from "./TodayCard";
+import { TripCard } from "./TripCard";
+import { todaysTrip, useTrip } from "@/game-engine/trip";
 import { NextUpCard } from "./NextUpCard";
 import { nextUp } from "@/game-engine/nextUp";
 import { useMastery } from "@/services/parent/mastery";
@@ -60,6 +62,9 @@ export function KidsHome() {
   const nameRecording = useNameRecording(settings.child.id);
   const [showSettings, setShowSettings] = useState(false);
   const [pickAvatar, setPickAvatar] = useState(false);
+  // Little ones (2–3) see only the games made for their age; a grown-up can open the rest.
+  const [showOlder, setShowOlder] = useState(false);
+  const [askOlder, setAskOlder] = useState(false);
   const [hello, setHello] = useState<"on" | "leaving" | "off">(() => (helloShown ? "off" : "on"));
   // Only when the app has just opened on the home screen does the picked game start by itself,
   // and only once: after ✕ (or once it opened) a new pick later is a plain card.
@@ -70,13 +75,17 @@ export function KidsHome() {
   const age = settings.child.age;
   const premium = usePremium();
   const sitting = useSitting(settings.child.id);
+  const storedTrip = useTrip(settings.child.id);
   const minute = useMinuteClock();
   const lastVisit = useLastVisit();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
   // "Ready for school" leads the corner at five; younger children find it last.
   const domains = age >= 5 ? DOMAINS : [...DOMAINS.filter((d) => d.id !== "school"), ...DOMAINS.filter((d) => d.id === "school")];
-  const rows = domains.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) })).filter((r) => r.games.length);
+  const trimForAge = age <= 3 && !settings.hideOutOfAge && !showOlder;
+  const allRows = domains.map((d) => ({ domain: d, games: domainGames(corner, d.id, age, settings.hideOutOfAge) }));
+  const olderCount = trimForAge ? allRows.reduce((n, r) => n + r.games.filter((g) => !isRecommended(g, age)).length, 0) : 0;
+  const rows = allRows.map((r) => (trimForAge ? { ...r, games: r.games.filter((g) => isRecommended(g, age)) } : r)).filter((r) => r.games.length);
 
   useEffect(() => {
     if (hello === "off") return;
@@ -119,7 +128,9 @@ export function KidsHome() {
   // The game the child just came back from is marked, so they can tell it from the others.
   const justPlayed = recentId(lastVisit, minute * 60000);
   // The game to play next, from what the child played before (nextUp.ts).
-  const upNext = minute ? nextUp(progress, mastery, age, (id) => isGameFree(id) || !!premium?.unlocked, minute * 60000) : null;
+  const upNext = minute ? nextUp(progress, mastery, age, (id) => isGameFree(id) || !!premium?.unlocked, minute * 60000, lang) : null;
+  const ride = minute ? todaysTrip(storedTrip, new Date(minute * 60000)) : null;
+  const rideDone = !!ride && ride.at >= ride.stops.length;
   const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
 
   const cardGrid = (list: GameDefinition[]) => (
@@ -153,7 +164,7 @@ export function KidsHome() {
                 aria-label={[gameTitle(g, lang), status.percent != null ? `${status.percent}%` : "", status.tone ? TONE_LABEL[status.tone] : "", recent ? ui.justPlayed : ""].filter(Boolean).join(", ")}
               >
                 <span className="text-[clamp(2.5rem,34cqw,7rem)] leading-none drop-shadow-sm" aria-hidden>
-                  {g.icon}
+                  <Icon3D e={g.icon} />
                 </span>
                 <span className="text-center text-[clamp(1rem,9cqw,1.75rem)] leading-tight font-extrabold text-slate-700">
                   {gameTitle(g, lang)}
@@ -171,15 +182,7 @@ export function KidsHome() {
                     </span>
                     <span className="text-xs font-black text-slate-600 @[11rem]:text-sm">{status.percent}%</span>
                   </span>
-                ) : (
-                  <span className="flex gap-1 text-base sm:text-lg" aria-hidden>
-                    {g.categories.map((c) => (
-                      <span key={c} title={CATEGORY_LABELS[c].label}>
-                        {CATEGORY_LABELS[c].icon}
-                      </span>
-                    ))}
-                  </span>
-                )}
+                ) : null}
                 {rec && (
                   <span
                     className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white @[13rem]:top-3 @[13rem]:left-3 @[13rem]:py-1 @[13rem]:text-sm"
@@ -217,7 +220,7 @@ export function KidsHome() {
   return (
     <div className="min-h-dvh" style={{ background: theme.bg }}>
       <SeasonDecor theme={theme} reducedMotion={reduce} />
-      <header className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
+      <header className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-center gap-3 max-[400px]:flex-wrap px-4 pt-4 sm:px-8 sm:pt-6 short:pt-2">
         {/* The child's face opens the dress-up game; the small button changes the face. */}
         <div className="relative shrink-0">
           <Link
@@ -251,9 +254,9 @@ export function KidsHome() {
           <button
             type="button"
             onClick={greet}
-            className={`relative min-w-0 flex-1 transition-opacity duration-500 ${hello === "leaving" ? "opacity-0" : ""} rounded-3xl bg-white px-4 py-2.5 text-left text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:px-5 sm:py-3 sm:text-2xl short:py-2 short:text-xl`}
+            className={`relative min-w-0 flex-1 transition-opacity duration-500 ${hello === "leaving" ? "opacity-0" : ""} rounded-3xl bg-white px-4 py-2.5 max-[400px]:order-last max-[400px]:basis-full max-[400px]:text-base text-left text-lg leading-snug font-extrabold text-slate-700 shadow-md sm:px-5 sm:py-3 sm:text-2xl short:py-2 short:text-xl`}
           >
-            <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" aria-hidden />
+            <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white max-[400px]:hidden" aria-hidden />
             {ui.hello(settings.child.nickname)}
           </button>
         )}
@@ -261,7 +264,7 @@ export function KidsHome() {
           href="/album"
           onClick={() => playSfx("tap")}
           aria-label={`${ui.album}: ${ui.albumCount(albumCount(progress, age).got, albumCount(progress, age).total)}`}
-          className="kid-btn relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl shadow-md sm:h-16 sm:w-16"
+          className="kid-btn relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl shadow-md max-[400px]:ml-auto sm:h-16 sm:w-16"
         >
           📒
           <span className="absolute -right-1 -bottom-1 min-w-6 rounded-full bg-amber-400 px-1.5 text-center text-xs font-black text-white shadow" aria-hidden>
@@ -273,16 +276,17 @@ export function KidsHome() {
 
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
-        {upNext && (
+        <TripCard reducedMotion={reduce} />
+        {/* Once today's ride is over, the game to go on with. */}
+        {upNext && rideDone && (
           <NextUpCard
             key={upNext.game.id}
             pick={upNext}
-            auto={autoOpen && settings.autoStart && Object.keys(progress).length > 0}
+            auto={autoOpen && settings.autoPlay && Object.keys(progress).length > 0}
             onAutoEnd={() => setAutoOpen(false)}
             reducedMotion={reduce}
           />
         )}
-        <TodayCard age={age} reducedMotion={reduce} />
         <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">
@@ -305,7 +309,26 @@ export function KidsHome() {
             {cardGrid(games)}
           </section>
         ))}
+        {olderCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setAskOlder(true)}
+            className="mx-auto flex items-center gap-2 rounded-full bg-white/80 px-5 py-3 font-sans text-sm font-bold text-slate-500 shadow-sm"
+          >
+            🔒 {lang === "en" ? `Games for older children (${olderCount}) · for grown-ups` : `Trò cho bé lớn hơn (${olderCount}) · dành cho bố mẹ mở`}
+          </button>
+        )}
       </main>
+      {askOlder && (
+        <ParentCheck
+          title={lang === "en" ? "Show the games for older children" : "Hiện các trò cho bé lớn hơn"}
+          onPass={() => {
+            setAskOlder(false);
+            setShowOlder(true);
+          }}
+          onCancel={() => setAskOlder(false)}
+        />
+      )}
 
       <footer className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] items-end justify-end gap-3 px-4 pb-6 sm:px-8 short:pb-3">
         <VoiceStatus className="mr-auto max-w-sm" />

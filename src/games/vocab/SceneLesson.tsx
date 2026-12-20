@@ -32,7 +32,7 @@ export function SceneLesson({
   intro,
   done,
   hint,
-  game: { age, paused, savedState, api, reducedMotion },
+  game: { age, paused, savedState, api, reducedMotion, next },
 }: {
   places: SceneTopic[];
   /** One stable builder per place id. */
@@ -95,10 +95,10 @@ export function SceneLesson({
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row short:gap-3">
       <div className="flex w-full max-w-4xl shrink-0 flex-col gap-2 short:w-36 short:self-stretch short:overflow-y-auto">
         <div className="flex justify-center">
-          <ModeTabs mode={mode} labels={ui} onChange={switchMode} />
+          <ModeTabs mode={mode} labels={ui} onChange={switchMode} hidden={age <= 3} />
         </div>
         {mode === "learn" ? (
-          <WordCard word={shown} hint={hint} count={heard.length} total={allWords.length} showMeaning={showMeaning} />
+          <WordCard word={shown} hint={hint} count={heard.length} total={allWords.length} showMeaning={showMeaning} more={{ label: ui.findMode, go: () => switchMode("find") }} />
         ) : (
           <FindCard
             found={found}
@@ -112,6 +112,8 @@ export function SceneLesson({
             againLabel={ui.replay}
             onListen={find.prompt}
             onAgain={find.again}
+            next={next}
+            nextLabel={ui.nextGame}
           />
         )}
         <div className="grid grid-cols-4 gap-2 short:grid-cols-2">

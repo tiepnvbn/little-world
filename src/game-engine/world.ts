@@ -58,7 +58,7 @@ export function startsInFind(): boolean {
  * Games outside the map that are part of the full pack ("lộ trình đầy đủ"):
  * the ready-for-school row, the story books and the kitchen.
  */
-export const PACK_GAMES = new Set(["vn-letters", "tone-marks", "count-20", "stories", "kitchen"]);
+export const PACK_GAMES = new Set(["vn-letters", "tone-marks", "count-20", "read-words", "add-take", "stories", "kitchen"]);
 
 /**
  * Free games: every other skill and creative game, and the places marked free.

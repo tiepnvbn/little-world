@@ -10,7 +10,7 @@ describe("world pack", () => {
   it("keeps skills free, except the pack games and the paid places", () => {
     const paid = GAMES.filter((g) => !isGameFree(g.id)).map((g) => g.id);
     expect(paid.sort()).toEqual([
-      "clinic", "count-20", "doctor-visit", "kindergarten", "kitchen", "park", "park-day", "school-day", "shopping-trip", "stories", "supermarket", "tone-marks", "vn-letters",
+      "add-take", "clinic", "count-20", "doctor-visit", "kindergarten", "kitchen", "park", "park-day", "read-words", "school-day", "shopping-trip", "stories", "supermarket", "tone-marks", "vn-letters",
     ]);
   });
 

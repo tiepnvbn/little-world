@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon3D } from "./Icon3D";
 import Link from "next/link";
 import { Mascot } from "./Mascot";
 import { Confetti } from "./Confetti";
@@ -43,7 +44,7 @@ function NextGame({ icon, title, go, auto, prev, reducedMotion, ui }: GameLink &
       >
         <Fill left={left} from={auto ? AUTO_SECONDS.game : 0} />
         <span className="relative grid size-14 place-items-center rounded-full bg-white text-4xl shadow short:size-11 short:text-3xl" aria-hidden>
-          {icon}
+          <Icon3D e={icon} />
         </span>
         <span className="relative flex flex-col items-start leading-tight">
           <span className="text-xs font-black tracking-wide text-orange-900/70 uppercase">{ui.nextGame} ⏭</span>
@@ -87,6 +88,7 @@ export function Celebration({
   onPrevStage,
   nextGame,
   prevGame,
+  simple = false,
   ui,
 }: {
   stars: number;
@@ -108,8 +110,13 @@ export function Celebration({
   /** The next game, offered (and with `auto`, opened after a countdown). */
   nextGame?: GameLink & { auto: boolean };
   prevGame?: GameLink;
+  /** Little ones (2–3): only "play more" and the next game, no going back a stage or a game. */
+  simple?: boolean;
   ui: UiStrings;
 }) {
+  const backStage = simple ? undefined : onPrevStage;
+  const backGame = simple ? undefined : prevGame;
+  const showReplay = !(simple && onNext);
   return (
     <div
       className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-white/85 backdrop-blur-sm short:flex-row short:gap-10"
@@ -161,16 +168,17 @@ export function Celebration({
       ) : (
       <>
       <div className="mt-1 flex items-center gap-4 sm:gap-6 short:mt-0">
-        {onPrevStage && (
+        {backStage && (
           <button
             type="button"
-            onClick={onPrevStage}
+            onClick={backStage}
             aria-label={ui.prevStage}
             className="kid-btn grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:h-16 short:w-16 short:text-3xl"
           >
             ◀
           </button>
         )}
+        {showReplay && (
         <button
           type="button"
           onClick={onReplay}
@@ -180,9 +188,10 @@ export function Celebration({
         >
           🔁
         </button>
+        )}
         {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}
       </div>
-      {nextGame && <NextGame {...nextGame} prev={prevGame} reducedMotion={reducedMotion} ui={ui} />}
+      {nextGame && <NextGame {...nextGame} prev={backGame} reducedMotion={reducedMotion} ui={ui} />}
       </>
       )}
       </div>

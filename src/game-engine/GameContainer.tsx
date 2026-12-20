@@ -22,14 +22,19 @@ import type { CompleteResult, GameApi, GameEventType } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { TripStrip } from "@/components/kids-ui/TripStrip";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
 import { useMarkVisit } from "./lastVisit";
 import { neighbour, type Step } from "./flow";
 import { startsInFind } from "./world";
 import { usePremium } from "@/services/premium/premium";
-import { FLOW } from "@/services/comeback/lines";
+import { FLOW, TRIP } from "@/services/comeback/lines";
+import { advanceTrip, getTrip, stopIndex, tripStars, useTrip } from "./trip";
 import { BYE } from "@/services/comeback/lines";
+
+/** The ride's last "next stop": the finish line. */
+const TRIP_END = "__trip-end";
 
 /** Rounds in a row of a game with nothing left to clear before the next game opens by itself. */
 const ROUNDS_IN_A_ROW = 3;
@@ -49,6 +54,10 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const baseAge = settings.child.age;
 
   useMarkVisit(gameId);
+  // Played as a stop of today's train ride (trip.ts): fixed when the game opens.
+  const [tripAt] = useState(() => stopIndex(getTrip(childId), gameId, startsInFind()));
+  const inTrip = tripAt >= 0;
+  const trip = useTrip(childId);
   const [paused, setPaused] = useState(false);
   const [playId, setPlayId] = useState(0);
   // Skills games are played in stages (stages.ts): the stage sets the level.
@@ -210,13 +219,20 @@ export function GameContainer({ gameId }: { gameId: string }) {
         rounds.current += 1;
         // Move on to the next game once every stage was just cleared, or after a
         // few rounds of a game with nothing left to clear; else the next round starts.
-        const finished = allDone || (rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
+        // On the train ride every stop is one round: the next stop opens after it.
+        const trip = tripRef.current;
+        if (trip.at >= 0) tripStars(childId, trip.at, stars);
+        const finished = trip.at >= 0 || allDone || (rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
         setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next, newItem, finished });
         const following = nextRef.current;
         void speakParts([
           ...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone),
           ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : []),
-          ...(finished && following && getGame(following.id) ? [...t.line(FLOW.nextGame), ...t.gameTitle(getGame(following.id)!)] : []),
+          ...(trip.at >= 0
+            ? t.line(trip.last ? TRIP.last : TRIP.next)
+            : finished && following && getGame(following.id)
+              ? [...t.line(FLOW.nextGame), ...t.gameTitle(getGame(following.id)!)]
+              : []),
         ]);
       },
       saveState(state) {
@@ -312,9 +328,14 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const router = useRouter();
   const premium = usePremium();
   const [findMode] = useState(startsInFind);
-  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge, unlocked: !!premium?.unlocked };
-  const nextStep = neighbour(gameId, findMode, 1, flowOpts);
-  const prevStep = neighbour(gameId, findMode, -1, flowOpts);
+  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge || baseAge <= 3, unlocked: !!premium?.unlocked };
+  const tripNext: Step | null = inTrip && trip ? (trip.stops[tripAt + 1] ?? { id: TRIP_END, href: "/trip" }) : null;
+  const nextStep = tripNext ?? neighbour(gameId, findMode, 1, flowOpts);
+  const prevStep = inTrip ? null : neighbour(gameId, findMode, -1, flowOpts);
+  const tripRef = useRef({ at: tripAt, last: false });
+  useEffect(() => {
+    tripRef.current = { at: tripAt, last: !!trip && tripAt + 2 === trip.stops.length };
+  });
   const nextRef = useRef<Step | null>(null);
   useEffect(() => {
     nextRef.current = nextStep;
@@ -330,8 +351,15 @@ export function GameContainer({ gameId }: { gameId: string }) {
     [gameId, router],
   );
   const link = (step: Step | null) => {
-    const g = step ? getGame(step.id) : undefined;
-    return step && g ? { icon: g.icon, title: gameTitle(g, lang), go: () => goTo(step) } : undefined;
+    if (!step) return undefined;
+    // On the ride, going on moves the train first.
+    const go = () => {
+      if (inTrip) advanceTrip(childId, tripAt);
+      goTo(step);
+    };
+    if (step.id === TRIP_END) return { icon: "🏁", title: lang === "en" ? "Finish" : "Về đích", go };
+    const g = getGame(step.id);
+    return g ? { icon: g.icon, title: gameTitle(g, lang), go } : undefined;
   };
   const nextLink = link(nextStep);
   const prevLink = link(prevStep);
@@ -374,6 +402,22 @@ export function GameContainer({ gameId }: { gameId: string }) {
               )}
             </ol>
           )}
+          {inTrip && trip && (
+            <TripStrip
+              trip={trip}
+              at={tripAt}
+              label={lang === "en" ? "Next stop" : "Trạm tiếp"}
+              reducedMotion={reducedMotion}
+              onSkip={
+                result || !nextLink
+                  ? undefined
+                  : () => {
+                      void speakParts(t.line(TRIP.skip));
+                      nextLink.go();
+                    }
+              }
+            />
+          )}
         </div>
         <SoundToggle />
         <button
@@ -399,6 +443,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
             api={api}
+            next={bedtime ? undefined : nextLink}
           />
         </LifecycleContext.Provider>
 
@@ -486,11 +531,12 @@ export function GameContainer({ gameId }: { gameId: string }) {
             onReplay={replay}
             sticker={result.sticker}
             newItem={result.newItem}
-            onNext={bedtime ? undefined : result.next ? nextStage : replay}
-            nextAuto={!(result.finished && nextLink)}
-            onPrevStage={staged && played.stage > 0 && !bedtime ? prevStage : undefined}
-            nextGame={nextLink && !bedtime ? { ...nextLink, auto: !!result.finished } : undefined}
+            onNext={bedtime || inTrip ? undefined : result.next ? nextStage : replay}
+            nextAuto={settings.autoPlay && !(result.finished && nextLink)}
+            onPrevStage={staged && played.stage > 0 && !bedtime && !inTrip ? prevStage : undefined}
+            nextGame={nextLink && !bedtime ? { ...nextLink, auto: inTrip || (settings.autoPlay && !!result.finished) } : undefined}
             prevGame={prevLink}
+            simple={baseAge <= 3}
             bedtime={bedtime}
             ui={ui}
           />

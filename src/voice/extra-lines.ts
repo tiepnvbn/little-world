@@ -1,7 +1,10 @@
 import type { Line } from "./lines";
 import { habitLines } from "@/games/habits/data";
 import { grade1Lines } from "@/games/grade1/data";
+import { moreGrade1Lines } from "@/games/grade1/more";
 import { storyLines } from "@/games/stories/data";
+import { episodeLines } from "@/games/episodes/data";
+import { speakLines } from "@/games/speak/data";
 import { exploreLines } from "@/games/explore/data";
 import { kitchenLines } from "@/games/kitchen/data";
 import { rewardLines } from "@/games/dressup/rewards";
@@ -10,10 +13,10 @@ import { togetherLines } from "@/games/together/data";
 
 /** Every two-language line of content modules, for the voice scripts and tests. */
 export function extraLines(): Line[] {
-  return [...habitLines(), ...storyLines(), ...exploreLines(), ...kitchenLines(), ...rewardLines(), ...comebackLines(), ...togetherLines()];
+  return [...habitLines(), ...storyLines(), ...episodeLines(), ...speakLines(), ...exploreLines(), ...kitchenLines(), ...rewardLines(), ...comebackLines(), ...togetherLines()];
 }
 
 /** Lines said only in Vietnamese, whatever the language mode (first-grade Vietnamese). */
 export function extraViLines(): string[] {
-  return [...grade1Lines()];
+  return [...grade1Lines(), ...moreGrade1Lines()];
 }

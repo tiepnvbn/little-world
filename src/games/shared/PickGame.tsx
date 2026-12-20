@@ -72,12 +72,15 @@ export function PickGame<R extends PickRound>({ spec, age, paused, savedState, a
   const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: spec.max ?? 220 });
 
   return (
-    <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:gap-4 sm:px-4 sm:pb-6">
-      <div className="flex shrink-0 items-center gap-3">
-        <SpeakerButton onClick={prompt} accent={spec.accent} label={ui.listen} />
-        <RoundDots total={total} done={index} accent={spec.accent} />
+    // A phone on its side (short): the question on the left, the answers beside it, so the answers keep their size.
+    <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:gap-4 sm:px-4 sm:pb-6 short:flex-row short:pb-2">
+      <div className="flex shrink-0 flex-col items-center gap-3 sm:gap-4 short:max-w-[45%]">
+        <div className="flex shrink-0 items-center gap-3">
+          <SpeakerButton onClick={prompt} accent={spec.accent} label={ui.listen} />
+          <RoundDots total={total} done={index} accent={spec.accent} />
+        </div>
+        {spec.top && <div className="shrink-0">{spec.top(round, !!picked?.ok)}</div>}
       </div>
-      {spec.top && <div className="shrink-0">{spec.top(round, !!picked?.ok)}</div>}
       <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
         <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
           {round.options.map((id) => {

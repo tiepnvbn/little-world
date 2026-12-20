@@ -23,7 +23,7 @@ const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.45, 0], elevation: 0.03, st
  * word and the figure turns to show it. Done once every part was heard.
  * "Find it" mode asks for a part ("Find the nose!") and the child taps it.
  */
-export default function BodyParts({ age, paused, savedState, api, reducedMotion }: GameProps) {
+export default function BodyParts({ age, paused, savedState, api, reducedMotion, next }: GameProps) {
   const { t, ui, mode: lang } = useI18n();
   const scene = useRef<TapSceneHandle>(null);
   const [mode, setMode] = useState<LessonMode>(() => (startsInFind() ? "find" : "learn"));
@@ -56,9 +56,9 @@ export default function BodyParts({ age, paused, savedState, api, reducedMotion 
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row short:gap-3">
       <div className="flex w-full max-w-4xl shrink-0 flex-col items-center gap-2 short:w-40 short:self-stretch">
-        <ModeTabs mode={mode} labels={ui} onChange={switchMode} />
+        <ModeTabs mode={mode} labels={ui} onChange={switchMode} hidden={age <= 3} />
         {mode === "learn" ? (
-          <WordCard word={current} hint={ui.bodyHint} count={heard.length} total={WORDS.length} showMeaning={showMeaning} />
+          <WordCard word={current} hint={ui.bodyHint} count={heard.length} total={WORDS.length} showMeaning={showMeaning} more={{ label: ui.findMode, go: () => switchMode("find") }} />
         ) : (
           <FindCard
             found={found}
@@ -72,6 +72,8 @@ export default function BodyParts({ age, paused, savedState, api, reducedMotion 
             againLabel={ui.replay}
             onListen={find.prompt}
             onAgain={find.again}
+            next={next}
+            nextLabel={ui.nextGame}
           />
         )}
       </div>

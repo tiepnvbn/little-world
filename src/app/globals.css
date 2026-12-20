@@ -823,3 +823,56 @@ html[data-reduce-motion="true"] .animate-drift {
     opacity: 0;
   }
 }
+
+/* "Phim cùng Gấu" (episodes): actors walking on, floating, rain. */
+@keyframes ep-in-left {
+  0% {
+    transform: translateX(-60cqw);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes ep-in-right {
+  0% {
+    transform: translateX(60cqw);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes ep-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8%);
+  }
+}
+@keyframes ep-rain {
+  0% {
+    transform: translateY(-10cqh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110cqh);
+    opacity: 0.6;
+  }
+}
+.ep-in-left {
+  animation: ep-in-left 1.4s ease-out both;
+}
+.ep-in-right {
+  animation: ep-in-right 1.4s ease-out both;
+}
+.ep-float {
+  animation: ep-float 3s ease-in-out infinite;
+}
+.ep-rain {
+  top: 0;
+  animation: ep-rain 1.2s linear infinite;
+}

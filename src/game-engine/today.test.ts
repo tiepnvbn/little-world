@@ -26,6 +26,23 @@ describe("today's pick", () => {
     }
   });
 
+  it("gives two-year-olds only the places made for them, never role play", () => {
+    for (let i = 0; i < 28; i++) {
+      const pick = todayPick(new Date(2026, 0, 5 + i), 2, all);
+      if (pick.kind !== "place") continue;
+      expect(["home", "body"], `${i}: ${pick.place.id}`).toContain(pick.place.id);
+      expect(pick.layer).not.toBe("play");
+    }
+  });
+
+  it("never suggests the Vietnamese school games in English mode", () => {
+    for (const age of [4, 5] as const)
+      for (let i = 0; i < 70; i++) {
+        const pick = todayPick(new Date(2026, 0, 1 + i), age, all, true, "en");
+        if (pick.kind === "game") expect(pick.game.domain).not.toBe("school");
+      }
+  });
+
   it("always links to a real game that suits the age", () => {
     for (const age of [2, 3, 4, 5] as const)
       for (let i = 0; i < 14; i++) {
