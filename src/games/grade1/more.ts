@@ -63,7 +63,7 @@ export const readWord = (id: string) => READ_WORDS.find((w) => w.id === id);
 
 export const READ_TEXT = {
   find: "Đây là gì nhỉ? Bé tìm chữ viết đúng tên nhé!",
-  right: (w: ReadWord) => `Đúng rồi! Chữ ${w.id}, ${w.say}!`,
+  right: (w: ReadWord) => (w.say === w.id ? `Đúng rồi! Chữ ${w.id}!` : `Đúng rồi! Chữ ${w.id}, ${w.say}!`),
   /** Picked a word that is not in the picture list (a look-alike): read it out. */
   wrong: (id: string) => `Chữ này đọc là ${id}. Bé nhìn kỹ lại nhé!`,
 };
