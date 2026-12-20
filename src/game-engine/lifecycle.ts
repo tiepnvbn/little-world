@@ -41,16 +41,19 @@ export function useGameLifecycle(handlers: GameLifecycleHandlers) {
   }, [bus]);
 }
 
+/** Breath after the last word before the next question starts. */
+export const AFTER_SPEECH_GAP = 500;
+
 /**
  * setTimeout that respects pause: pending callbacks are frozen while paused
  * and continue with their remaining time on resume. Cleared on unmount.
  */
 export function usePausableTimers(paused: boolean) {
-  const timers = useRef(
-    new Map<number, { fn: () => void; due: number; remaining: number; handle?: ReturnType<typeof setTimeout> }>(),
-  );
+  const timers = useRef(new Map<number, { fn: () => void; due: number; remaining: number; handle?: ReturnType<typeof setTimeout> }>());
   const nextId = useRef(1);
   const pausedRef = useRef(paused);
+  const generation = useRef(0);
+  const alive = useRef(true);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -76,14 +79,16 @@ export function usePausableTimers(paused: boolean) {
 
   useEffect(() => {
     const map = timers.current;
+    alive.current = true;
     return () => {
+      alive.current = false;
       map.forEach((t) => t.handle && clearTimeout(t.handle));
       map.clear();
     };
   }, []);
 
-  const [api] = useState(() => ({
-    schedule(fn: () => void, ms: number) {
+  const [api] = useState(() => {
+    const schedule = (fn: () => void, ms: number) => {
       const id = nextId.current++;
       const t = { fn, due: Date.now() + ms, remaining: ms, handle: undefined as ReturnType<typeof setTimeout> | undefined };
       timers.current.set(id, t);
@@ -94,11 +99,33 @@ export function usePausableTimers(paused: boolean) {
         }, ms);
       }
       return id;
-    },
-    clearAll() {
-      timers.current.forEach((t) => t.handle && clearTimeout(t.handle));
-      timers.current.clear();
-    },
-  }));
+    };
+    return {
+      schedule,
+      /**
+       * Runs `fn` once `speech` has finished and at least `minMs` have passed,
+       * with a short breath after the last word. Use it to go on after praise or
+       * an explanation, so the next question never cuts the sentence off
+       * ("...đi đôi với con cá" used to lose "cá" on a slow phone). `maxMs` is a
+       * safety net if a clip never ends.
+       */
+      afterSpeech(speech: Promise<unknown>, fn: () => void, minMs = 0, { gap = AFTER_SPEECH_GAP, maxMs = 15000 } = {}) {
+        const gen = generation.current;
+        const start = Date.now();
+        let fired = false;
+        const go = () => {
+          if (fired || gen !== generation.current || !alive.current) return;
+          fired = true;
+          schedule(fn, Math.max(gap, minMs - (Date.now() - start)));
+        };
+        void Promise.race([speech.catch(() => {}), new Promise((r) => setTimeout(r, maxMs))]).then(go);
+      },
+      clearAll() {
+        generation.current++;
+        timers.current.forEach((t) => t.handle && clearTimeout(t.handle));
+        timers.current.clear();
+      },
+    };
+  });
   return api;
 }

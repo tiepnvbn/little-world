@@ -48,8 +48,7 @@ export default function FeelingsGame({ age, paused, savedState, api, reducedMoti
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ feeling: id, story: round.story ?? null });
-      void speakParts(t.feelRight(answer));
-      timers.schedule(next, 3600);
+      timers.afterSpeech(speakParts(t.feelRight(answer)), next, 3600);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

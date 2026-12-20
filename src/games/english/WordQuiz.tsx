@@ -42,8 +42,7 @@ export default function WordQuiz({ age, paused, savedState, api, reducedMotion }
     if (id === round.answer) {
       setPicked({ id, ok: true });
       api.correct({ word: id });
-      void speakParts(t.vocabCorrect(answer));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.vocabCorrect(answer)), () => {
         setPicked(null);
         next();
       }, 2400);

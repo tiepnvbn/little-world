@@ -12,7 +12,7 @@ const root = resolve(import.meta.dirname, "..", "..");
 // --style=toon renders the alternative look (pastel island, toon shading, outline).
 const STYLE = process.argv.find((a) => a.startsWith("--style="))?.slice(8) ?? "soft";
 const OUT = process.argv.find((a) => a.startsWith("--out="))?.slice(6) ?? join(root, "public", "art", "places");
-const SIZE = 384;
+const SIZE = 576; // sharp on a 3x phone screen at the biggest size the map shows them
 
 const page = `<!doctype html><html><body style="margin:0;background:transparent">
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/examples/jsm/":"/node_modules/three/examples/jsm/"}}</script>

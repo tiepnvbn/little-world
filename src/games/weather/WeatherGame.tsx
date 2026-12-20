@@ -51,8 +51,8 @@ export default function WeatherGame({ age, paused, savedState, api, reducedMotio
       setFound(now);
       api.correct({ weather: weather.id, item: id });
       playSfx(now.length >= round.answers.length ? "correct" : "pop");
-      void speakParts(t.weatherRight(wearById(id)));
-      if (now.length >= round.answers.length) timers.schedule(next, 2600);
+      const said = speakParts(t.weatherRight(wearById(id)));
+      if (now.length >= round.answers.length) timers.afterSpeech(said, next, 2600);
     } else {
       setWrong(id);
       playSfx("wrong");

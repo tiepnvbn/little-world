@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { buildHead, buildItem, disposeTree } from "./dollModel";
 import type { Friend, WearItem } from "./wardrobe";
 
-const SIZE = 160;
+// Shown at up to 80 css px: 256 keeps them sharp on a 3x phone screen.
+const SIZE = 256;
 const cache = new Map<string, string>();
 
 /**

@@ -61,6 +61,10 @@ function ToolBtn({
 );
 }
 
+/** Vector emoji for stamps where the browser can draw them (see globals.css), so a big stamp stays sharp. */
+const STAMP_FONT = () =>
+  `${typeof CSS !== "undefined" && CSS.supports?.("font-tech(color-COLRv1)") ? '"LW Emoji", ' : ""}system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+
 export default function MagicDrawing({ paused, savedState, api }: GameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -229,7 +233,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
     }
     if (tool === "stamp") {
       const fontPx = SIZES[size] * 4 * dpr();
-      ctx.font = `${fontPx}px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.font = `${fontPx}px ${STAMP_FONT()}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(STAMPS[stamp], p.x, p.y);

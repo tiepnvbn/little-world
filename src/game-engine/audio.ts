@@ -347,7 +347,27 @@ export type SpeechPart = string | Say | Blob;
  * the voice is off. Phrases without a recording are skipped (a test keeps the
  * recordings complete).
  */
-export async function speakParts(parts: SpeechPart[]): Promise<void> {
+export function speakParts(parts: SpeechPart[]): Promise<void> {
+  const run = speakNow(parts);
+  speaking = run;
+  void run.then(() => {
+    if (speaking === run) speaking = null;
+  });
+  return run;
+}
+
+let speaking: Promise<void> | null = null;
+
+/**
+ * Resolves once the line being spoken now has finished (right away when
+ * nothing is speaking), so a countdown can wait for the last word.
+ */
+export function whenSpeechDone(maxMs = 15000): Promise<void> {
+  if (!speaking) return Promise.resolve();
+  return Promise.race([speaking, new Promise<void>((r) => setTimeout(r, maxMs))]);
+}
+
+async function speakNow(parts: SpeechPart[]): Promise<void> {
   const s = getSettings();
   if (!s.voice) return;
   stopSpeech();

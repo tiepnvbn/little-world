@@ -5,8 +5,10 @@ import type { PickRound } from "@/games/shared/PickGame";
 
 /**
  * Two new corners of knowledge: kind behaviour ("Bé sẽ làm gì?"), and the
- * world around us ("Chìm hay nổi?", "Ai làm nghề này?"). Pictures are emoji,
- * Unicode 11 or older.
+ * world around us ("Chìm hay nổi?", "Ai làm nghề này?"). Kind choices are
+ * drawn scenes (shared/ActionPic: a child pulling a friend up, knocking on a
+ * door), since emoji could not show an action; the rest are emoji, Unicode 11
+ * or older.
  */
 
 // --- What would you do? --------------------------------------------------------------
@@ -33,44 +35,44 @@ const good = (emoji: string): Choice => ({ emoji, good: true });
 const bad = (emoji: string): Choice => ({ emoji, good: false });
 
 export const SITUATIONS: Situation[] = [
-  S("fall", "🧒💥",
+  S("fall", "@fall",
     line("Bạn bị ngã. Bé đỡ bạn dậy, hay đứng cười bạn?", "Your friend falls over. Do you help them up, or laugh?"),
-    [good("🤝"), bad("😆")],
+    [good("@help-up"), bad("@laugh-at")],
     line("Đúng rồi! Đỡ bạn dậy và hỏi: Bạn có đau không?", "Yes! Help them up and ask: are you okay?"),
     line("Bị cười, bạn sẽ buồn lắm. Thử lại nhé!", "Being laughed at makes your friend sad. Try again!")),
-  S("broke", "🥛💔",
+  S("broke", "@broke",
     line("Bé làm vỡ cốc. Bé nói xin lỗi mẹ, hay giấu đi?", "You broke a cup. Do you say sorry to mum, or hide it?"),
-    [good("🙇"), bad("🙈")],
+    [good("@say-sorry"), bad("@hide-it")],
     line("Đúng rồi! Nói xin lỗi và nhờ mẹ dọn, mảnh vỡ sắc lắm.", "Yes! Say sorry and ask mum to clean up. Broken glass is sharp."),
     line("Giấu đi thì mẹ không biết để giúp bé. Thử lại nhé!", "If you hide it, mum can't help. Try again!")),
-  S("turn", "🧒🧒⏳",
+  S("turn", "@slide",
     line("Bạn đang chơi cầu trượt. Bé xếp hàng chờ, hay đẩy bạn ra?", "A friend is on the slide. Do you wait your turn, or push?"),
-    [good("🧍"), bad("👋")],
+    [good("@wait-turn"), bad("@push")],
     line("Đúng rồi! Chờ đến lượt thì ai cũng được chơi an toàn.", "Yes! Taking turns keeps everyone safe."),
     line("Đẩy bạn thì bạn có thể bị ngã đấy. Thử lại nhé!", "Pushing can make your friend fall. Try again!")),
-  S("toy", "🧸🧒",
+  S("toy", "@teddy",
     line("Bé muốn chơi gấu bông của bạn. Bé hỏi mượn, hay giật lấy?", "You want your friend's teddy. Do you ask, or grab it?"),
-    [bad("✊"), good("🙏")],
+    [bad("@grab"), good("@ask-borrow")],
     line("Đúng rồi! Hỏi: Cho tớ mượn được không? rồi chờ bạn trả lời.", "Yes! Ask: May I play with it? Then wait for the answer."),
     line("Bị giật đồ, bạn sẽ buồn đấy. Thử lại nhé!", "Grabbing makes your friend sad. Try again!")),
-  S("sad", "🧒😢",
+  S("sad", "@crying",
     line("Bạn đang khóc. Bé ôm bạn, hay bỏ đi chỗ khác?", "Your friend is crying. Do you give a hug, or walk away?"),
-    [good("🤗"), bad("🚶")],
+    [good("@hug"), bad("@walk-away")],
     line("Đúng rồi! Một cái ôm làm bạn thấy đỡ buồn.", "Yes! A hug helps a sad friend."),
     line("Bạn đang cần có người bên cạnh. Thử lại nhé!", "Your friend needs someone. Try again!")),
-  S("door", "🚪👨",
+  S("door", "@dad-working",
     line("Bố đang làm việc trong phòng. Bé gõ cửa, hay xông vào?", "Dad is working in his room. Do you knock, or run in?"),
-    [bad("🏃"), good("✊🚪")],
+    [bad("@run-in"), good("@knock")],
     line("Đúng rồi! Gõ cửa và chờ bố nói: Vào đi con.", "Yes! Knock and wait for dad to say: come in."),
     line("Mình nên gõ cửa trước nhé. Thử lại nào!", "Let's knock first. Try again!")),
-  S("gift", "🎁👵",
+  S("gift", "@gran-gift",
     line("Bà tặng bé một món quà. Bé nói cảm ơn, hay im lặng?", "Grandma gives you a present. Do you say thank you, or nothing?"),
-    [good("🙏"), bad("😶")],
+    [good("@say-thanks"), bad("@say-nothing")],
     line("Đúng rồi! Cảm ơn bà ạ! Bà sẽ rất vui.", "Yes! Thank you, Grandma! She will be so happy."),
     line("Mình nói cảm ơn để bà biết mình vui nhé. Thử lại!", "Saying thank you shows you are happy. Try again!")),
-  S("mess", "🧒🖍️🧱",
+  S("mess", "@wall-mess",
     line("Bé vẽ lên tường. Bé lau sạch cùng mẹ, hay chạy đi chơi?", "You drew on the wall. Do you help clean it, or run off?"),
-    [good("🧽"), bad("🏃")],
+    [good("@wipe-wall"), bad("@run-off")],
     line("Đúng rồi! Mình làm bẩn thì mình giúp lau sạch.", "Yes! If we make a mess, we help clean up."),
     line("Mình làm bẩn thì mình cùng dọn nhé. Thử lại!", "We help clean our own mess. Try again!")),
 ];

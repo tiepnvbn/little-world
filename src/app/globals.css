@@ -8,7 +8,7 @@
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px));
 
 @theme inline {
-  --font-sans: var(--font-kids), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-app);
 }
 
 /*
@@ -84,11 +84,18 @@
   src: url("/fonts/noto-emoji/10.woff2") format("woff2");
   unicode-range: U+1f6d9, U+1fa8b-1fa8d, U+1facc, U+1fadd, U+1faeb;
 }
+/*
+ * The page font goes through --font-app so this one switch reaches every
+ * element. (Before, a plain `html, body { font-family }` further down won over
+ * this block, so the vector emoji never showed and phones kept the blurry
+ * bitmap ones.)
+ */
+:root {
+  --font-app: var(--font-kids), ui-rounded, system-ui, sans-serif;
+}
 @supports font-tech(color-COLRv1) {
-  html,
-  body,
-  .font-sans {
-    font-family: var(--font-kids), "LW Emoji", ui-rounded, system-ui, sans-serif;
+  :root {
+    --font-app: var(--font-kids), "LW Emoji", ui-rounded, system-ui, sans-serif;
   }
 }
 
@@ -98,7 +105,7 @@
 
 html,
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-app);
   background: var(--app-bg, #fff8ee);
   color: #334155;
   /* Kid-proofing: no text selection, callouts, pull-to-refresh or double-tap zoom. */

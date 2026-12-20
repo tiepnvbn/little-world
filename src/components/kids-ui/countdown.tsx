@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { whenSpeechDone } from "@/game-engine/audio";
 
 /** Seconds before the next round, the next game, or the game picked on opening the app starts by itself. */
 export const AUTO_SECONDS = { round: 4, game: 5, open: 5 };
@@ -18,12 +19,21 @@ export function useCountdown(seconds: number | null, go: () => void) {
     // is off afterwards. Pages stay alive in the background (cacheComponents):
     // when the child comes back to one, its effects run again, and a countdown
     // left at 0 used to open the game again at once, so 🏠 seemed to do nothing.
+    let live = true;
     const id = setTimeout(() => {
       if (left > 1) return setLeft(left - 1);
-      setLeft(null);
-      goRef.current();
+      // Let the sentence being said end first ("...Tiếp theo là trò Ghép đôi"),
+      // so the next game never starts on top of it.
+      void whenSpeechDone().then(() => {
+        if (!live) return;
+        setLeft(null);
+        goRef.current();
+      });
     }, 1000);
-    return () => clearTimeout(id);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
   }, [left]);
   return [left, () => setLeft(null)] as const;
 }

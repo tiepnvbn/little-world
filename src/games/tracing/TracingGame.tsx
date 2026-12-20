@@ -63,8 +63,7 @@ export default function TracingGame({ age, paused, savedState, api, reducedMotio
   const finishGlyph = () => {
     playSfx("correct");
     api.correct({ glyph: glyph.id });
-    void speakParts(glyph.kind === "digit" ? t.traceNumberDone(Number(glyph.id)) : t.findCorrect(letter!));
-    timers.schedule(next, 2400);
+    timers.afterSpeech(speakParts(glyph.kind === "digit" ? t.traceNumberDone(Number(glyph.id)) : t.findCorrect(letter!)), next, 2400);
   };
 
   const move = (e: PointerEvent<SVGSVGElement>) => {

@@ -78,12 +78,11 @@ export function MatchShell({
       api.correct({ piece: key });
       timers.schedule(() => {
         playSfx("correct");
-        void speakParts(onCorrect());
+        timers.afterSpeech(speakParts(onCorrect()), () => {
+          setPicked(null);
+          next();
+        }, 2350);
       }, 250);
-      timers.schedule(() => {
-        setPicked(null);
-        next();
-      }, 2600);
     } else {
       setPicked({ key, ok: false });
       onMistake();

@@ -10,6 +10,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { deedById } from "./data";
+import { isActionPic, Scene } from "@/games/shared/ActionPic";
 import { buildSafetyRounds, safetyRounds } from "./logic";
 
 const ACCENT = "#15803D";
@@ -46,8 +47,7 @@ export default function SafetyGame({ age, paused, savedState, api, reducedMotion
       setPicked({ yes, ok: true });
       playSfx("correct");
       api.correct({ deed: deed.id });
-      void speakParts(t.safetyRight(deed));
-      timers.schedule(next, 3600);
+      timers.afterSpeech(speakParts(t.safetyRight(deed)), next, 3600);
     } else {
       setPicked({ yes, ok: false });
       playSfx("wrong");
@@ -92,9 +92,15 @@ export default function SafetyGame({ age, paused, savedState, api, reducedMotion
             role="img"
             aria-label={lang === "en" ? deed.en : deed.vi}
           >
-            <span className="text-[clamp(72px,20vw,150px)] leading-none tracking-tight short:text-[16vh]" aria-hidden>
-              {deed.emoji}
-            </span>
+            {isActionPic(deed.emoji) ? (
+              <svg viewBox="0 0 160 160" className="h-[85%] w-auto" aria-hidden style={{ overflow: "visible" }}>
+                <Scene id={deed.emoji} />
+              </svg>
+            ) : (
+              <span className="text-[clamp(72px,20vw,150px)] leading-none tracking-tight short:text-[16vh]" aria-hidden>
+                {deed.emoji}
+              </span>
+            )}
           </div>
         </div>
       </div>
