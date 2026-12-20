@@ -12,6 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { LETTERS } from "@/games/alphabet/letters";
 import { glyphById, strokePath, type Stroke } from "./glyphs";
 import { advance, buildTraceRounds, canStart, strokeDone, traceConfig } from "./logic";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#F08A24";
 
@@ -60,11 +61,26 @@ export default function TracingGame({ age, paused, savedState, api, reducedMotio
     return [p.x, p.y];
   };
 
+  // Goes on to the next glyph once per glyph, whichever comes first: the praise ending, a tap on
+  // the finished board, or coming back to the app (a phone that sleeps mid-praise must not leave
+  // the child stuck on a finished letter).
+  const movedOn = useRef(-1);
+  const goNext = useCallback(() => {
+    if (movedOn.current === index) return;
+    movedOn.current = index;
+    next();
+  }, [index, next]);
+
   const finishGlyph = () => {
     playSfx("correct");
     api.correct({ glyph: glyph.id });
-    timers.afterSpeech(speakParts(glyph.kind === "digit" ? t.traceNumberDone(Number(glyph.id)) : t.findCorrect(letter!)), next, 2400);
+    timers.afterSpeech(speakParts(glyph.kind === "digit" ? t.traceNumberDone(Number(glyph.id)) : t.findCorrect(letter!)), goNext, 2400);
   };
+  useEffect(() => {
+    if (paused || !finished || done) return;
+    const id = setTimeout(goNext, 6000);
+    return () => clearTimeout(id);
+  }, [paused, finished, done, goNext]);
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
     if (paused || finished || !pressed.current) return;
@@ -90,7 +106,11 @@ export default function TracingGame({ age, paused, savedState, api, reducedMotio
   };
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (paused || finished) return;
+    if (paused) return;
+    if (finished) {
+      goNext();
+      return;
+    }
     const p = toBox(e);
     if (!p) return;
     pressed.current = true;
@@ -126,7 +146,7 @@ export default function TracingGame({ age, paused, savedState, api, reducedMotio
               }`}
               aria-hidden
             >
-              {letter.emoji}
+              <Icon3D e={letter.emoji} />
             </span>
           )}
         </div>
