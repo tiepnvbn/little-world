@@ -14,7 +14,9 @@ const REASON_ICON = { continue: "▶", practice: "💪", new: "✨" } as const;
 /**
  * "Chơi tiếp": the game picked from what the child played before (nextUp.ts).
  * When the app has just opened it says so and opens the game after a short
- * countdown; ✕ stays on the home screen. Later it is a plain card.
+ * countdown; ✕ stays on the home screen. Later it is a plain card. While the
+ * child scrolls or touches the page the countdown waits and starts over, so the
+ * game only opens once they have stopped.
  */
 export function NextUpCard({
   pick,
@@ -38,7 +40,7 @@ export function NextUpCard({
     onAutoEnd?.();
     router.push(`/games/${game.id}`);
   };
-  const [left, stop] = useCountdown(auto ? AUTO_SECONDS.open : null, go);
+  const [left, stop] = useCountdown(auto ? AUTO_SECONDS.open : null, go, { holdWhileBusy: true });
   const said = useRef(false);
   useEffect(() => {
     if (!auto || said.current) return;
