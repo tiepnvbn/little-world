@@ -876,3 +876,275 @@ html[data-reduce-motion="true"] .animate-drift {
   top: 0;
   animation: ep-rain 1.2s linear infinite;
 }
+
+/* "Phim cùng Gấu": clouds drifting, and the whole-body characters (Critter.tsx). */
+@keyframes ep-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8cqw);
+  }
+}
+.ep-drift {
+  animation: ep-drift 16s ease-in-out infinite;
+}
+@keyframes ep-fx {
+  0% {
+    transform: translate(-50%, 0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -12cqmin) scale(1.2);
+    opacity: 0;
+  }
+}
+.ep-fx {
+  animation: ep-fx 0.9s ease-out both;
+}
+
+@keyframes cr-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.cr-blink {
+  animation: cr-blink 4s infinite;
+}
+@keyframes cr-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.015, 1.03);
+  }
+}
+.cr-idle .cr-torso,
+.cr-wave .cr-torso {
+  animation: cr-breathe 3s ease-in-out infinite;
+}
+@keyframes cr-breathe-deep {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.06, 1.08);
+  }
+}
+.cr-breathe .cr-torso {
+  animation: cr-breathe-deep 3.2s ease-in-out infinite;
+}
+
+/* Walking: legs and arms swing in turn, the body bobs. */
+@keyframes cr-swing {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes cr-step-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-4px);
+  }
+}
+.cr-walk .cr-leg-l,
+.cr-walk .cr-arm-r {
+  animation: cr-swing 0.5s ease-in-out infinite;
+}
+.cr-walk .cr-leg-r,
+.cr-walk .cr-arm-l {
+  animation: cr-swing 0.5s ease-in-out infinite reverse;
+}
+.cr-walk .cr-all {
+  animation: cr-step-bob 0.5s ease-in-out infinite;
+}
+.cr-walk .cr-ear-l,
+.cr-walk .cr-ear-r {
+  animation: cr-swing 0.5s ease-in-out infinite;
+  animation-duration: 1s;
+}
+
+/* Jumping: crouch, spring up with arms high, land with a squash. */
+@keyframes cr-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  18% {
+    transform: translateY(0) scale(1.12, 0.86);
+  }
+  48% {
+    transform: translateY(-42px) scale(0.94, 1.08);
+  }
+  78% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+}
+@keyframes cr-jump-shadow {
+  0%,
+  18%,
+  78%,
+  100% {
+    transform: scale(1);
+    opacity: 0.15;
+  }
+  48% {
+    transform: scale(0.55);
+    opacity: 0.08;
+  }
+}
+@keyframes cr-arms-up-l {
+  0%,
+  18%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48% {
+    transform: rotate(150deg);
+  }
+}
+@keyframes cr-arms-up-r {
+  0%,
+  18%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48% {
+    transform: rotate(-150deg);
+  }
+}
+@keyframes cr-tuck-l {
+  0%,
+  18%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes cr-tuck-r {
+  0%,
+  18%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48% {
+    transform: rotate(-18deg);
+  }
+}
+.cr-jump .cr-all {
+  animation: cr-jump 0.75s ease-in-out infinite;
+}
+.cr-jump .cr-shadow {
+  animation: cr-jump-shadow 0.75s ease-in-out infinite;
+}
+.cr-jump .cr-arm-l {
+  animation: cr-arms-up-l 0.75s ease-in-out infinite;
+}
+.cr-jump .cr-arm-r {
+  animation: cr-arms-up-r 0.75s ease-in-out infinite;
+}
+.cr-jump .cr-leg-l {
+  animation: cr-tuck-l 0.75s ease-in-out infinite;
+}
+.cr-jump .cr-leg-r {
+  animation: cr-tuck-r 0.75s ease-in-out infinite;
+}
+
+/* Waving (also brushing teeth): one arm up, swinging. */
+@keyframes cr-wave {
+  0%,
+  100% {
+    transform: rotate(-145deg);
+  }
+  50% {
+    transform: rotate(-115deg);
+  }
+}
+.cr-wave .cr-arm-r {
+  animation: cr-wave 0.45s ease-in-out infinite;
+}
+
+/* Dancing: sway side to side with both arms up in turn. */
+@keyframes cr-sway {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes cr-dance-l {
+  0%,
+  100% {
+    transform: rotate(150deg);
+  }
+  50% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes cr-dance-r {
+  0%,
+  100% {
+    transform: rotate(-40deg);
+  }
+  50% {
+    transform: rotate(-150deg);
+  }
+}
+.cr-dance .cr-all {
+  animation: cr-sway 0.8s ease-in-out infinite;
+}
+.cr-dance .cr-arm-l {
+  animation: cr-dance-l 0.8s ease-in-out infinite;
+}
+.cr-dance .cr-arm-r {
+  animation: cr-dance-r 0.8s ease-in-out infinite;
+}
+
+/* A tear rolling down a sad face. */
+@keyframes cr-tear {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+.cr-tear {
+  animation: cr-tear 1.8s ease-in infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-blink,
+  .cr-tear,
+  .ep-drift {
+    animation: none;
+  }
+}
