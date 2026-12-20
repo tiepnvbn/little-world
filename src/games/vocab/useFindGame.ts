@@ -93,8 +93,7 @@ export function useFindGame({
     if (id === target.id) {
       setFeedback({ id, ok: true });
       api.correct({ word: id, mode: "find" });
-      void speakParts(t.vocabFound(target));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.vocabFound(target)), () => {
         setFeedback(null);
         setMisses(0);
         const next = index + 1;

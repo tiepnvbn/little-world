@@ -46,8 +46,7 @@ export default function ShadowMatch({ age, paused, savedState, api, reducedMotio
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ animal: id });
-      void speakParts(t.shadowRight(answer));
-      timers.schedule(next, 2200);
+      timers.afterSpeech(speakParts(t.shadowRight(answer)), next, 2200);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

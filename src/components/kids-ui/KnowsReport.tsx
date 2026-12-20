@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { summarize, useMastery, type SkillSummary } from "@/services/parent/mastery";
 import { SKILL_INFO, type ItemLabel } from "@/services/parent/skillCatalog";
+import { isActionPic, Pic } from "@/games/shared/ActionPic";
 
 const SHOW = 12;
 
@@ -12,7 +13,7 @@ function Chip({ label, tone }: { label: ItemLabel; tone: "known" | "learning" | 
   return (
     <li className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm ${cls}`}>
       {label.hex && <span className="inline-block h-3 w-3 rounded-full border border-black/10" style={{ background: label.hex }} />}
-      {label.emoji && <span aria-hidden>{label.emoji}</span>}
+      {label.emoji && <Pic id={label.emoji} size={isActionPic(label.emoji) ? 28 : 14} />}
       {label.text}
     </li>
   );

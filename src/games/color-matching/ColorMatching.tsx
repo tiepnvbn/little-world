@@ -72,8 +72,7 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
     if (basket === round.color) {
       setResult({ basket, ok: true });
       api.correct({ color: basket });
-      void speakParts(t.colorCorrect(color));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.colorCorrect(color)), () => {
         setResult(null);
         next();
       }, 1800);

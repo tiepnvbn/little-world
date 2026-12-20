@@ -47,8 +47,7 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ tool: id });
-      void speakParts(t.riddleRight(tool));
-      timers.schedule(next, 2600);
+      timers.afterSpeech(speakParts(t.riddleRight(tool)), next, 2600);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

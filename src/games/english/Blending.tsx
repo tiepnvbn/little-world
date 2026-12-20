@@ -45,8 +45,7 @@ export default function Blending({ age, paused, savedState, api, reducedMotion }
     if (word === round.answer) {
       setPicked({ word, ok: true });
       api.correct({ word });
-      void speakParts(t.blendCorrect(answer));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.blendCorrect(answer)), () => {
         setPicked(null);
         next();
       }, 2600);

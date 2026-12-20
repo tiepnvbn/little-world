@@ -47,8 +47,7 @@ export default function OddOneOut({ age, paused, savedState, api, reducedMotion 
       setPicked({ id, ok: true });
       playSfx("correct");
       api.correct({ item: id, word: item.en });
-      void speakParts(t.sortRight(item, group));
-      timers.schedule(next, 2600);
+      timers.afterSpeech(speakParts(t.sortRight(item, group)), next, 2600);
     } else {
       setPicked({ id, ok: false });
       playSfx("wrong");

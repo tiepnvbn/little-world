@@ -64,17 +64,17 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
       setJustPlaced(piece);
       playSfx("snap");
       api.correct({ shape: piece });
-      void speakParts(t.shapeName(shapeById(piece)));
+      const name = speakParts(t.shapeName(shapeById(piece)));
       if (nowPlaced.length === board.slots.length) {
-        timers.schedule(() => {
+        // Let the shape's name finish, then the praise, then the next board.
+        timers.afterSpeech(name, () => {
           playSfx("correct");
-          void speakParts(t.puzzleDone);
-        }, 900);
-        timers.schedule(() => {
-          setPlaced([]);
-          setJustPlaced(null);
-          next();
-        }, 2600);
+          timers.afterSpeech(speakParts(t.puzzleDone), () => {
+            setPlaced([]);
+            setJustPlaced(null);
+            next();
+          }, 1700);
+        }, 900, { gap: 150 });
       }
     } else {
       setWrong(slot);

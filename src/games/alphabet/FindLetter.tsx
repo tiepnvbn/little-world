@@ -42,8 +42,7 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
     if (id === round.answer) {
       setPicked({ id, ok: true });
       api.correct({ letter: id });
-      void speakParts(t.findCorrect(answer));
-      timers.schedule(() => {
+      timers.afterSpeech(speakParts(t.findCorrect(answer)), () => {
         setPicked(null);
         next();
       }, 2600);
