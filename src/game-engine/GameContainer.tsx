@@ -399,6 +399,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
             api={api}
+            next={bedtime ? undefined : nextLink}
           />
         </LifecycleContext.Provider>
 

@@ -23,7 +23,7 @@ const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.45, 0], elevation: 0.03, st
  * word and the figure turns to show it. Done once every part was heard.
  * "Find it" mode asks for a part ("Find the nose!") and the child taps it.
  */
-export default function BodyParts({ age, paused, savedState, api, reducedMotion }: GameProps) {
+export default function BodyParts({ age, paused, savedState, api, reducedMotion, next }: GameProps) {
   const { t, ui, mode: lang } = useI18n();
   const scene = useRef<TapSceneHandle>(null);
   const [mode, setMode] = useState<LessonMode>(() => (startsInFind() ? "find" : "learn"));
@@ -72,6 +72,8 @@ export default function BodyParts({ age, paused, savedState, api, reducedMotion 
             againLabel={ui.replay}
             onListen={find.prompt}
             onAgain={find.again}
+            next={next}
+            nextLabel={ui.nextGame}
           />
         )}
       </div>

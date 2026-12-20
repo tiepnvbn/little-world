@@ -32,7 +32,7 @@ export function SceneLesson({
   intro,
   done,
   hint,
-  game: { age, paused, savedState, api, reducedMotion },
+  game: { age, paused, savedState, api, reducedMotion, next },
 }: {
   places: SceneTopic[];
   /** One stable builder per place id. */
@@ -112,6 +112,8 @@ export function SceneLesson({
             againLabel={ui.replay}
             onListen={find.prompt}
             onAgain={find.again}
+            next={next}
+            nextLabel={ui.nextGame}
           />
         )}
         <div className="grid grid-cols-4 gap-2 short:grid-cols-2">

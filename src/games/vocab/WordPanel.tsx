@@ -150,6 +150,8 @@ export function FindCard({
   againLabel,
   onListen,
   onAgain,
+  next,
+  nextLabel,
 }: {
   found: VocabWord | null;
   /** The tapped thing was the one asked for (green) or not (pink). */
@@ -163,6 +165,9 @@ export function FindCard({
   againLabel: string;
   onListen(): void;
   onAgain(): void;
+  /** The next game, shown as a big button once the round is over. */
+  next?: { icon: string; title: string; go(): void };
+  nextLabel?: string;
 }) {
   const names = useNames();
   const [big, small] = found ? names(found, showMeaning) : ["", null];
@@ -181,6 +186,17 @@ export function FindCard({
           <button type="button" onClick={onAgain} aria-label={againLabel} className={btn}>
             🔁
           </button>
+          {next && (
+            <button
+              type="button"
+              onClick={next.go}
+              aria-label={`${nextLabel ?? ""}: ${next.title}`}
+              className="kid-btn flex h-14 shrink-0 animate-bob items-center gap-1 rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
+            >
+              <span aria-hidden>{next.icon}</span>
+              <span aria-hidden className="text-xl">⏭</span>
+            </button>
+          )}
         </>
       ) : (
         <>
