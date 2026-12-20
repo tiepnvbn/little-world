@@ -19,6 +19,9 @@ export const VOICE_SPEEDS: { value: VoiceSpeed; label: string }[] = [
   { value: 1, label: "Bình thường" },
 ];
 
+/** Id of the first child on a device (every device had exactly one before brothers and sisters could be added). */
+export const DEFAULT_CHILD_ID = "local-child";
+
 export interface ChildProfile {
   /** Local id for now; becomes the Supabase `children.id` later. */
   id: string;
@@ -31,7 +34,10 @@ export interface ChildProfile {
 }
 
 export interface Settings {
+  /** The child playing now. */
   child: ChildProfile;
+  /** Brothers and sisters on the same device, not playing now. Each keeps their own progress (keyed by id). */
+  others: ChildProfile[];
   /** Sound effects (taps, correct/wrong chimes, animal clips). Independent of `voice`. */
   sound: boolean;
   /** Spoken Vietnamese instructions (pre-recorded voice clips). Independent of `sound`. */
@@ -49,8 +55,12 @@ export interface Settings {
   dailyLimit: number;
   /** Minutes in one sitting before Gấu Nhỏ says goodnight (session.ts); 0 = no limit. */
   sessionLimit: number;
-  /** On opening the app, the game to play next (nextUp.ts) starts by itself after a short countdown. */
-  autoStart: boolean;
+  /**
+   * Play on by itself: open the suggested game a few seconds after the app opens, start the next
+   * round and the next game after a countdown. Off by default (a child who does not tap should not
+   * be carried from game to game); replaces the older `autoStart`, which was on by default.
+   */
+  autoPlay: boolean;
   /** Hide skill games outside the child's ages instead of listing them last. */
   hideOutOfAge: boolean;
   /** Each game gets a step harder or easier with the child's results. */
@@ -68,7 +78,8 @@ export interface Settings {
 export const DAILY_LIMITS = [0, 15, 20, 30, 45, 60];
 
 export const DEFAULT_SETTINGS: Settings = {
-  child: { id: "local-child", nickname: "Bé", avatar: "🐻", age: 3, birth: null },
+  child: { id: DEFAULT_CHILD_ID, nickname: "Bé", avatar: "🐻", age: 3, birth: null },
+  others: [],
   sound: true,
   voice: true,
   voiceGender: "female",
@@ -78,7 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   dailyLimit: 0,
   sessionLimit: 20,
-  autoStart: true,
+  autoPlay: false,
   hideOutOfAge: false,
   adaptive: true,
   theme: DEFAULT_THEME,
@@ -93,10 +104,22 @@ function normalize(s: Partial<Settings> | null | undefined, now: Date): Settings
   const child = { ...DEFAULT_SETTINGS.child, ...(s?.child ?? {}) };
   if (!isValidBirth(child.birth, now)) child.birth = null;
   if (child.birth) child.age = ageGroupFromBirth(child.birth, now);
+  // The older `autoStart` (on by default) is dropped: every family starts with play-on off.
+  const { autoStart: _old, ...rest } = (s ?? {}) as Partial<Settings> & { autoStart?: boolean };
+  void _old;
+  const others = (Array.isArray(s?.others) ? s.others : [])
+    .filter((c): c is ChildProfile => !!c && typeof c.id === "string" && c.id !== child.id)
+    .map((c) => {
+      const o = { ...DEFAULT_SETTINGS.child, ...c };
+      if (!isValidBirth(o.birth, now)) o.birth = null;
+      if (o.birth) o.age = ageGroupFromBirth(o.birth, now);
+      return o;
+    });
   return {
     ...DEFAULT_SETTINGS,
-    ...s,
+    ...rest,
     child,
+    others,
     // Families who saved settings before the first-run setup existed skip it.
     onboarded: s?.onboarded ?? s != null,
   };
@@ -120,6 +143,33 @@ export function updateSettings(patch: Partial<Omit<Settings, "child">> & { child
     ...patch,
     child: { ...cur.child, ...(patch.child ?? {}) },
   });
+}
+
+/** Every child on this device, the one playing now first. */
+export function allChildren(s: Settings = getSettings()): ChildProfile[] {
+  return [s.child, ...s.others];
+}
+
+/** Hands the device to another child: their own age, name, character and progress. */
+export function switchChild(id: string) {
+  const cur = getSettings();
+  const next = cur.others.find((c) => c.id === id);
+  if (!next) return;
+  writeKey<Settings>(KEY, { ...cur, child: next, others: [cur.child, ...cur.others.filter((c) => c.id !== id)] });
+}
+
+/** Adds a brother or sister (not playing yet). Returns their id. */
+export function addChild(profile: Omit<ChildProfile, "id">): string {
+  const cur = getSettings();
+  const id = `child-${Date.now().toString(36)}`;
+  writeKey<Settings>(KEY, { ...cur, others: [...cur.others, { ...profile, id }] });
+  return id;
+}
+
+/** Removes a child who is not playing now from the list (their saved progress stays until "Xoá dữ liệu"). */
+export function removeChild(id: string) {
+  const cur = getSettings();
+  writeKey<Settings>(KEY, { ...cur, others: cur.others.filter((c) => c.id !== id) });
 }
 
 const subscribe = (cb: () => void) => subscribeKey(KEY, cb);

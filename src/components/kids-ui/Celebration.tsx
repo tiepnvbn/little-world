@@ -87,6 +87,7 @@ export function Celebration({
   onPrevStage,
   nextGame,
   prevGame,
+  simple = false,
   ui,
 }: {
   stars: number;
@@ -108,8 +109,13 @@ export function Celebration({
   /** The next game, offered (and with `auto`, opened after a countdown). */
   nextGame?: GameLink & { auto: boolean };
   prevGame?: GameLink;
+  /** Little ones (2–3): only "play more" and the next game, no going back a stage or a game. */
+  simple?: boolean;
   ui: UiStrings;
 }) {
+  const backStage = simple ? undefined : onPrevStage;
+  const backGame = simple ? undefined : prevGame;
+  const showReplay = !(simple && onNext);
   return (
     <div
       className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-white/85 backdrop-blur-sm short:flex-row short:gap-10"
@@ -161,16 +167,17 @@ export function Celebration({
       ) : (
       <>
       <div className="mt-1 flex items-center gap-4 sm:gap-6 short:mt-0">
-        {onPrevStage && (
+        {backStage && (
           <button
             type="button"
-            onClick={onPrevStage}
+            onClick={backStage}
             aria-label={ui.prevStage}
             className="kid-btn grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-lg short:h-16 short:w-16 short:text-3xl"
           >
             ◀
           </button>
         )}
+        {showReplay && (
         <button
           type="button"
           onClick={onReplay}
@@ -180,9 +187,10 @@ export function Celebration({
         >
           🔁
         </button>
+        )}
         {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}
       </div>
-      {nextGame && <NextGame {...nextGame} prev={prevGame} reducedMotion={reducedMotion} ui={ui} />}
+      {nextGame && <NextGame {...nextGame} prev={backGame} reducedMotion={reducedMotion} ui={ui} />}
       </>
       )}
       </div>

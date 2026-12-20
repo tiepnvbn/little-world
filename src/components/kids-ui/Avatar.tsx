@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Mascot } from "./Mascot";
 import { ThemeHat } from "./ThemeHat";
 import { useAppTheme } from "./Seasonal";
-import { friendById, ITEM_BY_ID, itemColor, loadCloset, outfitOf, FRIENDS, type Closet, type Friend, type Outfit } from "@/games/dressup/wardrobe";
+import { closetKey, friendById, ITEM_BY_ID, itemColor, loadCloset, outfitOf, FRIENDS, type Closet, type Friend, type Outfit } from "@/games/dressup/wardrobe";
 
 /**
  * The face on the home screen. "bear" is Gấu Nhỏ; the child can pick a bunny,
@@ -29,7 +29,7 @@ export function normalizeAvatar(raw: string | undefined): AvatarId {
 // The closet lives in localStorage; re-read it when the dress-up game saves.
 let closetMemo: { raw: string | null; value: Closet } | null = null;
 function getCloset(): Closet {
-  const raw = typeof localStorage === "undefined" ? null : localStorage.getItem("lw-dress-up");
+  const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(closetKey());
   if (!closetMemo || closetMemo.raw !== raw) closetMemo = { raw, value: loadCloset() };
   return closetMemo.value;
 }
@@ -47,7 +47,7 @@ export function useCloset(): Closet {
 }
 
 /** Whether the child has picked or dressed a friend yet (in Tủ đồ, the shop or the home face). */
-const hasCloset = () => typeof localStorage !== "undefined" && localStorage.getItem("lw-dress-up") != null;
+const hasCloset = () => typeof localStorage !== "undefined" && localStorage.getItem(closetKey()) != null;
 
 /**
  * The child's own character: the friend last dressed in Tủ đồ, in the outfit

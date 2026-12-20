@@ -1,4 +1,5 @@
 import type { VocabTopic, VocabWord } from "@/games/vocab/words";
+import { readKey } from "@/services/storage/local-store";
 
 /**
  * "Tủ đồ của bé" (dress-up): the friends the child can dress, and everything in
@@ -186,7 +187,15 @@ export interface Closet {
   outfits: Record<string, Outfit>;
 }
 
-const KEY = "lw-dress-up";
+/**
+ * Each child keeps their own character: the first child (and older devices) under "lw-dress-up",
+ * brothers and sisters added later under "lw-dress-up:<their id>".
+ */
+export function closetKey(): string {
+  // Read straight from storage: importing the settings module here would make an import cycle.
+  const id = readKey<{ child?: { id?: string } } | null>("settings", null)?.child?.id;
+  return !id || id === "local-child" ? "lw-dress-up" : `lw-dress-up:${id}`;
+}
 
 function validOutfit(o: unknown): o is Outfit {
   if (!o || typeof o !== "object") return false;
@@ -198,7 +207,7 @@ function validOutfit(o: unknown): o is Outfit {
 export function loadCloset(): Closet {
   const closet: Closet = { friend: FRIENDS[0].id, outfits: {} };
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Closet> | null;
+    const raw = JSON.parse(localStorage.getItem(closetKey()) ?? "null") as Partial<Closet> | null;
     if (raw && typeof raw.friend === "string" && FRIENDS.some((f) => f.id === raw.friend)) closet.friend = raw.friend;
     for (const f of FRIENDS) {
       const o = raw?.outfits?.[f.id];
@@ -212,7 +221,7 @@ export function loadCloset(): Closet {
 
 export function saveCloset(c: Closet) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(c));
+    localStorage.setItem(closetKey(), JSON.stringify(c));
     window.dispatchEvent(new Event("lw-dress-up"));
   } catch {
     /* private mode */

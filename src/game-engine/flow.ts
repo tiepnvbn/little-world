@@ -20,6 +20,20 @@ export function cornerOrder(age: AgeGroup, hideOutOfAge: boolean): string[] {
   return domains.flatMap((d) => domainGames(corner, d.id, age, hideOutOfAge).map((g) => g.id));
 }
 
+/**
+ * The order "next game" walks through: the home-screen rows taken in turn (first game of each
+ * area, then the second of each...), so finishing a game offers one from another area instead of
+ * the game beside it, and a child going on and on meets every kind of play.
+ */
+export function flowOrder(age: AgeGroup, hideOutOfAge: boolean): string[] {
+  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
+  const domains = age >= 5 ? DOMAINS : [...DOMAINS.filter((d) => d.id !== "school"), ...DOMAINS.filter((d) => d.id === "school")];
+  const rows = domains.map((d) => domainGames(corner, d.id, age, hideOutOfAge).map((g) => g.id)).filter((r) => r.length);
+  const out: string[] = [];
+  for (let i = 0; rows.some((r) => i < r.length); i++) for (const r of rows) if (i < r.length) out.push(r[i]);
+  return out;
+}
+
 /** Map lessons in order, place by place. */
 export function worldOrder(unlocked: boolean): Step[] {
   return PLACES.filter((p) => !p.soon && (p.free || unlocked)).flatMap((p) =>
@@ -36,7 +50,7 @@ export function neighbour(
 ): Step | null {
   const steps: Step[] = WORLD_GAME_IDS.has(current)
     ? worldOrder(opts.unlocked)
-    : cornerOrder(opts.age, opts.hideOutOfAge)
+    : flowOrder(opts.age, opts.hideOutOfAge)
         .filter((id) => opts.unlocked || isGameFree(id))
         .map((id) => ({ id, href: `/games/${id}` }));
   if (steps.length < 2) return null;

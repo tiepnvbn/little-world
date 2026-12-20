@@ -312,7 +312,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const router = useRouter();
   const premium = usePremium();
   const [findMode] = useState(startsInFind);
-  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge, unlocked: !!premium?.unlocked };
+  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge || baseAge <= 3, unlocked: !!premium?.unlocked };
   const nextStep = neighbour(gameId, findMode, 1, flowOpts);
   const prevStep = neighbour(gameId, findMode, -1, flowOpts);
   const nextRef = useRef<Step | null>(null);
@@ -487,10 +487,11 @@ export function GameContainer({ gameId }: { gameId: string }) {
             sticker={result.sticker}
             newItem={result.newItem}
             onNext={bedtime ? undefined : result.next ? nextStage : replay}
-            nextAuto={!(result.finished && nextLink)}
+            nextAuto={settings.autoPlay && !(result.finished && nextLink)}
             onPrevStage={staged && played.stage > 0 && !bedtime ? prevStage : undefined}
-            nextGame={nextLink && !bedtime ? { ...nextLink, auto: !!result.finished } : undefined}
+            nextGame={nextLink && !bedtime ? { ...nextLink, auto: settings.autoPlay && !!result.finished } : undefined}
             prevGame={prevLink}
+            simple={baseAge <= 3}
             bedtime={bedtime}
             ui={ui}
           />

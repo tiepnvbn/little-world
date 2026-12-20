@@ -26,7 +26,7 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
   if (!today) return null;
   const [y, m, d] = today.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  const pick = todayPick(date, age, (p) => !!p.free || !!premium?.unlocked, !!premium?.unlocked);
+  const pick = todayPick(date, age, (p) => !!p.free || !!premium?.unlocked, !!premium?.unlocked, lang);
 
   const title = pick.kind === "place" ? placeTitle(pick.place, lang) : gameTitle(pick.game, lang);
   const sub = pick.kind === "place" ? `${LAYER_ICON[pick.layer]} ${{ learn: ui.learnMode, find: ui.findMode, play: ui.playMode }[pick.layer]}` : null;
@@ -41,23 +41,23 @@ export function TodayCard({ age, reducedMotion }: { age: AgeGroup; reducedMotion
           playSfx("pop");
           void speakParts(pick.kind === "place" ? t.placeTitle(pick.place) : t.gameTitle(pick.game));
         }}
-        className="kid-card theme-frame theme-border relative flex items-center gap-4 rounded-[2rem] border-4 border-white px-4 pt-5 pb-3 shadow-lg sm:gap-6 sm:px-6 sm:pt-6 sm:pb-4"
+        className="kid-card theme-frame theme-border relative flex items-center gap-3 rounded-[2rem] border-4 border-white px-3 pt-5 min-[400px]:gap-4 min-[400px]:px-4 pb-3 shadow-lg sm:gap-6 sm:px-6 sm:pt-6 sm:pb-4"
         style={{ background: theme.bg }}
       >
         {pick.kind === "place" ? (
-          <PlaceArt place={pick.place} className={`h-20 w-20 shrink-0 sm:h-24 sm:w-24 ${reducedMotion ? "" : "animate-bob"}`} />
+          <PlaceArt place={pick.place} className={`h-16 w-16 shrink-0 min-[400px]:h-20 min-[400px]:w-20 sm:h-24 sm:w-24 ${reducedMotion ? "" : "animate-bob"}`} />
         ) : (
-          <span className={`text-6xl leading-none drop-shadow-sm sm:text-7xl ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
+          <span className={`text-5xl leading-none drop-shadow-sm min-[400px]:text-6xl sm:text-7xl ${reducedMotion ? "" : "animate-bob"}`} aria-hidden>
             {pick.game.icon}
           </span>
         )}
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-extrabold tracking-wide text-slate-500 uppercase sm:text-base">⭐ {ui.today}</span>
-          <span className="truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">{title}</span>
+          <span className="truncate text-xs font-extrabold tracking-wide text-slate-500 uppercase min-[400px]:text-sm sm:text-base">⭐ {ui.today}</span>
+          <span className="line-clamp-2 text-xl leading-tight font-extrabold break-words text-slate-700 min-[400px]:text-2xl sm:text-3xl">{title}</span>
           {sub && <span className="text-base font-bold text-slate-600 sm:text-lg">{sub}</span>}
         </span>
         <span
-          className="grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl text-white shadow-md sm:h-20 sm:w-20 sm:text-4xl"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl min-[400px]:h-16 min-[400px]:w-16 min-[400px]:text-3xl text-white shadow-md sm:h-20 sm:w-20 sm:text-4xl"
           style={{ background: theme.accent }}
           aria-hidden
         >

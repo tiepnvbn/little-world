@@ -28,6 +28,7 @@ import { wipeAllData } from "@/services/storage/wipe";
 import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
 import { useAppTheme } from "./Seasonal";
 import { BirthPicker } from "./BirthPicker";
+import { ChildrenCard } from "./ChildrenCard";
 
 function ageLabel(a: AgeGroup) {
   return a === 5 ? "5+ tuổi" : `${a} tuổi`;
@@ -227,6 +228,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           . Hết dịp lễ, app tự về giao diện thường bố mẹ chọn gần nhất. Bố mẹ chọn giao diện khác trong dịp lễ thì app giữ lựa chọn đó đến hết dịp.
         </p>
 
+        <ChildrenCard />
+
         <Row label="Tên gọi của bé">
           <input
             value={s.child.nickname}
@@ -258,12 +261,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           Bé được 3 sao ba lần liền thì trò đó khó lên một bậc; hai lần liền chỉ 1 sao thì dễ đi một bậc. Không lệch quá một bậc so với tuổi đã chọn.
         </p>
 
-        <Row label="Mở app là vào chơi luôn">
-          <Chip active={s.autoStart} onClick={() => updateSettings({ autoStart: true })}>Bật</Chip>
-          <Chip active={!s.autoStart} onClick={() => updateSettings({ autoStart: false })}>Tắt</Chip>
+        <Row label="Tự chơi tiếp không cần chạm">
+          <Chip active={s.autoPlay} onClick={() => updateSettings({ autoPlay: true })}>Bật</Chip>
+          <Chip active={!s.autoPlay} onClick={() => updateSettings({ autoPlay: false })}>Tắt</Chip>
         </Row>
         <p className="-mt-2 pb-2 text-sm text-slate-500">
-          Mỗi lần mở app, Gấu Nhỏ chọn sẵn một trò: chơi tiếp trò đang dở, luyện thêm kỹ năng bé còn chưa vững, hoặc thử trò ở mảng bé ít chơi. Sau 5 giây trò tự mở; bé bấm ✕ để ở lại màn hình chính.
+          Khi bật: mở app sau 5 giây tự vào trò Gấu Nhỏ chọn sẵn, chơi xong tự sang lượt sau và trò sau. Mặc định tắt để bé tự chọn chơi tiếp hay dừng; nên bật chỉ khi bố mẹ ngồi cùng.
         </p>
 
         <Row label="Trò chưa hợp tuổi của bé">

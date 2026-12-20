@@ -75,8 +75,9 @@ export function PetRoom() {
       if (!c0.pet) return say(PET.choose);
       const missed = visitPet(childId);
       if (missed) {
+        // A warm welcome back, never "where have you been?": a missed day is not the child's fault.
         burst("heart", 6);
-        say(PET.missed);
+        say(PET.pat);
       } else say(todayOf(c0, dayKey()).fed < MEALS_A_DAY ? PET.hungry : PET.hello);
     }, 400);
     return () => clearTimeout(id);

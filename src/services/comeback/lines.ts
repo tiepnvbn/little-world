@@ -22,7 +22,6 @@ export const BYE = {
 export const PET = {
   choose: line("Bé muốn nuôi bạn nào? Chạm vào một bạn nhé!", "Which pet would you like? Tap one!"),
   hello: line("Bạn nhỏ chờ bé nãy giờ đó! Bé chăm bạn ấy nhé.", "Your pet was waiting for you! Let's look after it."),
-  missed: line("Bạn nhỏ nhớ bé quá! Bé đi đâu mà lâu thế?", "Your pet missed you so much! Where have you been?"),
   hungry: line("Bạn nhỏ đói bụng rồi. Bé cho bạn ấy ăn nhé!", "Your pet is hungry. Let's feed it!"),
   yum: line("Ngon quá! Cảm ơn bé!", "Yummy! Thank you!"),
   full: line("Bạn nhỏ no rồi! Mai bé lại cho ăn nhé.", "Your pet is full! Feed it again tomorrow."),

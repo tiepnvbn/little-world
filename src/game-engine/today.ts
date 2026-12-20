@@ -1,4 +1,5 @@
-import { DOMAINS, GAMES, domainGames, isRecommended } from "./registry";
+import { DOMAINS, GAMES, domainGames, getGame, isRecommended } from "./registry";
+import type { LangMode } from "@/i18n/lang";
 import { PLACES, WORLD_GAME_IDS, isGameFree, layerHref, type Layer, type Place } from "./world";
 import type { AgeGroup, GameDefinition } from "./types";
 
@@ -23,9 +24,20 @@ export function weekIndex(d: Date): number {
   return Math.floor(days / 7);
 }
 
-/** The place of the week among those the family can open. */
-export function placeOfWeek(d: Date, open: (p: Place) => boolean): Place {
-  const list = PLACES.filter((p) => !p.soon && p.learn && open(p));
+/**
+ * Whether a place suits the age: its first lesson is not meant for older children
+ * (a two-year-old gets My Home and My Body, not the clinic's thermometer and crutches).
+ */
+export function placeSuits(p: Place, age: AgeGroup): boolean {
+  const g = p.learn ? getGame(p.learn) : undefined;
+  if (!g) return false;
+  const lo = g.bestAge?.[0] ?? g.minAge;
+  return age >= lo;
+}
+
+/** The place of the week among those the family can open and that suit the age. */
+export function placeOfWeek(d: Date, open: (p: Place) => boolean, age?: AgeGroup): Place {
+  const list = PLACES.filter((p) => !p.soon && p.learn && open(p) && (age == null || placeSuits(p, age)));
   const pool = list.length ? list : PLACES.filter((p) => p.free);
   return pool[weekIndex(d) % pool.length];
 }
@@ -35,16 +47,21 @@ export function placeOfWeek(d: Date, open: (p: Place) => boolean): Place {
  * (or the free week) is open, which also opens the pack's games. Without it,
  * defaults to "only when every place is open".
  */
-export function todayPick(d: Date, age: AgeGroup, open: (p: Place) => boolean, pack = PLACES.every(open)): TodayPick {
+export function todayPick(d: Date, age: AgeGroup, open: (p: Place) => boolean, pack = PLACES.every(open), lang: LangMode = "vi"): TodayPick {
   const week = weekIndex(d);
-  const place = placeOfWeek(d, open);
+  const place = placeOfWeek(d, open, age);
   const step = PLAN[d.getDay()];
   if (step === "learn" || step === "find" || step === "play") {
-    // A place without that layer falls back to finding its words.
-    const layer: Layer = place[step] ? step : place.find ? "find" : "learn";
+    // A place without that layer falls back to finding its words; two-year-olds skip the
+    // role-play stories (long English dialogues) and find the words instead.
+    const want = step === "play" && age <= 2 ? "find" : step;
+    const layer: Layer = place[want] ? want : place.find ? "find" : "learn";
     return { kind: "place", place, layer, gameId: place[layer]!, href: layerHref(place, layer)! };
   }
-  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id) && (pack || isGameFree(g.id))).filter((g) => isRecommended(g, age));
+  // "Ready for school" is always read in Vietnamese: not offered to families who picked English.
+  const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id) && (pack || isGameFree(g.id)))
+    .filter((g) => isRecommended(g, age))
+    .filter((g) => lang !== "en" || g.domain !== "school");
   // Creative day plays music or art; the skill day walks through the other areas week by week.
   const areas = DOMAINS.filter((a) => (step === "creative") === (a.id === "arts"))
     .map((a) => domainGames(corner, a.id, age))

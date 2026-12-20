@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { getGame } from "@/game-engine/registry";
+import { useI18n } from "@/game-engine/settings";
 import { VOCAB_TOPICS, type VocabWord } from "@/games/vocab/words";
 import { useActivity, weekReport } from "@/services/parent/activity";
 
@@ -16,6 +17,8 @@ export function minutes(secs: number) {
 
 /** "This week": minutes per day, favourite activities and the words the child met. For parents. */
 export function WeekReport({ childId }: { childId: string }) {
+  // In "Tiếng Việt" mode the lessons teach the Vietnamese name first, so the report lists it first too.
+  const viFirst = useI18n().mode === "vi";
   const log = useActivity(childId);
   // The report is for "now"; it refreshes whenever the log changes.
   const r = useMemo(() => weekReport(log, new Date()), [log]);
@@ -64,12 +67,12 @@ export function WeekReport({ childId }: { childId: string }) {
       {words.length > 0 && (
         <>
           <h4 className="mt-4 text-sm font-semibold text-slate-600">
-            Từ tiếng Anh bé đã gặp ({words.length}, mới {words.filter((w) => fresh.has(w.id)).length})
+            {viFirst ? "Từ bé đã gặp ở các nơi" : "Từ tiếng Anh bé đã gặp"} ({words.length}, mới {words.filter((w) => fresh.has(w.id)).length})
           </h4>
           <ul className="mt-1 flex flex-wrap gap-1.5">
             {words.slice(0, SHOW_WORDS).map((w) => (
               <li key={w.id} className={`rounded-full px-3 py-1 text-sm ${fresh.has(w.id) ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>
-                <b>{w.en}</b> · {w.vi}
+                {viFirst ? <><b>{w.vi}</b> · {w.en}</> : <><b>{w.en}</b> · {w.vi}</>}
               </li>
             ))}
             {words.length > SHOW_WORDS && <li className="px-2 py-1 text-sm text-slate-500">và {words.length - SHOW_WORDS} từ khác</li>}

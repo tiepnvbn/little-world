@@ -239,8 +239,8 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
                       {SHELVES.find((s) => s.slots.includes(i.slot))?.icon}
                     </span>
                   )}
-                  <span className="text-center text-sm leading-tight font-extrabold text-slate-700 sm:text-base short:text-xs">{i.en}</span>
-                  {showMeaning && <span className="text-center text-xs leading-tight font-bold text-slate-400 short:hidden">{i.vi}</span>}
+                  <span className="text-center text-sm leading-tight font-extrabold text-slate-700 sm:text-base short:text-xs">{mode === "vi" ? i.vi : i.en}</span>
+                  {showMeaning && <span className="text-center text-xs leading-tight font-bold text-slate-400 short:hidden">{mode === "vi" ? i.en : i.vi}</span>}
                   {locked && (
                     <span className="absolute top-6 left-1/2 -translate-x-1/2 text-2xl sm:top-8" aria-hidden>
                       🔒

@@ -4,6 +4,7 @@ import { isStaged, stagePath } from "./stages";
 import { lastStarsOf } from "./cardStatus";
 import type { ProgressMap } from "./progress";
 import type { AgeGroup, GameDefinition } from "./types";
+import type { LangMode } from "@/i18n/lang";
 import { SKILL_RULES, type MasteryState } from "@/services/parent/mastery";
 
 /**
@@ -33,8 +34,12 @@ export function nextUp(
   age: AgeGroup,
   canOpen: (id: string) => boolean,
   now: number,
+  lang: LangMode = "vi",
 ): NextUp | null {
-  const pool = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id) && ageFit(g, age) > 0 && canOpen(g.id));
+  // "Ready for school" is always in Vietnamese: never suggested to families who picked English.
+  const pool = GAMES.filter(
+    (g) => !WORLD_GAME_IDS.has(g.id) && ageFit(g, age) > 0 && canOpen(g.id) && (lang !== "en" || g.domain !== "school"),
+  );
   if (!pool.length) return null;
   const plays = (g: GameDefinition) => (progress[g.id]?.plays ?? 0) + (progress[g.id]?.completions ?? 0);
 

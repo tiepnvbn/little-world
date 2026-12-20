@@ -1,6 +1,17 @@
 "use client";
 
 import type { VocabWord } from "./words";
+import { useI18n } from "@/game-engine/settings";
+
+/**
+ * Which name of a word leads: Vietnamese in "Tiếng Việt" mode (the English one under it, smaller),
+ * English otherwise. Returns [big, small]; small is null when it should not show.
+ */
+function useNames() {
+  const { mode } = useI18n();
+  return (w: { en: string; vi: string }, showMeaning: boolean): [string, string | null] =>
+    mode === "vi" ? [w.vi, w.en] : [w.en, showMeaning ? w.vi : null];
+}
 
 /**
  * Shared UI for the picture-word lessons: the card showing the word just heard
@@ -20,12 +31,14 @@ export function WordCard({
   total: number;
   showMeaning: boolean;
 }) {
+  const names = useNames();
+  const [big, small] = word ? names(word, showMeaning) : ["", null];
   return (
     <div className="flex min-h-16 w-full max-w-4xl shrink-0 items-center justify-center gap-3 rounded-3xl bg-white px-4 py-2 shadow-md short:min-h-0 short:w-full short:max-w-40 short:flex-col short:py-3">
       {word ? (
         <span className="text-center" aria-live="polite">
-          <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{word.en}</span>
-          {showMeaning && <span className="block text-base font-bold text-slate-500 sm:text-lg">{word.vi}</span>}
+          <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{big}</span>
+          {small && <span className="block text-base font-bold text-slate-500 sm:text-lg">{small}</span>}
         </span>
       ) : (
         <span className="text-center text-lg font-bold text-slate-500 sm:text-xl short:text-sm">{hint}</span>
@@ -50,11 +63,13 @@ export function WordChips({
   showMeaning: boolean;
   onPick(w: VocabWord): void;
 }) {
+  const names = useNames();
   return (
     <div className="flex w-full max-w-4xl shrink-0 gap-2 overflow-x-auto pb-1 short:w-44 short:flex-col short:self-stretch short:overflow-x-hidden short:overflow-y-auto short:pb-0">
       {words.map((w) => {
         const active = current === w.id;
         const done = heard.includes(w.id);
+        const [big, small] = names(w, showMeaning);
         return (
           <button
             key={w.id}
@@ -65,10 +80,10 @@ export function WordChips({
             }`}
           >
             <span className="text-lg leading-tight font-extrabold text-slate-700">
-              {w.en}
+              {big}
               {done && <span className="ml-1 text-sm" aria-hidden>⭐</span>}
             </span>
-            {showMeaning && <span className="text-xs font-bold text-slate-400">{w.vi}</span>}
+            {small && <span className="text-xs font-bold text-slate-400">{small}</span>}
           </button>
         );
       })}
@@ -149,6 +164,8 @@ export function FindCard({
   onListen(): void;
   onAgain(): void;
 }) {
+  const names = useNames();
+  const [big, small] = found ? names(found, showMeaning) : ["", null];
   const btn = "kid-btn grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-400 text-2xl text-white shadow-md sm:h-14 sm:w-14 sm:text-3xl";
   return (
     <div
@@ -173,8 +190,8 @@ export function FindCard({
           <span className="min-w-0 flex-1 text-center" aria-live="polite">
             {found ? (
               <>
-                <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{found.en}</span>
-                {showMeaning && <span className="block text-base font-bold text-slate-500 sm:text-lg">{found.vi}</span>}
+                <span className="block text-3xl leading-tight font-extrabold text-slate-700 sm:text-4xl">{big}</span>
+                {small && <span className="block text-base font-bold text-slate-500 sm:text-lg">{small}</span>}
               </>
             ) : (
               <span className="text-lg font-bold text-slate-500 sm:text-xl short:text-sm">{hint}</span>

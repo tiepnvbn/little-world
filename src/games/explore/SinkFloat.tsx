@@ -23,7 +23,7 @@ export default function SinkFloat(props: GameProps) {
         const th = thingById(r.thing);
         const down = solved && !th.floats;
         return (
-          <div className="relative flex h-[min(30vh,220px)] w-[min(80vw,420px)] flex-col overflow-hidden rounded-3xl bg-sky-100 shadow">
+          <div className="relative flex h-[min(30vh,220px)] w-[min(80vw,420px)] flex-col short:h-[min(50vh,170px)] short:w-[min(38vw,300px)] overflow-hidden rounded-3xl bg-sky-100 shadow">
             <span
               className="absolute left-1/2 -translate-x-1/2 leading-none transition-all duration-700"
               style={{ fontSize: "min(12vw, 12vh, 84px)", top: down ? "70%" : solved ? "28%" : "4%" }}

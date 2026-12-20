@@ -1,4 +1,4 @@
-import { FRIENDS, friendById, loadCloset, outfitOf, saveCloset } from "@/games/dressup/wardrobe";
+import { FRIENDS, closetKey, friendById, loadCloset, outfitOf, saveCloset } from "@/games/dressup/wardrobe";
 import type { KidLook } from "@/games/dressup/kidFigure";
 
 /**
@@ -8,12 +8,11 @@ import type { KidLook } from "@/games/dressup/kidFigure";
  */
 
 const OLD_KEY = "lw-avatar";
-const CLOSET_KEY = "lw-dress-up";
 
 /** The friend the child plays as. */
 export function myFriendId(): string {
   try {
-    if (localStorage.getItem(CLOSET_KEY) != null) return loadCloset().friend;
+    if (localStorage.getItem(closetKey()) != null) return loadCloset().friend;
     const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null") as { kind?: string } | null;
     if (old?.kind === "girl" || old?.kind === "boy") return old.kind;
   } catch {

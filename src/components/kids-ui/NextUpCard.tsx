@@ -54,21 +54,21 @@ export function NextUpCard({
       <button
         type="button"
         onClick={go}
-        className={`kid-card relative flex w-full items-center gap-4 overflow-hidden rounded-[2rem] border-4 border-white px-4 py-3 text-left shadow-lg sm:gap-6 sm:px-6 sm:py-4 ${left != null && !reducedMotion ? "animate-bob" : ""}`}
+        className={`kid-card relative flex w-full items-center gap-3 overflow-hidden rounded-[2rem] border-4 border-white px-3 py-3 min-[400px]:gap-4 min-[400px]:px-4 text-left shadow-lg sm:gap-6 sm:px-6 sm:py-4 ${left != null && !reducedMotion ? "animate-bob" : ""}`}
         style={{ background: game.theme.bg }}
       >
         <CountdownFill left={left} from={AUTO_SECONDS.open} />
-        <span className="relative text-6xl leading-none drop-shadow-sm sm:text-7xl" aria-hidden>
+        <span className="relative text-5xl leading-none drop-shadow-sm min-[400px]:text-6xl sm:text-7xl" aria-hidden>
           {game.icon}
         </span>
         <span className="relative flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-extrabold tracking-wide text-slate-500 uppercase sm:text-base">
+          <span className="truncate text-xs font-extrabold tracking-wide text-slate-500 uppercase min-[400px]:text-sm sm:text-base">
             {REASON_ICON[reason]} {label}
           </span>
-          <span className="truncate text-2xl font-extrabold text-slate-700 sm:text-3xl">{gameTitle(game, lang)}</span>
+          <span className="line-clamp-2 text-xl leading-tight font-extrabold break-words text-slate-700 min-[400px]:text-2xl sm:text-3xl">{gameTitle(game, lang)}</span>
         </span>
         <span
-          className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl font-black text-white shadow-md sm:h-20 sm:w-20 sm:text-4xl"
+          className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl min-[400px]:h-16 min-[400px]:w-16 min-[400px]:text-3xl font-black text-white shadow-md sm:h-20 sm:w-20 sm:text-4xl"
           style={{ background: game.theme.accent }}
           aria-hidden
         >

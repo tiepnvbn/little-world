@@ -189,8 +189,9 @@ export function talk(mode: LangMode) {
     songIntro: pick([P.songIntro], [en(E.songIntro)]),
     songTitle: (s: Song) => pick([P.meaning(s.vi)], [en(E.gameTitle(s.title))], [P.meaning(s.vi), en(E.gameTitle(s.title))]),
 
-    // Picture-word lessons: the word is always English, then its meaning outside English mode.
-    vocabTap: (w: VocabWord) => pick([en(E.word(w.en)), P.meaning(w.vi)], [en(E.word(w.en))]),
+    // Picture-word lessons: Vietnamese first in "Tiếng Việt" mode (the English word after it),
+    // English first in bilingual mode, English only in English mode.
+    vocabTap: (w: VocabWord) => pick([P.meaning(w.vi), en(E.word(w.en))], [en(E.word(w.en))], [en(E.word(w.en)), P.meaning(w.vi)]),
     bodyIntro: pick([P.bodyIntro], [en(E.bodyIntro)]),
     bodyDone: pick([P.bodyDone], [en(E.bodyDone)], [P.bodyDone, en(E.bodyDone)]),
     dressIntro: pick([P.dressIntro], [en(E.dressIntro)]),
@@ -205,11 +206,14 @@ export function talk(mode: LangMode) {
     parkDone: pick([P.parkDone], [en(E.parkDone)], [P.parkDone, en(E.parkDone)]),
     doctorIntro: pick([P.doctorIntro], [en(E.doctorIntro)]),
     doctorDone: pick([P.doctorDone], [en(E.doctorDone)], [P.doctorDone, en(E.doctorDone)]),
-    // "Find it" game in the picture-word lessons: the word is English, the rest follows the mode.
+    // "Find it" game in the picture-word lessons: in "Tiếng Việt" mode the Vietnamese name comes first, then the
+    // English one the intro promises; English only in the other modes.
     vocabFindIntro: pick([P.vocabFindIntro], [en(E.vocabFindIntro)]),
-    vocabFind: (w: VocabWord) => pick([P.vocabFindLook, en(E.word(w.en))], [en(E.vocabFind(w.en))]),
-    vocabFound: (w: VocabWord) => pick([P.correct, en(E.word(w.en)), P.meaning(w.vi)], [en(E.yes), en(E.word(w.en))]),
-    vocabNotThis: (tapped: VocabWord) => pick([en(E.word(tapped.en)), P.tryAgain], [en(E.word(tapped.en)), en(E.notFit)]),
+    vocabFind: (w: VocabWord) => pick([P.vocabFindLook, P.meaning(w.vi), en(E.word(w.en))], [en(E.vocabFind(w.en))], [P.vocabFindLook, en(E.word(w.en))]),
+    vocabFound: (w: VocabWord) =>
+      pick([P.correct, P.meaning(w.vi), en(E.word(w.en))], [en(E.yes), en(E.word(w.en))], [P.correct, en(E.word(w.en)), P.meaning(w.vi)]),
+    vocabNotThis: (tapped: VocabWord) =>
+      pick([P.meaning(tapped.vi), P.tryAgain], [en(E.word(tapped.en)), en(E.notFit)], [en(E.word(tapped.en)), P.tryAgain]),
     vocabFindDone: pick([P.vocabFindDone], [en(E.vocabFindDone)], [P.vocabFindDone, en(E.vocabFindDone)]),
 
     // Role-play days. The grown-up always speaks English in a female voice.

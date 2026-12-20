@@ -19,7 +19,7 @@ export function appKeys(storage: Pick<Storage, "length" | "key">): string[] {
   const keys: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const k = storage.key(i);
-    if (k && (k.startsWith(DATA_PREFIX) || (LOOSE_KEYS as readonly string[]).includes(k))) keys.push(k);
+    if (k && (k.startsWith(DATA_PREFIX) || k.startsWith("lw-dress-up:") || (LOOSE_KEYS as readonly string[]).includes(k))) keys.push(k);
   }
   return keys;
 }
