@@ -37,7 +37,14 @@ export function Scene({ thing, holder, spot }: { thing: Thing; holder: Thing; sp
       <rect x={x0 + w - 9} y="66" width="5" height="26" rx="2" fill={c.line} />
       {/* Back wall: the inside of the box shows behind a friend sitting in it. */}
       <rect x={x0} y="38" width={w} height="30" rx="3" fill={c.dark} />
-      {spot === "in" && emoji(x0 + w / 2, 36, 30)}
+      {/* "In": the box stands open (flaps up) and the friend sinks into it, only its top showing. */}
+      {spot === "in" && holder.id !== "basket" && (
+        <>
+          <path d={`M${x0} 39 L${x0 - 9} 26 L${x0 + 6} 26 L${x0 + 14} 39 Z`} fill={c.body} stroke={c.line} strokeWidth="1.2" />
+          <path d={`M${x0 + w} 39 L${x0 + w + 9} 26 L${x0 + w - 6} 26 L${x0 + w - 14} 39 Z`} fill={c.body} stroke={c.line} strokeWidth="1.2" />
+        </>
+      )}
+      {spot === "in" && emoji(x0 + w / 2, 46, 26)}
       {/* Front wall, lower than the back so the box looks open. */}
       <rect x={x0} y="46" width={w} height="22" rx="3" fill={c.body} stroke={c.line} strokeWidth="1.5" />
       {holder.id === "basket" ? (

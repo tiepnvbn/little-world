@@ -7,7 +7,7 @@ import type { SpeechPart } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import type { SceneTopic, VocabWord } from "./words";
-import { FindCard, ModeTabs, WordCard, WordChips, type LessonMode } from "./WordPanel";
+import { FindCard, ModeTabs, WordCard, WordChips, bubble, type LessonMode } from "./WordPanel";
 import { TapScene, type TapModel, type TapSceneHandle, type TapView } from "./TapScene";
 import { useVocabLesson } from "./useVocabLesson";
 import { useFindGame } from "./useFindGame";
@@ -150,7 +150,7 @@ export function SceneLesson({
         ref={scene}
         build={builders[place.id]}
         view={DOLLHOUSE_VIEW}
-        word={mode === "learn" ? shown?.en ?? null : found?.en ?? null}
+        word={bubble(mode === "learn" ? shown : found, lang)}
         paused={paused}
         reducedMotion={reducedMotion}
         labels={ui}

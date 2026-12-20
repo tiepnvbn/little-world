@@ -474,7 +474,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "abc",
     kind: "lesson",
-    title: "Bảng chữ cái",
+    title: "Bảng chữ cái tiếng Anh",
     en: { title: "ABC Letters" },
     icon: "🔤",
     theme: { bg: "#FFE9F3", accent: "#E8508F" },
@@ -487,7 +487,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "find-letter",
     kind: "lesson",
-    title: "Tìm chữ cái",
+    title: "Tìm chữ cái tiếng Anh",
     en: { title: "Find the Letter" },
     icon: "🔎",
     theme: { bg: "#E0F7F4", accent: "#14A08E" },

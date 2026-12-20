@@ -18,6 +18,10 @@ function useNames() {
  * and the list of every word in the topic (tap one to hear and find it).
  */
 
+/** The word in the 3D bubble: Vietnamese in "Tiếng Việt" mode, English in English and bilingual mode. */
+export function bubble(w: { en: string; vi: string } | null | undefined, mode: string): string | null {
+  return w ? (mode === "vi" ? w.vi : w.en) : null;
+}
 /** Words heard before the lesson offers the "find it" game. */
 export const MORE_AFTER = 5;
 

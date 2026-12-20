@@ -11,6 +11,7 @@ export const SKIP_AFTER_MS = 75_000;
 /**
  * The train ride in a game's header: the stops as small icons, the one being
  * played ringed, and after a while a ⏭ button to go on to the next stop.
+ * On a narrow phone only the current stop shows, so the ⏭ button still fits.
  */
 export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Trip; at: number; onSkip?: () => void; label: string; reducedMotion: boolean }) {
   const [canSkip, setCanSkip] = useState(false);
@@ -20,7 +21,7 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
   }, []);
   return (
     <div className="flex items-center gap-1.5" aria-label={`${label} ${at + 1}/${trip.stops.length}`}>
-      <span className="text-lg leading-none sm:text-xl" aria-hidden>
+      <span className="text-lg leading-none max-[400px]:hidden sm:text-xl" aria-hidden>
         🚂
       </span>
       <ol className="flex items-center gap-1" aria-hidden>
@@ -28,20 +29,20 @@ export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Tr
           <li
             key={i}
             className={`grid place-items-center rounded-full leading-none ${
-              i === at ? "size-7 bg-white text-base shadow ring-2 ring-amber-400 sm:size-8 sm:text-lg" : "size-5 text-xs sm:size-6 sm:text-sm"
+              i === at ? "size-7 bg-white text-base shadow ring-2 ring-amber-400 sm:size-8 sm:text-lg" : "size-5 text-xs max-[400px]:hidden sm:size-6 sm:text-sm"
             } ${i < at ? "opacity-90" : i > at ? "opacity-40 grayscale" : ""}`}
           >
             <Icon3D e={i < at ? "✅" : (getGame(s.id)?.icon ?? "⭐")} />
           </li>
         ))}
-        <li className="text-xs opacity-50 sm:text-sm">🏁</li>
+        <li className="text-xs opacity-50 max-[400px]:hidden sm:text-sm">🏁</li>
       </ol>
       {canSkip && onSkip && (
         <button
           type="button"
           onClick={onSkip}
           aria-label={label}
-          className={`kid-btn ml-1 grid h-9 place-items-center rounded-full bg-amber-400 px-3 text-lg text-white shadow ${reducedMotion ? "" : "animate-bob"}`}
+          className={`kid-btn ml-1 grid h-9 shrink-0 place-items-center rounded-full bg-amber-400 px-3 text-lg text-white shadow ${reducedMotion ? "" : "animate-bob"}`}
         >
           ⏭
         </button>

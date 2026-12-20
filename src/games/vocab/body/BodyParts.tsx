@@ -6,7 +6,7 @@ import type { GameProps } from "@/game-engine/types";
 import { playSfx, stopSpeech } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { BODY_PARTS, type VocabWord } from "../words";
-import { FindCard, ModeTabs, WordCard, WordChips, type LessonMode } from "../WordPanel";
+import { FindCard, ModeTabs, WordCard, WordChips, bubble, type LessonMode } from "../WordPanel";
 import { TapScene, type TapSceneHandle, type TapView } from "../TapScene";
 import { useVocabLesson } from "../useVocabLesson";
 import { useFindGame } from "../useFindGame";
@@ -81,7 +81,7 @@ export default function BodyParts({ age, paused, savedState, api, reducedMotion,
         ref={scene}
         build={buildBody}
         view={VIEW}
-        word={mode === "learn" ? current?.en ?? null : found?.en ?? null}
+        word={bubble(mode === "learn" ? current : found, lang)}
         paused={paused}
         reducedMotion={reducedMotion}
         labels={ui}

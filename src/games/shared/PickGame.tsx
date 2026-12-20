@@ -69,7 +69,7 @@ export function PickGame<R extends PickRound>({ spec, age, paused, savedState, a
     }
   };
 
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: spec.max ?? 220 });
+  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 16, max: spec.max ?? 280 });
 
   return (
     // A phone on its side (short): the question on the left, the answers beside it, so the answers keep their size.

@@ -180,7 +180,7 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
       </div>
 
       {/* The friend */}
-      <TapScene ref={scene} build={build} view={VIEW} word={said} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
+      <TapScene ref={scene} build={build} view={VIEW} word={said && mode === "vi" ? wordVi(said) : said} paused={paused} reducedMotion={reducedMotion} labels={ui} onPart={onPart}>
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button type="button" onClick={twirl} aria-label={ui.twirl} className={`${roundBtn} size-14 text-3xl sm:size-16`}>
             💃

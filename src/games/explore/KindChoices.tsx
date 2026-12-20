@@ -22,7 +22,7 @@ export default function KindChoices(props: GameProps) {
       max: 240,
       top: (r) => (
         <div className="rounded-3xl bg-white/80 p-1 shadow" aria-hidden>
-          <Pic id={situationById(r.situation).scene} size={140} className="size-[min(30vw,20vh,170px)]" />
+          <Pic id={situationById(r.situation).scene} size={280} className="size-[min(56vw,30vh,300px)]" />
         </div>
       ),
       option: (id, size) => (
