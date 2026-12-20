@@ -52,6 +52,16 @@ export const FLOW = {
   nextGame: line("Mình sang trò tiếp theo nhé!", "Let's go on to the next game!"),
 };
 
+/** The day's train ride (trip.ts). */
+export const TRIP = {
+  start: line("Lên tàu nào! Mình cùng đi chuyến tàu hôm nay nhé!", "All aboard! Let's go on today's train ride!"),
+  next: line("Tút tút! Tàu đến trạm tiếp theo rồi!", "Toot toot! Here comes the next stop!"),
+  last: line("Trạm cuối cùng rồi đó!", "This is the last stop!"),
+  done: line("Về đích rồi! Hôm nay bé học được thật nhiều điều hay. Gấu Nhỏ thương bé lắm!", "We made it! You learned so many new things today. Little Bear is so proud of you!"),
+  tomorrow: line("Mai mình lại đi chuyến tàu mới nhé!", "Tomorrow we'll take a new train ride!"),
+  skip: line("Mình đi tiếp nhé!", "Let's go on!"),
+};
+
 /** Said with the game's title when the app opens on the game to play next (nextUp.ts). */
 export const NEXT_UP = {
   continue: line("Mình chơi tiếp nhé!", "Let's keep playing!"),
@@ -60,5 +70,5 @@ export const NEXT_UP = {
 };
 
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(NEXT_UP)];
+  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(NEXT_UP)];
 }

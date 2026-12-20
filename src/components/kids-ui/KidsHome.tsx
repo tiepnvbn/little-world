@@ -21,7 +21,8 @@ import { WorldMap } from "./WorldMap";
 import { WORLD_GAME_IDS, isGameFree } from "@/game-engine/world";
 import { startTrial, usePremium } from "@/services/premium/premium";
 import { VoiceStatus } from "./VoiceStatus";
-import { TodayCard } from "./TodayCard";
+import { TripCard } from "./TripCard";
+import { todaysTrip, useTrip } from "@/game-engine/trip";
 import { NextUpCard } from "./NextUpCard";
 import { nextUp } from "@/game-engine/nextUp";
 import { useMastery } from "@/services/parent/mastery";
@@ -73,6 +74,7 @@ export function KidsHome() {
   const age = settings.child.age;
   const premium = usePremium();
   const sitting = useSitting(settings.child.id);
+  const storedTrip = useTrip(settings.child.id);
   const minute = useMinuteClock();
   const lastVisit = useLastVisit();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
@@ -126,6 +128,8 @@ export function KidsHome() {
   const justPlayed = recentId(lastVisit, minute * 60000);
   // The game to play next, from what the child played before (nextUp.ts).
   const upNext = minute ? nextUp(progress, mastery, age, (id) => isGameFree(id) || !!premium?.unlocked, minute * 60000, lang) : null;
+  const ride = minute ? todaysTrip(storedTrip, new Date(minute * 60000)) : null;
+  const rideDone = !!ride && ride.at >= ride.stops.length;
   const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
 
   const cardGrid = (list: GameDefinition[]) => (
@@ -271,7 +275,9 @@ export function KidsHome() {
 
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
-        {upNext && (
+        <TripCard reducedMotion={reduce} />
+        {/* Once today's ride is over, the game to go on with. */}
+        {upNext && rideDone && (
           <NextUpCard
             key={upNext.game.id}
             pick={upNext}
@@ -280,7 +286,6 @@ export function KidsHome() {
             reducedMotion={reduce}
           />
         )}
-        <TodayCard age={age} reducedMotion={reduce} />
         <ComebackRow justPlayed={justPlayed} />
         <WorldMap reducedMotion={reduce} />
         <h2 className="theme-ink -mb-2 flex items-center gap-2 text-xl font-extrabold text-slate-600 sm:-mb-3 sm:text-2xl short:mb-0">

@@ -18,18 +18,24 @@ function useNames() {
  * and the list of every word in the topic (tap one to hear and find it).
  */
 
+/** Words heard before the lesson offers the "find it" game. */
+export const MORE_AFTER = 5;
+
 export function WordCard({
   word,
   hint,
   count,
   total,
   showMeaning,
+  more,
 }: {
   word: VocabWord | null;
   hint: string;
   count: number;
   total: number;
   showMeaning: boolean;
+  /** Once a few words were heard: a big button on to the "find it" game. */
+  more?: { label: string; go(): void };
 }) {
   const names = useNames();
   const [big, small] = word ? names(word, showMeaning) : ["", null];
@@ -46,6 +52,16 @@ export function WordCard({
       <span className="ml-auto text-sm font-bold whitespace-nowrap text-slate-400 short:mt-auto short:ml-0">
         ⭐ {count}/{total}
       </span>
+      {more && count >= Math.min(MORE_AFTER, total) && (
+        <button
+          type="button"
+          onClick={more.go}
+          aria-label={more.label}
+          className="kid-btn grid h-14 shrink-0 animate-bob place-items-center rounded-full bg-green-500 px-4 text-3xl text-white shadow-md sm:h-16"
+        >
+          🔎
+        </button>
+      )}
     </div>
   );
 }
@@ -98,11 +114,15 @@ export function ModeTabs({
   mode,
   labels,
   onChange,
+  hidden,
 }: {
   mode: LessonMode;
   labels: { learnMode: string; findMode: string };
   onChange(m: LessonMode): void;
+  /** Little ones (2–3) tapped it by mistake all the time: the lesson leads them on instead. */
+  hidden?: boolean;
 }) {
+  if (hidden) return null;
   const tabs: { id: LessonMode; icon: string; label: string }[] = [
     { id: "learn", icon: "👂", label: labels.learnMode },
     { id: "find", icon: "🔎", label: labels.findMode },
