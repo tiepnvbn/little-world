@@ -20,6 +20,26 @@ export interface VoiceDownload {
   total: number;
   /** This pass ended; done < total means some clips failed (offline). */
   finished: boolean;
+  /** Held back on mobile data until Wi-Fi (see `onMobileData`). */
+  waitingWifi?: boolean;
+}
+
+/** About how big one clip is (24 kHz, 40 kbps, a few seconds). */
+const CLIP_BYTES = 14_000;
+/** Rough size in MB of `clips` clips, for parents. */
+export const clipsMB = (clips: number) => Math.max(1, Math.round((clips * CLIP_BYTES) / 1_000_000));
+
+interface NetworkInfo extends EventTarget {
+  type?: string;
+  saveData?: boolean;
+}
+/** The browser's network details, where it gives them (Chrome on Android; not iPhones). */
+export const network = (): NetworkInfo | undefined =>
+  typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: NetworkInfo }).connection;
+/** On mobile data, or the phone asked to save data. Unknown counts as not. */
+export function onMobileData(): boolean {
+  const c = network();
+  return !!c && (c.type === "cellular" || c.saveData === true);
 }
 
 /** Same cache the service worker reads voice clips from. */
@@ -64,8 +84,9 @@ export function stopVoiceDownload() {
 /**
  * Download `urls` into the voice cache and drop cached clips not in `keep`
  * (old phrases or a voice no longer used). A new call replaces a running one.
+ * On mobile data it waits for Wi-Fi unless `onData`.
  */
-export async function downloadVoice(urls: string[], keep: string[]): Promise<void> {
+export async function downloadVoice(urls: string[], keep: string[], { onData = false }: { onData?: boolean } = {}): Promise<void> {
   if (typeof caches === "undefined") return;
   const me = ++run;
   const alive = () => me === run;
@@ -84,6 +105,10 @@ export async function downloadVoice(urls: string[], keep: string[]): Promise<voi
     const missing = urls.filter((u) => !have.has(u));
     const total = urls.length;
     let done = total - missing.length;
+    if (missing.length > 0 && !onData && onMobileData()) {
+      set({ done, total, finished: true, waitingWifi: true });
+      return;
+    }
     set({ done, total, finished: missing.length === 0 });
     if (missing.length === 0) return;
 

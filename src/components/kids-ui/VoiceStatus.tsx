@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { percent, useVoiceDownload } from "@/services/offline/voice-download";
+import { clipsMB, percent, useVoiceDownload } from "@/services/offline/voice-download";
 
 /**
  * Small note for parents while the voice clips download for offline play,
@@ -28,6 +28,7 @@ export function VoiceStatus({ className = "" }: { className?: string }) {
   const p = percent(d);
   let text: string;
   if (complete) text = "✓ Đã tải xong, chơi được khi không có mạng";
+  else if (d.waitingWifi) text = `Giọng đọc (khoảng ${clipsMB(d.total - d.done)} MB) sẽ tải khi có Wi-Fi`;
   else if (d.finished) text = `Đã tải ${p}% giọng đọc. Sẽ tải tiếp khi có mạng`;
   else text = `Đang tải sẵn giọng đọc để chơi khi không có mạng · ${p}%`;
 

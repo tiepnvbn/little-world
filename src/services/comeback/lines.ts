@@ -50,6 +50,8 @@ export const CALM = {
 export const FLOW = {
   /** Said with the next game's title when a game is finished. */
   nextGame: line("Mình sang trò tiếp theo nhé!", "Let's go on to the next game!"),
+  /** Said after several wrong taps in a row, while the game waits a moment. */
+  slowDown: line("Từ từ nào! Bé nghe kỹ rồi hãy chọn nhé.", "Slow down! Listen carefully, then choose."),
 };
 
 /** The day's train ride (trip.ts). */

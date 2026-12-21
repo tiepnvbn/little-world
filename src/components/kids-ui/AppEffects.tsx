@@ -10,7 +10,7 @@ import { P } from "@/voice/phrases";
 import { dailyCheck } from "@/services/offline/app-update";
 import { useAppTheme } from "./Seasonal";
 import { flushFeedback } from "@/services/feedback/outbox";
-import { downloadVoice, stopVoiceDownload } from "@/services/offline/voice-download";
+import { downloadVoice, network, stopVoiceDownload } from "@/services/offline/voice-download";
 
 /**
  * App-wide side effects: unlock audio on first touch, mirror the motion
@@ -19,7 +19,7 @@ import { downloadVoice, stopVoiceDownload } from "@/services/offline/voice-downl
  */
 export function AppEffects() {
   const reduce = useReducedMotion();
-  const { voice, voiceGender, child, language } = useSettings();
+  const { voice, voiceGender, child, language, voiceOnData } = useSettings();
   const known = knownNickname(child.nickname);
   const { theme } = useAppTheme();
 
@@ -94,16 +94,20 @@ export function AppEffects() {
       ...(language === "en" ? [] : voiceClipPaths(voiceGender, extra)),
       ...englishClipPaths(voiceGender, { lessonsOnly, extra: enExtra }),
     ];
-    const start = () => void downloadVoice(urls, keep);
+    const start = () => void downloadVoice(urls, keep, { onData: voiceOnData });
     // A short wait first, so the first lines the child hears are not queued behind it.
     const timer = setTimeout(start, 4000);
     window.addEventListener("online", start);
+    // Moving from mobile data to Wi-Fi starts a download that was held back.
+    const net = network();
+    net?.addEventListener("change", start);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("online", start);
+      net?.removeEventListener("change", start);
       stopVoiceDownload();
     };
-  }, [voice, voiceGender, known, language]);
+  }, [voice, voiceGender, known, language, voiceOnData]);
 
   return null;
 }
