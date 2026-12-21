@@ -16,7 +16,8 @@ import { SkillsBoard } from "./SkillsBoard";
 import { AppVersion } from "./AppVersion";
 import { AGE_GROUPS, type AgeGroup } from "@/game-engine/types";
 import { speakParts, unlockAudio } from "@/game-engine/audio";
-import { VOICES, type VoiceGender } from "@/voice/catalog";
+import { VOICES, voiceClipPaths, type VoiceGender } from "@/voice/catalog";
+import { clipsMB } from "@/services/offline/voice-download";
 import { LANG_MODES } from "@/i18n/lang";
 import { talk } from "@/voice/speech";
 import { NameRecorder } from "./NameRecorder";
@@ -326,6 +327,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             Nghe thử
           </Chip>
         </Row>
+
+        <Row label="Tải giọng để chơi không cần mạng">
+          <Chip active={!s.voiceOnData} onClick={() => updateSettings({ voiceOnData: false })}>Chỉ khi có Wi-Fi</Chip>
+          <Chip active={s.voiceOnData} onClick={() => updateSettings({ voiceOnData: true })}>Cả khi dùng 4G</Chip>
+        </Row>
+        <p className="-mt-2 pb-2 text-sm text-slate-500">
+          Mỗi giọng khoảng {clipsMB(voiceClipPaths(s.voiceGender).length)} MB. Chưa tải xong thì bé vẫn nghe được khi có mạng.
+        </p>
 
         <Row label="Tốc độ đọc">
           {VOICE_SPEEDS.map((v) => (

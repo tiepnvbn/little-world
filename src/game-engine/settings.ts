@@ -46,6 +46,11 @@ export interface Settings {
   voiceGender: VoiceGender;
   /** Vietnamese, English or bilingual (Vietnamese instructions + English words). */
   language: LangMode;
+  /**
+   * Download the voice for offline play on mobile data too. Off: only on Wi-Fi (where the
+   * browser tells; iPhones do not, so there it always downloads).
+   */
+  voiceOnData: boolean;
   /** Reading speed of the voice: 1 = as recorded, lower = slower (pitch is kept). */
   voiceSpeed: VoiceSpeed;
   motion: MotionPref;
@@ -85,6 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceGender: "female",
   language: "vi",
   voiceSpeed: 0.85,
+  voiceOnData: false,
   motion: "system",
   onboarded: false,
   dailyLimit: 0,

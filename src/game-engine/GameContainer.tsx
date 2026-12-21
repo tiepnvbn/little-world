@@ -41,6 +41,10 @@ const TRIP_END = "__trip-end";
 const ROUNDS_IN_A_ROW = 3;
 /** On the ride: right answers after which a stop that never ends by itself is done. */
 export const STOP_ANSWERS = 8;
+/** Wrong answers in a row before the game waits a moment and asks the child to listen. */
+export const WRONG_STREAK = 3;
+/** How long the board ignores taps then. */
+export const CALM_MS = 3000;
 /** On the ride: playing time after which any stop is done (a 2-year-old can't find ⏭). */
 export const STOP_MAX_MS = 150_000;
 
@@ -93,6 +97,11 @@ export function GameContainer({ gameId }: { gameId: string }) {
 
   const completed = useRef(false);
   const stopAnswers = useRef(0);
+  // Tapping at random must not carry a stop: only answers right at the first try count
+  // towards it, and a run of wrong taps makes the board wait a moment (calm).
+  const wrongStreak = useRef(0);
+  const firstTry = useRef(true);
+  const [calm, setCalm] = useState(false);
   const bus = useMemo(() => createLifecycleBus(), []);
   const activeSince = useRef<number | null>(null);
   const level = useRef(1);
@@ -170,6 +179,17 @@ export function GameContainer({ gameId }: { gameId: string }) {
     };
   }, [pause]);
 
+  // A run of wrong taps: the board waits a moment and Little Bear asks the child to listen.
+  useEffect(() => {
+    if (!calm) return;
+    const say = setTimeout(() => void speakParts(t.line(FLOW.slowDown)), 900);
+    const end = setTimeout(() => setCalm(false), CALM_MS);
+    return () => {
+      clearTimeout(say);
+      clearTimeout(end);
+    };
+  }, [calm, t]);
+
   const api: GameApi = useMemo(() => {
     const self: GameApi = {
       correct(detail) {
@@ -178,13 +198,22 @@ export function GameContainer({ gameId }: { gameId: string }) {
         recordLearned(childId, detail);
         recordAnswer(childId, gameId, true, detail);
         // On the ride, a stop that never ends by itself (a place, a word lesson) ends after enough right answers.
-        stopAnswers.current += 1;
-        if (tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
+        const counts = firstTry.current;
+        firstTry.current = true;
+        wrongStreak.current = 0;
+        if (counts) stopAnswers.current += 1;
+        if (counts && tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
       },
       incorrect(detail) {
         playSfx("wrong");
         track("answer_incorrect", { level: level.current, detail });
         recordAnswer(childId, gameId, false, detail);
+        firstTry.current = false;
+        wrongStreak.current += 1;
+        if (wrongStreak.current >= WRONG_STREAK) {
+          wrongStreak.current = 0;
+          setCalm(true);
+        }
       },
       levelComplete(l) {
         level.current = l + 1;
@@ -392,7 +421,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
           <Icon3D e="🏠" />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
-          <h1 className="w-full truncate text-center text-xl font-extrabold text-slate-700 sm:text-3xl short:text-2xl">
+          {/* Two short lines on a narrow phone rather than a cut-off name. */}
+          <h1 className="line-clamp-2 w-full text-center text-base leading-tight font-extrabold text-balance text-slate-700 min-[400px]:text-xl sm:truncate sm:text-3xl short:truncate short:text-2xl">
             {gameTitle(game, lang)}
           </h1>
           {staged && (
@@ -463,6 +493,14 @@ export function GameContainer({ gameId }: { gameId: string }) {
           />
         </LifecycleContext.Provider>
 
+        {calm && !paused && !resting && result == null && (
+          <div className="absolute inset-0 z-20 flex items-end justify-center bg-white/40 px-4 pb-6" aria-live="polite">
+            <div className="flex max-w-full items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg sm:px-5">
+              <Mascot size={56} className="shrink-0" />
+              <p className="min-w-0 text-lg leading-snug font-extrabold text-slate-700 sm:text-2xl">{lang === "en" ? FLOW.slowDown.en : FLOW.slowDown.vi}</p>
+            </div>
+          </div>
+        )}
         {resting && (
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-white/90 px-6 text-center backdrop-blur-sm short:gap-3">
             <Mascot size={150} mood="sleepy" className="short:h-24 short:w-24" />
