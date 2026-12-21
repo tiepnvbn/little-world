@@ -8,6 +8,7 @@
  * from emoji.
  */
 import type { ReactNode } from "react";
+import { useSettings } from "@/game-engine/settings";
 
 export const isActionPic = (id: string) => id.startsWith("@");
 
@@ -244,16 +245,21 @@ const Lines = ({ x, y, flip = false }: { x: number; y: number; flip?: boolean })
   />
 );
 
-const Bubble = ({ x, y, w = 40, children, tail = -1 }: { x: number; y: number; w?: number; children: ReactNode; tail?: 1 | -1 }) => (
-  <g>
-    <rect x={x - w / 2} y={y - 14} width={w} height={28} rx="12" fill="#fff" stroke="#CBD5E1" strokeWidth="2" />
-    <path d={`M${x + tail * 4} ${y + 13} l${tail * 8} 10 l${tail * -2} -10z`} fill="#fff" stroke="#CBD5E1" strokeWidth="2" strokeLinejoin="round" />
-    <rect x={x - w / 2 + 2} y={y + 8} width={w - 4} height="5" fill="#fff" />
-    <text x={x} y={y + 6} textAnchor="middle" fontSize="17" fontWeight="800" fill="#334155" fontFamily="inherit">
-      {children}
-    </text>
-  </g>
-);
+/** A speech bubble; `en` is what it says when the app speaks English. */
+const Bubble = ({ x, y, w = 40, children, en, tail = -1 }: { x: number; y: number; w?: number; children: ReactNode; en?: string; tail?: 1 | -1 }) => {
+  const english = useSettings().language === "en" && en;
+  if (english) w = Math.max(w, en.length * 10 + 16);
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 14} width={w} height={28} rx="12" fill="#fff" stroke="#CBD5E1" strokeWidth="2" />
+      <path d={`M${x + tail * 4} ${y + 13} l${tail * 8} 10 l${tail * -2} -10z`} fill="#fff" stroke="#CBD5E1" strokeWidth="2" strokeLinejoin="round" />
+      <rect x={x - w / 2 + 2} y={y + 8} width={w - 4} height="5" fill="#fff" />
+      <text x={x} y={y + 6} textAnchor="middle" fontSize="17" fontWeight="800" fill="#334155" fontFamily="inherit">
+        {english || children}
+      </text>
+    </g>
+  );
+};
 
 const Heart = ({ x, y, r = 6, c = "#F43F5E" }: { x: number; y: number; r?: number; c?: string }) => (
   <path d={`M${x} ${y + r} C${x - r * 2} ${y - r * 0.2} ${x - r * 0.9} ${y - r * 1.6} ${x} ${y - r * 0.5} C${x + r * 0.9} ${y - r * 1.6} ${x + r * 2} ${y - r * 0.2} ${x} ${y + r}z`} fill={c} />
@@ -446,7 +452,7 @@ const SCENES: Record<string, () => ReactNode> = {
       </g>
       <Person x={44} y={142} lean={18} face="sad" fa={10} ba={-8} />
       <Person x={124} y={142} kind="mum" dir={-1} face="smile" fa={60} fe={40} />
-      <Bubble x={56} y={26} w={64}>
+      <Bubble x={56} y={26} w={64} en="Sorry">
         Xin lỗi
       </Bubble>
     </>
@@ -543,7 +549,7 @@ const SCENES: Record<string, () => ReactNode> = {
       <Person x={116} y={142} kind="gran" dir={-1} face="smile" fa={40} />
       <Person x={50} y={142} face="smile" fa={60} fe={40} hold={<Gift s={0.9} />} />
       <Heart x={116} y={30} r={6} />
-      <Bubble x={54} y={24} w={70}>
+      <Bubble x={54} y={24} w={70} en="Thank you">
         Cảm ơn
       </Bubble>
     </>
@@ -602,7 +608,7 @@ const SCENES: Record<string, () => ReactNode> = {
       <Ground />
       <Person x={112} y={146} kind="girl" dir={-1} face="sad" fa={150} fe={20} />
       <Person x={46} y={146} lean={14} face="sad" fa={70} fe={30} />
-      <Bubble x={50} y={26} w={64}>
+      <Bubble x={50} y={26} w={64} en="Sorry">
         Xin lỗi
       </Bubble>
     </>
