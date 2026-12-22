@@ -53,12 +53,16 @@ export function soundName(g: string): string {
   return STOP.test(g) ? sharp(g) : g;
 }
 
+/** Inside a syllable x is its sound, not its name: "xờ e xe". */
+const SPELL_NAME: Record<string, string> = { x: "xờ", y: "i" };
+const partName = (g: string) => SPELL_NAME[g] ?? soundName(g);
+
 /** "bờ an ban, huyền bàn"; "ốc": "ốc". */
 export function spellOut(word: string): string {
   const { onset, rime, tone, base } = parseSyllable(word);
   const stop = STOP.test(rime);
   const read = stop ? onset + sharp(rime) : base;
-  const head = onset ? `${soundName(onset)} ${soundName(rime)} ${read}` : soundName(rime);
+  const head = onset ? `${partName(onset)} ${partName(rime)} ${read}` : partName(rime);
   if (tone === "ngang") return head;
   if (!onset && read === word) return head;
   return `${head}, ${TONE_NAME[tone]} ${word}`;

@@ -20,6 +20,8 @@ describe("syllables", () => {
     expect(spellOut("học")).toBe("hờ óc hóc, nặng học");
     expect(spellOut("ốc")).toBe("ốc");
     expect(spellOut("áo")).toBe("ao, sắc áo");
+    // By its sound, not by its name (ích xì).
+    expect(spellOut("xe")).toBe("xờ e xe");
   });
 });
 
@@ -52,6 +54,8 @@ describe("the twelve weeks", () => {
         const s = parseSyllable(keyword(g).written);
         expect([s.onset, s.rime], g).toContain(g);
       }
+    // A letter's word shows the letter ("quả", not "táo", for q).
+    for (const g of all.filter((x) => x.length === 1)) expect(parseSyllable(keyword(g).written).base, g).toContain(g);
     // All 29 letters.
     expect(all.filter((g) => g.length === 1)).toHaveLength(29);
   });
@@ -121,6 +125,15 @@ describe("cards", () => {
         answers.forEach((a, i) => i && expect(a, `lesson ${lesson}: ${answers.join(" ")}`).not.toBe(answers[i - 1]));
         expect(new Set(answers).size, `lesson ${lesson}`).toBeGreaterThan(1);
       }
+    }
+  });
+
+  it("shows how to add a tone mark before asking for one, while they are new", () => {
+    for (let lesson = 3; lesson <= 22; lesson++) {
+      if (!lessonStops(lesson).some((s) => s.id === "path-build") || !lessonPlace(lesson).unit) continue;
+      const cards = cardsFor("path-build", lesson, null, seeded(lesson));
+      expect(cards[0], `lesson ${lesson}`).toMatchObject({ k: "teach", parts: expect.any(Array) });
+      for (const c of cards) if (c.k === "build" && parseSyllable(c.word).tone !== "ngang") expect(c.addTone, c.word).toBeTruthy();
     }
   });
 

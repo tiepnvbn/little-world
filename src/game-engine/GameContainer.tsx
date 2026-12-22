@@ -22,6 +22,7 @@ import type { CompleteResult, GameApi, GameEventType, LessonStep } from "./types
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { LessonIntro, lessonLabel } from "@/components/kids-ui/LessonIntro";
 import { TripStrip } from "@/components/kids-ui/TripStrip";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
@@ -77,6 +78,8 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
     lane === "lesson" ? lessonStopIndex(getTrip(childId, "lesson"), gameId, lesson) : lesson ? -1 : stopIndex(getTrip(childId), gameId, startsInFind()),
   );
   const inTrip = tripAt >= 0;
+  // A lesson opens with its week, day and topic.
+  const [opening, setOpening] = useState(lane === "lesson" && tripAt === 0);
   const trip = useTrip(childId, lane);
   const pathStep = PATH_GAME_IDS.includes(gameId);
   const [paused, setPaused] = useState(false);
@@ -443,6 +446,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         </Link>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           {/* Two short lines on a narrow phone rather than a cut-off name. */}
+          {lane === "lesson" && inTrip && lesson && <p className="text-xs leading-none font-extrabold text-violet-600 sm:text-base">{lessonLabel(lesson.lesson)}</p>}
           <h1 className="line-clamp-2 w-full text-center text-base leading-tight font-extrabold text-balance text-slate-700 min-[400px]:text-xl sm:truncate sm:text-3xl short:truncate short:text-2xl">
             {lane === "lesson" && inTrip && isBreakStop(gameId) ? `Giải lao: ${gameTitle(game, lang)}` : gameTitle(game, lang)}
           </h1>
@@ -507,7 +511,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
           <Game
             key={playId}
             age={age}
-            paused={paused || resting || sleepy || result != null}
+            paused={paused || resting || sleepy || opening || result != null}
             reducedMotion={reducedMotion}
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
@@ -518,6 +522,18 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
           />
         </LifecycleContext.Provider>
 
+        {opening && lesson && (
+          <LessonIntro
+            lesson={lesson.lesson}
+            accent={game.theme.accent}
+            reducedMotion={reducedMotion}
+            onStart={() => {
+              playSfx("whoosh");
+              stopSpeech();
+              setOpening(false);
+            }}
+          />
+        )}
         {calm && !paused && !resting && result == null && (
           <div className="absolute inset-0 z-20 flex items-end justify-center bg-white/40 px-4 pb-6" aria-live="polite">
             <div className="flex max-w-full items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg sm:px-5">

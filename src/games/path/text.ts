@@ -1,7 +1,7 @@
 import { LETTER_TEXT, NUMBER_VI, VN_LETTERS } from "@/games/grade1/data";
 import { SUM_TEXT } from "@/games/grade1/more";
-import { UNITS, WEEKS, newPicWords, type Unit } from "./plan";
-import { TONE_NAME, soundName, spellOut, type ToneId } from "./syllable";
+import { LESSON_COUNT, UNITS, WEEKS, lessonPlace, newPicWords, type Unit } from "./plan";
+import { TONE_NAME, parseSyllable, soundName, spellOut, type ToneId } from "./syllable";
 
 /**
  * Every line the twelve-week path says (always Vietnamese), and `pathLines()`
@@ -22,10 +22,10 @@ export const KEYWORD: Record<string, { say: string; written: string; emoji: stri
   nh: { say: "ngôi nhà", written: "nhà", emoji: "🏠" },
   ch: { say: "con chó", written: "chó", emoji: "🐶" },
   kh: { say: "con khỉ", written: "khỉ", emoji: "🐒" },
-  tr: { say: "cây tre", written: "tre", emoji: "🎋" },
+  tr: { say: "quả trứng", written: "trứng", emoji: "🥚" },
   ng: { say: "bắp ngô", written: "ngô", emoji: "🌽" },
   gh: { say: "cái ghế", written: "ghế", emoji: "🪑" },
-  ngh: { say: "tai nghe", written: "nghe", emoji: "👂" },
+  ngh: { say: "tai nghe", written: "nghe", emoji: "🎧" },
   gi: { say: "cái giỏ", written: "giỏ", emoji: "🧺" },
   qu: { say: "hộp quà", written: "quà", emoji: "🎁" },
   an: { say: "cây đàn", written: "đàn", emoji: "🎸" },
@@ -66,11 +66,14 @@ export const KEYWORD: Record<string, { say: string; written: string; emoji: stri
   ut: { say: "cây bút", written: "bút", emoji: "✏️" },
 };
 
+/** What to show of a letter's word where its last syllable will not do ("quả táo" for q, "ô tô" for ô). */
+const LETTER_WRITTEN: Record<string, string> = { â: "âm", ô: "ô tô", q: "quả", t: "tàu", x: "xe", y: "yêu" };
+
 export function keyword(g: string): { say: string; written: string; emoji: string } {
   const k = KEYWORD[g];
   if (k) return k;
   const l = VN_LETTERS.find((x) => x.id === g)!;
-  return { say: l.word, written: l.word.split(" ").at(-1)!, emoji: l.emoji };
+  return { say: l.word, written: LETTER_WRITTEN[g] ?? l.word.split(" ").at(-1)!, emoji: l.emoji };
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -102,7 +105,8 @@ export const T = {
   hereNumber: (n: number) => `Đáp án là số ${num(n)}!`,
   hereSign: { ">": "Đáp án là dấu lớn!", "<": "Đáp án là dấu bé!", "=": "Đáp án là dấu bằng!" } as Record<string, string>,
 
-  teach: (g: string) => `Đây là ${graphemeName(g)}. ${cap(keyword(g).say)}!`,
+  /** x has a name and a sound: the child hears both. */
+  teach: (g: string) => `Đây là ${graphemeName(g)}${g === "x" ? ", đọc là xờ" : ""}. ${cap(keyword(g).say)}!`,
   teachTone: (t: ToneId) => `Đây là dấu ${TONE_NAME[t]}. Tiếng ${TONE_WORD[t]} có dấu ${TONE_NAME[t]}!`,
   find: (g: string) => (isLetter(g) ? LETTER_TEXT.find(VN_LETTERS.find((l) => l.id === g)!) : `Bé tìm ${graphemeName(g)} nhé!`),
   found: (g: string) => (isLetter(g) ? LETTER_TEXT.right(VN_LETTERS.find((l) => l.id === g)!) : `Đúng rồi! ${cap(graphemeName(g))}, ${keyword(g).say}!`),
@@ -110,11 +114,16 @@ export const T = {
   foundTone: (t: ToneId) => `Đúng rồi! Dấu ${TONE_NAME[t]}!`,
   again: "Chưa đúng. Bé nghe lại nhé!",
   look: "Chưa đúng. Bé nhìn kỹ lại nhé!",
-  hear: (word: string) => `Bé nghe nhé: ${word}!`,
+  /** Said twice: one short syllable at the end of a line is easy to miss. */
+  hear: (word: string) => `Bé nghe nhé: ${word}. ${cap(word)}!`,
   fill: "Còn thiếu gì nhỉ?",
   spelled: (word: string) => `Đúng rồi! ${cap(spellOut(word))}!`,
   readPick: "Bé đọc chữ này, rồi tìm hình đúng nhé!",
   readRight: (word: string) => `Đúng rồi! Đây là chữ ${word}!`,
+  // Showing how a syllable is put together, before the child does it.
+  demo: "Bé xem Gấu ghép trước nhé!",
+  blend: (word: string) => `${cap(spellOut(word))}!`,
+  addTone: (t: ToneId) => `Giờ bé thêm dấu ${TONE_NAME[t]} nhé!`,
   sayIntro: "Bé đọc to câu này nhé! Đọc xong thì chạm vào cái loa để nghe Gấu đọc.",
   text: (s: string) => `${cap(s)}.`,
   ask: (s: string) => s,
@@ -140,6 +149,13 @@ export const T = {
   mathAgain: "Chưa đúng. Mình đếm lại từng chấm nhé!",
 
   // Around the lesson.
+  /** Said when a lesson opens: which week and day it is, and what is new. */
+  opening: (lesson: number) => {
+    const { week, day, unit } = lessonPlace(lesson);
+    const names = unit ? [...unit.graphemes.map(graphemeName), ...unit.tones.map((t) => `dấu ${TONE_NAME[t]}`)] : [];
+    const what = !unit ? `đọc truyện ${WEEKS[week - 1].story.title}` : names.length ? `học ${names.join(" và ")}` : "ôn lại bài cũ";
+    return `Tuần ${num(week)}, ngày ${num(day)}. Hôm nay mình ${what} nhé!`;
+  },
   start: "Mình bắt đầu bài học hôm nay nhé!",
   nextStep: "Giỏi lắm! Mình sang phần tiếp theo nhé!",
   breakStep: "Giỏi lắm! Giờ mình giải lao một chút nhé!",
@@ -157,16 +173,23 @@ const allGraphemes = () => UNITS.flatMap((u) => u.graphemes);
 /** Words that a card may ask to hear, build or read. */
 export const unitWords = (u: Unit): string[] => [...new Set([...u.build, ...newPicWords(u.n).map((w) => w.word)])];
 
+/** Up to here Gấu puts one syllable together first, and says which tone mark to add. */
+export const DEMO_UNITS = 20;
+/** The syllable shown: one with a tone mark if the day has one. */
+export const demoWord = (u: Unit): string => u.build.find((w) => parseSyllable(w).tone !== "ngang") ?? u.build[0];
+
 export function pathLines(): string[] {
   const out: string[] = Object.values(T).flatMap((v) => (typeof v === "string" ? [v] : []));
   out.push(...Object.values(T.signRight), ...Object.values(T.hereSign));
   for (const g of allGraphemes()) out.push(T.teach(g), T.find(g), T.found(g), T.hereSound(g));
-  for (const t of ["sac", "huyen", "hoi", "nga", "nang"] as ToneId[]) out.push(T.teachTone(t), T.findTone(t), T.foundTone(t));
+  for (const t of ["sac", "huyen", "hoi", "nga", "nang"] as ToneId[]) out.push(T.teachTone(t), T.findTone(t), T.foundTone(t), T.addTone(t), T.blend(TONE_WORD[t]));
   for (const u of UNITS) {
     for (const w of u.build) out.push(T.hear(w), T.spelled(w), T.hereWord(w));
     for (const w of newPicWords(u.n)) out.push(T.readRight(w.word), T.herePicture(w.word));
     if (u.sentence) out.push(T.text(u.sentence));
   }
+  for (const u of UNITS.slice(0, DEMO_UNITS)) if (u.build.length) out.push(T.blend(demoWord(u)));
+  for (let l = 1; l <= LESSON_COUNT; l++) out.push(T.opening(l));
   for (const w of WEEKS) {
     out.push(T.text(w.story.title), T.ask(w.story.ask));
     for (const p of w.story.pages) out.push(T.text(p.text));

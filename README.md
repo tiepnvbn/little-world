@@ -110,7 +110,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   Mỗi ngày mở một bài mới, nghỉ vài ngày không lỡ bài; bố mẹ mở thêm được một bài hoặc chuyển sang tuần khác.
   Báo cáo cho bố mẹ: kết quả từng tuần, 10 câu cùng loại ở bài 1, bài 36 và bài 72 để so trước và sau, việc làm cùng con không cần màn hình.
   Nội dung: `src/games/path/plan.ts` (chữ, tiếng, câu, truyện của từng ngày); `path.test.ts` kiểm tra mọi tiếng và câu chỉ dùng âm đã học đến hôm đó.
-  Chỗ bé đang học: `src/services/parent/roadmap.ts`. Một bài là một chuyến riêng (`lesson`) của `trip.ts`, địa chỉ có `?lesson=…&step=…`.
+  Chỗ bé đang học: `src/services/parent/roadmap.ts`. Một bài là một chuyến riêng (`lesson`) của `trip.ts`, địa chỉ có `?lesson=…&step=…`. Mỗi bài mở bằng màn hình "Tuần N · Ngày M" (`src/components/kids-ui/LessonIntro.tsx`).
 - 📖 **Truyện kể** – 7 truyện tranh ngắn tự viết (Gấu Nhỏ không sợ tối, Thỏ con biết chia sẻ, Mèo con rửa tay, Gấu Nhỏ đi khám bệnh,
   Đi siêu thị cùng bà, Hạt mầm bé xíu, Vịt con đi lạc), mỗi trang một câu được đọc to, cuối truyện có một câu hỏi để bố mẹ và bé nói chuyện.
   Code: `src/games/stories/`.

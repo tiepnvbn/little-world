@@ -2,7 +2,7 @@ import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
 import { SUM_TEXT } from "@/games/grade1/more";
 import type { MasteryState } from "@/services/parent/mastery";
 import { UNITS, WEEKS, knownAt, lessonPlace, newPicWords, picWordsAt, type MathPart, type PicWord } from "./plan";
-import { T, TONE_WORD, keyword } from "./text";
+import { DEMO_UNITS, T, TONE_WORD, demoWord, keyword } from "./text";
 import { TONE_MARK, graphemeKey, parseSyllable, soundKey, type ToneId } from "./syllable";
 
 /** The steps of a lesson that are made for the path (the others are games of the app). */
@@ -29,6 +29,8 @@ export interface TeachCard {
   /** The word under the picture, and the part of it to colour. */
   word: string;
   say: string[];
+  /** Shows the pieces and what they make ("ba" + "◌̀" → "bà") instead of the sound and its picture. */
+  parts?: string[];
 }
 export interface PickCard {
   k: "pick";
@@ -52,6 +54,8 @@ export interface BuildCard {
   pieces: string[];
   tiles: string[];
   emoji?: string;
+  /** Said when only the tone mark is left, while tone marks are new. */
+  addTone?: string;
 }
 export interface SayCard {
   k: "say";
@@ -150,15 +154,20 @@ function fillPick(word: string, part: string, unit: number, rng: Rng): PickCard 
 }
 export const isVowel = (g: string) => /^[aăâeêioôơuưy]/.test(g);
 
+/** Onset, rime and tone mark, in the order they go together. */
+function pieces(word: string): string[] {
+  const s = parseSyllable(word);
+  return [s.onset, s.rime, TONE_MARK[s.tone]].filter(Boolean);
+}
+
 export function buildCard(word: string, unit: number, rng: Rng): BuildCard {
   const s = parseSyllable(word);
-  const pieces = [s.onset, s.rime, TONE_MARK[s.tone]].filter(Boolean);
   const known = [...knownAt(unit).graphemes];
   const onsets = distract(graphemeKey(s.onset), known.filter((g) => !isVowel(g)), graphemeKey, 1, rng);
   const rimes = distract(graphemeKey(s.rime), known.filter(isVowel), graphemeKey, 1, rng);
   const tones = [...knownAt(unit).tones].filter((t) => t !== s.tone && t !== "ngang" && !(s.tone === "hoi" && t === "nga") && !(s.tone === "nga" && t === "hoi"));
   const wrongTone = s.tone !== "ngang" && tones.length ? [TONE_MARK[pick(tones, rng)]] : [];
-  return { k: "build", word, pieces, tiles: shuffle([...pieces, ...onsets, ...rimes, ...wrongTone], rng), emoji: picWordsAt(unit).find((w) => w.word === word)?.emoji };
+  return { k: "build", word, pieces: pieces(word), tiles: shuffle([...pieces(word), ...onsets, ...rimes, ...wrongTone], rng), emoji: picWordsAt(unit).find((w) => w.word === word)?.emoji, addTone: unit <= DEMO_UNITS && s.tone !== "ngang" ? T.addTone(s.tone) : undefined };
 }
 
 // --- Numbers -----------------------------------------------------------------------------
@@ -313,7 +322,7 @@ function soundCards(unit: number, rng: Rng): Draft[] {
     out.push(findSound(g, unit, unit <= 2 ? 2 : 3, rng));
   }
   for (const t of u.tones) {
-    out.push({ k: "teach", big: TONE_MARK[t], emoji: "", word: TONE_WORD[t], say: [T.teachTone(t)] });
+    out.push({ k: "teach", big: TONE_MARK[t], emoji: "", word: TONE_WORD[t], say: [T.teachTone(t), T.blend(TONE_WORD[t])], parts: [parseSyllable(TONE_WORD[t]).base, TONE_MARK[t]] });
     out.push(findTone(t, unit, rng));
   }
   for (const g of shuffle(u.graphemes, rng)) more.push(findSound(g, unit, unit <= 2 ? 3 : 4, rng));
@@ -344,7 +353,9 @@ function buildCards(unit: number, rng: Rng): Draft[] {
   // The first days have few words: look for the letters once more.
   const letters = [...knownAt(unit).graphemes];
   const more = Array.from({ length: Math.max(0, 6 - build.length - read.length) }, (_, i) => findSound(letters[i % letters.length], unit, 3, rng));
-  return [...build, ...more, ...read, ...(u.sentence ? [{ k: "say" as const, text: u.sentence, intro: true }] : [])];
+  const shown = unit <= DEMO_UNITS ? demoWord(u) : "";
+  const demo: Draft[] = shown ? [{ k: "teach", big: "", emoji: "", word: shown, say: [T.demo, T.blend(shown)], parts: pieces(shown) }] : [];
+  return [...demo, ...build, ...more, ...read, ...(u.sentence ? [{ k: "say" as const, text: u.sentence, intro: true }] : [])];
 }
 
 function storyCards(week: number, rng: Rng): Draft[] {

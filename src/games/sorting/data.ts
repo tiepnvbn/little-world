@@ -82,7 +82,7 @@ export const SORT_SETS: SortSet[] = [
         emoji: "🛣️",
         label: { vi: "Trên đường", en: "On the road" },
         says: { vi: "chạy trên đường", en: "It goes on the road" },
-        items: [it("car", "🚗", "ô tô", "car"), it("bus", "🚌", "xe buýt", "bus"), it("bicycle", "🚲", "xe đạp", "bicycle"), it("fire-engine", "🚒", "xe cứu hoả", "fire engine"), it("tractor", "🚜", "máy cày", "tractor"), it("scooter", "🛵", "xe máy", "scooter")],
+        items: [it("car", "🚗", "ô tô", "car"), it("bus", "🚌", "xe buýt", "bus"), it("bicycle", "🚲", "xe đạp", "bicycle"), it("fire-engine", "🚒", "xe cứu hoả", "fire engine"), it("lorry", "🚛", "xe tải lớn", "big truck"), it("scooter", "🛵", "xe máy", "scooter")],
       },
     ],
   },
@@ -148,13 +148,13 @@ export const SORT_SETS: SortSet[] = [
   },
   {
     id: "water-road",
-    intro: { vi: "Cái gì đi dưới nước, cái gì chạy trên đường? Bé xếp vào đúng chỗ nhé!", en: "What goes on the water, and what goes on the road? Sort them!" },
+    intro: { vi: "Cái gì đi trên mặt nước, cái gì chạy trên đường? Bé xếp vào đúng chỗ nhé!", en: "What goes on the water, and what goes on the road? Sort them!" },
     groups: [
       {
         id: "on-water",
         emoji: "⚓",
-        label: { vi: "Dưới nước", en: "On the water" },
-        says: { vi: "đi dưới nước", en: "It goes on the water" },
+        label: { vi: "Trên mặt nước", en: "On the water" },
+        says: { vi: "đi trên mặt nước", en: "It goes on the water" },
         items: [it("sailboat", "⛵", "thuyền buồm", "sailboat"), it("ship", "🚢", "tàu thuỷ", "ship"), it("speedboat", "🚤", "ca nô", "speedboat"), it("canoe", "🛶", "chiếc xuồng", "canoe"), it("ferry", "⛴️", "phà", "ferry"), it("cruise-ship", "🛳️", "tàu du lịch", "cruise ship")],
       },
       {

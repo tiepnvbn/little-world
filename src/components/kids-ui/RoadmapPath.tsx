@@ -45,8 +45,10 @@ export function RoadmapPath() {
     const s = lessonState(state, lesson, today);
     if (s === "done" || s === "open") {
       playSfx("whoosh");
-      void speak(T.start);
-      router.push(openLesson(childId, lesson).href);
+      const step = openLesson(childId, lesson);
+      // The first step opens with the lesson's own line.
+      if (!step.href.includes("step=0")) void speak(T.start);
+      router.push(step.href);
       return;
     }
     playSfx("tap");

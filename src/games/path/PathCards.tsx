@@ -136,6 +136,28 @@ function GoButton({ onClick, accent, reducedMotion, ready = true }: { onClick: (
   );
 }
 
+/** "b" + "a" + "◌̀" → "bà": how a syllable is put together, in the colours of the tiles. */
+function Parts({ parts, word, reducedMotion }: { parts: string[]; word: string; reducedMotion: boolean }) {
+  const size = "min(20vw, 18vh, 130px)";
+  return (
+    <span className="flex flex-col items-center gap-6 leading-none font-extrabold sm:gap-10 short:gap-4 short:py-3">
+      <span className="flex items-center gap-2 sm:gap-4 short:gap-2">
+        {parts.map((x, i) => (
+          <span key={i} className="flex items-center gap-2 sm:gap-4 short:gap-2">
+            {i > 0 && <span className="text-3xl text-slate-300 sm:text-5xl">+</span>}
+            <span className="grid place-items-center rounded-3xl text-white shadow" style={{ background: pieceColor(x), width: size, height: size, fontSize: "min(11vw, 9vh, 66px)" }}>
+              {x}
+            </span>
+          </span>
+        ))}
+      </span>
+      <span className={`text-slate-700 ${reducedMotion ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(30vw, 24vh, 190px)" }}>
+        {word}
+      </span>
+    </span>
+  );
+}
+
 // --- Something new --------------------------------------------------------------------------
 
 function Teach({ card, paused, accent, reducedMotion, next, intro, listen, dots }: Shared & { card: TeachCard }) {
@@ -157,14 +179,15 @@ function Teach({ card, paused, accent, reducedMotion, next, intro, listen, dots 
       <button
         type="button"
         onClick={() => void again()}
-        className={`kid-btn flex min-h-0 w-full max-w-3xl flex-1 items-center justify-center gap-6 rounded-[2.5rem] bg-white px-4 shadow-lg portrait:flex-col sm:gap-12 ${reducedMotion ? "" : "animate-bounce-in"}`}
+        className={`kid-btn flex min-h-0 w-full min-w-0 max-w-3xl flex-1 items-center justify-center gap-6 rounded-[2.5rem] bg-white px-4 shadow-lg portrait:flex-col sm:gap-12 ${reducedMotion ? "" : "animate-bounce-in"}`}
         aria-label={card.word}
       >
-        <span className="flex items-baseline gap-4 leading-none font-extrabold" style={{ color: accent, fontSize: "min(30vw, 26vh, 220px)" }}>
+        {card.parts && <Parts parts={card.parts} word={card.word} reducedMotion={reducedMotion} />}
+        <span className={card.parts ? "hidden" : "flex items-baseline gap-4 leading-none font-extrabold"} style={{ color: accent, fontSize: "min(30vw, 26vh, 220px)" }}>
           {card.big}
           {!tone && card.big.length === 1 && <span className="text-[0.75em] text-slate-300">{card.big.toUpperCase()}</span>}
         </span>
-        <span className="flex flex-col items-center gap-2">
+        <span className={card.parts ? "hidden" : "flex flex-col items-center gap-2"}>
           {card.emoji && (
             <span className="leading-none" style={{ fontSize: "min(24vw, 18vh, 150px)" }} aria-hidden>
               <Icon3D e={card.emoji} />
@@ -280,9 +303,10 @@ function Build({ card, paused, accent, reducedMotion, api, timers, next, addMist
   const again = usePrompt([T.hear(card.word)], intro, paused);
   const [at, setAt] = useState(0);
   const [wrong, setWrong] = useState<string | null>(null);
-  const missed = useRef(false);
+  const [misses, setMisses] = useState(0);
   const whole = at >= card.pieces.length;
-  useEffect(() => preloadSpeech([T.spelled(card.word)]), [card]);
+  const toneLeft = !!card.addTone && at === card.pieces.length - 1;
+  useEffect(() => preloadSpeech([T.spelled(card.word), ...(card.addTone ? [card.addTone] : [])]), [card]);
 
   const tap = (tile: string) => {
     if (paused || whole) return;
@@ -293,18 +317,20 @@ function Build({ card, paused, accent, reducedMotion, api, timers, next, addMist
         setWrong(tile);
       } else {
         setWrong(tile);
-        if (!missed.current) {
-          missed.current = true;
-          addMistake();
-        }
+        if (!misses) addMistake();
+        setMisses(misses + 1);
         api.incorrect({ read: card.word });
-        void speakParts([T.again, T.hear(card.word)]);
+        void speakParts([T.again, toneLeft ? card.addTone! : T.hear(card.word)]);
       }
       timers.schedule(() => setWrong(null), 700);
       return;
     }
     setAt(at + 1);
-    if (at + 1 < card.pieces.length) return playSfx("snap");
+    if (at + 1 < card.pieces.length) {
+      playSfx("snap");
+      if (card.addTone && at + 2 === card.pieces.length) void speakParts([card.addTone]);
+      return;
+    }
     api.correct({ read: card.word });
     timers.afterSpeech(speakParts([T.spelled(card.word)]), next, 1200);
   };
@@ -344,7 +370,7 @@ function Build({ card, paused, accent, reducedMotion, api, timers, next, addMist
                 disabled={used}
                 onClick={() => tap(x)}
                 aria-label={x}
-                className={`kid-btn grid place-items-center rounded-3xl border-b-8 border-black/15 leading-none font-extrabold text-white shadow-lg ${used ? "opacity-20" : ""} ${wrong === x && !reducedMotion ? "animate-wiggle" : ""}`}
+                className={`kid-btn grid place-items-center rounded-3xl border-b-8 border-black/15 leading-none font-extrabold text-white shadow-lg ${used ? "opacity-20" : ""} ${misses > 1 && x === card.pieces[at] ? "ring-8 ring-amber-300" : ""} ${wrong === x && !reducedMotion ? "animate-wiggle" : ""}`}
                 style={{ background: pieceColor(x), width: "min(23vw, 19vh, 128px)", height: "min(23vw, 19vh, 128px)", fontSize: x.length > 2 ? "min(8vw, 7vh, 46px)" : "min(12vw, 10vh, 70px)" }}
               >
                 {x}

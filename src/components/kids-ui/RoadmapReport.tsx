@@ -189,6 +189,7 @@ export function RoadmapReport({ childId, age, onUnlock }: { childId: string; age
                 </select>
               </label>
               <p className="mt-2">Dùng khi bé đã biết chữ từ trước, hoặc cần học lại. Các bài từ tuần này trở đi sẽ tính là chưa học; kết quả kiểm tra cũ vẫn giữ.</p>
+              {target > 1 && <p className="mt-2 rounded-xl bg-amber-50 p-2 text-amber-900">Tuần 1 và tuần 2 dạy sáu dấu thanh và cách ghép tiếng. Nếu bé chưa biết đánh vần, nên cho bé học từ tuần 1.</p>}
               <button
                 type="button"
                 onClick={() => {
