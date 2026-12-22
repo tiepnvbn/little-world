@@ -6,7 +6,8 @@ import things from "./things.mjs";
 import people from "./people.mjs";
 import places from "./places.mjs";
 import signs from "./signs.mjs";
+import extras from "./extras.mjs";
 
-const icons = { ...animals, ...nature, ...food, ...things, ...people, ...places, ...signs };
+const icons = { ...animals, ...nature, ...food, ...things, ...people, ...places, ...signs, ...extras };
 
 export default icons;
