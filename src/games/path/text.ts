@@ -94,8 +94,13 @@ export const T = {
   storyIntro: "Mình cùng đọc truyện nhé! Bé đọc trước, rồi chạm vào cái loa để nghe lại.",
   checkIntro: "Hết tuần rồi! Bé thử xem mình nhớ được gì nhé!",
   testIntro: "Gấu Nhỏ muốn biết bé đã biết những gì. Câu nào chưa biết, bé cứ đoán nhé!",
-  /** A miss in the check or the test: the right answer lights up. */
-  missed: "Không sao đâu! Đáp án đúng ở đây này!",
+  // After a miss in the check or the test the right answer lights up, and is always named.
+  notThis: "Không phải đâu!",
+  hereSound: (g: string) => `${cap(graphemeName(g))} ở đây này!`,
+  hereWord: (word: string) => `Tiếng ${word} ở đây này!`,
+  herePicture: (word: string) => `Chữ này là ${word}! Hình ở đây này!`,
+  hereNumber: (n: number) => `Đáp án là số ${num(n)}!`,
+  hereSign: { ">": "Đáp án là dấu lớn!", "<": "Đáp án là dấu bé!", "=": "Đáp án là dấu bằng!" } as Record<string, string>,
 
   teach: (g: string) => `Đây là ${graphemeName(g)}. ${cap(keyword(g).say)}!`,
   teachTone: (t: ToneId) => `Đây là dấu ${TONE_NAME[t]}. Tiếng ${TONE_WORD[t]} có dấu ${TONE_NAME[t]}!`,
@@ -154,12 +159,12 @@ export const unitWords = (u: Unit): string[] => [...new Set([...u.build, ...newP
 
 export function pathLines(): string[] {
   const out: string[] = Object.values(T).flatMap((v) => (typeof v === "string" ? [v] : []));
-  out.push(...Object.values(T.signRight));
-  for (const g of allGraphemes()) out.push(T.teach(g), T.find(g), T.found(g));
+  out.push(...Object.values(T.signRight), ...Object.values(T.hereSign));
+  for (const g of allGraphemes()) out.push(T.teach(g), T.find(g), T.found(g), T.hereSound(g));
   for (const t of ["sac", "huyen", "hoi", "nga", "nang"] as ToneId[]) out.push(T.teachTone(t), T.findTone(t), T.foundTone(t));
   for (const u of UNITS) {
-    for (const w of u.build) out.push(T.hear(w), T.spelled(w));
-    for (const w of newPicWords(u.n)) out.push(T.readRight(w.word));
+    for (const w of u.build) out.push(T.hear(w), T.spelled(w), T.hereWord(w));
+    for (const w of newPicWords(u.n)) out.push(T.readRight(w.word), T.herePicture(w.word));
     if (u.sentence) out.push(T.text(u.sentence));
   }
   for (const w of WEEKS) {
@@ -167,7 +172,7 @@ export function pathLines(): string[] {
     for (const p of w.story.pages) out.push(T.text(p.text));
   }
   for (const id of Object.keys(STROKES)) out.push(T.stroke(id));
-  for (let n = 0; n <= 20; n++) out.push(T.findNumber(n), T.number(n), T.equals(n));
+  for (let n = 0; n <= 20; n++) out.push(T.findNumber(n), T.number(n), T.equals(n), T.hereNumber(n));
   for (let n = 1; n <= 20; n++) out.push(T.counted(n));
   for (let n = 1; n < 20; n++) out.push(T.next(n));
   for (let n = 2; n <= 20; n++) out.push(T.prev(n));

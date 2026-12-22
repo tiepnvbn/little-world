@@ -203,7 +203,7 @@ function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMista
   const again = usePrompt(card.say, intro, paused);
   const [picked, setPicked] = useState<{ id: string; ok: boolean } | null>(null);
   const [over, setOver] = useState(false);
-  useEffect(() => preloadSpeech(card.right), [card]);
+  useEffect(() => preloadSpeech([...card.right, ...(once && card.here ? [T.notThis, card.here] : [])]), [card, once]);
 
   const choose = (id: string) => {
     if (paused || over) return;
@@ -218,7 +218,7 @@ function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMista
         addMistake();
       }
       report(card.area, ok);
-      timers.afterSpeech(speakParts(ok ? card.right : [T.missed]), next, ok ? 900 : 1500);
+      timers.afterSpeech(speakParts(ok ? card.right : [T.notThis, ...(card.here ? [card.here] : [])]), next, ok ? 900 : 1500);
       return;
     }
     if (ok) {

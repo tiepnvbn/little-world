@@ -40,6 +40,8 @@ export interface PickCard {
   answer: string;
   right: string[];
   wrong: string;
+  /** Names the right answer after a miss that is not tried again (the check and the test). */
+  here?: string;
   detail: Record<string, string>;
   area: Area;
 }
@@ -90,7 +92,7 @@ export function findSound(g: string, unit: number, options: number, rng: Rng): P
   const near = same.filter((x) => (x.length > 1) === (g.length > 1));
   const rest = distract(graphemeKey(g), near.length >= options ? near : same, graphemeKey, options - 1 - Math.min(two.length, options - 1), rng);
   return {
-    k: "pick", say: [T.find(g)], options: shuffle([g, ...two, ...rest].slice(0, options), rng), answer: g, right: [T.found(g)], wrong: T.again,
+    k: "pick", say: [T.find(g)], options: shuffle([g, ...two, ...rest].slice(0, options), rng), answer: g, right: [T.found(g)], wrong: T.again, here: T.hereSound(g),
     detail: g.length === 1 ? { vnletter: g } : { read: g }, area: "letters",
   };
 }
@@ -117,7 +119,7 @@ export function hearPick(word: string, unit: number, options: number, rng: Rng):
   });
   const near = distract(soundKey(word), close, soundKey, options - 1, rng);
   const far = distract(soundKey(word), pool.filter((w) => !near.some((n) => soundKey(n) === soundKey(w))), soundKey, options - 1 - near.length, rng);
-  return { k: "pick", say: [T.hear(word)], options: shuffle([word, ...near, ...far], rng), answer: word, right: [T.spelled(word)], wrong: T.again, detail: { read: word }, area: "reading" };
+  return { k: "pick", say: [T.hear(word)], options: shuffle([word, ...near, ...far], rng), answer: word, right: [T.spelled(word)], wrong: T.again, here: T.hereWord(word), detail: { read: word }, area: "reading" };
 }
 
 /** Read a word, pick its picture. */
@@ -125,7 +127,7 @@ export function readPick(w: PicWord, options: number, rng: Rng, pool: PicWord[])
   const others = distract(w.group ?? w.emoji, pool.filter((x) => x.emoji !== w.emoji), (x) => x.group ?? x.emoji, options - 1, rng);
   return {
     k: "pick", say: [T.readPick], show: { type: "text", text: w.word }, pics: true, options: shuffle([w.emoji, ...others.map((x) => x.emoji)], rng), answer: w.emoji,
-    right: [T.readRight(w.word)], wrong: T.look, detail: { read: w.word }, area: "reading",
+    right: [T.readRight(w.word)], wrong: T.look, here: T.herePicture(w.word), detail: { read: w.word }, area: "reading",
   };
 }
 
@@ -168,6 +170,11 @@ const numbersNear = (n: number, lo: number, hi: number, count: number, rng: Rng)
 
 /** One question of a kind; `item` is what the report calls it. */
 export function mathCard(p: MathPart, rng: Rng): PickCard {
+  const c = mathQuestion(p, rng);
+  return { ...c, here: T.hereSign[c.answer] ?? T.hereNumber(Number(c.answer)) };
+}
+
+function mathQuestion(p: MathPart, rng: Rng): PickCard {
   const base = { k: "pick" as const, area: "math" as const, wrong: T.mathAgain };
   const range = (lo: number, hi: number) => randInt(lo, hi, rng);
   switch (p.kind) {

@@ -87,11 +87,13 @@ describe("cards", () => {
           const cards = cardsFor(step, lesson, null, seeded(lesson * 100 + seed));
           expect(cards.length, `${step} ${lesson}`).toBeGreaterThanOrEqual(3);
           for (const c of cards) {
-            const said = c.k === "pick" ? [...c.say, ...c.right, c.wrong] : c.k === "teach" ? c.say : [];
+            const said = c.k === "pick" ? [...c.say, ...c.right, c.wrong, ...(c.here ? [c.here] : [])] : c.k === "teach" ? c.say : [];
             for (const s of said) if (!lines.has(s) && !known(s)) missing.add(s);
             if (c.k === "pick") {
               const at = `${step} ${lesson} ${JSON.stringify(c)}`;
               expect(c.options, at).toContain(c.answer);
+              // One try only: a miss is always told what the answer was.
+              if (step === "path-check" || step === "path-test") expect(c.here, at).toBeTruthy();
               expect(new Set(c.options).size, at).toBe(c.options.length);
               expect(c.options.length, at).toBeGreaterThanOrEqual(2);
               // Heard questions never have two answers that sound alike.
