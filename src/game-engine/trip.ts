@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
 import type { LangMode } from "@/i18n/lang";
 import { GAMES, domainGames, isRecommended } from "./registry";
-import { PLACES, WORLD_GAME_IDS, isGameFree, type Place } from "./world";
+import { PATH_GAME_IDS, PLACES, WORLD_GAME_IDS, isGameFree, type Place } from "./world";
 import { todayPick } from "./today";
 import type { AgeGroup, DomainId, LessonStep } from "./types";
 
@@ -148,6 +148,9 @@ export function stopIndex(t: Trip | null, gameId: string, find: boolean): number
 export function lessonStopIndex(t: Trip | null, gameId: string, url: LessonStep | null): number {
   return t && url && t.lesson === url.lesson && t.at === url.step && t.stops[t.at]?.id === gameId ? t.at : -1;
 }
+
+/** Whether a stop of a lesson is its break: a game of the app between the lesson's own steps (the film at the end is not one). */
+export const isBreakStop = (id: string) => !PATH_GAME_IDS.includes(id) && id !== EPISODE_STOP.id;
 
 /** Stars for the current stop (keeps the best). */
 export function tripStars(childId: string, at: number, stars: number, lane: Lane = "trip") {

@@ -30,7 +30,7 @@ import { neighbour, type Step } from "./flow";
 import { startsInFind } from "./world";
 import { usePremium } from "@/services/premium/premium";
 import { FLOW, TRIP } from "@/services/comeback/lines";
-import { advanceTrip, getTrip, lessonStopIndex, stopIndex, tripStars, useTrip, type Lane } from "./trip";
+import { advanceTrip, getTrip, isBreakStop, lessonStopIndex, stopIndex, tripStars, useTrip, type Lane } from "./trip";
 import { markLessonDone } from "@/services/parent/roadmap";
 import { T as PATH_TEXT } from "@/games/path/text";
 import { PATH_GAME_IDS } from "./world";
@@ -284,7 +284,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
             ? lane === "lesson"
               ? trip.last
                 ? []
-                : [trip.beforeLast ? PATH_TEXT.lastStep : PATH_TEXT.nextStep]
+                : [trip.beforeLast ? PATH_TEXT.lastStep : following && isBreakStop(following.id) ? PATH_TEXT.breakStep : PATH_TEXT.nextStep]
               : t.line(trip.last ? TRIP.last : TRIP.next)
             : finished && following && getGame(following.id)
               ? [...t.line(FLOW.nextGame), ...t.gameTitle(getGame(following.id)!)]
@@ -444,7 +444,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           {/* Two short lines on a narrow phone rather than a cut-off name. */}
           <h1 className="line-clamp-2 w-full text-center text-base leading-tight font-extrabold text-balance text-slate-700 min-[400px]:text-xl sm:truncate sm:text-3xl short:truncate short:text-2xl">
-            {gameTitle(game, lang)}
+            {lane === "lesson" && inTrip && isBreakStop(gameId) ? `Giải lao: ${gameTitle(game, lang)}` : gameTitle(game, lang)}
           </h1>
           {staged && (
             <ol className="flex items-center gap-1.5" aria-label={ui.stage(Math.min(stage, path.length - 1) + 1, path.length)}>

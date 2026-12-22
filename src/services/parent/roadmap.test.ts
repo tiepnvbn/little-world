@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { advanceTrip, getTrip, lessonStopIndex, startTrip, tripStars } from "@/game-engine/trip";
+import { advanceTrip, getTrip, isBreakStop, lessonStopIndex, startTrip, tripStars } from "@/game-engine/trip";
 import { LESSON_COUNT, WEEK_COUNT } from "@/games/path/plan";
+import { lessonStops } from "@/games/path/lesson";
 import { EMPTY_ROADMAP, clearRoadmap, getRoadmap, goToWeek, lessonState, markLessonDone, openLesson, openOneMore, roadmapShown, saveCheck, saveTest, weekProgress, withDone } from "./roadmap";
 
 const child = "test-child";
@@ -98,6 +99,10 @@ describe("the lesson's own ride", () => {
     for (let i = 0; i < n; i++) advanceTrip(child, i, "lesson");
     markLessonDone(child, 1, day(4));
     expect(openLesson(child, 1, day(4)).href).toContain("step=0");
+  });
+
+  it("has one break in each lesson of days one to five, none on story day", () => {
+    for (let l = 1; l <= LESSON_COUNT; l++) expect(lessonStops(l).filter((s) => isBreakStop(s.id)).length, `lesson ${l}`).toBe(l % 6 === 0 ? 0 : 1);
   });
 
   it("is only played from its own address", () => {

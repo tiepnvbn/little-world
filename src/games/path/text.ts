@@ -94,7 +94,8 @@ export const T = {
   storyIntro: "Mình cùng đọc truyện nhé! Bé đọc trước, rồi chạm vào cái loa để nghe lại.",
   checkIntro: "Hết tuần rồi! Bé thử xem mình nhớ được gì nhé!",
   testIntro: "Gấu Nhỏ muốn biết bé đã biết những gì. Câu nào chưa biết, bé cứ đoán nhé!",
-  testNext: "Cảm ơn bé! Mình sang câu tiếp nhé!",
+  /** A miss in the check or the test: the right answer lights up. */
+  missed: "Không sao đâu! Đáp án đúng ở đây này!",
 
   teach: (g: string) => `Đây là ${graphemeName(g)}. ${cap(keyword(g).say)}!`,
   teachTone: (t: ToneId) => `Đây là dấu ${TONE_NAME[t]}. Tiếng ${TONE_WORD[t]} có dấu ${TONE_NAME[t]}!`,
@@ -136,6 +137,7 @@ export const T = {
   // Around the lesson.
   start: "Mình bắt đầu bài học hôm nay nhé!",
   nextStep: "Giỏi lắm! Mình sang phần tiếp theo nhé!",
+  breakStep: "Giỏi lắm! Giờ mình giải lao một chút nhé!",
   lastStep: "Còn một phần cuối cùng thôi!",
   done: "Xong bài hôm nay rồi! Bé chăm học quá!",
   tomorrow: "Mai mình học bài mới nhé!",

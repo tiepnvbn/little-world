@@ -80,7 +80,7 @@ export default function PathCards({ paused, savedState, api, reducedMotion, game
     case "say":
       return <Say key={index} card={card} {...shared} />;
     default:
-      return <Pick key={index} card={card} {...shared} once={step === "path-check" ? "check" : step === "path-test" ? "test" : undefined} report={report} />;
+      return <Pick key={index} card={card} {...shared} once={step === "path-check" || step === "path-test"} report={report} />;
   }
 }
 
@@ -199,7 +199,7 @@ function Teach({ card, paused, accent, reducedMotion, next, intro, listen, dots 
 
 // --- A question ------------------------------------------------------------------------------
 
-function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMistake, intro, listen, dots, once, report }: Shared & { card: PickCard; once?: "check" | "test"; report: (area: Area, ok: boolean) => void }) {
+function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMistake, intro, listen, dots, once, report }: Shared & { card: PickCard; once?: boolean; report: (area: Area, ok: boolean) => void }) {
   const again = usePrompt(card.say, intro, paused);
   const [picked, setPicked] = useState<{ id: string; ok: boolean } | null>(null);
   const [over, setOver] = useState(false);
@@ -210,13 +210,15 @@ function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMista
     const ok = id === card.answer;
     setPicked({ id, ok });
     if (once) {
-      // One try only: this shows what the child knows, it does not teach.
+      // One try only, and that is what counts; after a miss the right answer lights up.
       setOver(true);
-      if (ok && once === "check") api.correct(card.detail);
-      else playSfx("pop");
-      if (!ok) addMistake();
+      if (ok) api.correct(card.detail);
+      else {
+        playSfx("wrong");
+        addMistake();
+      }
       report(card.area, ok);
-      timers.afterSpeech(speakParts(ok && once === "check" ? card.right : [T.testNext]), next, 900);
+      timers.afterSpeech(speakParts(ok ? card.right : [T.missed]), next, ok ? 900 : 1500);
       return;
     }
     if (ok) {
@@ -246,8 +248,8 @@ function Pick({ card, paused, accent, reducedMotion, api, timers, next, addMista
         <div className="flex flex-wrap justify-center gap-4" style={{ width: cols * size + (cols - 1) * 16, visibility: size ? "visible" : "hidden" }}>
           {card.options.map((id) => {
             const mine = picked?.id === id;
-            const right = once === "test" ? false : mine ? picked.ok : once === "check" && over && id === card.answer;
-            const border = right ? "border-green-400" : mine ? (once ? "border-sky-300" : "border-rose-300") : "border-white";
+            const right = mine ? picked.ok : !!once && over && id === card.answer;
+            const border = right ? "border-green-400" : mine ? "border-rose-300" : "border-white";
             return (
               <button
                 key={id}
