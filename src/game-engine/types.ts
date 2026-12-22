@@ -64,6 +64,12 @@ export interface CompleteResult {
   stars: number;
 }
 
+/** A step of a lesson on the twelve-week path (src/games/path). */
+export interface LessonStep {
+  lesson: number;
+  step: number;
+}
+
 /** API handed to each game by the GameContainer. */
 export interface GameApi {
   correct(detail?: Record<string, unknown>): void;
@@ -91,6 +97,10 @@ export interface GameProps {
    * round in a place) show it next to their stars, so the child is never stuck.
    */
   next?: { icon: string; title: string; go(): void };
+  /** The game's registry id, for screens shared by several games. */
+  gameId?: string;
+  /** The lesson (1–72) of the twelve-week path this is a step of. */
+  lesson?: number;
 }
 
 export type GameComponent = ComponentType<GameProps>;

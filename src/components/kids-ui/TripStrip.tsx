@@ -13,16 +13,33 @@ export const SKIP_AFTER_MS = 75_000;
  * played ringed, and after a while a ⏭ button to go on to the next stop.
  * On a narrow phone only the current stop shows, so the ⏭ button still fits.
  */
-export function TripStrip({ trip, at, onSkip, label, reducedMotion }: { trip: Trip; at: number; onSkip?: () => void; label: string; reducedMotion: boolean }) {
+export function TripStrip({
+  trip,
+  at,
+  onSkip,
+  label,
+  reducedMotion,
+  icon = "🚂",
+  skipAfter = SKIP_AFTER_MS,
+}: {
+  trip: Trip;
+  at: number;
+  onSkip?: () => void;
+  label: string;
+  reducedMotion: boolean;
+  /** The ride's picture: the train, or a school bag for a lesson. */
+  icon?: string;
+  skipAfter?: number;
+}) {
   const [canSkip, setCanSkip] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
+    const id = setTimeout(() => setCanSkip(true), skipAfter);
     return () => clearTimeout(id);
-  }, []);
+  }, [skipAfter]);
   return (
     <div className="flex items-center gap-1.5" aria-label={`${label} ${at + 1}/${trip.stops.length}`}>
       <span className="text-lg leading-none max-[400px]:hidden sm:text-xl" aria-hidden>
-        <Icon3D e="🚂" />
+        <Icon3D e={icon} />
       </span>
       <ol className="flex items-center gap-1" aria-hidden>
         {trip.stops.map((s, i) => (

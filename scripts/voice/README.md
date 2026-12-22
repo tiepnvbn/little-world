@@ -24,7 +24,7 @@ Thêm tên: sửa `NICKNAMES`, rồi chạy hai lệnh ở dưới.
 3. Tạo file âm thanh cho câu mới (cần Python 3.10+ và ffmpeg):
 
    ```bash
-   pip install vieneu soundfile
+   pip install vieneu soundfile "tokenizers<1"
    npm run voice:generate                  # chỉ tạo câu còn thiếu, xoá file thừa
    python scripts/voice/generate.py --voice male --force   # tạo lại toàn bộ giọng nam
    ```

@@ -6,7 +6,7 @@ import type { LangMode } from "@/i18n/lang";
 import { GAMES, domainGames, isRecommended } from "./registry";
 import { PLACES, WORLD_GAME_IDS, isGameFree, type Place } from "./world";
 import { todayPick } from "./today";
-import type { AgeGroup, DomainId } from "./types";
+import type { AgeGroup, DomainId, LessonStep } from "./types";
 
 /**
  * "Chuyến tàu hôm nay": one tap starts a short ride through a few games from
@@ -29,7 +29,16 @@ export interface Trip {
   at: number;
   /** Stars won at each stop (0 when the stop had no score). */
   stars: number[];
+  /** On the "lesson" lane: which lesson of the twelve-week path this is (1–72). */
+  lesson?: number;
 }
+
+/**
+ * Two rides can be under way side by side: today's train ("trip") and the
+ * day's lesson on the way to first grade ("lesson", see services/parent/roadmap.ts),
+ * whose stops carry `?lesson=…&step=…` in their address.
+ */
+export type Lane = "trip" | "lesson";
 
 /** Every ride ends with an episode of "Phim cùng Gấu": the treat at the end of the line. */
 export const EPISODE_STOP: TripStop = { id: "episodes", href: "/games/episodes?ep=next" };
@@ -110,9 +119,9 @@ export function buildTrip(
   return [...stops.slice(0, n), EPISODE_STOP];
 }
 
-const keyFor = (childId: string) => `trip:${childId}`;
+const keyFor = (childId: string, lane: Lane = "trip") => `${lane}:${childId}`;
 
-export const getTrip = (childId: string) => readKey<Trip | null>(keyFor(childId), null);
+export const getTrip = (childId: string, lane: Lane = "trip") => readKey<Trip | null>(keyFor(childId, lane), null);
 
 /** Today's trip as stored, or null when none was started today. */
 export function todaysTrip(t: Trip | null, now: Date): Trip | null {
@@ -120,9 +129,9 @@ export function todaysTrip(t: Trip | null, now: Date): Trip | null {
 }
 
 /** Starts (or restarts after a finished ride) today's trip. */
-export function startTrip(childId: string, stops: TripStop[], now = new Date()): Trip {
-  const t: Trip = { day: dayKey(now), stops, at: 0, stars: stops.map(() => 0) };
-  writeKey(keyFor(childId), t);
+export function startTrip(childId: string, stops: TripStop[], now = new Date(), lesson?: number): Trip {
+  const t: Trip = { day: dayKey(now), stops, at: 0, stars: stops.map(() => 0), ...(lesson ? { lesson } : {}) };
+  writeKey(keyFor(childId, lesson ? "lesson" : "trip"), t);
   return t;
 }
 
@@ -135,29 +144,37 @@ export function stopIndex(t: Trip | null, gameId: string, find: boolean): number
   return t.at;
 }
 
+/** The step being played when the address names one of the lesson under way; -1 otherwise. */
+export function lessonStopIndex(t: Trip | null, gameId: string, url: LessonStep | null): number {
+  return t && url && t.lesson === url.lesson && t.at === url.step && t.stops[t.at]?.id === gameId ? t.at : -1;
+}
+
 /** Stars for the current stop (keeps the best). */
-export function tripStars(childId: string, at: number, stars: number) {
-  const t = getTrip(childId);
+export function tripStars(childId: string, at: number, stars: number, lane: Lane = "trip") {
+  const t = getTrip(childId, lane);
   if (!t || at < 0 || at >= t.stops.length) return;
   const next = [...t.stars];
   next[at] = Math.max(next[at] ?? 0, stars);
-  writeKey(keyFor(childId), { ...t, stars: next });
+  writeKey(keyFor(childId, lane), { ...t, stars: next });
 }
 
 /** Moves on from stop `at`; returns the next stop, or null when the ride is over. */
-export function advanceTrip(childId: string, at: number): TripStop | null {
-  const t = getTrip(childId);
+export function advanceTrip(childId: string, at: number, lane: Lane = "trip"): TripStop | null {
+  const t = getTrip(childId, lane);
   if (!t || t.at !== at) return null;
   const moved = { ...t, at: t.at + 1 };
-  writeKey(keyFor(childId), moved);
+  writeKey(keyFor(childId, lane), moved);
   return moved.stops[moved.at] ?? null;
 }
 
 /** The stored trip, re-read when it changes. Null on the server. */
-export function useTrip(childId: string): Trip | null {
+export function useTrip(childId: string, lane: Lane = "trip"): Trip | null {
   return useSyncExternalStore(
-    (cb) => subscribeKey(keyFor(childId), cb),
-    () => getTrip(childId),
+    (cb) => subscribeKey(keyFor(childId, lane), cb),
+    () => getTrip(childId, lane),
     () => null,
   );
 }
+
+/** Forgets the ride under way (starting over, or jumping to another week). */
+export const clearTrip = (childId: string, lane: Lane) => writeKey(keyFor(childId, lane), null);

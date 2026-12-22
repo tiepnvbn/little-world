@@ -8,7 +8,7 @@ so adding a phrase only records the new lines. Clips that no longer match any
 phrase are deleted.
 
 Usage (see scripts/voice/README.md):
-    pip install vieneu soundfile      # plus ffmpeg on PATH
+    pip install vieneu soundfile "tokenizers<1"      # plus ffmpeg on PATH
     npm run voice:phrases             # refresh the phrase list
     npm run voice:generate            # or: python scripts/voice/generate.py --voice female --force
 """

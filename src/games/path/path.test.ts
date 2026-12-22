@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { seeded } from "@/game-engine/random";
+import { LESSON_COUNT, PIC_WORDS, UNITS, WEEKS, knownAt, lessonPlace, readable } from "./plan";
+import { parseSyllable, soundKey, spellOut } from "./syllable";
+import { cardsFor, isVowel, STEP_IDS, type StepId } from "./cards";
+import { STROKES, keyword, pathLines } from "./text";
+import { pathGlyph } from "./glyphs";
+import { lessonStops } from "./lesson";
+
+describe("syllables", () => {
+  it("takes syllables apart and spells them like first grade", () => {
+    expect(parseSyllable("nghỉ")).toMatchObject({ onset: "ngh", rime: "i", tone: "hoi", base: "nghi" });
+    expect(parseSyllable("quà")).toMatchObject({ onset: "qu", rime: "a" });
+    expect(parseSyllable("giỏ")).toMatchObject({ onset: "gi", rime: "o" });
+    expect(parseSyllable("ong")).toMatchObject({ onset: "", rime: "ong" });
+    expect(parseSyllable("đếm")).toMatchObject({ onset: "đ", rime: "êm", tone: "sac" });
+    expect(spellOut("bàn")).toBe("bờ an ban, huyền bàn");
+    expect(spellOut("ba")).toBe("bờ a ba");
+    expect(spellOut("hát")).toBe("hờ át hát, sắc hát");
+    expect(spellOut("học")).toBe("hờ óc hóc, nặng học");
+    expect(spellOut("ốc")).toBe("ốc");
+    expect(spellOut("áo")).toBe("ao, sắc áo");
+  });
+});
+
+describe("the twelve weeks", () => {
+  it("has 60 days of new things and 12 stories", () => {
+    expect(UNITS).toHaveLength(60);
+    expect(WEEKS).toHaveLength(12);
+    expect(LESSON_COUNT).toBe(72);
+    expect(lessonPlace(72)).toMatchObject({ week: 12, day: 6, unit: null, lastUnit: 60 });
+    expect(lessonPlace(7)).toMatchObject({ week: 2, day: 1, lastUnit: 6 });
+  });
+
+  it("only asks the child to read what was taught by that day", () => {
+    const bad: string[] = [];
+    for (const u of UNITS) {
+      const k = knownAt(u.n);
+      for (const t of [...u.build, ...(u.sentence ? [u.sentence] : [])]) if (!readable(t, k)) bad.push(`${u.n}: ${t}`);
+    }
+    WEEKS.forEach((w) => w.story.pages.forEach((p) => !readable(p.text, knownAt(w.n * 5)) && bad.push(`week ${w.n}: ${p.text}`)));
+    expect(bad).toEqual([]);
+    // Every picture word can be read by the end.
+    expect(PIC_WORDS.filter((w) => !readable(w.word, knownAt(60))).map((w) => w.word)).toEqual([]);
+  });
+
+  it("teaches each sound once, with a word that holds it", () => {
+    const all = UNITS.flatMap((u) => u.graphemes);
+    expect(new Set(all).size).toBe(all.length);
+    for (const u of UNITS)
+      for (const g of u.graphemes.filter((x) => x.length > 1)) {
+        const s = parseSyllable(keyword(g).written);
+        expect([s.onset, s.rime], g).toContain(g);
+      }
+    // All 29 letters.
+    expect(all.filter((g) => g.length === 1)).toHaveLength(29);
+  });
+
+  it("can draw everything there is to trace", () => {
+    for (const u of UNITS) {
+      expect(u.trace.length).toBeGreaterThanOrEqual(3);
+      for (const id of u.trace) {
+        if (id.startsWith("~")) expect(STROKES[id], id).toBeTruthy();
+        const g = pathGlyph(id);
+        for (const s of g.strokes) {
+          expect(s.length, id).toBeGreaterThan(5);
+          s.forEach(([x, y], i) => {
+            expect(x >= 8 && x <= 92 && y >= 5 && y <= 115, `${id} ${x},${y}`).toBe(true);
+            if (i) expect(Math.hypot(x - s[i - 1][0], y - s[i - 1][1]), id).toBeLessThan(3.2);
+          });
+        }
+      }
+    }
+  });
+});
+
+describe("cards", () => {
+  const cardSteps = STEP_IDS.filter((s): s is Exclude<StepId, "path-write"> => s !== "path-write");
+  it("asks fair questions, all of them recorded", () => {
+    const lines = new Set(pathLines());
+    const missing = new Set<string>();
+    for (let lesson = 1; lesson <= LESSON_COUNT; lesson++) {
+      const ids = new Set(lessonStops(lesson).map((s) => s.id));
+      for (const step of cardSteps) {
+        if (!ids.has(step)) continue;
+        for (let seed = 0; seed < 12; seed++) {
+          const cards = cardsFor(step, lesson, null, seeded(lesson * 100 + seed));
+          expect(cards.length, `${step} ${lesson}`).toBeGreaterThanOrEqual(3);
+          for (const c of cards) {
+            const said = c.k === "pick" ? [...c.say, ...c.right, c.wrong] : c.k === "teach" ? c.say : [];
+            for (const s of said) if (!lines.has(s) && !known(s)) missing.add(s);
+            if (c.k === "pick") {
+              const at = `${step} ${lesson} ${JSON.stringify(c)}`;
+              expect(c.options, at).toContain(c.answer);
+              expect(new Set(c.options).size, at).toBe(c.options.length);
+              expect(c.options.length, at).toBeGreaterThanOrEqual(2);
+              // Heard questions never have two answers that sound alike.
+              if (c.say[0].startsWith("Bé nghe nhé") && c.show == null) expect(new Set(c.options.map(soundKey)).size, at).toBe(c.options.length);
+            }
+            if (c.k === "build") {
+              for (const p of c.pieces) expect(c.tiles).toContain(p);
+              expect(new Set(c.tiles).size, JSON.stringify(c)).toBe(c.tiles.length);
+              expect(c.tiles.length).toBeGreaterThanOrEqual(c.pieces.length + (lesson > 4 ? 1 : 0));
+              expect(c.pieces.some(isVowel)).toBe(true);
+            }
+          }
+        }
+      }
+    }
+    expect([...missing]).toEqual([]);
+    // Every lesson twelve times over: slow on a busy machine.
+  }, 30_000);
+
+  it("brings back what the child missed", () => {
+    const state = { v: 1 as const, missed: [], skills: { vnletters: { b: { r: 0, w: 3, days: [], last: "WWW" } } } };
+    for (let seed = 0; seed < 10; seed++) {
+      const asked = cardsFor("path-review", 40, state, seeded(seed)).map((c) => (c.k === "pick" ? c.answer : ""));
+      expect(asked).toContain("b");
+    }
+  });
+});
+
+/** Letter lines are recorded with the letter game. */
+const known = (s: string) => /^(Bé tìm chữ|Đúng rồi! Chữ)/.test(s);
