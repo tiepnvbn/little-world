@@ -87,14 +87,17 @@ export default function SafetyGame({ age, paused, savedState, api, reducedMotion
           <SpeakerButton onClick={() => void prompt()} accent={ACCENT} label={ui.listen} />
           <div
             key={index}
-            className={`flex h-[clamp(130px,34vw,230px)] items-center justify-center rounded-[2rem] px-6 shadow-inner short:h-[34vh] ${
+            className={`flex items-center justify-center rounded-[2rem] shadow-inner ${
+              // A drawn scene has small details, so it gets a bigger card than two emojis.
+              isActionPic(deed.emoji) ? "h-[clamp(180px,50vw,320px)] p-2 short:h-[46vh]" : "h-[clamp(130px,34vw,230px)] px-6 short:h-[34vh]"
+            } ${
               picked?.ok ? (deed.good ? "bg-green-50" : "bg-rose-50") : "bg-white"
             } ${reducedMotion ? "" : "animate-bounce-in"}`}
             role="img"
             aria-label={lang === "en" ? deed.en : deed.vi}
           >
             {isActionPic(deed.emoji) ? (
-              <svg viewBox="0 0 160 160" className="h-[85%] w-auto" aria-hidden style={{ overflow: "visible" }}>
+              <svg viewBox="0 0 160 160" className="h-full w-auto" aria-hidden>
                 <Scene id={deed.emoji} />
               </svg>
             ) : (
