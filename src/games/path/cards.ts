@@ -269,6 +269,8 @@ function reviewCards(unit: number, state: MasteryState | null, rng: Rng): PickCa
     .map((x) => findSound(x.g, before, Math.min(4, 2 + Math.ceil(before / 5)), rng));
   const words = UNITS.slice(0, before)
     .flatMap((u) => u.build.map((w) => ({ w, age: before - u.n })))
+    // A word built on two days is asked once.
+    .filter((x, i, all) => all.findIndex((y) => y.w === x.w) === i)
     .sort((x, y) => need(state, "reading", y.w, y.age, rng) - need(state, "reading", x.w, x.age, rng))
     .slice(0, 4)
     .map((x) => hearPick(x.w, before, 3, rng));
@@ -278,12 +280,33 @@ function reviewCards(unit: number, state: MasteryState | null, rng: Rng): PickCa
   return out;
 }
 
+const answerOf = (c?: Draft) => (c?.k === "pick" ? c.answer : "");
+
+/**
+ * Orders questions so the same answer never comes twice running: a child who
+ * only has to tap the new letter again and again stops listening. When only
+ * the same answer is left, `other` (a letter met before) goes in between.
+ */
+function mixed(cards: PickCard[], last: string, other: () => PickCard | null): PickCard[] {
+  const left = [...cards];
+  const out: PickCard[] = [];
+  while (left.length) {
+    const i = left.findIndex((c) => c.answer !== last);
+    const card = i >= 0 ? left.splice(i, 1)[0] : (other() ?? left.shift()!);
+    out.push(card);
+    last = card.answer;
+  }
+  return out;
+}
+
 function soundCards(unit: number, rng: Rng): Draft[] {
   const u = UNITS[unit - 1];
+  const old = shuffle([...knownAt(unit - 1).graphemes], rng);
   // A day with nothing new: the latest rimes and all the day's words, by ear.
   if (!u.graphemes.length && !u.tones.length)
-    return [...shuffle(UNITS.slice(unit - 11, unit).flatMap((x) => x.graphemes), rng).slice(0, 4).map((g) => findSound(g, unit, 4, rng)), ...u.build.map((w) => hearPick(w, unit, 4, rng))];
+    return [...shuffle(UNITS.slice(Math.max(0, unit - 11), unit).flatMap((x) => x.graphemes), rng).slice(0, 4).map((g) => findSound(g, unit, 4, rng)), ...u.build.map((w) => hearPick(w, unit, 4, rng))];
   const out: Draft[] = [];
+  const more: PickCard[] = [];
   for (const g of u.graphemes) {
     const k = keyword(g);
     out.push({ k: "teach", big: g, emoji: k.emoji, word: k.written, say: [T.teach(g)] });
@@ -293,9 +316,9 @@ function soundCards(unit: number, rng: Rng): Draft[] {
     out.push({ k: "teach", big: TONE_MARK[t], emoji: "", word: TONE_WORD[t], say: [T.teachTone(t)] });
     out.push(findTone(t, unit, rng));
   }
-  for (const g of shuffle(u.graphemes, rng)) out.push(findSound(g, unit, unit <= 2 ? 3 : 4, rng));
-  for (const t of shuffle(u.tones, rng)) out.push(findTone(t, unit, rng));
-  if (unit === 1) out.push(findSound("a", unit, 4, rng));
+  for (const g of shuffle(u.graphemes, rng)) more.push(findSound(g, unit, unit <= 2 ? 3 : 4, rng));
+  for (const t of shuffle(u.tones, rng)) more.push(findTone(t, unit, rng));
+  if (unit === 1) more.push(findSound("a", unit, 4, rng));
   // The new sound inside a syllable.
   const withNew = u.build.filter((w) => {
     const s = parseSyllable(w);
@@ -303,10 +326,10 @@ function soundCards(unit: number, rng: Rng): Draft[] {
   });
   for (const w of withNew.slice(0, 2)) {
     const s = parseSyllable(w);
-    out.push(fillPick(w, u.graphemes.includes(s.onset) ? s.onset : s.rime, unit, rng));
+    more.push(fillPick(w, u.graphemes.includes(s.onset) ? s.onset : s.rime, unit, rng));
   }
-  if (unit >= 3) for (const w of u.build.slice(-2)) out.push(hearPick(w, unit, 3, rng));
-  return out;
+  if (unit >= 3) for (const w of u.build.slice(-2)) more.push(hearPick(w, unit, 3, rng));
+  return [...out, ...mixed(more, answerOf(out.at(-1)), () => (old.length ? findSound(old.pop()!, unit, 3, rng) : null))];
 }
 
 function buildCards(unit: number, rng: Rng): Draft[] {
@@ -338,7 +361,7 @@ export function checkCards(week: number, rng: Rng): PickCard[] {
   const units = UNITS.slice((week - 1) * 5, week * 5);
   const last = week * 5;
   const sounds = shuffle(units.flatMap((u) => u.graphemes), rng).slice(0, 3).map((g) => findSound(g, last, 3, rng));
-  const words = shuffle(units.flatMap((u) => u.build), rng).slice(0, 2).map((w) => hearPick(w, last, 3, rng));
+  const words = shuffle([...new Set(units.flatMap((u) => u.build))], rng).slice(0, 2).map((w) => hearPick(w, last, 3, rng));
   const pics = shuffle(units.flatMap((u) => newPicWords(u.n)), rng).slice(0, 1).map((w) => readPick(w, 3, rng, picWordsAt(Math.max(6, last))));
   const parts = shuffle(units.flatMap((u) => u.math), rng);
   const math = Array.from({ length: 10 - sounds.length - words.length - pics.length }, (_, i) => mathCard(parts[i % parts.length], rng));

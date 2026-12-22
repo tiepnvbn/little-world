@@ -41,11 +41,12 @@ type Row = [graphemes: string, build: string, sentence: string, trace: string, m
 
 const ROWS: Row[] = [
   // Week 1
-  ["a", "", "", "~ngang ~so a 1", [m("count", 1, 3, 8)]],
-  ["b", "ba", "", "~khuyet-tren b 1 2", [m("find", 1, 3, 4), m("count", 1, 3, 4)]],
-  ["", "bà bá ba", "", "~xien-trai ~xien-phai a b 3", [m("count", 1, 4, 4), m("find", 1, 4, 4)], ["huyen", "sac"]],
-  ["c", "cá ca cà", "", "~cong c a 4", [m("count", 2, 5, 4), m("find", 1, 5, 4)]],
-  ["o", "bò cò có bó", "bà có bò", "~cong-kin o c 5", [m("count", 1, 5, 4), m("find", 1, 5, 4)]],
+  ["a b", "ba", "", "~ngang ~so a 1", [m("count", 1, 3, 8)]],
+  ["c", "ca ba", "", "~khuyet-tren b 1 2", [m("find", 1, 3, 4), m("count", 1, 3, 4)]],
+  ["", "bà bá cá cà", "", "~xien-trai ~xien-phai a 3", [m("count", 1, 4, 4), m("find", 1, 4, 4)], ["huyen", "sac"]],
+  ["o", "bò cò có", "bà có bò", "~cong c o 4", [m("count", 2, 5, 4), m("find", 1, 5, 4)]],
+  // Nothing new: the week's letters all together.
+  ["", "bó bò cá bà", "cò có cá", "~cong-kin o c 5", [m("count", 1, 5, 4), m("find", 1, 5, 4)]],
   // Week 2
   ["ô", "bố cô bồ", "bố có cá", "o ô 6 6", [m("count", 3, 6, 4), m("find", 1, 6, 4)]],
   ["ơ", "bơ cờ bờ", "bà có bơ", "o ơ 7 7", [m("count", 4, 7, 4), m("find", 1, 7, 4)]],

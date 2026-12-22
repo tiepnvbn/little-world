@@ -113,6 +113,17 @@ describe("cards", () => {
     // Every lesson twelve times over: slow on a busy machine.
   }, 30_000);
 
+  it("never has the same answer twice running when something new is learned", () => {
+    for (let lesson = 1; lesson <= LESSON_COUNT; lesson++) {
+      if (!lessonStops(lesson).some((s) => s.id === "path-sound")) continue;
+      for (let seed = 0; seed < 12; seed++) {
+        const answers = cardsFor("path-sound", lesson, null, seeded(lesson * 100 + seed)).flatMap((c) => (c.k === "pick" ? [c.answer] : []));
+        answers.forEach((a, i) => i && expect(a, `lesson ${lesson}: ${answers.join(" ")}`).not.toBe(answers[i - 1]));
+        expect(new Set(answers).size, `lesson ${lesson}`).toBeGreaterThan(1);
+      }
+    }
+  });
+
   it("brings back what the child missed", () => {
     const state = { v: 1 as const, missed: [], skills: { vnletters: { b: { r: 0, w: 3, days: [], last: "WWW" } } } };
     for (let seed = 0; seed < 10; seed++) {

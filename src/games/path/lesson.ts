@@ -30,7 +30,7 @@ export function lessonStops(lesson: number): TripStop[] {
   if (lesson === 1) ids = ["path-test", "path-sound", rest, "path-write", "path-math"];
   else if (day <= 5) ids = ["path-review", "path-sound", rest, "path-build", "path-write", "path-math"];
   else ids = ["path-story", "path-review", "path-build", testOf(lesson) ? "path-test" : "path-check", "episodes"];
-  // Lesson 2 has only one letter behind it: nothing to look back on yet.
+  // Lesson 2 has only two letters behind it, and asks for them again anyway: nothing to look back on yet.
   if (lesson === 2) ids = ids.filter((x) => x !== "path-review");
   return ids.map((id, i) => ({ id, href: stepHref(id, lesson, i) }));
 }
