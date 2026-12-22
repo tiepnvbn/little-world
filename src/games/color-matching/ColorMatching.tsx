@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { buildColorRounds, colorById, colorConfig, colorStars } from "./logic";
 import { OBJECTS } from "./data";
-import { ObjectArt } from "./ObjectArt";
+import { Cute, ObjectArt } from "./ObjectArt";
 
 const ACCENT = "#4D8DF7";
 
@@ -22,6 +22,7 @@ function Balloon({ hex }: { hex: string }) {
       <ellipse cx="50" cy="50" rx="38" ry="46" fill={hex} />
       <path d="M44 94 h12 l-6 8 z" fill={hex} />
       <ellipse cx="36" cy="32" rx="8" ry="13" fill="#fff" opacity="0.45" />
+      <Cute x={50} y={52} k={0.9} />
     </svg>
   );
 }

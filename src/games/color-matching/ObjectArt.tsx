@@ -2,171 +2,198 @@ import type { ReactNode } from "react";
 
 /**
  * Flat illustrations for the colour game, drawn in the exact palette colour
- * the voice names. Emoji were used before, but each phone draws them its own
- * way (a blueberry looks purple on Android) and they blur when scaled up.
- * Small details (stems, leaves) use neutral or secondary colours; the large
- * body is always `hex`.
+ * the voice names, with the same little faces as the app's other icons
+ * (scripts/art/icons), which come in fixed colours. Small details (stems,
+ * leaves) use neutral or secondary colours; the large body is always `hex`,
+ * and a darker side is the same colour under a thin veil of black.
  */
-const LEAF = "#16A34A";
-const STEM = "#7C4A1E";
-const SHINE = <ellipse cx="34" cy="38" rx="7" ry="11" fill="#fff" opacity="0.35" />;
+const INK = "#4A2C20";
+const LEAF = "#6CC961";
+const LEAF_DARK = "#4AA853";
+const STEM = "#8A5636";
+const VEIL = { fill: "#000000", opacity: 0.12 };
 
 type Art = (hex: string) => ReactNode;
 
+/** Eyes, cheeks and a smile around (x, y), `k` times the usual size. */
+export function Cute({ x, y, k = 1, gap = 11 }: { x: number; y: number; k?: number; gap?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      {[-gap, gap].map((d) => (
+        <g key={d}>
+          <ellipse cx={d} cy={0} rx={4.2} ry={5.2} fill={INK} />
+          <circle cx={d + 1.4} cy={-2} r={1.6} fill="#FFFFFF" />
+          <ellipse cx={d * 1.72} cy={8} rx={6} ry={4.2} fill="#FF8D8D" opacity={0.6} />
+        </g>
+      ))}
+      <path d="M-5.5 7 q5.5 5.5 11 0" stroke={INK} strokeWidth={2.8} strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
+const Shine = ({ x, y, rx = 5, ry = 9 }: { x: number; y: number; rx?: number; ry?: number }) => (
+  <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#FFFFFF" opacity={0.45} transform={`rotate(22 ${x} ${y})`} />
+);
+const Stem = ({ d, w = 6 }: { d: string; w?: number }) => <path d={d} stroke={STEM} strokeWidth={w} strokeLinecap="round" fill="none" />;
+const Leaf = ({ x, y }: { x: number; y: number }) => <path d={`M${x} ${y} q8 -20 32 -16 q-6 22 -32 16z`} fill={LEAF} />;
+const spin = (n: number, cx: number, cy: number, draw: ReactNode) =>
+  Array.from({ length: n }, (_, i) => (
+    <g key={i} transform={`rotate(${(360 / n) * i} ${cx} ${cy})`}>
+      {draw}
+    </g>
+  ));
+
+/** Each drawing fills a 128 x 128 box. */
 const ART: Record<string, Art> = {
   apple: (hex) => (
     <>
-      <path d="M50 26 Q52 14 58 8" stroke={STEM} strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d="M57 18 C66 8 80 10 82 14 C76 22 64 24 57 18Z" fill={LEAF} />
-      <path d="M50 30 C36 18 12 22 12 50 C12 76 32 94 50 86 C68 94 88 76 88 50 C88 22 64 18 50 30Z" fill={hex} />
-      {SHINE}
+      <path d="M64 36 C44 18 8 28 8 70 C8 104 32 128 50 125 C58 124 60 122 64 122 C68 122 70 124 78 125 C96 128 120 104 120 70 C120 28 84 18 64 36Z" fill={hex} />
+      <path d="M107 40 C120 78 104 112 78 125 C96 128 120 104 120 70 C120 57 115 47 107 40Z" {...VEIL} />
+      <Stem d="M64 38 q-1 -16 8 -26" w={7} />
+      <Leaf x={74} y={24} />
+      <Shine x={28} y={56} rx={6} ry={12} />
+      <Cute x={64} y={74} k={1.15} />
     </>
   ),
   strawberry: (hex) => (
     <>
-      <path d="M50 94 C28 82 12 56 16 38 C20 26 38 26 50 30 C62 26 80 26 84 38 C88 56 72 82 50 94Z" fill={hex} />
-      {[
-        [34, 44], [50, 42], [66, 44], [28, 58], [42, 58], [58, 58], [72, 58], [36, 72], [50, 72], [64, 72], [50, 84],
-      ].map(([x, y]) => (
-        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="2" ry="3" fill="#FEF3C7" />
+      <path d="M64 124 C30 112 8 70 18 44 C26 26 52 24 64 34 C76 24 102 26 110 44 C120 70 98 112 64 124Z" fill={hex} />
+      {[[34, 54], [92, 54], [28, 76], [100, 76], [46, 104], [82, 104], [64, 112], [64, 52]].map(([x, y]) => (
+        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={2.4} ry={3.8} fill="#FFD85C" />
       ))}
-      <path d="M50 32 L36 20 L44 30 L28 28 L42 36 L50 30 L58 36 L72 28 L56 30 L64 20Z" fill={LEAF} />
-      <path d="M50 30 L50 14" stroke={LEAF} strokeWidth="4" strokeLinecap="round" />
+      <path d="M64 38 L40 48 L44 32 L24 26 L46 20 L60 26 L64 8 L70 26 L84 20 L104 26 L84 32 L88 48Z" fill={LEAF} />
+      <Cute x={64} y={76} k={1.1} />
     </>
   ),
   banana: (hex) => (
     <>
-      <path
-        d="M16 28 C18 70 54 92 88 72 C90 68 88 63 84 64 C58 74 34 58 30 28 C29 22 16 22 16 28Z"
-        fill={hex}
-        stroke="#CA8A04"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M22 30 C26 60 50 76 80 70" stroke="#CA8A04" strokeWidth="2" fill="none" opacity="0.6" />
-      <path d="M17 28 L18 18 L28 19 L29 27Z" fill={STEM} />
-      <circle cx="87" cy="68" r="3" fill={STEM} />
+      <path d="M30 12 C36 8 44 10 46 16 C44 58 72 86 112 88 C120 90 120 100 114 104 C66 126 12 86 30 12Z" fill={hex} />
+      <path d="M38 40 C44 82 76 106 114 104 C66 126 12 86 32 26 C32 32 36 36 38 40Z" {...VEIL} />
+      <path d="M30 12 C36 8 44 10 46 16 L45 24 L30 20Z M112 88 C120 90 120 100 114 104 L106 100Z" fill={STEM} />
+      <g transform="rotate(28 52 80)">
+        <Cute x={52} y={74} k={0.85} />
+      </g>
     </>
   ),
   sunflower: (hex) => (
     <>
-      {Array.from({ length: 12 }, (_, i) => (
-        <ellipse key={i} cx="50" cy="20" rx="9" ry="17" fill={hex} stroke="#EAB308" strokeWidth="1.5" transform={`rotate(${i * 30} 50 50)`} />
-      ))}
-      <circle cx="50" cy="50" r="17" fill="#92400E" />
-      {[
-        [44, 44], [56, 44], [50, 50], [44, 56], [56, 56], [50, 40], [50, 60], [40, 50], [60, 50],
-      ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" fill="#451A03" />
-      ))}
+      {spin(12, 64, 64, <ellipse cx={64} cy={24} rx={11} ry={22} fill={hex} />)}
+      {spin(12, 64, 64, <path d="M64 34 V18" stroke="#000000" strokeWidth={2.5} strokeLinecap="round" opacity={0.12} />)}
+      <circle cx={64} cy={64} r={30} fill="#A9683F" />
+      <Cute x={64} y={60} k={1.05} />
     </>
   ),
   whale: (hex) => (
     <>
-      <path d="M44 26 Q40 14 34 10 M44 26 Q46 14 52 8 M44 26 Q44 16 44 10" stroke="#93C5FD" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-      <path d="M78 54 L95 38 Q98 36 97 40 L92 56 L97 72 Q98 76 95 74 L78 62Z" fill={hex} />
-      <path d="M8 56 C8 36 32 28 52 30 C72 32 84 44 84 58 C84 74 62 82 40 80 C20 78 8 72 8 56Z" fill={hex} />
-      <path d="M12 64 C22 76 50 80 72 70 C64 80 30 82 16 72Z" fill="#fff" opacity="0.55" />
-      <circle cx="28" cy="52" r="4" fill="#1E293B" />
-      <circle cx="29.5" cy="50.5" r="1.3" fill="#fff" />
-      <path d="M14 62 Q22 66 30 62" stroke="#1E3A8A" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path d="M52 30 C52 18 40 12 34 20 M52 30 C52 18 64 12 70 20 M52 30 V18" stroke="#8FD3F7" strokeWidth={6} strokeLinecap="round" fill="none" />
+      <path d="M88 80 C104 76 108 62 98 48 C108 46 114 50 116 56 C118 46 124 44 128 46 C128 64 122 98 96 108Z" fill={hex} />
+      <path d="M8 76 C8 40 40 34 60 40 C84 48 84 74 104 74 C112 100 84 118 56 118 C24 118 8 100 8 76Z" fill={hex} />
+      <path d="M10 90 C30 100 62 100 82 92 C90 100 84 112 56 118 C26 118 12 106 10 90Z" fill="#E4F5FD" />
+      <Cute x={40} y={70} gap={13} />
     </>
   ),
   frog: (hex) => (
     <>
-      <circle cx="30" cy="32" r="14" fill={hex} />
-      <circle cx="70" cy="32" r="14" fill={hex} />
-      <ellipse cx="50" cy="60" rx="40" ry="28" fill={hex} />
-      <circle cx="30" cy="31" r="8" fill="#fff" />
-      <circle cx="70" cy="31" r="8" fill="#fff" />
-      <circle cx="31" cy="32" r="4" fill="#1E293B" />
-      <circle cx="69" cy="32" r="4" fill="#1E293B" />
-      <path d="M28 62 Q50 80 72 62" stroke="#14532D" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <circle cx="22" cy="62" r="5" fill="#F9A8D4" opacity="0.8" />
-      <circle cx="78" cy="62" r="5" fill="#F9A8D4" opacity="0.8" />
+      <ellipse cx={64} cy={74} rx={52} ry={40} fill={hex} />
+      {[34, 94].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={34} r={20} fill={hex} />
+          <circle cx={x} cy={33} r={13} fill="#FFFFFF" />
+          <circle cx={x} cy={34} r={7} fill={INK} />
+          <circle cx={x + 2} cy={31} r={2.4} fill="#FFFFFF" />
+        </g>
+      ))}
+      <path d="M40 78 Q64 100 88 78" stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none" />
+      <ellipse cx={26} cy={80} rx={7} ry={5} fill="#FF8D8D" opacity={0.7} />
+      <ellipse cx={102} cy={80} rx={7} ry={5} fill="#FF8D8D" opacity={0.7} />
     </>
   ),
   broccoli: (hex) => (
     <>
-      <path d="M42 58 L38 92 Q50 96 62 92 L58 58Z" fill="#86EFAC" stroke="#15803D" strokeWidth="2" strokeLinejoin="round" />
-      {[
-        [30, 46, 16], [50, 36, 18], [70, 46, 16], [40, 58, 14], [60, 58, 14], [50, 22, 12],
-      ].map(([x, y, r]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={hex} stroke="#15803D" strokeWidth="2" />
+      <path d="M50 70 H80 C78 90 84 104 82 114 Q64 124 46 114 C46 104 52 90 50 70Z" fill="#A5D977" />
+      {[[30, 56, 21], [98, 56, 21], [48, 34, 22], [80, 34, 22], [64, 58, 22]].map(([x, y, r]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={hex} />
       ))}
+      {[[34, 48], [54, 26], [86, 28], [100, 50]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={5} fill="#FFFFFF" opacity={0.25} />
+      ))}
+      <Cute x={64} y={62} k={0.95} />
     </>
   ),
   orange: (hex) => (
     <>
-      <circle cx="50" cy="56" r="36" fill={hex} />
-      <path d="M50 22 C56 12 70 10 74 14 C68 22 58 24 50 22Z" fill={LEAF} />
-      <circle cx="50" cy="22" r="3" fill={STEM} />
-      {[
-        [64, 46], [70, 60], [60, 72], [42, 74], [66, 70],
-      ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="#C2410C" opacity="0.5" />
+      <circle cx={64} cy={70} r={50} fill={hex} />
+      {[[30, 60], [38, 96], [92, 100], [100, 62], [64, 110], [84, 38]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={2.4} {...VEIL} />
       ))}
-      {SHINE}
+      <Stem d="M64 24 V14" />
+      <Leaf x={66} y={22} />
+      <Shine x={36} y={46} />
+      <Cute x={64} y={72} k={1.15} />
     </>
   ),
   carrot: (hex) => (
     <>
-      <path d="M44 22 Q36 6 30 4 M50 22 Q50 6 50 2 M56 22 Q64 6 70 4" stroke={LEAF} strokeWidth="6" strokeLinecap="round" fill="none" />
-      <path d="M30 26 Q50 18 70 26 L54 92 Q50 98 46 92Z" fill={hex} />
-      <path d="M38 40 L48 41 M56 54 L64 52 M42 64 L50 65 M54 78 L58 77" stroke="#C2410C" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M78 44 L74 14 M84 46 L98 14 M88 50 L116 30" stroke={LEAF_DARK} strokeWidth={9} strokeLinecap="round" />
+      <path d="M78 44 L64 24 M88 50 L118 48" stroke={LEAF} strokeWidth={8} strokeLinecap="round" />
+      <path d="M62 40 C76 28 100 50 90 66 C76 88 44 108 14 120 Q8 120 10 112 C22 84 40 58 62 40Z" fill={hex} />
+      <path d="M46 62 l8 7 M36 80 l8 7 M70 82 l-8 -7" stroke="#000000" strokeWidth={4} strokeLinecap="round" opacity={0.15} />
+      <g transform="rotate(42 66 62)">
+        <Cute x={66} y={58} k={0.72} />
+      </g>
     </>
   ),
   grapes: (hex) => (
     <>
-      <path d="M50 22 Q52 12 58 6" stroke={STEM} strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M54 14 C62 4 78 6 80 10 C74 18 62 20 54 14Z" fill={LEAF} />
-      {[
-        [34, 32], [50, 30], [66, 32], [26, 48], [42, 46], [58, 46], [74, 48], [34, 62], [50, 62], [66, 62], [42, 76], [58, 76], [50, 90],
-      ].map(([x, y]) => (
+      <Stem d="M64 34 V12" />
+      <Leaf x={66} y={26} />
+      {[[34, 46], [94, 46], [64, 42], [34, 70], [94, 70], [44, 92], [84, 92], [64, 112], [48, 68], [80, 68], [64, 88]].map(([x, y], i) => (
         <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r="9.5" fill={hex} stroke="#7E22CE" strokeWidth="1.5" />
-          <circle cx={x - 3} cy={y - 3} r="2.5" fill="#fff" opacity="0.4" />
+          <circle cx={x} cy={y} r={16.5} fill={hex} />
+          {i % 2 === 0 && <circle cx={x} cy={y} r={16.5} {...VEIL} />}
+          <Shine x={x - 6} y={y - 6} rx={2.4} ry={4} />
         </g>
       ))}
+      <Cute x={64} y={70} k={0.95} />
     </>
   ),
   eggplant: (hex) => (
     <>
-      <path d="M26 22 C14 34 16 56 28 72 C40 88 64 96 80 88 C94 80 90 60 76 50 C62 40 50 34 42 22Z" fill={hex} />
-      <path d="M22 18 Q30 32 46 24 Q40 34 32 32 Q30 40 20 36 Q26 28 22 18Z" fill={LEAF} />
-      <path d="M32 24 Q28 12 34 4" stroke={LEAF} strokeWidth="5" strokeLinecap="round" fill="none" />
-      <ellipse cx="30" cy="54" rx="4" ry="13" fill="#fff" opacity="0.3" transform="rotate(-25 30 54)" />
+      <path d="M88 34 C108 44 114 76 90 102 C70 122 34 124 20 106 C8 88 20 72 40 64 C60 56 64 46 70 36Z" fill={hex} />
+      <path d="M106 58 C104 88 74 118 24 110 C40 124 72 120 90 102 C104 88 108 72 106 58Z" {...VEIL} />
+      <path d="M60 44 C62 26 74 22 84 22 L92 8 L102 14 L96 26 C106 34 104 46 102 52 C92 44 84 44 80 52 C74 42 68 42 60 44Z" fill={LEAF} />
+      <g transform="rotate(-30 52 86)">
+        <Cute x={52} y={84} k={0.95} />
+      </g>
     </>
   ),
   blossom: (hex) => (
     <>
-      {Array.from({ length: 5 }, (_, i) => (
-        <path
-          key={i}
-          d="M50 50 C36 40 34 20 44 12 L50 18 L56 12 C66 20 64 40 50 50Z"
-          fill={hex}
-          stroke="#DB2777"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          transform={`rotate(${i * 72} 50 50)`}
-        />
-      ))}
-      <circle cx="50" cy="50" r="8" fill="#FDE68A" />
-      {Array.from({ length: 5 }, (_, i) => (
-        <circle key={i} cx="50" cy="38" r="2" fill="#B45309" transform={`rotate(${i * 72 + 36} 50 50)`} />
-      ))}
+      {spin(5, 64, 66, <ellipse cx={64} cy={36} rx={21} ry={25} fill={hex} />)}
+      {spin(5, 64, 66, <ellipse cx={64} cy={42} rx={5} ry={13} fill="#FFFFFF" opacity={0.35} />)}
+      <circle cx={64} cy={66} r={17} fill="#FFD85C" />
+      <Cute x={64} y={64} k={0.62} />
     </>
   ),
   pig: (hex) => (
     <>
-      <path d="M20 34 L18 10 L40 22Z" fill={hex} stroke="#DB2777" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M80 34 L82 10 L60 22Z" fill={hex} stroke="#DB2777" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="50" cy="54" r="36" fill={hex} />
-      <ellipse cx="50" cy="64" rx="15" ry="11" fill="#FBCFE8" stroke="#DB2777" strokeWidth="2" />
-      <ellipse cx="44" cy="64" rx="3" ry="4.5" fill="#9D174D" />
-      <ellipse cx="56" cy="64" rx="3" ry="4.5" fill="#9D174D" />
-      <circle cx="36" cy="44" r="4" fill="#1E293B" />
-      <circle cx="64" cy="44" r="4" fill="#1E293B" />
+      {[1, -1].map((side) => (
+        <g key={side} transform={side < 0 ? "translate(128 0) scale(-1 1)" : undefined}>
+          <path d="M24 52 C14 30 22 16 30 16 C42 18 50 26 52 34Z" fill={hex} />
+          <path d="M24 52 C14 30 22 16 30 16 C42 18 50 26 52 34Z" {...VEIL} />
+        </g>
+      ))}
+      <ellipse cx={64} cy={70} rx={47} ry={43} fill={hex} />
+      <ellipse cx={64} cy={80} rx={19} ry={14} fill="#FFFFFF" opacity={0.4} />
+      <ellipse cx={57} cy={80} rx={3.6} ry={5.4} fill={INK} opacity={0.6} />
+      <ellipse cx={71} cy={80} rx={3.6} ry={5.4} fill={INK} opacity={0.6} />
+      {[44, 84].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={60} rx={4.8} ry={6} fill={INK} />
+          <circle cx={x + 1.6} cy={57.6} r={1.8} fill="#FFFFFF" />
+        </g>
+      ))}
+      <path d="M57 99 q7 7 14 0" stroke={INK} strokeWidth={3.2} strokeLinecap="round" fill="none" />
     </>
   ),
 };
@@ -189,7 +216,7 @@ export function ObjectArt({
   if (!art) return null;
   return (
     <svg viewBox={viewBox} className={`drop-shadow-md ${className}`} aria-hidden>
-      {art(hex)}
+      <g transform="scale(0.78125)">{art(hex)}</g>
     </svg>
   );
 }
@@ -200,7 +227,7 @@ export function ObjectArtAt({ id, hex, x, y, size }: { id: string; hex: string; 
   if (!art) return null;
   return (
     <svg x={x} y={y} width={size} height={size} viewBox="0 0 100 100" overflow="visible">
-      {art(hex)}
+      <g transform="scale(0.78125)">{art(hex)}</g>
     </svg>
   );
 }

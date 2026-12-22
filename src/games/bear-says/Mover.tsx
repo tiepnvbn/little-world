@@ -4,11 +4,13 @@ import { FIG_ORIGIN, FOREARM, HIP_L, HIP_R, MOVE_ANIMS, SHOULDER_L, SHOULDER_R, 
 let css: string | null = null;
 const getCss = () => (css ??= `${moveCss()}\n${sideCss()}`);
 
-const SKIN = "#F8C9A0";
-const SHIRT = "#FB923C";
+const SKIN = "#FFD3AE";
+const SHIRT = "#FF9F2E";
 const PANTS = "#3B82F6";
-const SHOE = "#7C2D12";
-const HAIR = "#5B3A1E";
+const SHOE = "#FF6B57";
+const HAIR = "#5A3524";
+const INK = "#4A2C20";
+const CHEEK = "#FF8D8D";
 
 /** Each moving part pivots at its joint: a translate to the joint, then the animated group, so rotation is about (0, 0). */
 function Joint({ at, part, children }: { at: readonly [number, number]; part: string; children: React.ReactNode }) {
@@ -25,7 +27,7 @@ function Arm({ side }: { side: "L" | "R" }) {
       <line x1={0} y1={0} x2={0} y2={UPPER_ARM} stroke={SHIRT} strokeWidth={13} strokeLinecap="round" />
       <Joint at={[0, UPPER_ARM]} part={`fore${side}`}>
         <line x1={0} y1={0} x2={0} y2={FOREARM - 4} stroke={SKIN} strokeWidth={10} strokeLinecap="round" />
-        <circle cx={0} cy={FOREARM} r={7.5} fill={SKIN} stroke="#E8A878" strokeWidth={1.5} />
+        <circle cx={0} cy={FOREARM} r={7.5} fill={SKIN} stroke="#F0B283" strokeWidth={1.5} />
       </Joint>
     </Joint>
   );
@@ -90,15 +92,19 @@ export function Mover({ move, paused, still, className }: { move: string; paused
                   <circle cx={70} cy={68} r={7} fill={SKIN} />
                   <circle cx={130} cy={68} r={7} fill={SKIN} />
                   <circle cx={100} cy={64} r={30} fill={SKIN} />
-                  <path d="M70 60 Q72 30 100 32 Q128 30 130 60 Q118 44 100 46 Q82 44 70 60Z" fill={HAIR} />
-                  <circle cx={89} cy={66} r={4} fill="#1F2937" />
-                  <circle cx={111} cy={66} r={4} fill="#1F2937" />
-                  <circle cx={81} cy={76} r={5} fill="#FCA5A5" opacity={0.6} />
-                  <circle cx={119} cy={76} r={5} fill="#FCA5A5" opacity={0.6} />
-                  <path d="M91 79 Q100 87 109 79" stroke="#9A3412" strokeWidth={3} fill="none" strokeLinecap="round" />
+                  {/* The same tufted hair and dot eyes as the boy in the action pictures. */}
+                  <path d="M69 66 C64 40 82 29 100 29 C118 29 136 40 131 66 C128 57 124 51 117 45 C106 55 84 57 69 66Z" fill={HAIR} />
+                  <path d="M100 30 q2 -8 9 -7 M96 30 q-2 -6 -8 -6" stroke={HAIR} strokeWidth={4} fill="none" strokeLinecap="round" />
+                  <ellipse cx={89} cy={67} rx={3.6} ry={4.5} fill={INK} />
+                  <ellipse cx={111} cy={67} rx={3.6} ry={4.5} fill={INK} />
+                  <circle cx={90.2} cy={65.2} r={1.4} fill="#FFFFFF" />
+                  <circle cx={112.2} cy={65.2} r={1.4} fill="#FFFFFF" />
+                  <ellipse cx={80} cy={76} rx={5.4} ry={3.8} fill={CHEEK} opacity={0.6} />
+                  <ellipse cx={120} cy={76} rx={5.4} ry={3.8} fill={CHEEK} opacity={0.6} />
+                  <path d="M92 78 q8 8 16 0" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
                   <Joint at={[100, 82]} part="mouth">
-                    <ellipse cx={0} cy={0} rx={9} ry={8} fill="#7F1D1D" />
-                    <ellipse cx={0} cy={4} rx={5} ry={3} fill="#F87171" />
+                    <ellipse cx={0} cy={0} rx={9} ry={8} fill="#A8323E" />
+                    <ellipse cx={0} cy={4} rx={5} ry={3} fill="#FF8F8F" />
                   </Joint>
                   {/* Arms last, so hands can cover the eyes. */}
                   <Arm side="L" />
@@ -134,11 +140,11 @@ function SideArm({ back }: { back?: boolean }) {
   return (
     <g transform={`translate(${back ? -4 : 0} ${-SIDE_SHOULDER})`}>
       <g className="sv-arm">
-        <line x1={0} y1={0} x2={0} y2={UPPER_ARM} stroke={back ? "#EA7A2C" : SHIRT} strokeWidth={13} strokeLinecap="round" />
+        <line x1={0} y1={0} x2={0} y2={UPPER_ARM} stroke={back ? "#EE8A12" : SHIRT} strokeWidth={13} strokeLinecap="round" />
         <g transform={`translate(0 ${UPPER_ARM})`}>
           <g className="sv-fore">
             <line x1={0} y1={0} x2={0} y2={FOREARM - 4} stroke={SKIN} strokeWidth={10} strokeLinecap="round" />
-            <circle cx={0} cy={FOREARM} r={7.5} fill={SKIN} stroke="#E8A878" strokeWidth={1.5} />
+            <circle cx={0} cy={FOREARM} r={7.5} fill={SKIN} stroke="#F0B283" strokeWidth={1.5} />
           </g>
         </g>
       </g>
@@ -164,10 +170,11 @@ function SideFigure() {
             <circle cx={4} cy={-86} r={26} fill={SKIN} />
             <circle cx={28} cy={-82} r={5} fill={SKIN} />
             <path d="M-22 -84 Q-24 -114 6 -113 Q28 -112 28 -96 Q14 -102 2 -98 Q-6 -94 -8 -80 Q-16 -78 -22 -84Z" fill={HAIR} />
-            <circle cx={-6} cy={-84} r={5} fill={SKIN} stroke="#E8A878" strokeWidth={1.5} />
-            <circle cx={16} cy={-88} r={3.5} fill="#1F2937" />
-            <circle cx={14} cy={-76} r={4.5} fill="#FCA5A5" opacity={0.6} />
-            <path d="M18 -70 Q24 -68 27 -73" stroke="#9A3412" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <circle cx={-6} cy={-84} r={5} fill={SKIN} stroke="#F0B283" strokeWidth={1.5} />
+            <ellipse cx={16} cy={-87} rx={3.4} ry={4.3} fill={INK} />
+            <circle cx={17.2} cy={-88.8} r={1.3} fill="#FFFFFF" />
+            <ellipse cx={13} cy={-76} rx={5} ry={3.6} fill={CHEEK} opacity={0.6} />
+            <path d="M18 -70 Q24 -68 27 -73" stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
           </g>
           <SideLeg />
           <g className="sv-torso">

@@ -127,7 +127,7 @@ const FRINGE = "M-41 4 C-46 -32 -22 -45 0 -45 C24 -45 46 -32 41 4 C38 -8 32 -16 
 const CROP = "M-41 3 C-46 -30 -22 -46 2 -45 C30 -45 46 -26 41 4 C39 -5 36 -11 30 -16 C17 -9 0 -11 -9 -20 C-14 -11 -27 -7 -33 -6 C-37 -4 -39 0 -41 3Z";
 
 /** Hair that hangs behind the body. */
-function BackHair({ look: { hair, hairColor: c } }: { look: Look }) {
+export function BackHair({ look: { hair, hairColor: c } }: { look: Look }) {
   if (hair === "bob") return <path d="M-45 0 C-50 -62 50 -62 45 0 C49 24 46 38 34 39 L-34 39 C-46 38 -49 24 -45 0Z" fill={c} />;
   if (hair === "pigtails") return <path d="M-42 -8 C-72 -24 -74 26 -56 36 C-46 28 -48 8 -40 2Z M42 -8 C72 -24 74 26 56 36 C46 28 48 8 40 2Z" fill={c} />;
   if (hair === "bun")
@@ -140,7 +140,7 @@ function BackHair({ look: { hair, hairColor: c } }: { look: Look }) {
   return null;
 }
 
-function Head({ look, face }: { look: Look; face: Face }) {
+export function Head({ look, face }: { look: Look; face: Face }) {
   const [skin, skin2] = SKIN[look.skin ?? "light"];
   const c = look.hairColor;
   return (

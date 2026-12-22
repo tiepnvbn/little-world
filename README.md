@@ -165,12 +165,13 @@ npm run build && npm start   # bản production (có service worker)
 
 Service worker chỉ đăng ký ở bản production. `public/sw.js` được sinh tự động bởi `scripts/build-sw.mjs` trước `dev`/`build`.
 
-## Hình 3D cho các nơi
+## Icon và hình các nơi
 
-Hình các nơi trên bản đồ (`public/art/places/*.png`) được dựng bằng three.js trong `scripts/art/models.js` (khối bo tròn, màu tươi, nền trong suốt). Sửa mô hình rồi dựng lại:
+Mọi icon trong app là hình tự vẽ kiểu hoạt hình phẳng (đầu tròn, mắt chấm, má hồng, màu tươi, không viền), nằm trong `scripts/art/icons/` (mỗi emoji một hình trong khung 128 × 128) và hình sáu nơi trên bản đồ ở `scripts/art/icons/map.mjs`. Sửa hoặc thêm hình rồi chạy:
 
 ```bash
-node scripts/art/render.mjs   # cần Playwright + Chromium
+node scripts/art/build-icons.mjs          # ghi public/art/icons/*.svg, public/art/places/*.svg và danh sách icons3d.ts
+node scripts/art/build-icons.mjs --font   # thêm font màu cho emoji nằm trong câu chữ (cần: pip install nanoemoji brotli)
 ```
 
 ## Deploy lên Vercel
