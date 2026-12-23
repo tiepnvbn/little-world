@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate import OUT, PHRASES, ROOT, clip_id, encode, normalize  # noqa: E402
 
 VOICES = ROOT / "src" / "voice" / "voices-en.json"
+TAKES = Path(__file__).resolve().parent / "takes-en.json"
 MODEL_DIR = Path.home() / ".cache" / "little-world" / "kokoro"
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 MODEL_FILES = ["kokoro-v1.0.onnx", "voices-v1.0.bin"]
@@ -51,7 +52,36 @@ SOUNDS = {
     "Y": "jə", "Z": "zːː",
 }
 
+# Words the text-to-phoneme step (espeak) gets wrong. (Phonemes it gives -> right ones.)
+# "use", "live" and "close" are only ever verbs here, apart from "up close to the TV".
+SAY_AS = {
+    "sˈɪsɚz": "sˈɪzɚz",  # scissors
+    "tɹˈaʊsɚz": "tɹˈaʊzɚz",  # trousers
+    "jˈuːs": "jˈuːz",  # use
+    "lˈaɪv": "lˈɪv",  # animals live on the farm
+    "bˈoʊz": "bˈaʊz",  # the duckling bows (nobody has two hair bows)
+    "klˈoʊs ðə": "klˈoʊz ðə",  # close the window
+    "mˈɑːtʃaɪ": "mˈoʊtʃi",  # Mochi
+    "ˌɛsˌeɪtʃˈeɪtʃ": "ʃːː",  # shh, which it spells out
+}
+
 TOKEN = re.compile(r"\{(name|sound):([A-Z])\}")
+
+
+def style_for(tts, speaker: str, take: dict):
+    """The voice to read with: the preset, or the preset's manner for a longer line.
+
+    Kokoro picks the manner by the length of the line. On a lone word it often
+    voices the first consonant ("Fish!" comes out as "vish"), and reading the
+    word in the manner of a longer line cures that. See takes-en.json.
+    """
+    if "style" not in take:
+        return speaker
+    import numpy as np
+
+    style = tts.get_voice_style(speaker)
+    n = take["style"]
+    return np.repeat(style[n : n + 1], len(style), axis=0)
 
 
 def ensure_model() -> Path:
@@ -66,10 +96,17 @@ def ensure_model() -> Path:
     return MODEL_DIR
 
 
-def to_phonemes(tts, text: str) -> str | None:
-    """Phonemes for a line with letter markers, or None when it has none."""
+def phonemize(tts, text: str) -> str:
+    ph = tts.tokenizer.phonemize(text, "en-us")
+    for wrong, right in SAY_AS.items():
+        ph = re.sub(rf"(?<!\w){wrong}(?!\w)", right, ph)
+    return ph
+
+
+def to_phonemes(tts, text: str) -> str:
+    """Phonemes for a line, with its letter markers put into sounds."""
     if not TOKEN.search(text):
-        return None
+        return phonemize(tts, text)
     out: list[str] = []
     pos = 0
     for m in TOKEN.finditer(text):
@@ -94,7 +131,7 @@ def plain(tts, chunk: str) -> str:
     head = re.match(r"^\s*([.,!?;:]*)\s*", chunk)
     prefix = head.group(1) if head else ""
     body = chunk[head.end() if head else 0 :].strip()
-    ph = tts.tokenizer.phonemize(body, "en-us")
+    ph = phonemize(tts, body)
     return f"{prefix}{' ' if prefix or lead else ''}{ph}{trail}"
 
 
@@ -103,6 +140,7 @@ def main() -> int:
     ap.add_argument("--voice", choices=["female", "male", "south"], action="append", help="only this voice (repeatable)")
     ap.add_argument("--force", action="store_true", help="re-record clips that already exist")
     ap.add_argument("--only", help="only phrases containing this text")
+    ap.add_argument("--list", help="file of phrases, one a line: record only these, again if they exist")
     ap.add_argument("--model-dir", type=Path, help="folder with kokoro-v1.0.onnx and voices-v1.0.bin")
     args = ap.parse_args()
 
@@ -119,6 +157,7 @@ def main() -> int:
     data = json.loads(PHRASES.read_text("utf-8"))
     phrases: list[str] = data["en"] + data.get("enNames", [])
     voices: dict = json.loads(VOICES.read_text("utf-8"))
+    takes: dict = json.loads(TAKES.read_text("utf-8"))
     selected = args.voice or list(voices)
 
     model_dir = args.model_dir or ensure_model()
@@ -140,21 +179,23 @@ def main() -> int:
                     stale.unlink()
 
             todo = [p for p in phrases if not args.only or args.only in p]
+            if args.list:
+                again = set(Path(args.list).read_text("utf-8").splitlines())
+                todo = [p for p in todo if p in again]
             t0 = time.time()
             made = 0
             for i, text in enumerate(todo, 1):
                 mp3 = out_dir / f"{clip_id(text)}.mp3"
-                if mp3.exists() and not args.force:
+                if mp3.exists() and not args.force and not args.list:
                     continue
+                take = takes.get(v["dir"], {}).get(text, {})
+                voice, speed = style_for(tts, v["speaker"], take), take.get("speed", SPEED)
                 phonemes = to_phonemes(tts, normalize(text))
-                if phonemes is None:
-                    audio, sr = tts.create(normalize(text), voice=v["speaker"], speed=SPEED, lang="en-us")
-                else:
-                    audio, sr = tts.create(phonemes, voice=v["speaker"], speed=SPEED, is_phonemes=True)
+                audio, sr = tts.create(phonemes, voice=voice, speed=speed, is_phonemes=True)
                 sf.write(wav, audio, sr)
                 encode(wav, mp3)
                 made += 1
-                print(f"[{gender} {i}/{len(todo)}] {mp3.name}  {text}" + (f"  /{phonemes}/" if phonemes else ""), flush=True)
+                print(f"[{gender} {i}/{len(todo)}] {mp3.name}  {text}  /{phonemes}/", flush=True)
             print(f"{gender}: {made} new clips in {time.time() - t0:.0f}s -> {out_dir.relative_to(ROOT)}")
     return 0
 
