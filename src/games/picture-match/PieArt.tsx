@@ -36,6 +36,14 @@ const SEEDS: [number, number][] = [
   [50, 22], [70, 30], [78, 50], [70, 70], [50, 78], [30, 70], [22, 50], [30, 30], [50, 40], [60, 52], [42, 60], [38, 44],
 ];
 
+/** `n` spots evenly round the middle, `r` from it: [x, y, angle]. */
+const ring = (n: number, r: number): [number, number, number][] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((i + 0.5) * 360) / n;
+    const [x, y] = point(a, r);
+    return [+x.toFixed(2), +y.toFixed(2), a];
+  });
+
 /** Each theme: the whole disk, and the colour of the cut lines. */
 const THEMES: Record<string, { disk: ReactNode; line: string }> = {
   pizza: {
@@ -95,6 +103,134 @@ const THEMES: Record<string, { disk: ReactNode; line: string }> = {
           />
         ))}
         <circle cx={C} cy={C} r="5" fill="#EF4444" />
+      </>
+    ),
+  },
+  donut: {
+    line: "#9D174D",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#E0A15B" />
+        <circle cx={C} cy={C} r={41} fill="#F9A8D4" />
+        {SEEDS.slice(0, 8).map(([x, y], i) => (
+          <rect key={`${x}-${y}`} x={x - 3.5} y={y - 1.2} width="7" height="2.6" rx="1.3" fill={["#FFFFFF", "#3B82F6", "#FACC15", "#22C55E"][i % 4]} transform={`rotate(${i * 53} ${x} ${y})`} />
+        ))}
+        <circle cx={C} cy={C} r={13} fill="#E0A15B" />
+        <circle cx={C} cy={C} r={10} fill="#FFF7ED" />
+      </>
+    ),
+  },
+  kiwi: {
+    line: "#4D7C0F",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#8B5E34" />
+        <circle cx={C} cy={C} r={42} fill="#84CC16" />
+        <circle cx={C} cy={C} r={24} fill="#BEF264" />
+        {ring(16, 20).map(([x, y, a]) => (
+          <ellipse key={a} cx={x} cy={y} rx="1.6" ry="3" fill="#1E293B" transform={`rotate(${a} ${x} ${y})`} />
+        ))}
+        <circle cx={C} cy={C} r={10} fill="#FEFCE8" />
+      </>
+    ),
+  },
+  lemon: {
+    line: "#CA8A04",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#FACC15" />
+        <circle cx={C} cy={C} r={41} fill="#FEFCE8" />
+        <circle cx={C} cy={C} r={37} fill="#FDE047" />
+        {ring(12, 25).map(([x, y, a]) => (
+          <ellipse key={a} cx={x} cy={y} rx="1.6" ry="5" fill="#FEF9C3" transform={`rotate(${a} ${x} ${y})`} />
+        ))}
+        <circle cx={C} cy={C} r={5} fill="#FEFCE8" />
+      </>
+    ),
+  },
+  egg: {
+    line: "#94A3B8",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#CBD5E1" />
+        <circle cx={C} cy={C} r={43} fill="#FFFFFF" />
+        <circle cx={C} cy={C} r={20} fill="#F59E0B" />
+        <circle cx={C} cy={C} r={17} fill="#FBBF24" />
+      </>
+    ),
+  },
+  cookie: {
+    line: "#78350F",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#C98A4B" />
+        <circle cx={C} cy={C} r={42} fill="#E2AC6B" />
+        {SEEDS.map(([x, y], i) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.6} fill="#5B341C" />
+        ))}
+      </>
+    ),
+  },
+  tomato: {
+    line: "#7F1D1D",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#DC2626" />
+        <circle cx={C} cy={C} r={41} fill="#F87171" />
+        {ring(8, 25).map(([x, y, a]) => (
+          <g key={a} transform={`rotate(${a} ${x} ${y})`}>
+            <ellipse cx={x} cy={y} rx="6" ry="9" fill="#FCA5A5" />
+            <ellipse cx={x} cy={y} rx="1.8" ry="3.2" fill="#FEF3C7" />
+          </g>
+        ))}
+        <circle cx={C} cy={C} r={7} fill="#DC2626" />
+      </>
+    ),
+  },
+  ball: {
+    line: "#1E3A8A",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#FFFFFF" />
+        {["#EF4444", "#FACC15", "#3B82F6", "#22C55E"].map((fill, i) => (
+          <path key={fill} d={wedgePath(i * 90 + 22.5, 45)} fill={fill} />
+        ))}
+        <circle cx={C} cy={C} r={9} fill="#F472B6" />
+      </>
+    ),
+  },
+  target: {
+    line: "#1E293B",
+    disk: (
+      <>
+        {[[R, "#EF4444"], [36, "#FFFFFF"], [26, "#3B82F6"], [16, "#FFFFFF"], [8, "#FACC15"]].map(([r, fill]) => (
+          <circle key={r} cx={C} cy={C} r={r} fill={String(fill)} />
+        ))}
+      </>
+    ),
+  },
+  wheel: {
+    line: "#F8FAFC",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#334155" />
+        <circle cx={C} cy={C} r={31} fill="#CBD5E1" />
+        {ring(8, 21).map(([x, y, a]) => (
+          <circle key={a} cx={x} cy={y} r="4.5" fill="#64748B" />
+        ))}
+        <circle cx={C} cy={C} r={9} fill="#F97316" />
+      </>
+    ),
+  },
+  ladybug: {
+    line: "#FFF7ED",
+    disk: (
+      <>
+        <circle cx={C} cy={C} r={R} fill="#1E293B" />
+        <circle cx={C} cy={C} r={42} fill="#EF4444" />
+        {[...ring(6, 28), ...ring(3, 12)].map(([x, y, a], i) => (
+          <circle key={`${a}-${i}`} cx={x} cy={y} r={i < 6 ? 6.5 : 4} fill="#1E293B" />
+        ))}
       </>
     ),
   },

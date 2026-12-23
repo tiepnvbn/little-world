@@ -158,8 +158,9 @@ export function buildPieceRounds(cfg: PieceConfig, rng: Rng = Math.random): Piec
   const cells = cfg.grid * cfg.grid;
   return scenes.slice(0, cfg.rounds).map((scene) => {
     const missing = randInt(0, cells - 1, rng);
+    const alike = cfg.grid === 3 ? (SCENES.find((s) => s.id === scene)?.alike ?? []).filter((g) => g.includes(missing)).flat() : [];
     const same = sample(
-      Array.from({ length: cells }, (_, i) => i).filter((i) => i !== missing),
+      Array.from({ length: cells }, (_, i) => i).filter((i) => i !== missing && !alike.includes(i)),
       cfg.samePicture,
       rng,
     ).map((cell) => ({ scene, cell }));

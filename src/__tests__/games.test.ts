@@ -16,12 +16,13 @@ import {
   pieceConfig,
   sliceConfig,
 } from "@/games/picture-match/logic";
+import { SCENES } from "@/games/picture-match/scenes";
 import { sliceFrame, wedgeBox } from "@/games/picture-match/PieArt";
 import { buildShoppingList, COINS_ON_HAND, listSize, MAX_LIST, shopWord, TALK } from "@/games/roleplay/shop/script";
 
 describe("registry", () => {
   it("has the 5 MVP games and the English lessons, with unique ids", () => {
-    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "memory", "pattern", "shadow", "sorting", "tracing", "odd-one", "compare", "feelings", "xylophone", "dots", "pairs", "sequence", "weather", "position", "riddle", "safety", "vn-letters", "tone-marks", "count-20", "read-words", "add-take", "stories", "speak", "episodes", "kind-choices", "sink-float", "jobs", "kitchen", "habits", "bear-says", "drawing", "abc", "find-letter", "dress-up", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip", "words", "word-quiz", "blending", "songs"]);
+    expect(GAMES.map((g) => g.id)).toEqual(["animal-sounds", "color-matching", "counting", "shape-puzzle", "missing-part", "two-halves", "missing-piece", "memory", "pattern", "shadow", "sorting", "tracing", "odd-one", "compare", "feelings", "xylophone", "dots", "pairs", "sequence", "weather", "position", "riddle", "safety", "vn-letters", "tone-marks", "count-20", "read-words", "add-take", "stories", "speak", "episodes", "kind-choices", "sink-float", "jobs", "kitchen", "habits", "pop-bubbles", "water-flowers", "roll-ball", "comfort-friend", "bear-says", "drawing", "abc", "find-letter", "dress-up", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip", "words", "word-quiz", "blending", "songs"]);
     expect(GAMES.filter((g) => g.kind === "lesson").map((g) => g.id)).toEqual(["abc", "find-letter", "body-parts", "home-rooms", "home-day", "supermarket", "kindergarten", "school-day", "park", "park-day", "clinic", "doctor-visit", "shopping-trip", "words", "word-quiz", "blending", "songs"]);
   });
   it("never hides games, only reorders", () => {
@@ -81,6 +82,8 @@ describe.each(AGE_GROUPS)("age %i", (age) => {
   it("missing-piece choices are distinct and include the missing piece once", () => {
     const cfg = pieceConfig(age);
     for (const r of buildPieceRounds(cfg, seeded(age))) {
+      const alike = r.grid === 3 ? (SCENES.find((s) => s.id === r.scene)!.alike ?? []).filter((g) => g.includes(r.missing)).flat() : [];
+      for (const o of r.options) if (o.scene === r.scene && o.cell !== r.missing) expect(alike).not.toContain(o.cell);
       const keys = r.options.map((p) => `${p.scene}:${p.cell}`);
       expect(keys).toHaveLength(cfg.options);
       expect(new Set(keys).size).toBe(cfg.options);

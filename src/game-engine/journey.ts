@@ -64,7 +64,7 @@ const TOPIC_DOMAINS: Record<Topic, DomainId[]> = {
 const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen", "speak", EPISODE_STOP.id]);
 
 /** What the very first stop is chosen from: moving and music, short and hard to get wrong. */
-const LIVELY = new Set(["bear-says", "songs", "xylophone"]);
+const LIVELY = new Set(["bear-says", "songs", "xylophone", "pop-bubbles", "roll-ball"]);
 
 /** Everything a leg is made from. */
 export interface LegContext {

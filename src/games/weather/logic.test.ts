@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/game-engine/random";
-import { weatherById } from "./data";
+import { pictureKeys } from "@/components/kids-ui/Icon3D";
+import { WEATHERS, weatherById } from "./data";
 import { buildWeatherRounds, weatherConfig } from "./logic";
 
 describe("weather and clothes", () => {
@@ -19,6 +20,14 @@ describe("weather and clothes", () => {
         for (const o of r.options.filter((o) => !r.answers.includes(o))) expect(mine).not.toContain(o);
       }
     }
+  });
+
+  it("knows every thing it lists, each with a picture of our own", () => {
+    const items = WEATHERS.flatMap((w) => w.items);
+    const ids = items.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const w of WEATHERS) for (const id of w.alsoFits) expect(ids).toContain(id);
+    expect(items.filter((i) => pictureKeys(i.emoji)?.length !== 1)).toEqual([]);
   });
 
   it("never calls something right wrong, and still fills the board", () => {
