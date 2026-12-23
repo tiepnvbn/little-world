@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Person } from "@/games/shared/action-pic/people";
 import { Candy, Rays, Tree } from "@/games/shared/action-pic/props";
-import { Camera, H, Hearts, W, Walker, blink, ease, hop, mix, mixLimb, swing, talking, walk, type Shot } from "./kit";
+import { Camera, H, Hearts, Shade, W, Walker, blink, ease, hop, mix, mixLimb, swing, talking, walk, type Shot } from "./kit";
 import { Balloon, Cloud, Sun, Under } from "./sets";
 
 const KID = 0.66;
@@ -302,40 +302,158 @@ const SWEETS = (
   </>
 );
 
-/** Sweets! He wants one, looks at the list again, and leaves them on the shelf. */
-function notOnList(t: number): ReactNode {
+/** Sweets! He tugs at Gran and points: that one, please. */
+function wantsSweets(t: number): ReactNode {
   const want = ease(t, 0.8, 1.3);
-  const check = ease(t, 2.3, 2.9);
-  const ok = t > 4.4;
   return (
-    <Camera x={236} y={mix(172, 178, ease(t, 0.4, 1.8))} z={mix(1.12, 1.4, ease(t, 0.4, 1.8))}>
+    <Camera x={236} y={mix(172, 178, ease(t, 0.4, 1.8))} z={mix(1.12, 1.36, ease(t, 0.4, 1.8))}>
       {SWEETS}
       <Under x={226} y={FLOOR + 4} />
-      <Under x={130} y={FLOOR} />
-      <Person who="pigGran" x={128} y={FLOOR} s={TALL} face={ok ? "joy" : "soft"} tilt={t > 1.8 && t < 3.2 ? swing(t, 0.7) * 6 : 5} shut={blink(t)} front={mixLimb([26, -84, 5], [44, -112, 8], ease(t, 1.7, 2.2) * (1 - ease(t, 3.4, 3.9)))} />
+      <Under x={134} y={FLOOR} />
+      <Person who="pigGran" x={134} y={FLOOR} s={TALL} face="soft" tilt={5 * ease(t, 1.4, 2)} gaze={[0.8, 0.5]} shut={blink(t)} reach={mixLimb([166, 236, 5], [196, 246, 6], want)} />
       <Person
         who="piglet"
-        x={226}
-        y={FLOOR + 4 - (t < 2 ? hop((t - 0.9) % 0.6, 0, 0.4) * 8 * want : 0)}
+        x={222}
+        y={FLOOR + 4 - (t > 0.9 ? hop((t - 0.9) % 0.7, 0, 0.45) * 8 : 0)}
         s={KID}
-        face={ok ? "smile" : check > 0.3 ? "soft" : t > 0.8 ? "joy" : "o"}
-        gaze={check > 0.3 && !ok ? [0.8, -0.3] : undefined}
-        shut={blink(t, 0.7)}
-        front={mixLimb([20, -48, 5], [44, -118, 6], want * (1 - ease(t, 2, 2.4)))}
-        back={mixLimb([-22, -48, -5], [-34, -90, -9], ok ? 1 : 0)}
+        face={t > 0.8 ? "joy" : "o"}
+        talk={talking(t, 1.8, 4)}
+        front={mixLimb([20, -48, 5], [44, -114, 6], want)}
+        reachBack={mixLimb([206, 262, -4], [196, 246, -5], want)}
       />
-      {check > 0 && <List x={mix(278, 284, check)} y={mix(250, 158, check)} s={mix(0.3, 1.12, check)} r={swing(t, 4) * 2} done={ease(t, 3.4, 3.8)} />}
-      {check > 0.6 && (
-        // The sweet is crossed out beside the list.
-        <g transform="translate(350 98) scale(0.95)" opacity={ease(t, 2.9, 3.2)}>
-          <circle r={22} fill="#FFFFFF" />
-          <g transform="translate(0 7) scale(0.85)">
-            <Candy />
-          </g>
-          <circle r={20} fill="none" stroke="#F2554A" strokeWidth={4.5} />
-          <path d="M-14 -14 L14 14" stroke="#F2554A" strokeWidth={4.5} />
+      {/* The sweet he has set his heart on. */}
+      {t > 1.2 && (
+        <g transform={`translate(286 176) scale(${1.25 + swing(t, 0.9) * 0.12})`}>
+          <circle cy={-8} r={25} fill="#FFFFFF" opacity={0.75} />
+          <Candy />
         </g>
       )}
+    </Camera>
+  );
+}
+
+/** A tooth: happy, or with a hole in it and sore. */
+const Tooth = ({ sore }: { sore: boolean }) => (
+  <g>
+    <path d="M0 -17 C10 -25 24 -19 22 -3 C21 9 17 23 11 23 C6 23 7 9 0 9 C-7 9 -6 23 -11 23 C-17 23 -21 9 -22 -3 C-24 -19 -10 -25 0 -17Z" fill="#FFFFFF" stroke="#C9DBEA" strokeWidth={2} />
+    {sore && <path d="M9 -15 q9 -1 8 7 q-5 5 -9 0 q-3 -4 1 -7z" fill="#7B5233" />}
+    <circle cx={-7} cy={-4} r={2.4} fill="#4A2C20" />
+    <circle cx={5} cy={-4} r={2.4} fill="#4A2C20" />
+    <path d={sore ? "M-6 5 q5 -5 10 0" : "M-6 2 q5 5 10 0"} stroke="#4A2C20" strokeWidth={2.2} fill="none" strokeLinecap="round" />
+    {sore && <path d="M-11 -1 q-4 7 0 9 q4 -2 0 -9z" fill="#4DB8F0" />}
+  </g>
+);
+
+/** Gran bends down to him and explains: teeth first, then the list. */
+function granExplains(t: number): ReactNode {
+  const down = ease(t, 0.2, 1);
+  const sore = t > 2.4;
+  const list = ease(t, 4.4, 5);
+  const throb = sore ? swing(t, 0.5) * 3 : 0;
+  return (
+    <Camera x={238} y={mix(172, 176, down)} z={mix(1.2, 1.34, down)}>
+      {SWEETS}
+      <Shade a={0.18} fill="#FFF3DC" />
+      <Under x={144} y={FLOOR} />
+      <Under x={256} y={FLOOR + 4} />
+      <Person who="pigGran" x={140} y={FLOOR} s={TALL} face="smile" lean={12 * down} tilt={6 * down} gaze={[0.6, 0.6]} talk={talking(t, 0.5, 7)} shut={blink(t)} reach={mixLimb([176, 220, 6], [238, 236, 8], down)} />
+      <Person who="piglet" x={260} y={FLOOR + 4} s={KID} flip face={list > 0.5 ? "soft" : sore ? "worried" : "o"} gaze={[0.6, -0.8]} shut={blink(t, 0.7)} />
+      <Balloon x={228} y={98} r={34} tx={186} ty={138} k={ease(t, 1, 1.4) * (1 - list)}>
+        <g transform={`translate(15 1) rotate(${throb})`}>
+          <Tooth sore={sore} />
+        </g>
+        <g transform={`translate(${mix(-34, -25, ease(t, 1.6, 2.4))} 7) scale(0.7)`}>
+          <Candy />
+        </g>
+      </Balloon>
+      {list > 0 && (
+        <g transform={`translate(240 100) scale(${list})`}>
+          <List x={0} y={0} s={1.1} r={swing(t, 4) * 2} />
+          <g transform="translate(56 6)">
+            <circle r={20} fill="#FFFFFF" />
+            <g transform="translate(0 6) scale(0.76)">
+              <Candy />
+            </g>
+            <circle r={18.5} fill="none" stroke="#F2554A" strokeWidth={4} />
+            <path d="M-13 -13 L13 13" stroke="#F2554A" strokeWidth={4} />
+          </g>
+        </g>
+      )}
+    </Camera>
+  );
+}
+
+/** He thinks it over, nods, and remembers the oranges are sweet as well. */
+function heAgrees(t: number): ReactNode {
+  const yes = t > 1.8;
+  const nod = yes && t < 3.2 ? Math.abs(swing(t, 0.9)) * 12 : 0;
+  const glad = ease(t, 2.8, 3.3);
+  return (
+    <Camera x={226} y={mix(178, 190, ease(t, 0, 1.6))} z={mix(1.34, 1.5, ease(t, 0, 1.6))}>
+      {SWEETS}
+      <Shade a={0.18} fill="#FFF3DC" />
+      <Person who="pigGran" x={148} y={FLOOR} s={TALL} face={glad > 0.5 ? "joy" : "soft"} tilt={7} gaze={[0.8, 0.5]} shut={blink(t)} front={[24, -88, 7]} />
+      <Person
+        who="piglet"
+        x={236}
+        y={FLOOR + 4 - (glad > 0.5 ? hop((t - 3.2) % 1.2, 0, 0.4) * 7 : 0)}
+        s={KID}
+        flip
+        face={glad > 0.5 ? "joy" : yes ? "smile" : "soft"}
+        tilt={nod}
+        gaze={yes ? [0.5, -0.4] : [-0.6, -0.9]}
+        talk={talking(t, 2, 5)}
+        front={mixLimb([8, -98, 14], [32, -70, 7], ease(t, 1.7, 2.1))}
+      />
+      <Balloon x={270} y={116} r={30} tx={250} ty={166} thought k={ease(t, 0.4, 0.8)}>
+        {yes ? (
+          <g transform={`scale(${1 + glad * 0.2})`}>
+            <Orange x={0} y={2} r={16} />
+          </g>
+        ) : (
+          <g transform="translate(0 8) scale(1.3)">
+            <Candy />
+          </g>
+        )}
+      </Balloon>
+    </Camera>
+  );
+}
+
+const DAIRY = (
+  <>
+    {SHOP_BACK}
+    <Shelves x={-30} w={150} />
+    <rect x={250} y={56} width={176} height={196} rx={12} fill="#4DB6E8" />
+    <rect x={260} y={82} width={156} height={160} rx={6} fill="#E4F6FF" />
+    <path d="M286 69 h104" stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />
+    {[0, 1, 2].map((row) => (
+      <g key={row}>
+        {[0, 1, 2, 3, 4].map((i) => (row === 1 && i === 0 ? null : <Milk key={i} x={278 + i * 30} y={132 + row * 50} />))}
+        <rect x={260} y={132 + row * 50} width={156} height={6} fill="#A9D8F0" />
+      </g>
+    ))}
+  </>
+);
+
+/** Praise from Gran, the milk goes in the trolley, and the list is done. */
+function wellDone(t: number): ReactNode {
+  const pat = 1 - ease(t, 2.6, 3);
+  const take = ease(t, 3, 3.8);
+  const drop = ease(t, 3.9, 4.7);
+  const x = mix(mix(236, 270, take), 208, drop);
+  const y = mix(mix(230, 180, take), 214, drop) - hop(drop, 0, 1) * 26;
+  const inside = drop >= 1;
+  return (
+    <Camera x={mix(214, 236, ease(t, 2.4, 3.4))} y={mix(184, 176, ease(t, 2.4, 3.4))} z={mix(1.44, 1.24, ease(t, 2.4, 3.4))}>
+      {DAIRY}
+      <Under x={96} y={FLOOR} />
+      <Person who="pigGran" x={98} y={FLOOR} s={TALL} face="joy" talk={talking(t, 0.4, 5.4)} tilt={5} lean={pat * 8} reach={pat > 0.02 ? mixLimb([136, 212, 6], [218, 188 + swing(t, 0.7) * 5, 12], pat) : [136, 212, 6]} />
+      <Trolley x={150} n={3} milk={inside} />
+      {/* She strokes his head first; then he fetches the milk. */}
+      <Person who="piglet" x={248} y={FLOOR + 4} s={KID} flip={take <= 0 || drop > 0.05} face={t < 2.6 || inside ? "joy" : "smile"} reach={take > 0 && !inside ? [x, y, 6] : undefined} {...(inside ? { front: [36, -112, 8] as const, back: [-36, -112, -8] as const } : {})} hold={take > 0.9 && !inside && <Milk x={0} y={6} s={0.95} />} />
+      <List x={336} y={106} s={1.02 * ease(t, 3, 3.5)} r={swing(t, 4) * 2} done={ease(t, 4.8, 5.2)} />
+      <Hearts t={t < 3 ? t - 0.8 : -1} x={196} y={140} n={2} />
     </Camera>
   );
 }
@@ -420,6 +538,9 @@ export const MARKET_SHOTS: Shot[] = [
   { min: 6, draw: toShop },
   { min: 5, draw: theList },
   { min: 5.8, draw: threeOranges },
-  { min: 5.6, draw: notOnList },
+  { min: 4.6, draw: wantsSweets },
+  { min: 7, draw: granExplains },
+  { min: 5, draw: heAgrees },
+  { min: 6, draw: wellDone },
   { min: 5.2, draw: paying },
 ];

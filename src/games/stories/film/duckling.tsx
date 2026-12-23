@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Person } from "@/games/shared/action-pic/people";
 import { Tree } from "@/games/shared/action-pic/props";
-import { Camera, H, Hearts, W, blink, ease, hop, mix, mixLimb, swing, steady, talking, type Shot } from "./kit";
+import { Camera, H, Hearts, Star, W, blink, ease, hop, mix, mixLimb, swing, steady, talking, type Shot } from "./kit";
 import { Balloon, Cloud, Flower, Sun, Under } from "./sets";
 
 const INK = "#4A2C20";
@@ -251,13 +251,12 @@ function uncleFrog(t: number): ReactNode {
   const x = mix(440, 316, come);
   const up = come < 1 ? Math.abs(Math.sin(come * Math.PI * 2)) * 34 : 0;
   const ask = ease(t, 1.6, 2);
-  const tell = ease(t, 3.6, 4);
   return (
     <Camera x={mix(250, 260, ease(t, 0, 2))} y={mix(180, 194, ease(t, 0.6, 2.2))} z={mix(1.15, 1.4, ease(t, 0.6, 2.2))}>
       {WOOD}
       <Under x={204} y={291} r={22} />
       <Under x={x} y={296} r={34 - up * 0.3} />
-      <Duck baby x={200} y={290} s={0.66} t={t} face={tell > 0.3 ? "smile" : t > 1.4 ? "o" : "sad"} talk={talking(t, 3.8, 5.4)} gaze={[0.7, -0.7]} wing={tell * 0.7} />
+      <Duck baby x={200} y={290} s={0.66} t={t} face={t > 1.4 ? "o" : "sad"} gaze={[0.7, -0.7]} />
       <Person
         who="frogUncle"
         x={x}
@@ -265,21 +264,56 @@ function uncleFrog(t: number): ReactNode {
         s={0.68}
         flip
         face="smile"
-        talk={talking(t, 1.7, 3.5)}
+        talk={talking(t, 1.7, 5)}
         shut={blink(t)}
         gaze={[0.8, 0.9]}
         lean={ask * 14}
-        tilt={ask * 5 + tell * 5 * swing(t, 0.8)}
+        tilt={ask * 5}
         {...(come < 1 ? { front: [30, -128, 6] as const, back: [-30, -128, -6] as const } : { front: mixLimb([24, -80, 6], [44, -88, 8], ask), back: mixLimb([-24, -80, -5], [14, -64, -8], ask) })}
       />
-      <Balloon x={246} y={112} r={27} tx={284} ty={152} k={ask * (1 - tell)}>
+      <Balloon x={246} y={112} r={27} tx={284} ty={152} k={ask}>
         <text y={15} textAnchor="middle" fontSize={42} fontWeight={900} fill="#3DA35A">
           ?
         </text>
       </Balloon>
-      <Balloon x={222} y={136} r={33} tx={216} ty={212} fill="#CDEBFF" k={tell}>
+    </Camera>
+  );
+}
+
+/** He tells her name, and Uncle Frog calls out for her through the wood. */
+function callsMum(t: number): ReactNode {
+  const call = ease(t, 3.4, 3.9);
+  return (
+    <Camera x={mix(256, 246, call)} y={mix(194, 184, call)} z={mix(1.42, 1.18, call)}>
+      {WOOD}
+      <Under x={204} y={291} r={22} />
+      <Under x={316} y={296} r={34} />
+      <Duck baby x={200} y={290} s={0.66} t={t} face={call > 0.5 ? "joy" : "smile"} talk={talking(t, 0.4, 3)} gaze={[0.7, -0.7]} wing={call > 0.5 ? 0.6 + 0.3 * swing(t, 0.4) : 0.5 * ease(t, 0.4, 0.8)} />
+      <Balloon x={220} y={132} r={35} tx={216} ty={212} fill="#CDEBFF" k={ease(t, 0.6, 1) * (1 - call)}>
         <MumFace />
       </Balloon>
+      {/* Hands round his mouth, and the sound goes out in rings. */}
+      <Person
+        who="frogUncle"
+        x={316}
+        y={294}
+        s={0.68}
+        flip
+        face={call > 0.5 ? "joy" : "smile"}
+        talk={call > 0.5 ? 0.75 + 0.25 * swing(t, 0.6) : 0}
+        shut={blink(t)}
+        gaze={[0.8, 0.6]}
+        lean={mix(12, -5, call)}
+        tilt={mix(5, -8, call)}
+        bothInFront
+        front={mixLimb([30, -76, 8], [34, -126, 12], call)}
+        back={mixLimb([14, -64, -8], [10, -122, -14], call)}
+      />
+      {call > 0.8 &&
+        [0, 1, 2].map((i) => {
+          const k = (t * 0.8 + i / 3) % 1;
+          return <path key={i} d={`M${262 - k * 130} ${166 - 12 - k * 34} Q${246 - k * 146} 166 ${262 - k * 130} ${166 + 12 + k * 34}`} stroke="#FFFFFF" strokeWidth={6} fill="none" strokeLinecap="round" opacity={Math.sin(k * Math.PI)} />;
+        })}
     </Camera>
   );
 }
@@ -321,10 +355,76 @@ function found(t: number): ReactNode {
   );
 }
 
+/** Mother says thank you, and so does he, with a deep bow. */
+function thankFrog(t: number): ReactNode {
+  const mum = hop(t, 0.8, 2.6);
+  const baby = hop(t, 3.6, 5.4);
+  return (
+    <Camera x={mix(236, 246, ease(t, 0, 3))} y={mix(186, 198, ease(t, 0, 3))} z={mix(1.24, 1.4, ease(t, 0, 3))}>
+      {WOOD}
+      <Under x={154} y={294} r={38} />
+      <Under x={236} y={292} r={22} />
+      <Under x={336} y={297} r={34} />
+      <g transform={`rotate(${mum * 13} 154 292)`}>
+        <Duck x={154} y={292} s={0.96} t={t} face={mum > 0.3 ? "hug" : "smile"} talk={talking(t, 0.6, 3)} wing={0.35 * ease(t, 0.4, 0.8)} />
+      </g>
+      <g transform={`rotate(${baby * 22} 236 290)`}>
+        <Duck baby x={232} y={291} s={0.62} t={t} face={baby > 0.3 ? "hug" : "joy"} talk={talking(t, 3.6, 5.8)} />
+      </g>
+      <Person who="frogUncle" x={336} y={295} s={0.68} flip face="joy" lean={5} tilt={6} front={[38, -132 + swing(t, 0.8) * 8, 9]} back={[2, -100, -10]} bothInFront />
+      <Balloon x={248} y={112} r={27} tx={mix(206, 246, ease(t, 3.2, 3.6))} ty={mix(182, 222, ease(t, 3.2, 3.6))} k={ease(t, 0.8, 1.2)}>
+        <path d="M0 13 C-23 -3 -13 -20 0 -7 C13 -20 23 -3 0 13Z" fill="#FF5C7A" transform={`scale(${1 + swing(t, 1) * 0.08})`} />
+      </Balloon>
+    </Camera>
+  );
+}
+
+/** Praise for waiting, one thing to remember, and home, close together. */
+function closeToMum(t: number): ReactNode {
+  if (t < 3.4) {
+    return (
+      <Camera x={226} y={200} z={mix(1.5, 1.62, ease(t, 0, 3))}>
+        {WOOD}
+        <Under x={196} y={294} r={38} />
+        <Under x={276} y={292} r={22} />
+        <g transform="rotate(7 196 292)">
+          <Duck x={190} y={292} s={0.96} t={t} talk={talking(t, 0.3, 3.3)} gaze={[0.6, 1]} wing={0.3 + 0.15 * swing(t, 1.2)} />
+        </g>
+        <Duck baby x={276} y={291} s={0.64} flip t={t} face={t > 1.4 ? "joy" : "smile"} gaze={[0.6, -0.9]} wing={t > 1.4 ? 0.3 + 0.3 * swing(t, 0.4) : 0} />
+        <Star x={286} y={mix(222, 206, ease(t, 1.4, 1.9))} r={10 * ease(t, 1.4, 1.9)} fill="#FFD23F" />
+      </Camera>
+    );
+  }
+  const h = t - 3.4;
+  const x = mix(196, 330, steady(h, 0, 6));
+  const going = h < 6;
+  return (
+    <Camera x={x - 30} y={186} z={1.28}>
+      <Lake t={t}>
+        {[1, 2].map((i) => (
+          <g key={i}>
+            <Under x={x - 34 - i * 38} y={292} r={18} />
+            <Duck baby x={x - 34 - i * 38} y={290} s={0.46} t={t + i * 0.17} walk={going ? 2.2 : 0} />
+          </g>
+        ))}
+        <Under x={x} y={292} r={36} />
+        <Duck x={x} y={290} s={0.98} t={t} walk={going ? 1.25 : 0} talk={talking(h, 0.2, 2.6)} gaze={[0.5, 0.8]} />
+        {/* The youngest walks right beside her now. */}
+        <Under x={x + 22} y={300} r={20} />
+        <Duck baby x={x + 20} y={299} s={0.54} t={t + 0.1} walk={going ? 2.2 : 0} face="joy" />
+        <Hearts t={h - 0.4} x={x + 6} y={164} n={2} />
+      </Lake>
+    </Camera>
+  );
+}
+
 export const DUCKLING_SHOTS: Shot[] = [
   { min: 5.6, draw: byThePond },
   { min: 5.4, draw: butterfly },
   { min: 5, draw: lost },
-  { min: 6, draw: uncleFrog },
+  { min: 5, draw: uncleFrog },
+  { min: 6.4, draw: callsMum },
   { min: 5.6, draw: found },
+  { min: 6.4, draw: thankFrog },
+  { min: 8, draw: closeToMum },
 ];

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { CAST, Head, Person } from "@/games/shared/action-pic/people";
 import { Ball, Heart, Tree } from "@/games/shared/action-pic/props";
 import { Bedroom, Quilt } from "./dark";
-import { Camera, H, Hearts, TUCKED, W, Walker, blink, ease, hop, mix, mixLimb, swing, talking, walk, type Shot } from "./kit";
+import { Camera, H, Hearts, Star, TUCKED, W, Walker, blink, ease, hop, mix, mixLimb, swing, talking, walk, type Shot } from "./kit";
 import { Balloon, Cloud, Flower, Sun, Under, Yard } from "./sets";
 
 const KID = 0.66;
@@ -197,34 +197,129 @@ function heartbeat(t: number): ReactNode {
   );
 }
 
-/** The thermometer in his mouth: nothing hurts, and he gets a star. */
+/** The thermometer in his mouth: he sits still, and nothing hurts. */
 function temperature(t: number): ReactNode {
-  const put = ease(t, 0.7, 1.4) * (1 - ease(t, 3.4, 3.9));
+  const put = ease(t, 0.7, 1.4) * (1 - ease(t, 4.4, 4.9));
   const rise = ease(t, 1.5, 3);
-  const star = ease(t, 4, 4.5);
   const tipX = mix(262, 226, put);
   const tipY = mix(206, 182, put);
   return (
     <Camera x={246} y={mix(172, 178, ease(t, 0, 1.6))} z={mix(1.2, 1.52, ease(t, 0, 1.6))}>
       <Surgery>
-        <Person who="bear" x={208} y={262} s={KID} legs={dangling(t)} face={star > 0.4 ? "joy" : "smile"} shut={blink(t)} gaze={put > 0.5 ? [0.7, 0.5] : [0.7, 0]} back={[-26, -46, -5]} front={mixLimb([14, -40, 5], [-2, -62, 14], star)} />
+        <Person who="bear" x={208} y={262} s={KID} legs={dangling(t)} face="smile" shut={blink(t)} gaze={put > 0.5 ? [0.7, 0.5] : [0.7, 0]} back={[-26, -46, -5]} front={[14, -40, 5]} />
         <g transform={`translate(${tipX} ${tipY}) rotate(18)`}>
           <rect x={0} y={-3.5} width={40} height={7} rx={3.5} fill="#FFFFFF" stroke="#A9B7C6" strokeWidth={1.5} />
           <rect x={2} y={-1.5} width={mix(4, 26, rise)} height={3} rx={1.5} fill="#FF5A4E" />
         </g>
-        <Doctor t={t} x={326} gaze={[0.6, 0.3]} talk={talking(t, 3.5, 5)} lean={4} reach={[tipX + 40, tipY + 13, 7]} />
-        <Balloon x={266} y={112} r={31} tx={236} ty={150} thought k={ease(t, 1.4, 1.8) * (1 - star)}>
+        <Doctor t={t} x={326} gaze={[0.6, 0.3]} lean={4} reach={[tipX + 40, tipY + 13, 7]} />
+        <Balloon x={266} y={112} r={31} tx={236} ty={150} thought k={ease(t, 1.4, 1.8)}>
           <rect x={-6} y={-22} width={12} height={36} rx={6} fill="#EDF3F9" stroke="#A9B7C6" strokeWidth={2} />
           <circle cy={15} r={9} fill="#FF5A4E" />
           <rect x={-3} y={mix(8, -14, rise)} width={6} height={mix(6, 28, rise)} rx={3} fill="#FF5A4E" />
           <path d="M10 -14 h7 M10 -6 h5 M10 2 h7" stroke="#A9B7C6" strokeWidth={2.4} strokeLinecap="round" />
         </Balloon>
-        {star > 0 && (
-          <g transform={`translate(${mix(296, 211, star)} ${mix(200, 214, star)}) scale(${1 + (1 - star)})`}>
-            <path d="M0 -10 L2.9 -3.6 L9.6 -3 L4.6 1.5 L6 8.2 L0 4.8 L-6 8.2 L-4.6 1.5 L-9.6 -3 L-2.9 -3.6Z" fill="#FFD23F" stroke="#FFFFFF" strokeWidth={2} strokeLinejoin="round" />
-          </g>
-        )}
       </Surgery>
+    </Camera>
+  );
+}
+
+/** The doctor tells what is wrong: a cold, and only a little fever. */
+function itIsACold(t: number): ReactNode {
+  const show = ease(t, 0.8, 1.3);
+  const sneeze = hop((t - 1.6) % 2.4, 0, 0.5) * (t > 1.6 ? 1 : 0);
+  const relief = t > 4.4;
+  return (
+    <Camera x={244} y={mix(170, 166, ease(t, 0, 2))} z={mix(1.12, 1.24, ease(t, 0, 2))}>
+      <Surgery>
+        <Person who="bear" x={208} y={262} s={KID} legs={dangling(t)} face={relief ? "smile" : "o"} shut={blink(t)} gaze={[0.9, -0.4]} back={[-26, -46, -5]} front={[14, -40, 5]} />
+        <Doctor t={t} x={322} talk={talking(t, 0.4, 5.6)} gaze={[0.6, 0.3]} lean={4} front={mixLimb([24, -80, 6], [42, -122 + swing(t, 1.6) * 4, 9], ease(t, 0.4, 0.9))} />
+        {/* What a cold is: a red nose, a warm face and a scarf. */}
+        <Balloon x={234} y={88} r={43} tx={292} ty={140} k={show}>
+          <g transform={`translate(-14 6) rotate(${sneeze * 10}) scale(0.62)`}>
+            <path d="M-26 32 Q0 48 28 32 V44 Q0 58 -26 44Z" fill="#4DB6E8" />
+            <Head look={CAST.bear} face={sneeze > 0.3 ? "hug" : "sad"} talk={sneeze} />
+            <ellipse cx={6} cy={10} rx={7.5} ry={5.5} fill="#F2554A" />
+            <g opacity={0.55} fill="#FF5A4E">
+              <ellipse cx={-20} cy={14} rx={9} ry={6} />
+              <ellipse cx={33} cy={14} rx={9} ry={6} />
+            </g>
+          </g>
+          {sneeze > 0.1 && [0, 1, 2].map((i) => <circle key={i} cx={14 + sneeze * 10 + i * 4} cy={16 + (i - 1) * 7} r={2.4} fill="#8AD4F7" />)}
+          {/* Only a little over the green. */}
+          <g transform="translate(38 -2)">
+            <rect x={-5} y={-22} width={10} height={34} rx={5} fill="#EDF3F9" stroke="#A9B7C6" strokeWidth={2} />
+            <circle cy={14} r={8} fill="#FF9A3C" />
+            <rect x={-2.5} y={mix(8, -6, ease(t, 1.4, 2.6))} width={5} height={mix(6, 20, ease(t, 1.4, 2.6))} rx={2.5} fill="#FF9A3C" />
+          </g>
+        </Balloon>
+      </Surgery>
+    </Camera>
+  );
+}
+
+/** What helps: the medicine Mum gives, warm water, and an early night. */
+function advice(t: number): ReactNode {
+  const pop = (at: number) => ease(t, at, at + 0.4) * (1 + hop(t, at + 0.2, at + 0.7) * 0.12);
+  const nod = t > 5.6 ? swing(t, 0.8) * 5 : 0;
+  return (
+    <Camera x={236} y={164} z={1.16}>
+      <Surgery>
+        <Person who="bear" x={208} y={262} s={KID} legs={dangling(t)} face="smile" tilt={nod} shut={blink(t)} gaze={[0.6, -0.8]} back={[-26, -46, -5]} front={[14, -40, 5]} />
+        <Doctor t={t} x={322} talk={talking(t, 0.3, 6)} gaze={[0.6, 0.1]} front={[38, -128 + swing(t, 1.1) * 5, 9]} />
+        <Balloon x={128} y={78} r={29} tx={128} ty={106} fill="#FFF3C4" k={pop(1)}>
+          <rect x={-13} y={-10} width={20} height={28} rx={5} fill="#FF6F91" />
+          <rect x={-10} y={-19} width={14} height={9} rx={3} fill="#4DB6E8" />
+          <rect x={-13} y={-3} width={20} height={12} fill="#FFFFFF" />
+          <path d="M-3 -1 v8 M-7 3 h8" stroke="#FF6F91" strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M18 18 V0" stroke="#A9B7C6" strokeWidth={3.6} strokeLinecap="round" />
+          <ellipse cx={18} cy={-6} rx={6} ry={8} fill="#C3CEDA" />
+          <ellipse cx={18} cy={-6} rx={4} ry={5.6} fill="#FF6F91" />
+        </Balloon>
+        <Balloon x={210} y={70} r={29} tx={210} ty={98} fill="#FFF3C4" k={pop(2.7)}>
+          <path d="M-14 -5 H12 V9 Q12 19 3 19 H-5 Q-14 19 -14 9Z" fill="#4DB6E8" />
+          <path d="M12 -1 q11 0 9 8 q-2 6 -10 5" stroke="#4DB6E8" strokeWidth={4} fill="none" />
+          <path d={`M-7 -9 q4 -5 0 -9 M3 -9 q4 -5 0 -9`} transform={`translate(0 ${swing(t, 1.4) * 1.5})`} stroke="#B9C9DA" strokeWidth={3} fill="none" strokeLinecap="round" />
+        </Balloon>
+        <Balloon x={292} y={78} r={29} tx={292} ty={106} fill="#34458F" k={pop(4.3)}>
+          <path d="M20 -20 a10 10 0 1 0 8 14 a9 9 0 0 1 -8 -14z" fill="#FFE58A" />
+          <path d="M-26 -2 V18 M-26 13 H22 V18" stroke="#C08457" strokeWidth={4.5} fill="none" strokeLinecap="round" />
+          <ellipse cx={-15} cy={5} rx={9} ry={5} fill="#FFFFFF" />
+          <g transform="translate(-13 -2) rotate(-14) scale(0.22)">
+            <Head look={CAST.bear} face="hug" />
+          </g>
+          <path d="M-7 10 Q-4 -2 8 0 Q22 2 22 12Z" fill="#7FA2F5" />
+        </Balloon>
+      </Surgery>
+    </Camera>
+  );
+}
+
+/** He folds his arms and bows, as polite children do, and gets a star. */
+function thankYou(t: number): ReactNode {
+  const fold = ease(t, 0.3, 0.8);
+  const bow = hop(t, 1, 2.6);
+  const star = ease(t, 3, 3.6);
+  return (
+    <Camera x={236} y={mix(172, 186, ease(t, 0, 1.4))} z={mix(1.2, 1.42, ease(t, 0, 1.4))}>
+      {SURGERY}
+      <Person who="bearMum" x={136} y={298} s={TALL} face="smile" shut={blink(t, 0.4)} tilt={6} front={[22, -92, 8]} back={[-14, -90, -8]} />
+      <Under x={214} y={300} />
+      <Person
+        who="bear"
+        x={214}
+        y={299}
+        s={KID}
+        face={star > 0.6 ? "joy" : bow > 0.4 ? "hug" : "smile"}
+        talk={talking(t, 1, 3)}
+        lean={bow * 26}
+        bothInFront
+        front={mixLimb([20, -48, 5], [-9 + bow * 20, -70 + bow * 8, 14], fold)}
+        back={mixLimb([-22, -48, -5], [13 + bow * 20, -66 + bow * 6, -12], fold)}
+      />
+      <Under x={312} y={302} />
+      <Doctor t={t} x={314} face={t > 2 ? "joy" : "smile"} lean={star * 9} {...(t > 2.8 ? { reach: mixLimb([276, 220, 6], [232, 246, 8], star) } : { front: [22, -92, 8] as const })} back={[-20, -84, -5]} />
+      {t > 2.8 && <Star x={mix(272, 222, star)} y={mix(214, 246, star)} r={9} fill="#FFD23F" />}
+      <Hearts t={t - 3.6} x={262} y={140} n={2} />
     </Camera>
   );
 }
@@ -321,6 +416,9 @@ export const DOCTOR_SHOTS: Shot[] = [
   { min: 5.4, draw: cough },
   { min: 4.6, draw: toClinic },
   { min: 5.6, draw: heartbeat },
-  { min: 5.8, draw: temperature },
+  { min: 5.4, draw: temperature },
+  { min: 6, draw: itIsACold },
+  { min: 7, draw: advice },
+  { min: 5.2, draw: thankYou },
   { min: 7.4, draw: better },
 ];
