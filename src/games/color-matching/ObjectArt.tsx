@@ -86,9 +86,13 @@ const ART: Record<string, Art> = {
   whale: (hex) => (
     <>
       <path d="M52 30 C52 18 40 12 34 20 M52 30 C52 18 64 12 70 20 M52 30 V18" stroke="#8FD3F7" strokeWidth={6} strokeLinecap="round" fill="none" />
-      <path d="M88 80 C104 76 108 62 98 48 C108 46 114 50 116 56 C118 46 124 44 128 46 C128 64 122 98 96 108Z" fill={hex} />
-      <path d="M8 76 C8 40 40 34 60 40 C84 48 84 74 104 74 C112 100 84 118 56 118 C24 118 8 100 8 76Z" fill={hex} />
-      <path d="M10 90 C30 100 62 100 82 92 C90 100 84 112 56 118 C26 118 12 106 10 90Z" fill="#E4F5FD" />
+      <path
+        d="M8 76 C8 46 34 36 56 40 C80 46 82 70 96 68 C104 66 104 56 100 46 C90 46 82 38 82 28 C94 26 104 30 108 38 C110 28 118 22 128 22 C130 34 124 44 114 48 C122 84 100 118 56 118 C24 118 8 100 8 76Z"
+        fill={hex}
+      />
+      <path d="M9 84 C30 98 62 96 84 88 C92 98 86 112 56 118 C26 118 10 102 9 84Z" fill="#E4F5FD" />
+      <path d="M60 84 C72 80 84 88 86 100 C74 102 62 98 60 84Z" fill={hex} />
+      <path d="M60 84 C72 80 84 88 86 100 C74 102 62 98 60 84Z" fill="#000000" opacity={0.18} />
       <Cute x={40} y={70} gap={13} />
     </>
   ),
@@ -134,12 +138,22 @@ const ART: Record<string, Art> = {
   ),
   carrot: (hex) => (
     <>
-      <path d="M78 44 L74 14 M84 46 L98 14 M88 50 L116 30" stroke={LEAF_DARK} strokeWidth={9} strokeLinecap="round" />
-      <path d="M78 44 L64 24 M88 50 L118 48" stroke={LEAF} strokeWidth={8} strokeLinecap="round" />
-      <path d="M62 40 C76 28 100 50 90 66 C76 88 44 108 14 120 Q8 120 10 112 C22 84 40 58 62 40Z" fill={hex} />
-      <path d="M46 62 l8 7 M36 80 l8 7 M70 82 l-8 -7" stroke="#000000" strokeWidth={4} strokeLinecap="round" opacity={0.15} />
-      <g transform="rotate(42 66 62)">
-        <Cute x={66} y={58} k={0.72} />
+      <path
+        d="M84 46 C70 34 64 14 72 4 C84 8 90 26 88 44Z M88 44 C86 24 96 6 110 4 C114 18 106 36 92 48Z M90 48 C98 34 114 26 126 32 C122 46 106 54 92 52Z"
+        fill={LEAF_DARK}
+      />
+      <path d="M86 46 C78 32 80 16 90 10 C98 18 98 34 90 48Z M90 50 C98 40 110 40 122 50 C114 60 100 60 90 54Z" fill={LEAF} />
+      <path d="M58 42 C70 26 92 32 96 46 C104 62 92 74 82 84 C64 100 38 114 10 122 Q4 122 6 114 C20 88 36 64 58 42Z" fill={hex} />
+      <path
+        d="M50 52 q8 2 12 8 M36 72 q7 1 11 7 M50 98 q-1 -7 -6 -10 M80 82 q-2 -7 -8 -9 M24 90 q5 1 8 5"
+        stroke="#000000"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        fill="none"
+        opacity={0.15}
+      />
+      <g transform="rotate(-8 70 60)">
+        <Cute x={72} y={58} k={0.85} />
       </g>
     </>
   ),
