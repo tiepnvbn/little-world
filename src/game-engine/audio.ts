@@ -268,7 +268,47 @@ function atSpeed(c: AudioContext, buf: AudioBuffer, rate: number): AudioBuffer {
 let current: { source: AudioBufferSourceNode; done: () => void } | null = null;
 let speakToken = 0;
 
-function playBuffer(c: AudioContext, buf: AudioBuffer): Promise<void> {
+/**
+ * Speakers, Bluetooth headphones and laptop sound chips fall asleep in silence
+ * and swallow the first fraction of a second when sound comes back, which cut
+ * the first word off a line ("Về nhà" was heard as "nhà"). So a hiss far too
+ * quiet to hear runs under the voice and between lines, and a line waits a
+ * moment before its first word, longer when the speaker may have been asleep.
+ */
+const HISS_LEVEL = 0.0015; // about -56 dB
+const HISS_LINGER_MS = 30_000;
+const LEAD_ASLEEP = 0.45;
+const LEAD_AWAKE = 0.15;
+
+let hiss: AudioBufferSourceNode | null = null;
+let hissTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Keeps the speaker awake; returns how many seconds to wait before the first word. */
+function wakeSpeaker(c: AudioContext): number {
+  clearTimeout(hissTimer);
+  if (hiss) return LEAD_AWAKE;
+  const buf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * HISS_LEVEL;
+  hiss = c.createBufferSource();
+  hiss.buffer = buf;
+  hiss.loop = true;
+  hiss.connect(c.destination);
+  hiss.start();
+  return LEAD_ASLEEP;
+}
+
+/** Lets the speaker sleep again once nothing has been said for a while. */
+function restSpeaker() {
+  clearTimeout(hissTimer);
+  hissTimer = setTimeout(() => {
+    hiss?.stop();
+    hiss?.disconnect();
+    hiss = null;
+  }, HISS_LINGER_MS);
+}
+
+function playBuffer(c: AudioContext, buf: AudioBuffer, lead: number): Promise<void> {
   return new Promise<void>((resolve) => {
     const source = c.createBufferSource();
     source.buffer = buf;
@@ -282,9 +322,9 @@ function playBuffer(c: AudioContext, buf: AudioBuffer): Promise<void> {
     };
     source.onended = done;
     current = { source, done };
-    source.start();
+    source.start(c.currentTime + lead);
     // Safety net if the context gets suspended mid-line.
-    setTimeout(done, buf.duration * 1000 + 1500);
+    setTimeout(done, (lead + buf.duration) * 1000 + 1500);
   });
 }
 
@@ -386,12 +426,18 @@ async function speakNow(parts: SpeechPart[]): Promise<void> {
   });
   const c = audioCtx();
   if (!c || !voiceGain) return;
+  let first = true;
   for (const load of loads) {
     const buf = await load;
     if (token !== speakToken) return;
     if (!buf) continue;
     if (c.state !== "running") await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
-    await playBuffer(c, atSpeed(c, buf, s.voiceSpeed));
+    if (token !== speakToken) return;
+    const line = atSpeed(c, buf, s.voiceSpeed);
+    const lead = wakeSpeaker(c);
+    await playBuffer(c, line, first ? lead : 0);
+    restSpeaker();
+    first = false;
     if (token !== speakToken) return;
   }
 }
