@@ -18,4 +18,13 @@ describe("feelings", () => {
       }
     }
   });
+
+  it("never offers a second feeling that fits the story", () => {
+    for (const age of [4, 5, 6] as const)
+      for (let seed = 0; seed < 100; seed++)
+        for (const r of buildFeelingsRounds(feelingsConfig(age), seeded(seed))) {
+          expect(r.options.length).toBeGreaterThanOrEqual(3);
+          if (r.story) for (const f of situationById(r.story).alsoFits ?? []) expect(r.options).not.toContain(f);
+        }
+  });
 });

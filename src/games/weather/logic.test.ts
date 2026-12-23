@@ -20,4 +20,14 @@ describe("weather and clothes", () => {
       }
     }
   });
+
+  it("never calls something right wrong, and still fills the board", () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const cfg = weatherConfig(6);
+      for (const r of buildWeatherRounds(cfg, seeded(seed))) {
+        expect(r.options).toHaveLength(cfg.options);
+        expect(r.options.filter((o) => weatherById(r.weather).alsoFits.includes(o))).toEqual([]);
+      }
+    }
+  });
 });

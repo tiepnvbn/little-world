@@ -1,6 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
-import { FEELINGS, SITUATIONS } from "./data";
+import { FEELINGS, SITUATIONS, situationById } from "./data";
 
 export interface FeelingsConfig {
   rounds: number;
@@ -46,8 +46,9 @@ export function buildFeelingsRounds(cfg: FeelingsConfig, rng: Rng = Math.random)
   // Faces first, stories mixed in after.
   const ordered = [...asks.slice(0, 2), ...shuffle(asks.slice(2), rng)];
   return ordered.map(({ answer, story }) => {
+    const alsoFits = (story && situationById(story).alsoFits) || [];
     const others = sample(
-      cfg.feelings.filter((f) => f !== answer),
+      cfg.feelings.filter((f) => f !== answer && !alsoFits.includes(f)),
       cfg.options - 1,
       rng,
     );

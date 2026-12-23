@@ -73,7 +73,11 @@ export interface LessonStep {
 /** API handed to each game by the GameContainer. */
 export interface GameApi {
   correct(detail?: Record<string, unknown>): void;
-  incorrect(detail?: Record<string, unknown>): void;
+  /**
+   * `explore`: a miss that is part of playing (two different memory cards), not a wild guess,
+   * so a few in a row do not make the board wait.
+   */
+  incorrect(detail?: Record<string, unknown>, opts?: { explore?: boolean }): void;
   levelComplete(level: number): void;
   complete(result: CompleteResult): void;
   /** Persist in-progress state so the child can resume later. */

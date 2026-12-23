@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/game-engine/random";
-import { PAIRS } from "./data";
+import { PAIRS, mixedUp } from "./data";
 import { buildPairsRounds, pairsConfig } from "./logic";
 
 describe("things that go together", () => {
@@ -20,5 +20,11 @@ describe("things that go together", () => {
         expect(r.options).toContain(r.pair);
       }
     }
+  });
+
+  it("never offers two things that both go with the picture", () => {
+    for (let seed = 0; seed < 200; seed++)
+      for (const r of buildPairsRounds(pairsConfig(6), seeded(seed)))
+        expect(r.options.filter((o) => mixedUp(r.pair, o))).toEqual([]);
   });
 });

@@ -83,12 +83,12 @@ export interface KindRound extends PickRound {
   situation: string;
 }
 
-/** Options are the situation's choices, in the order the question reads them. */
+/** Options in a random order: in a fixed one, tapping the first picture was right six times out of eight. */
 export function kindRounds(level: PlayLevel, rng: Rng = Math.random): KindRound[] {
   return sample(SITUATIONS, level <= 3 ? 5 : 6, rng).map((s) => ({
     situation: s.id,
     answer: s.choices.find((c) => c.good)!.emoji,
-    options: s.choices.map((c) => c.emoji),
+    options: shuffle(s.choices, rng).map((c) => c.emoji),
   }));
 }
 

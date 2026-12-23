@@ -1,6 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
-import { TOOLS } from "./data";
+import { TOOLS, alsoDoes } from "./data";
 
 export interface RiddleConfig {
   rounds: number;
@@ -19,6 +19,6 @@ export interface RiddleRound {
 export function buildRiddleRounds(cfg: RiddleConfig, rng: Rng = Math.random): RiddleRound[] {
   return sample(TOOLS, cfg.rounds, rng).map((t) => ({
     answer: t.id,
-    options: shuffle([t.id, ...sample(TOOLS.filter((x) => x.id !== t.id), cfg.options - 1, rng).map((x) => x.id)], rng),
+    options: shuffle([t.id, ...sample(TOOLS.filter((x) => x.id !== t.id && !alsoDoes(t.id, x.id)), cfg.options - 1, rng).map((x) => x.id)], rng),
   }));
 }

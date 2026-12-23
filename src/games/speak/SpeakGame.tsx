@@ -43,9 +43,25 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
     };
   }, [playId]);
 
+  // Paused in the middle of a turn: what to go on with once the child is back.
+  const pausedRef = useRef(paused);
+  const later = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (paused) mic.current?.cancel();
+    pausedRef.current = paused;
+    if (paused) {
+      mic.current?.cancel();
+      return;
+    }
+    const go = later.current;
+    later.current = null;
+    go?.();
   }, [paused]);
+  /** While paused, keeps `go` for later instead of talking on under the pause screen. */
+  const held = (go: () => void) => {
+    if (!pausedRef.current) return false;
+    later.current = go;
+    return true;
+  };
 
   const turn = async (i: number, first: boolean) => {
     if (!live.current) return;
@@ -53,7 +69,7 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
     const words = age >= 4 ? it.phrase : it.word;
     setPhase("bear");
     await speakParts([...(first ? t.line(SPEAK_TEXT.intro) : []), ...t.line(words), ...t.line(SPEAK_TEXT.yourTurn)]);
-    if (!live.current) return;
+    if (!live.current || held(() => void turn(i, first))) return;
     if (!mic.current) {
       setPhase("tap");
       void speakParts(t.line(SPEAK_TEXT.micOff));
@@ -61,14 +77,14 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
     }
     setPhase("listen");
     const heard = await mic.current.listen(setLevel);
-    if (!live.current) return;
+    if (!live.current || held(() => void turn(i, false))) return;
     if (heard === "heard" || tries.current >= 1) {
       tries.current = 0;
       react(i, heard === "heard");
     } else {
       tries.current += 1;
       await speakParts(t.line(SPEAK_TEXT.louder));
-      if (live.current) void turn(i, false);
+      if (live.current && !held(() => void turn(i, false))) void turn(i, false);
     }
   };
 
@@ -77,14 +93,16 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
     playSfx(heard ? "correct" : "pop");
     if (heard) api.correct({ word: items[i].id, mode: "speak" });
     void speakParts([...t.line(items[i].react), ...(heard ? t.line(SPEAK_TEXT.great) : [])]).then(() => {
-      if (!live.current) return;
-      const next = i + 1;
-      if (next >= items.length) {
-        api.complete({ stars: 3 });
-        return;
-      }
-      setIndex(next);
-      void turn(next, false);
+      const goOn = () => {
+        const next = i + 1;
+        if (next >= items.length) {
+          api.complete({ stars: 3 });
+          return;
+        }
+        setIndex(next);
+        void turn(next, false);
+      };
+      if (live.current && !held(goOn)) goOn();
     });
   };
 

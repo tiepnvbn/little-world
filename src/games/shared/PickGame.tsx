@@ -79,7 +79,7 @@ export function PickGame<R extends PickRound>({ spec, age, paused, savedState, a
           <SpeakerButton onClick={prompt} accent={spec.accent} label={ui.listen} />
           <RoundDots total={total} done={index} accent={spec.accent} />
         </div>
-        {spec.top && <div className="shrink-0">{spec.top(round, !!picked?.ok)}</div>}
+        {spec.top && <div className="flex shrink-0 justify-center">{spec.top(round, !!picked?.ok)}</div>}
       </div>
       <div ref={ref} className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 place-items-center self-stretch">
         <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>

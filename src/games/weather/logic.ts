@@ -25,7 +25,7 @@ export function buildWeatherRounds(cfg: WeatherConfig, rng: Rng = Math.random): 
   return order.slice(0, cfg.rounds).map((id) => {
     const weather = WEATHERS.find((x) => x.id === id)!;
     const answers = sample(weather.items, Math.min(cfg.answers, weather.items.length), rng).map((i) => i.id);
-    const others = WEATHERS.filter((x) => x.id !== id).flatMap((x) => x.items);
+    const others = WEATHERS.filter((x) => x.id !== id).flatMap((x) => x.items).filter((i) => !weather.alsoFits.includes(i.id));
     const wrong = sample(others, cfg.options - answers.length, rng).map((i) => i.id);
     return { weather: id, answers, options: shuffle([...answers, ...wrong], rng) };
   });

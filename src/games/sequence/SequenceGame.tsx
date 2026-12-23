@@ -95,7 +95,7 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
                 </span>
               ) : null}
               {i < placed && finished && (
-                <span className="mt-1 px-1 text-center text-[clamp(10px,2.4vw,16px)] leading-tight font-bold text-slate-600">{label(i)}</span>
+                <span className="mt-1 px-1 text-center text-[clamp(12px,2.4vw,16px)] leading-tight font-bold text-slate-600">{label(i)}</span>
               )}
             </li>
           ))}
@@ -110,12 +110,12 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
                 onClick={() => choose(step)}
                 disabled={used}
                 aria-label={label(step)}
-                style={{ width: "min(20vw, 26vh, 150px)" }}
+                style={{ width: `min(${n > 3 ? 20 : 27}vw, 26vh, 150px)` }}
                 className={`kid-btn flex aspect-square items-center justify-center rounded-[1.5rem] border-4 bg-white shadow-lg transition-opacity ${
                   wrong === step ? "border-rose-300" : "border-white"
                 } ${!reducedMotion && wrong === step ? "animate-wiggle" : ""} ${used ? "opacity-0" : ""}`}
               >
-                <span className="leading-none" style={{ fontSize: "min(12vw, 16vh, 100px)" }} aria-hidden>
+                <span className="leading-none" style={{ fontSize: `min(${n > 3 ? 13 : 18}vw, 16vh, 100px)` }} aria-hidden>
                   <Icon3D e={story.steps[step].emoji} />
                 </span>
               </button>

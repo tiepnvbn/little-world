@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { seeded } from "@/game-engine/random";
 import { AGE_GROUPS } from "@/game-engine/types";
 import { JOBS, SITUATIONS, exploreLines, floatRounds, jobRounds, kindRounds } from "./data";
 import { STORIES, storyLines } from "@/games/stories/data";
@@ -26,5 +27,12 @@ describe("explore, stories and kitchen content", () => {
     expect(STORIES.every((s) => s.pages.length >= 4)).toBe(true);
     expect(new Set(FOODS.map((f) => f.emoji)).size).toBe(FOODS.length);
     expect(TOOLS).toHaveLength(4);
+  });
+
+  it("does not keep the kind choice in the same place", () => {
+    const first = Array.from({ length: 100 }, (_, i) => kindRounds(4, seeded(i))).flat();
+    const share = first.filter((r) => r.options[0] === r.answer).length / first.length;
+    expect(share).toBeGreaterThan(0.4);
+    expect(share).toBeLessThan(0.6);
   });
 });

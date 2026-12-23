@@ -99,6 +99,14 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
     alive.current = true;
     return () => void (alive.current = false);
   }, []);
+  // Talk at the till goes on by itself, line after line: hold it while the game is paused.
+  const waiting = useRef<(() => void)[]>([]);
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) waiting.current.splice(0).forEach((go) => go());
+  }, [paused]);
+  const whenPlaying = () => (pausedRef.current ? new Promise<void>((go) => waiting.current.push(go)) : undefined);
 
   // While choosing a character, look at it up close; then use the chosen view.
   useEffect(() => {
@@ -121,7 +129,9 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
   const showMeaning = mode !== "en";
   /** Speaks, then tells whether the game is still open. Never waits more than 8 s (e.g. audio blocked). */
   const say = (parts: SpeechPart[]) =>
-    Promise.race([speakParts(parts), new Promise<void>((r) => setTimeout(r, 8000))]).then(() => alive.current);
+    Promise.race([speakParts(parts), new Promise<void>((r) => setTimeout(r, 8000))])
+      .then(whenPlaying)
+      .then(() => alive.current);
 
   // Opening line, once.
   useEffect(() => {
@@ -281,11 +291,12 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3 pb-3 sm:gap-3 sm:px-4 sm:pb-4">
       {/* Mum's shopping list */}
-      <div className="flex w-full max-w-4xl shrink-0 items-center gap-2 rounded-3xl bg-white px-3 py-2 shadow-md short:py-1">
-        <span className="text-3xl" aria-hidden>
+      <div className="flex w-full max-w-4xl shrink-0 items-center gap-2 rounded-3xl bg-white px-2 py-2 shadow-md sm:px-3 short:py-1">
+        <span className="hidden text-3xl sm:inline" aria-hidden>
           <Icon3D e="📝" />
         </span>
-        <div className="flex flex-1 gap-2 overflow-x-auto">
+        {/* On a phone all the things fit side by side: one hidden off the edge would never be found. */}
+        <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto sm:gap-2">
           {list.map((id) => {
             const done = got.includes(id);
             const w = shopWord(id);
@@ -294,17 +305,17 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
                 key={id}
                 type="button"
                 onClick={() => hint(id)}
-                className={`kid-btn flex shrink-0 items-center gap-1 rounded-2xl border-4 px-2 py-1 ${done ? "border-green-300 bg-green-50" : "border-amber-200 bg-amber-50"}`}
+                className={`kid-btn relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border-4 px-0.5 py-1 sm:flex-none sm:flex-row sm:px-2 ${done ? "border-green-300 bg-green-50" : "border-amber-200 bg-amber-50"}`}
               >
                 <span className="text-2xl sm:text-3xl" aria-hidden>
                   {shopEmoji(id)}
                 </span>
-                <span className="text-left leading-tight">
-                  <span className="block text-base font-extrabold text-slate-700 sm:text-lg">{w.en}</span>
+                <span className="text-center leading-tight sm:text-left">
+                  <span className="block text-xs font-extrabold text-slate-700 sm:text-lg">{w.en}</span>
                   {showMeaning && <span className="block text-xs font-bold text-slate-400 short:hidden">{w.vi}</span>}
                 </span>
                 {done && (
-                  <span className="text-xl text-green-600" aria-hidden>
+                  <span className="absolute right-1 top-0 text-xl text-green-600 sm:static" aria-hidden>
                     ✓
                   </span>
                 )}
@@ -312,7 +323,7 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
             );
           })}
         </div>
-        <span className="text-2xl" aria-hidden>
+        <span className="hidden text-2xl sm:inline" aria-hidden>
           <Icon3D e="🛒" />
         </span>
         <span className="text-sm font-bold text-slate-400">
