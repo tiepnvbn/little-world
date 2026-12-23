@@ -7,6 +7,9 @@
  * controls shrink a little while staying big enough for small fingers.
  */
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px));
+/* Phones held upright with little height: "low" most small ones, "tiny" the smallest. */
+@custom-variant low (@media (orientation: portrait) and (max-height: 760px));
+@custom-variant tiny (@media (orientation: portrait) and (max-height: 640px));
 
 @theme inline {
   --font-sans: var(--font-app);

@@ -1,7 +1,10 @@
 /** Every action picture, on a 320 × 320 card. Feet stand at y = 290. */
 import type { ReactNode } from "react";
 import { Person, type Leg } from "./people";
-import { Ball, BrokenCup, Bubble, Candy, Car, CrossDog, Door, Frame, Gift, Heart, Laptop, Park, Rays, Room, Scribble, Shadow, Slide, Speed, Sponge, Teddy, Tree } from "./props";
+import {
+  Bag, Ball, BananaPeel, Basin, Bin, Block, BrokenCup, Bubble, Candy, Car, Cat, Cookie, Cot, CrossDog, Door, Drum, FlowerBed, Frame, Gift, Heart, Flower, Laptop, Notes, Park, Phone,
+  Rays, Room, Scribble, Shadow, Slide, Speed, Sponge, Teddy, ToyBox, Tree,
+} from "./props";
 
 const G = 290;
 
@@ -246,6 +249,396 @@ export const SCENES: Record<string, () => ReactNode> = {
       <Shadow x={116} />
       <Person who="boy" x={116} y={G - 4} flip face="joy" lean={14} pose="run" front={[56, -92, 10]} back={[-46, -84, -12]} />
       <Speed x={190} y={190} flip />
+    </Room>
+  ),
+
+  // Rubbish.
+  "banana-done": () => (
+    <Park>
+      <Shadow x={122} />
+      <Shadow x={246} r={34} />
+      <Bin x={246} y={G} />
+      <Person who="boy" x={122} y={G} face="soft" front={[42, -92, 8]} hold={<BananaPeel y={-4} s={0.8} />} />
+      <Bubble x={122} y={48} w={64}>
+        ?
+      </Bubble>
+    </Park>
+  ),
+  "use-bin": () => (
+    <Park>
+      <Shadow x={106} />
+      <Shadow x={222} r={34} />
+      <Bin x={222} y={G} />
+      <Person who="boy" x={106} y={G} face="smile" front={[104, -128, 8]} hold={<BananaPeel y={6} s={0.85} />} />
+      <Heart x={274} y={120} s={1.4} />
+    </Park>
+  ),
+  "drop-peel": () => (
+    <Park>
+      <Shadow x={196} />
+      <Shadow x={278} r={26} />
+      <g transform="translate(278 290) scale(0.75)">
+        <Bin x={0} y={0} />
+      </g>
+      <Person who="boy" x={190} y={G} flip face="quiet" front={[48, -72, 8]} back={[-26, -46, -5]} />
+      <BananaPeel x={92} y={280} s={1.15} />
+      <path d="M126 220 Q106 226 98 246" stroke="#8FA3BF" strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray="2 10" />
+      <Rays x={92} y={252} color="#F04444" />
+    </Park>
+  ),
+
+  // Tidying up.
+  "toys-out": () => (
+    <Room window={228}>
+      <Shadow x={92} />
+      <Person who="boy" x={92} y={G} face="o" />
+      <Teddy x={160} y={262} s={1} r={-16} />
+      <Ball x={204} y={294} />
+      <Block x={132} y={302} color="#8F7BF0" r={14} />
+      <Block x={36} y={302} color="#4CC38A" r={-12} />
+      <Block x={286} y={300} color="#FF6B57" r={20} />
+      <ToyBox x={250} y={270} />
+    </Room>
+  ),
+  "put-away": () => (
+    <Room window={228}>
+      <Shadow x={96} />
+      <ToyBox x={226} y={G} full />
+      <Person who="boy" x={96} y={G} face="joy" front={[72, -112, 8]} hold={<Block x={0} y={-10} color="#8F7BF0" />} />
+    </Room>
+  ),
+  "leave-toys": () => (
+    <Room window={228}>
+      <Shadow x={92} />
+      <Person who="boy" x={92} y={G} flip face="quiet" pose="walk" front={[30, -62, 6]} back={[-32, -62, -6]} />
+      <Speed x={150} y={196} flip />
+      <Teddy x={194} y={256} s={1} r={-20} />
+      <Ball x={244} y={294} />
+      <Block x={286} y={270} color="#4CC38A" r={20} />
+      <Block x={166} y={302} color="#8F7BF0" r={14} />
+      <Block x={210} y={304} color="#FF6B57" r={-10} />
+    </Room>
+  ),
+
+  // Sharing a treat.
+  "two-cookies": () => (
+    <Park>
+      <Shadow x={90} />
+      <Shadow x={236} />
+      <Person who="boy" x={90} y={G} face="soft" front={[38, -92, 8]} back={[-38, -92, -8]} hold={<Cookie y={-14} />} />
+      <Cookie x={52} y={184} />
+      <Person who="girl" x={236} y={G} flip face="o" />
+    </Park>
+  ),
+  "share-cookie": () => (
+    <Park>
+      <Shadow x={88} />
+      <Shadow x={238} />
+      <Person who="girl" x={240} y={G} flip face="joy" front={[52, -84, 6]} />
+      <Person who="boy" x={88} y={G} face="joy" front={[74, -92, 6]} back={[-38, -92, -8]} hold={<Cookie y={-15} />} />
+      <Cookie x={50} y={184} />
+      <Heart x={164} y={112} s={1.6} />
+    </Park>
+  ),
+  "eat-all": () => (
+    <Park>
+      <Shadow x={90} />
+      <Shadow x={236} />
+      <Person who="boy" x={90} y={G} flip face="joy" front={[34, -104, 14]} back={[-36, -84, -8]} hold={<Cookie y={-8} />} />
+      <Cookie x={126} y={194} />
+      <Person who="girl" x={236} y={G} flip face="cry" />
+    </Park>
+  ),
+
+  // Grandma comes to visit.
+  "gran-door": () => (
+    <Room window={null}>
+      <Door x={196} open />
+      <Shadow x={84} />
+      <Shadow x={244} r={46} />
+      <Person who="gran" x={244} y={G} flip face="smile" front={[34, -148, 10]} />
+      <Person who="boy" x={84} y={G} face="o" />
+    </Room>
+  ),
+  "say-hello": () => (
+    <Room window={null}>
+      <Shadow x={92} />
+      <Shadow x={236} r={48} />
+      <Person who="gran" x={238} y={G} flip face="smile" tilt={6} front={[42, -112, 8]} />
+      <Person who="boy" x={92} y={G} face="joy" front={[44, -132, 10]} />
+      <Bubble x={90} y={44} w={118} en="Hello">
+        Chào bà
+      </Bubble>
+      <Heart x={176} y={106} s={1.4} />
+    </Room>
+  ),
+  "turn-away": () => (
+    <Room window={null}>
+      <Shadow x={86} />
+      <Shadow x={238} r={48} />
+      <Person who="gran" x={240} y={G} flip face="sad" front={[36, -140, 10]} />
+      <Person who="boy" x={86} y={G} flip face="quiet" pose="walk" front={[22, -66, 6]} back={[-30, -64, -6]} />
+    </Room>
+  ),
+
+  // The baby is asleep.
+  "baby-asleep": () => (
+    <Room window={28} wall="#E3E9FF">
+      <Shadow x={262} r={34} />
+      <Cot x={112} y={G} />
+      <Person who="boy" x={264} y={G} s={0.95} flip face="soft" />
+      <text x={104} y={176} fontSize={34} fontWeight={900} fill="#7D8AA0" fontFamily="inherit">
+        zZ
+      </text>
+    </Room>
+  ),
+  tiptoe: () => (
+    <Room window={28} wall="#E3E9FF">
+      <Shadow x={258} r={34} />
+      <Cot x={112} y={G} />
+      <Person who="boy" x={258} y={G - 6} s={0.95} face="soft" pose="walk" front={[20, -112, 14]} back={[-34, -76, -8]} />
+      <text x={104} y={176} fontSize={34} fontWeight={900} fill="#7D8AA0" fontFamily="inherit">
+        zZ
+      </text>
+    </Room>
+  ),
+  "bang-drum": () => (
+    <Room window={null} wall="#E3E9FF">
+      <Cot x={98} y={G - 14} awake />
+      <Shadow x={262} r={40} />
+      <Person who="boy" x={272} y={G} s={0.95} flip face="joy" front={[52, -96, 10]} back={[20, -118, -8]} bothInFront />
+      <Drum x={216} y={298} />
+      <path d="M224 198 L206 232 M250 176 L228 226" stroke="#8F5A38" strokeWidth={6} strokeLinecap="round" />
+      <Notes x={186} y={150} />
+      <Notes x={140} y={104} />
+      <Rays x={200} y={218} r={-24} color="#F04444" />
+    </Room>
+  ),
+
+  // The cat.
+  "cat-sitting": () => (
+    <Room>
+      <Shadow x={92} />
+      <Shadow x={222} r={46} />
+      <Person who="boy" x={92} y={G} face="soft" />
+      <Cat x={226} y={G} />
+    </Room>
+  ),
+  "stroke-cat": () => (
+    <Room>
+      <Shadow x={104} />
+      <Shadow x={222} r={46} />
+      <Cat x={226} y={G} />
+      <Person who="boy" x={104} y={G} face="smile" lean={8} reach={[214, 182, 10]} />
+      <Heart x={262} y={138} s={1.5} />
+      <Heart x={284} y={112} s={0.9} />
+    </Room>
+  ),
+  "pull-tail": () => (
+    <Room>
+      <Shadow x={86} />
+      <Shadow x={230} r={46} />
+      <Cat x={234} y={G} cross />
+      <Person who="boy" x={84} y={G} face="angry" lean={-8} pose="walk" bothInFront reach={[158, 248, 6]} reachBack={[152, 244, 4]} />
+      <Rays x={236} y={156} color="#F04444" />
+    </Room>
+  ),
+
+  // Flowers in the park.
+  "flower-bed": () => (
+    <Park>
+      <Shadow x={82} />
+      <Person who="boy" x={82} y={G} face="o" />
+      <FlowerBed x={176} y={G} />
+    </Park>
+  ),
+  "look-flowers": () => (
+    <Park>
+      <Shadow x={92} />
+      <FlowerBed x={176} y={G} />
+      <Person who="boy" x={92} y={G} face="joy" lean={12} bothInFront front={[-8, -58, 8]} back={[-12, -60, -10]} />
+      <Heart x={214} y={164} s={1.4} />
+    </Park>
+  ),
+  "pick-flowers": () => (
+    <Park>
+      <Shadow x={92} />
+      <ellipse cx={226} cy={G} rx={78} ry={13} fill="#8A5A3C" />
+      <Flower x={234} y={G} color="#FFB52E" stem={48} />
+      <path d="M172 290 v-14 M202 292 v-12" stroke="#4AA853" strokeWidth={5} strokeLinecap="round" />
+      <Flower x={276} y={292} color="#FF6B57" stem={58} />
+      <Person
+        who="boy"
+        x={92}
+        y={G}
+        face="smile"
+        front={[54, -100, 8]}
+        hold={
+          <>
+            <Flower x={-4} y={12} color="#FF7FA3" stem={42} />
+            <Flower x={12} y={12} color="#8F7BF0" stem={34} />
+          </>
+        }
+      />
+      <Rays x={186} y={262} color="#F04444" />
+    </Park>
+  ),
+
+  // Heavy bags.
+  "gran-bags": () => (
+    <Park>
+      <Shadow x={74} />
+      <Shadow x={226} r={56} />
+      <Person who="boy" x={74} y={G} face="o" />
+      <Bag x={182} y={208} />
+      <Person who="gran" x={226} y={G} flip face="worried" front={[44, -78, 4]} back={[-44, -78, -4]} hold={null} />
+      <Bag x={270} y={208} color="#FFB52E" />
+    </Park>
+  ),
+  "help-bag": () => (
+    <Park>
+      <Shadow x={92} />
+      <Shadow x={222} r={56} />
+      <Bag x={136} y={222} s={0.78} />
+      <Person who="boy" x={92} y={G} face="joy" front={[44, -60, 4]} />
+      <Person who="gran" x={216} y={G} face="smile" front={[46, -78, 4]} />
+      <Bag x={262} y={208} color="#FFB52E" />
+      <Heart x={156} y={104} s={1.5} />
+    </Park>
+  ),
+  "run-past": () => (
+    <Park>
+      <Shadow x={84} />
+      <Shadow x={234} r={56} />
+      <Person who="boy" x={84} y={G - 4} flip face="joy" lean={14} pose="run" front={[56, -92, 10]} back={[-46, -84, -12]} />
+      <Speed x={136} y={170} flip />
+      <Bag x={196} y={212} s={0.95} />
+      <Person who="gran" x={238} y={G} flip face="sad" front={[42, -76, 4]} back={[-40, -76, -4]} />
+      <Bag x={278} y={212} s={0.95} color="#FFB52E" />
+    </Park>
+  ),
+
+  // Bumping into a friend.
+  bump: () => (
+    <Park>
+      <Shadow x={110} />
+      <Shadow x={216} />
+      <Person who="boy" x={110} y={G} face="o" lean={16} pose="run" front={[50, -100, 8]} back={[-46, -84, -12]} />
+      <Person who="girl" x={222} y={G} flip face="o" lean={-14} front={[34, -112, 10]} back={[-40, -96, -8]} />
+      <Rays x={172} y={98} color="#F04444" />
+    </Park>
+  ),
+  "sorry-friend": () => (
+    <Park>
+      <Shadow x={92} />
+      <Shadow x={232} />
+      <Person who="boy" x={92} y={G} face="sad" lean={10} reach={[196, 214, 6]} />
+      <Person who="girl" x={236} y={G} flip face="soft" />
+      <Bubble x={84} y={52} w={124} en="Sorry">
+        Xin lỗi
+      </Bubble>
+    </Park>
+  ),
+  "run-from": () => (
+    <Park>
+      <Shadow x={84} />
+      <Shadow x={236} r={62} />
+      <Person who="boy" x={84} y={G - 4} flip face="joy" lean={14} pose="run" front={[56, -92, 10]} back={[-46, -84, -12]} />
+      <Speed x={138} y={186} flip />
+      <Person who="girl" x={250} y={G} flip face="cry" pose="sit" front={[24, -92, 8]} back={[-28, -6, -4]} />
+    </Park>
+  ),
+
+  // A new friend.
+  "new-friend": () => (
+    <Park>
+      <Shadow x={82} />
+      <Shadow x={250} />
+      <Person who="boy" x={82} y={G} face="smile" front={[34, -78, 8]} hold={<Ball x={4} y={-14} r={18} />} />
+      <Person who="curly" x={250} y={G} s={0.95} flip face="sad" bothInFront front={[4, -58, 8]} back={[2, -56, -8]} />
+    </Park>
+  ),
+  invite: () => (
+    <Park>
+      <Shadow x={90} />
+      <Shadow x={236} />
+      <Ball x={162} y={274} r={18} />
+      <Person who="boy" x={90} y={G} face="joy" front={[62, -100, 6]} />
+      <Person who="curly" x={236} y={G} flip face="joy" front={[52, -100, 6]} />
+      <Heart x={164} y={118} s={1.6} />
+    </Park>
+  ),
+  "play-alone": () => (
+    <Park>
+      <Shadow x={92} />
+      <Shadow x={256} />
+      <Ball x={42} y={268} r={18} />
+      <Person who="boy" x={96} y={G} flip face="quiet" front={[34, -70, 6]} />
+      <Person who="curly" x={254} y={G} s={0.95} flip face="cry" />
+    </Park>
+  ),
+
+  // The tap.
+  "hands-clean": () => (
+    <Room window={null} wall="#DDF3FF">
+      <Shadow x={92} />
+      <Basin x={226} y={G} />
+      <path d="M216 154 V196" stroke="#4DB8F0" strokeWidth={12} strokeLinecap="round" />
+      <Person who="boy" x={92} y={G} face="joy" front={[42, -112, 8]} back={[20, -118, -8]} bothInFront />
+      <path d="M150 128 v16 M142 136 h16 M56 132 v12 M50 138 h12" stroke="#FFC22E" strokeWidth={5} strokeLinecap="round" />
+    </Room>
+  ),
+  "tap-off": () => (
+    <Room window={null} wall="#DDF3FF">
+      <Shadow x={106} />
+      <Basin x={214} y={G} />
+      <Person who="boy" x={106} y={G} face="smile" reach={[224, 126, 8]} />
+      <path d="M270 92 v18 M261 101 h18" stroke="#FFC22E" strokeWidth={5} strokeLinecap="round" />
+    </Room>
+  ),
+  "tap-on": () => (
+    <Room window={null} wall="#DDF3FF">
+      <Shadow x={78} />
+      <Basin x={226} y={G} on />
+      <Person who="boy" x={78} y={G} flip face="quiet" pose="walk" front={[30, -62, 6]} back={[-32, -62, -6]} />
+      <Rays x={250} y={104} color="#F04444" />
+    </Room>
+  ),
+
+  // Mum is on the phone.
+  "mum-phone": () => (
+    <Room>
+      <Shadow x={92} />
+      <Shadow x={228} r={48} />
+      <Person who="boy" x={92} y={G} face="o" front={[36, -92, 8]} />
+      <Person who="mum" x={228} y={G} flip face="soft" back={[-46, -178, -14]} bothInFront />
+      <g transform="translate(276 110)">
+        <Phone />
+      </g>
+    </Room>
+  ),
+  "wait-mum": () => (
+    <Room window={null}>
+      <Shadow x={92} r={60} />
+      <Shadow x={238} r={48} />
+      <Person who="boy" x={84} y={G} face="smile" pose="sit" front={[34, -46, 6]} back={[20, -44, -4]} hold={<Teddy x={6} y={-16} s={0.95} />} />
+      <Person who="mum" x={236} y={G} flip face="smile" back={[-46, -178, -14]} bothInFront />
+      <g transform="translate(284 110)">
+        <Phone />
+      </g>
+      <Heart x={158} y={128} s={1.4} />
+    </Room>
+  ),
+  shout: () => (
+    <Room window={null}>
+      <Shadow x={92} />
+      <Shadow x={238} r={48} />
+      <Person who="boy" x={92} y={G} face="o" front={[46, -112, 8]} back={[-46, -112, -8]} />
+      <Person who="mum" x={240} y={G} flip face="worried" back={[-46, -178, -14]} bothInFront />
+      <g transform="translate(288 110)">
+        <Phone />
+      </g>
+      <path d="M146 148 L166 138 M150 170 H174 M146 192 L166 202" stroke="#F04444" strokeWidth={7} strokeLinecap="round" />
     </Room>
   ),
 

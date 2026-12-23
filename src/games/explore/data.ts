@@ -7,8 +7,9 @@ import type { PickRound } from "@/games/shared/PickGame";
  * Two new corners of knowledge: kind behaviour ("Bé sẽ làm gì?"), and the
  * world around us ("Chìm hay nổi?", "Ai làm nghề này?"). Kind choices are
  * drawn scenes (shared/ActionPic: a child pulling a friend up, knocking on a
- * door), since emoji could not show an action; the rest are emoji, Unicode 11
- * or older.
+ * door), since emoji could not show an action; the rest are our own icons
+ * (kids-ui/Icon3D). A job without an emoji of its own is written as a person
+ * joined to a thing ("👨‍🎣"): the icon is ours, no font draws it.
  */
 
 // --- What would you do? --------------------------------------------------------------
@@ -75,6 +76,66 @@ export const SITUATIONS: Situation[] = [
     [good("@wipe-wall"), bad("@run-off")],
     line("Đúng rồi! Mình làm bẩn thì mình giúp lau sạch.", "Yes! If we make a mess, we help clean up."),
     line("Mình làm bẩn thì mình cùng dọn nhé. Thử lại!", "We help clean our own mess. Try again!")),
+  S("trash", "@banana-done",
+    line("Bé ăn chuối xong. Bé bỏ vỏ vào thùng rác, hay vứt xuống đất?", "You finished your banana. Do you put the peel in the bin, or drop it on the ground?"),
+    [good("@use-bin"), bad("@drop-peel")],
+    line("Đúng rồi! Bỏ rác vào thùng thì chỗ mình chơi luôn sạch.", "Yes! Rubbish in the bin keeps our place clean."),
+    line("Vỏ chuối trơn lắm, ai giẫm phải sẽ ngã đấy. Thử lại nhé!", "A peel is slippery, and someone could fall. Try again!")),
+  S("tidy", "@toys-out",
+    line("Chơi xong, đồ chơi đầy sàn nhà. Bé cất vào hộp, hay để đó rồi đi?", "Playtime is over and toys are all over the floor. Do you put them away, or leave them?"),
+    [good("@put-away"), bad("@leave-toys")],
+    line("Đúng rồi! Cất đồ chơi gọn gàng thì lần sau tìm dễ lắm.", "Yes! Tidy toys are easy to find next time."),
+    line("Đồ chơi đầy sàn, mọi người dễ vấp ngã. Thử lại nhé!", "People can trip over toys on the floor. Try again!")),
+  S("cookies", "@two-cookies",
+    line("Bé có hai cái bánh, bạn không có cái nào. Bé chia cho bạn, hay ăn hết một mình?", "You have two cookies and your friend has none. Do you share, or eat them all?"),
+    [good("@share-cookie"), bad("@eat-all")],
+    line("Đúng rồi! Chia cho bạn một cái, cả hai cùng vui.", "Yes! One each, and you are both happy."),
+    line("Bạn cũng thèm bánh lắm đấy. Thử lại nhé!", "Your friend would love one too. Try again!")),
+  S("greet", "@gran-door",
+    line("Bà đến chơi nhà. Bé chạy ra chào bà, hay quay đi chỗ khác?", "Grandma comes to visit. Do you go and say hello, or turn away?"),
+    [good("@say-hello"), bad("@turn-away")],
+    line("Đúng rồi! Cháu chào bà ạ! Bà nghe là vui ngay.", "Yes! Hello, Grandma! That makes her happy."),
+    line("Bà đang mong được gặp bé đấy. Thử lại nhé!", "Grandma can't wait to see you. Try again!")),
+  S("baby", "@baby-asleep",
+    line("Em bé đang ngủ. Bé đi thật nhẹ, hay đánh trống thật to?", "The baby is asleep. Do you tiptoe, or bang a drum?"),
+    [good("@tiptoe"), bad("@bang-drum")],
+    line("Đúng rồi! Mình đi thật nhẹ để em ngủ ngon.", "Yes! Tiptoe, so the baby sleeps well."),
+    line("Tiếng to làm em bé giật mình đấy. Thử lại nhé!", "A loud noise will wake the baby. Try again!")),
+  S("cat", "@cat-sitting",
+    line("Mèo con đang ngồi chơi. Bé vuốt ve nhẹ nhàng, hay kéo đuôi mèo?", "A little cat is sitting here. Do you stroke it gently, or pull its tail?"),
+    [good("@stroke-cat"), bad("@pull-tail")],
+    line("Đúng rồi! Vuốt ve nhẹ nhàng, mèo con thích lắm.", "Yes! Gentle strokes make the cat happy."),
+    line("Kéo đuôi làm mèo đau, mèo có thể cào đấy. Thử lại nhé!", "That hurts, and the cat may scratch. Try again!")),
+  S("flowers", "@flower-bed",
+    line("Hoa trong công viên nở rất đẹp. Bé đứng ngắm hoa, hay bẻ hoa?", "The park is full of pretty flowers. Do you look at them, or pick them?"),
+    [good("@look-flowers"), bad("@pick-flowers")],
+    line("Đúng rồi! Mình ngắm thôi, để ai đi qua cũng thấy hoa đẹp.", "Yes! We just look, so everyone can enjoy them."),
+    line("Bẻ hoa thì hoa sẽ héo mất. Thử lại nhé!", "Picked flowers soon wilt. Try again!")),
+  S("bag", "@gran-bags",
+    line("Bà xách hai túi nặng. Bé xách giúp bà, hay chạy đi chơi?", "Grandma is carrying two heavy bags. Do you help her, or run off to play?"),
+    [good("@help-bag"), bad("@run-past")],
+    line("Đúng rồi! Bé xách giúp túi nhỏ, bà đỡ mệt hơn.", "Yes! You take the small bag, and Grandma feels better."),
+    line("Bà đang mệt lắm đấy. Thử lại nhé!", "Grandma is tired. Try again!")),
+  S("bump", "@bump",
+    line("Bé chạy nhanh, lỡ va vào bạn. Bé xin lỗi bạn, hay chạy đi luôn?", "You run fast and bump into a friend. Do you say sorry, or keep running?"),
+    [good("@sorry-friend"), bad("@run-from")],
+    line("Đúng rồi! Nói xin lỗi, rồi hỏi xem bạn có đau không.", "Yes! Say sorry, and ask if your friend is hurt."),
+    line("Bạn đang đau đấy, mình dừng lại nhé. Thử lại nào!", "Your friend is hurt, so let's stop. Try again!")),
+  S("new-friend", "@new-friend",
+    line("Có bạn mới đứng một mình. Bé rủ bạn cùng chơi, hay mặc kệ bạn?", "A new friend is standing alone. Do you ask them to play, or play by yourself?"),
+    [good("@invite"), bad("@play-alone")],
+    line("Đúng rồi! Bạn ơi, chơi cùng tớ nhé! Thế là có thêm bạn rồi.", "Yes! Come and play with me! Now you have a new friend."),
+    line("Đứng một mình buồn lắm. Thử lại nhé!", "It's sad to be alone. Try again!")),
+  S("tap", "@hands-clean",
+    line("Bé rửa tay xong rồi. Bé khoá vòi nước, hay để nước chảy mãi?", "Your hands are clean. Do you turn off the tap, or let it run?"),
+    [good("@tap-off"), bad("@tap-on")],
+    line("Đúng rồi! Khoá vòi lại để tiết kiệm nước.", "Yes! Turn it off to save water."),
+    line("Nước chảy mãi thì phí lắm. Thử lại nhé!", "That wastes a lot of water. Try again!")),
+  S("phone", "@mum-phone",
+    line("Mẹ đang nói chuyện điện thoại. Bé chờ mẹ nói xong, hay hét thật to?", "Mum is on the phone. Do you wait for her, or shout?"),
+    [good("@wait-mum"), bad("@shout")],
+    line("Đúng rồi! Chờ một chút, mẹ nói xong là nghe bé ngay.", "Yes! Wait a little, and mum will listen to you."),
+    line("Hét to thì mẹ không nghe điện thoại được. Thử lại nhé!", "Mum can't hear the phone when you shout. Try again!")),
 ];
 
 export const situationById = (id: string) => SITUATIONS.find((s) => s.id === id) ?? SITUATIONS[0];
@@ -117,6 +178,24 @@ export const THINGS: Thing[] = [
   T("pencil", "✏️", "cái bút chì", "a pencil", true),
   T("coin", "💰", "túi tiền xu", "a bag of coins", false),
   T("apple", "🍎", "quả táo", "an apple", true),
+  T("orange", "🍊", "quả cam", "an orange", true),
+  T("watermelon", "🍉", "quả dưa hấu", "a watermelon", true),
+  T("banana", "🍌", "quả chuối", "a banana", true),
+  T("balloon", "🎈", "quả bóng bay", "a balloon", true),
+  T("cucumber", "🥒", "quả dưa chuột", "a cucumber", true),
+  T("pumpkin", "🎃", "quả bí ngô", "a pumpkin", true),
+  T("coconut", "🥥", "quả dừa", "a coconut", true),
+  T("candle", "🕯️", "cây nến", "a candle", true),
+  T("eggplant", "🍆", "quả cà tím", "an eggplant", true),
+  T("carrot", "🥕", "củ cà rốt", "a carrot", false),
+  T("potato", "🥔", "củ khoai tây", "a potato", false),
+  T("grapes", "🍇", "chùm nho", "a bunch of grapes", false),
+  T("hammer", "🔨", "cái búa", "a hammer", false),
+  T("scissors", "✂️", "cái kéo", "a pair of scissors", false),
+  T("bolt", "🔩", "con ốc vít", "a bolt", false),
+  T("shell", "🐚", "vỏ sò", "a seashell", false),
+  T("brick", "🧱", "viên gạch", "a brick", false),
+  T("egg", "🥚", "quả trứng", "an egg", false),
 ];
 
 export const thingById = (id: string) => THINGS.find((t) => t.id === id) ?? THINGS[0];
@@ -153,19 +232,33 @@ export interface Job {
   name: Line;
   ask: Line;
   right: Line;
+  /** Jobs so close to this one that a child could rightly pick them: never offered as wrong. */
+  near: string[];
 }
 
-const J = (id: string, person: string, tool: string, name: Line, ask: Line, right: Line): Job => ({ id, person, tool, name, ask, right });
+const J = (id: string, person: string, tool: string, name: Line, ask: Line, right: Line, near: string[] = []): Job => ({ id, person, tool, name, ask, right, near });
 
 export const JOBS: Job[] = [
   J("firefighter", "👨‍🚒", "🚒", line("chú lính cứu hoả", "a firefighter"), line("Ai lái xe cứu hoả?", "Who drives a fire engine?"), line("Đúng rồi! Chú lính cứu hoả dập lửa, cứu mọi người.", "Yes! Firefighters put out fires and keep us safe.")),
   J("cook", "👩‍🍳", "🍳", line("bác đầu bếp", "a cook"), line("Ai nấu món ăn ngon?", "Who cooks yummy food?"), line("Đúng rồi! Bác đầu bếp nấu món ăn ngon.", "Yes! Cooks make yummy food.")),
-  J("doctor", "👩‍⚕️", "🩺", line("bác sĩ", "a doctor"), line("Ai dùng ống nghe để khám bệnh?", "Who uses a stethoscope?"), line("Đúng rồi! Bác sĩ khám bệnh giúp mình mau khoẻ.", "Yes! Doctors help us get well.")),
+  J("doctor", "👩‍⚕️", "🩺", line("bác sĩ", "a doctor"), line("Ai dùng ống nghe để khám bệnh?", "Who uses a stethoscope?"), line("Đúng rồi! Bác sĩ khám bệnh giúp mình mau khoẻ.", "Yes! Doctors help us get well."), ["dentist", "vet"]),
   J("farmer", "👨‍🌾", "🌾", line("bác nông dân", "a farmer"), line("Ai trồng lúa trên cánh đồng?", "Who grows rice in the fields?"), line("Đúng rồi! Bác nông dân trồng lúa cho mình có cơm ăn.", "Yes! Farmers grow the rice we eat.")),
   J("teacher", "👩‍🏫", "📚", line("cô giáo", "a teacher"), line("Ai dạy các bạn học bài?", "Who helps children learn?"), line("Đúng rồi! Cô giáo dạy các bạn học và chơi.", "Yes! Teachers help children learn and play.")),
   J("police", "👮", "🚦", line("chú công an", "a police officer"), line("Ai giúp mọi người đi đường an toàn?", "Who keeps the roads safe?"), line("Đúng rồi! Chú công an giúp mọi người đi đường an toàn.", "Yes! Police officers keep the roads safe.")),
   J("builder", "👷", "🧱", line("chú thợ xây", "a builder"), line("Ai xây nhà bằng gạch?", "Who builds houses with bricks?"), line("Đúng rồi! Chú thợ xây xây nhà cho mình ở.", "Yes! Builders build our houses.")),
   J("pilot", "👨‍✈️", "✈️", line("chú phi công", "a pilot"), line("Ai lái máy bay?", "Who flies a plane?"), line("Đúng rồi! Chú phi công lái máy bay bay trên trời.", "Yes! Pilots fly planes in the sky.")),
+  J("painter", "👩‍🎨", "🎨", line("cô hoạ sĩ", "a painter"), line("Ai vẽ những bức tranh thật đẹp?", "Who paints beautiful pictures?"), line("Đúng rồi! Cô hoạ sĩ vẽ tranh bằng nhiều màu.", "Yes! Painters make pictures with many colours.")),
+  J("astronaut", "👨‍🚀", "🚀", line("chú phi hành gia", "an astronaut"), line("Ai bay vào vũ trụ?", "Who flies into space?"), line("Đúng rồi! Chú phi hành gia đi tàu vũ trụ, ngắm các vì sao.", "Yes! Astronauts ride a rocket up to the stars.")),
+  J("mechanic", "👨‍🔧", "🔩", line("chú thợ sửa xe", "a mechanic"), line("Ai sửa xe bị hỏng?", "Who fixes broken cars?"), line("Đúng rồi! Chú thợ sửa xe làm cho xe chạy tốt.", "Yes! Mechanics make cars run well.")),
+  J("singer", "👩‍🎤", "🎤", line("cô ca sĩ", "a singer"), line("Ai hát trên sân khấu?", "Who sings on a stage?"), line("Đúng rồi! Cô ca sĩ hát cho mọi người nghe.", "Yes! Singers sing songs for everyone.")),
+  J("dentist", "👩‍🦷", "🦷", line("cô nha sĩ", "a dentist"), line("Ai khám răng cho bé?", "Who looks after your teeth?"), line("Đúng rồi! Cô nha sĩ giúp răng bé trắng và khoẻ.", "Yes! Dentists keep our teeth strong and white."), ["doctor", "vet"]),
+  J("hairdresser", "👨‍✂️", "✂️", line("chú thợ cắt tóc", "a hairdresser"), line("Ai cắt tóc cho mình gọn gàng?", "Who cuts our hair?"), line("Đúng rồi! Chú thợ cắt tóc cắt cho bé kiểu tóc thật xinh.", "Yes! Hairdressers give us a nice haircut.")),
+  J("postman", "👨‍📬", "📬", line("chú đưa thư", "a postman"), line("Ai mang thư đến từng nhà?", "Who brings letters to every house?"), line("Đúng rồi! Chú đưa thư mang thư và bưu phẩm đến nhà mình.", "Yes! Postmen bring letters and parcels to our homes.")),
+  J("driver", "👨‍🚌", "🚌", line("bác tài xế", "a bus driver"), line("Ai lái xe buýt?", "Who drives the bus?"), line("Đúng rồi! Bác tài xế lái xe buýt đưa mọi người đi.", "Yes! Bus drivers take people where they want to go.")),
+  J("fisherman", "👨‍🎣", "🎣", line("bác đánh cá", "a fisherman"), line("Ai ra biển bắt cá?", "Who goes to sea to catch fish?"), line("Đúng rồi! Bác đánh cá ra biển bắt cá về.", "Yes! Fishermen catch fish at sea.")),
+  J("cleaner", "👩‍🧹", "🧹", line("cô lao công", "a street cleaner"), line("Ai quét đường phố sạch sẽ?", "Who sweeps the streets clean?"), line("Đúng rồi! Cô lao công quét dọn cho đường phố sạch đẹp.", "Yes! Street cleaners keep our city clean.")),
+  J("footballer", "👨‍⚽", "⚽", line("chú cầu thủ", "a football player"), line("Ai đá bóng trên sân cỏ?", "Who plays football on the field?"), line("Đúng rồi! Chú cầu thủ đá bóng vào lưới.", "Yes! Football players kick the ball into the net.")),
+  J("vet", "👩‍🐶", "🐶", line("bác sĩ thú y", "a vet"), line("Ai chữa bệnh cho cún con?", "Who helps a sick puppy?"), line("Đúng rồi! Bác sĩ thú y chữa bệnh cho các con vật.", "Yes! Vets help sick animals get well."), ["doctor", "dentist"]),
 ];
 
 export const jobById = (id: string) => JOBS.find((j) => j.id === id) ?? JOBS[0];
@@ -174,7 +267,7 @@ export function jobRounds(level: PlayLevel, rng: Rng = Math.random): PickRound[]
   const n = level <= 2 ? 2 : level === 3 ? 3 : 4;
   return sample(JOBS, level <= 3 ? 5 : 6, rng).map((j) => ({
     answer: j.id,
-    options: shuffle([j.id, ...shuffle(JOBS.filter((x) => x.id !== j.id), rng).slice(0, n - 1).map((x) => x.id)], rng),
+    options: shuffle([j.id, ...shuffle(JOBS.filter((x) => x.id !== j.id && !j.near.includes(x.id)), rng).slice(0, n - 1).map((x) => x.id)], rng),
   }));
 }
 
