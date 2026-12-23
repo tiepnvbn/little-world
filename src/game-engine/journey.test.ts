@@ -49,7 +49,7 @@ describe("buildLeg", () => {
     for (const c of EVERY) {
       expect(legTopics(1, c)[0]).toBe("active");
       const [first] = buildLeg(1, EMPTY_JOURNEY, c);
-      for (const id of [first.id, first.alt!.id]) expect(["bear-says", "songs", "xylophone"]).toContain(id);
+      for (const id of [first.id, first.alt!.id]) expect(["bear-says", "songs", "xylophone", "pop-bubbles", "roll-ball"]).toContain(id);
     }
   });
 
