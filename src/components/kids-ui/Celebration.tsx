@@ -63,7 +63,7 @@ function NextRound({ go, auto, accent, reducedMotion, ui }: { go: () => void; au
       type="button"
       onClick={go}
       aria-label={ui.nextRound}
-      className={`kid-btn relative flex h-28 flex-col items-center justify-center overflow-hidden rounded-full px-6 text-white shadow-lg short:h-20 ${reducedMotion ? "" : "animate-bob"}`}
+      className={`kid-btn relative flex h-28 flex-col items-center justify-center overflow-hidden rounded-full px-6 text-white shadow-lg low:h-24 short:h-20 ${reducedMotion ? "" : "animate-bob"}`}
       style={{ background: accent }}
     >
       <Fill left={left} from={AUTO_SECONDS.round} />
@@ -119,18 +119,19 @@ export function Celebration({
   const showReplay = !(simple && onNext);
   return (
     <div
-      className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-white/85 backdrop-blur-sm short:flex-row short:gap-10"
+      className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-white/85 backdrop-blur-sm low:gap-3 short:flex-row short:gap-8"
       role="dialog"
       aria-label={ui.great}
     >
       {!reducedMotion && <Confetti />}
-      <div className="flex items-end">
-        <Mascot size={150} mood="cheer" className={`short:h-28 short:w-28 ${reducedMotion ? "" : "animate-bob"}`} />
+      <div className={`flex items-end ${sticker || newItem ? "tiny:hidden" : ""}`}>
+        <Mascot size={150} mood="cheer" className={`low:h-24 low:w-24 short:h-28 short:w-28 ${reducedMotion ? "" : "animate-bob"}`} />
         {/* The child's own character cheers too, once they have one. */}
-        <MyFriendFace size={110} className={`-ml-4 h-28 w-28 drop-shadow short:h-20 short:w-20 ${reducedMotion ? "" : "animate-bob [animation-delay:200ms]"}`} />
+        <MyFriendFace size={110} className={`-ml-4 h-28 w-28 drop-shadow low:h-18 low:w-18 short:h-20 short:w-20 ${reducedMotion ? "" : "animate-bob [animation-delay:200ms]"}`} />
       </div>
-      <div className="flex flex-col items-center gap-5 short:gap-3">
-      <p className="text-4xl font-extrabold text-slate-700">{ui.great}</p>
+      <div className="flex flex-col items-center gap-5 low:gap-3 short:gap-3">
+      <div className="flex flex-col items-center gap-[inherit] short:flex-row short:gap-5">
+      <p className="text-4xl font-extrabold text-slate-700 short:text-3xl">{ui.great}</p>
       <div className="flex gap-2 text-6xl short:text-5xl" aria-label={ui.stars(stars)}>
         {[1, 2, 3].map((i) => (
           <span key={i} className={i <= stars ? (reducedMotion ? "" : "animate-pop") : "opacity-25 grayscale"}>
@@ -138,10 +139,12 @@ export function Celebration({
           </span>
         ))}
       </div>
+      </div>
+      <div className="flex flex-col items-center gap-[inherit] empty:hidden short:flex-row">
       {sticker && (
         <div className={`flex items-center gap-3 rounded-3xl bg-amber-50 px-5 py-2 shadow-inner ${reducedMotion ? "" : "animate-bounce-in"}`}>
           <span className="text-2xl font-extrabold text-amber-700 short:text-xl">{ui.newSticker}</span>
-          <span className="text-6xl leading-none drop-shadow short:text-5xl" aria-hidden>
+          <span className="text-6xl leading-none drop-shadow low:text-5xl short:text-5xl" aria-hidden>
             {sticker}
           </span>
         </div>
@@ -152,9 +155,10 @@ export function Celebration({
           className={`flex items-center gap-3 rounded-3xl bg-pink-50 px-5 py-2 shadow-inner ${reducedMotion ? "" : "animate-bounce-in"}`}
         >
           <span className="text-2xl font-extrabold text-pink-700 short:text-xl">{ui.newItem}</span>
-          <ItemPicture id={newItem} className="size-16 short:size-12" />
+          <ItemPicture id={newItem} className="size-16 low:size-14 short:size-12" />
         </Link>
       )}
+      </div>
       {bedtime ? (
         <Link
           href="/"
@@ -166,8 +170,8 @@ export function Celebration({
           <span aria-hidden><Icon3D e="💤" /></span>
         </Link>
       ) : (
-      <>
-      <div className="mt-1 flex items-center gap-4 sm:gap-6 short:mt-0">
+      <div className={`flex flex-col items-center gap-[inherit] ${simple ? "short:flex-row short:gap-4" : ""}`}>
+      <div className="mt-1 flex items-center gap-4 sm:gap-6 low:mt-0 short:mt-0">
         {backStage && (
           <button
             type="button"
@@ -192,7 +196,7 @@ export function Celebration({
         {onNext && <NextRound go={onNext} auto={nextAuto} accent={accent} reducedMotion={reducedMotion} ui={ui} />}
       </div>
       {nextGame && <NextGame {...nextGame} prev={backGame} reducedMotion={reducedMotion} ui={ui} />}
-      </>
+      </div>
       )}
       </div>
     </div>
