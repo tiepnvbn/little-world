@@ -210,6 +210,14 @@ export function openGift(childId: string, day = dayKey()): string | null {
   return r.sticker;
 }
 
+/** The gift at the end of a leg of the journey: a new sticker and food for the pet, on top of the daily gift. */
+export function openLegGift(childId: string, leg: number): string {
+  const c = getCompanion(childId);
+  const sticker = giftFor(c, `leg-${leg}`);
+  save(childId, withTreats({ ...c, gifts: c.gifts.includes(sticker) ? c.gifts : [...c.gifts, sticker] }, TREATS.gift));
+  return sticker;
+}
+
 export function finishTogether(childId: string, id: string) {
   update(childId, (c) =>
     withTreats({ ...c, together: c.together.includes(id) ? c.together : [...c.together, id], togetherCount: c.togetherCount + 1 }, TREATS.together),

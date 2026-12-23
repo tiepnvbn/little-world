@@ -41,17 +41,17 @@ export function worldOrder(unlocked: boolean): Step[] {
   );
 }
 
-/** The game before (-1) or after (+1) the current one, skipping games the child cannot open (pure). */
+/** The game before (-1) or after (+1) the current one, skipping games the child cannot open or, with `only`, has not met yet (pure). */
 export function neighbour(
   current: string,
   find: boolean,
   dir: 1 | -1,
-  opts: { age: AgeGroup; hideOutOfAge: boolean; unlocked: boolean },
+  opts: { age: AgeGroup; hideOutOfAge: boolean; unlocked: boolean; only?: ReadonlySet<string> },
 ): Step | null {
   const steps: Step[] = WORLD_GAME_IDS.has(current)
     ? worldOrder(opts.unlocked)
     : flowOrder(opts.age, opts.hideOutOfAge)
-        .filter((id) => opts.unlocked || isGameFree(id))
+        .filter((id) => (opts.unlocked || isGameFree(id)) && (!opts.only || opts.only.has(id)))
         .map((id) => ({ id, href: `/games/${id}` }));
   if (steps.length < 2) return null;
   let i = steps.findIndex((s) => s.id === current && s.href.includes("mode=find") === find);

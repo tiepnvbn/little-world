@@ -73,9 +73,16 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
     hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
     👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
-- **Thẻ "Hôm nay chơi gì"** ở đầu trang chủ: mỗi tuần một *nơi của tuần* (xoay vòng các nơi bé mở được), các ngày lần lượt
-  Học từ → Tìm → Nhập vai, xen một ngày game kỹ năng hợp tuổi và một ngày Góc sáng tạo. Chạm một lần là vào chơi. Code: `src/game-engine/today.ts`.
-- **Trang chủ 3 khu**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên,
+- **Bản đồ chặng** (trang chủ): mỗi chặng là một con đường 4–6 trạm, khoảng 15 phút, mỗi lúc chỉ một trạm sáng. Chạm trạm sáng thì hiện
+  **2 trò cùng chủ đề** để bé chọn; trạm cuối là Phim cùng Gấu, rồi mở quà. Các trạm lần lượt thuộc chủ đề khác nhau (tư duy, ngôn ngữ,
+  vận động hoặc âm nhạc, cảm xúc hoặc một nơi trong Thế giới của bé); chặng 1 mở đầu bằng trò vận động hoặc âm nhạc.
+  Bé bỏ dở thì trạm sau vẫn mở và trò đó ít quay lại hơn; trò bé hay chơi lại thì quay lại sớm hơn; trò chưa gặp đi trước.
+  Bé học lộ trình 12 tuần thì bài hôm nay là trạm đầu trên cùng con đường. Bố mẹ đổi trò của chặng hoặc cho đi lại từ đầu trong Cài đặt.
+  Code: `src/game-engine/journey.ts` (xếp chặng, không cần giao diện), `trip.ts` (chuyến đang đi), `src/components/kids-ui/JourneyMap.tsx`.
+- **Góc chơi** (`/play`, `PlayCorner.tsx`): nơi bé tự chọn, 6 trò một trang. Bắt đầu với 5–6 trò, mỗi trò gặp trên bản đồ được thêm vào, mỗi chặng
+  xong mở thêm một trò tự do (Tủ đồ, Bếp của bé, Truyện kể...). Có nút sang Thế giới của bé, Xem cùng Gấu, Chơi cùng bố mẹ.
+  Cài đặt cho bố mẹ → "Các trò trong Góc chơi" → *Hiện tất cả* thì mọi trò hiện theo nhóm kỹ năng như trước.
+- **Các khu trong Góc chơi**: 🗺️ *Thế giới của bé* (bản đồ các nơi: Nhà của bé, Siêu thị, Cơ thể của bé, Trường mầm non, Công viên,
   Phòng khám). Chạm một nơi mở 3 lớp: 👂 Học từ, 🔎 Trò chơi tìm (mở thẳng bài ở chế độ tìm qua `?mode=find`),
   🎭 Nhập vai. 🧩 *Góc kỹ năng* gồm các game còn lại và chữ cái, 🎨 *Góc sáng tạo* có Vẽ phép thuật. Thêm nơi mới: sửa
   `PLACES` trong `src/game-engine/world.ts` (bài nào đã gắn vào bản đồ thì không hiện lại ở dưới).

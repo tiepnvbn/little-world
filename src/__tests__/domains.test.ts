@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { AGE_GROUPS } from "@/game-engine/types";
 import { DOMAINS, GAMES, ageFit, domainGames, getGame } from "@/game-engine/registry";
 import { WORLD_GAME_IDS } from "@/game-engine/world";
-import { todayPick } from "@/game-engine/today";
 
 const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
 
@@ -39,14 +38,5 @@ describe("skill areas and ages", () => {
     expect(thinking2.at(-1)?.id).not.toBe(undefined);
     expect(ageFit(getGame("pattern")!, 2)).toBe(0);
     expect(domainGames(corner, "thinking", 2, true).map((g) => g.id)).not.toContain("pattern");
-  });
-
-  it("suggests a playable skill game on skill and creative days", () => {
-    for (const age of AGE_GROUPS)
-      for (let day = 0; day < 70; day++) {
-        const d = new Date(2026, 0, 1 + day);
-        const pick = todayPick(d, age, () => true);
-        if (pick.kind === "game") expect(ageFit(pick.game, age), `${pick.game.id} ${age}`).toBeGreaterThan(0);
-      }
   });
 });
