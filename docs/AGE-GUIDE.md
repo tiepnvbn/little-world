@@ -76,6 +76,7 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Chữ cái tiếng Việt | 4–5 | 5 | 4–5 tuổi: nhận dạng các chữ cái. 5–6 tuổi: tập tô, tập đồ nét chữ. Trò đi theo lộ trình lớp 1. | CT / L1 |
 | Dấu thanh | 4–5 | 5 | Đọc dấu thanh là nội dung của lớp 1. | L1 |
 | Đếm đến 20 | 4–5 | 5 | Chương trình mầm non chỉ đến phạm vi 10. Phạm vi 20 là nội dung lớp 1. | L1 |
+| 12 tuần vào lớp 1 (các phần trong bài) | 4–5 | 5 | Nhận dạng chữ cái, đồ nét và đếm đến 10 có trong chương trình mầm non. Ghép tiếng, đọc câu, vần và số đến 20 là nội dung lớp 1, nên app chỉ gọi là "làm quen" và bố mẹ luôn nghỉ được. | CT / L1 |
 
 ### ✋ Vận động
 
@@ -124,5 +125,7 @@ Các bài này trước đây chưa có `bestAge`. Ở nhóm tuổi nhỏ, phầ
 ## Việc còn mở
 
 - Các dòng **TK** chưa có chỉ tiêu tham chiếu rõ ràng. Nên nhờ một giáo viên mầm non xem lại.
+- Nhờ một giáo viên lớp 1 hoặc mầm non xem nhịp độ của lộ trình 12 tuần (`src/games/path/plan.ts`) và nghe lại các câu đánh vần.
+- Ngành giáo dục yêu cầu trường mầm non không dạy trước chương trình lớp 1. Lộ trình này dành cho gia đình; khi tặng mã cho trường mầm non cần nói rõ điều đó.
 - Bản đồ "Thế giới của bé" chưa hiện ⭐ theo `bestAge`. Hiện dữ liệu này mới dùng cho tài liệu và test.
 - Khi chương trình mầm non mới được ban hành chính thức, cần đối chiếu lại toàn bộ bảng.

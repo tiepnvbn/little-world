@@ -23,7 +23,7 @@ export function UnlockSheet({ onClose }: { onClose(): void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center" role="dialog" aria-modal aria-label="Gói đầy đủ">
-      <div className="w-full max-w-lg rounded-t-3xl bg-white p-6 text-left font-sans shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 text-left font-sans shadow-2xl sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-800">🗺️ Gói đầy đủ</h2>
           <button type="button" onClick={onClose} className="min-h-11 rounded-full bg-slate-100 px-4 font-bold text-slate-700">
@@ -41,12 +41,20 @@ export function UnlockSheet({ onClose }: { onClose(): void }) {
                 mọi tiến trình và báo cáo vẫn được giữ.
               </p>
             )}
+            <div className="mb-3 rounded-2xl bg-sky-50 p-4 text-slate-700">
+              <h3 className="font-bold">🎒 12 tuần chuẩn bị vào lớp 1</h3>
+              <ul className="mt-2 grid gap-1 text-sm">
+                <li>• 72 bài, mỗi ngày một bài 10 đến 15 phút: làm quen chữ và vần, ghép tiếng, tập viết, toán, đọc truyện ngắn.</li>
+                <li>• Bé nghỉ vài ngày cũng không lỡ bài. Chỗ nào bé hay nhầm, app tự ôn lại.</li>
+                <li>• Bố mẹ thấy con tiến bộ: kết quả cuối mỗi tuần, và so sánh trước khi học, giữa chừng, sau 12 tuần.</li>
+                <li>• Mỗi tuần một việc nhỏ làm cùng con, không cần màn hình.</li>
+              </ul>
+            </div>
             <ul className="mb-4 grid gap-1 text-sm text-slate-600">
-              <li>• Miễn phí mãi mãi: Góc kỹ năng, Thói quen của bé, Góc sáng tạo, Nhà của bé, Cơ thể của bé và báo cáo &quot;Bé đã biết gì&quot;.</li>
               <li>
-                • Gói đầy đủ (lộ trình chuẩn bị vào lớp 1): <b>Sẵn sàng vào lớp 1</b> (chữ cái tiếng Việt, dấu thanh, đếm đến 20),{" "}
-                <b>Truyện kể</b>, <b>Bếp của bé</b>, mọi nơi trên bản đồ (Siêu thị, Trường, Công viên, Phòng khám) và thêm nơi mới mỗi tháng.
+                • Trong gói còn có: các trò Sẵn sàng vào lớp 1, Truyện kể, Bếp của bé và mọi nơi trên bản đồ (Siêu thị, Trường, Công viên, Phòng khám).
               </li>
+              <li>• Miễn phí mãi mãi: Góc kỹ năng, Thói quen của bé, Góc sáng tạo, Nhà của bé, Cơ thể của bé và báo cáo &quot;Bé đã biết gì&quot;.</li>
               <li>• Giá dự kiến khoảng 199.000đ/năm. Không quảng cáo, không bán dữ liệu.</li>
               <li>• Hiện đang mở sớm bằng mã kích hoạt, tặng cho trường mầm non, giáo viên và gia đình.</li>
             </ul>

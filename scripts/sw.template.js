@@ -3,6 +3,8 @@ const VERSION = "__VERSION__";
 const CACHE = `lw-${VERSION}`;
 // Voice clips live in their own cache so app updates don't re-download them.
 const VOICE_CACHE = "lw-voice";
+// Voice clips recorded again under the same name (scripts/voice/retaken.json).
+const RETAKEN = __RETAKEN__;
 const PAGES = __PAGES__;
 const STATIC = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", ...__SOUNDS__, ...__ART__];
 
@@ -84,11 +86,22 @@ self.addEventListener("install", (event) => {
   );
 });
 
+// Saved voice clips are kept for good, so ones that were recorded again have to
+// be dropped, once. An empty cache named after the take remembers that it was done.
+async function dropRetaken() {
+  const mark = `voice-take-${RETAKEN.take}`;
+  if (await caches.has(mark)) return;
+  const cache = await caches.open(VOICE_CACHE);
+  await Promise.all(Object.entries(RETAKEN.clips).flatMap(([dir, ids]) => ids.map((id) => cache.delete(`/voice/${dir}/${id}.mp3`))));
+  await caches.open(mark);
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
       await Promise.all(keys.filter((k) => k.startsWith("lw-") && k !== CACHE && k !== VOICE_CACHE).map((k) => caches.delete(k)));
+      await dropRetaken().catch(() => {});
       await self.clients.claim();
     })(),
   );

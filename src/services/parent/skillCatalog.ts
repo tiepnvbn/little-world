@@ -36,6 +36,20 @@ for (const t of VOCAB_TOPICS) for (const w of t.words) ENGLISH.set(w.id, w);
 for (const w of allWords()) ENGLISH.set(w.id, w);
 for (const b of BLEND_WORDS) ENGLISH.set(b.word, { en: b.word, vi: b.vi, emoji: b.emoji });
 
+/** Number skills of the twelve-week path: what each is called, and how to practise it at home. */
+const MATH_LABEL: Record<string, [label: string, tip: string]> = {
+  order: ["số liền trước, liền sau (đến 10)", "Leo cầu thang cùng bé: bố mẹ đếm một số, bé đếm số ngay sau."],
+  order20: ["số liền trước, liền sau (đến 20)", "Mở lịch, chỉ một ngày và hỏi bé: ngày mai là ngày mấy?"],
+  compare: ["so sánh số", "Mỗi người bốc một nắm hạt, đếm rồi hỏi bé: ai có nhiều hơn?"],
+  ...Object.fromEntries(
+    [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n): [string, [string, string]] => [`split${n}`, [`tách số ${n}`, `Giấu ${n} nắp chai vào hai tay, mở một tay và để bé đoán tay kia có mấy cái.`]]),
+  ),
+  add5: ["cộng trong phạm vi 5", "Lúc ăn, hỏi bé: con có 2 miếng, mẹ cho thêm 1 miếng, con có mấy miếng?"],
+  add10: ["cộng trong phạm vi 10", "Chơi hai con xúc xắc: bé cộng số chấm của hai con."],
+  sub5: ["trừ trong phạm vi 5", "Bày 5 quả nho, bé ăn 2 quả rồi đếm xem còn mấy quả."],
+  sub10: ["trừ trong phạm vi 10", "Xếp 10 khối gỗ, lấy đi vài khối và hỏi bé còn lại mấy khối."],
+};
+
 const num = (item: string) => Number(item);
 
 export const SKILL_INFO: Record<SkillId, SkillInfo> = {
@@ -157,6 +171,21 @@ export const SKILL_INFO: Record<SkillId, SkillInfo> = {
     unit: "tiếng",
     label: (id) => ({ text: id }),
     tip: (id) => `Viết tiếng "${id}" lên giấy, cùng bé đánh vần to rồi tìm một từ có tiếng đó.`,
+  },
+  reading: {
+    title: "Ghép vần và đọc tiếng",
+    icon: "🧩",
+    unit: "vần, tiếng",
+    label: (id) => ({ text: id }),
+    tip: (id) => `Viết "${id}" thật to lên giấy, cùng bé đọc rồi tìm "${id}" trong một quyển truyện.`,
+  },
+  math1: {
+    title: "Toán chuẩn bị lớp 1",
+    icon: "➕",
+    total: Object.keys(MATH_LABEL).length,
+    unit: "kỹ năng",
+    label: (id) => ({ text: MATH_LABEL[id]?.[0] ?? id }),
+    tip: (id) => MATH_LABEL[id]?.[1] ?? "",
   },
   habits: {
     title: "Thói quen tự phục vụ",

@@ -1,5 +1,5 @@
 // Icons for the twelve-week programme's words.
-import { INK, p, s, c, e, r, g, both, spin, shine, cute, eyes, cheeks, smile, star } from "./lib.mjs";
+import { INK, p, s, c, e, r, g, both, shine, cute, eyes, cheeks, smile, star } from "./lib.mjs";
 
 const Y = "#FFC22E", Y2 = "#FFD85C", O = "#FF9F2E", R = "#FF6B57", R2 = "#E85240", B = "#54AEF5", B2 = "#3B8FD9", G = "#6CC961", G2 = "#4AA853", V = "#8F7BF0", BR2 = "#A9683F", GR = "#C3CBD9", GR2 = "#9AA5B8", DK = "#4A5377", W = "#FFFFFF", SKY = "#CDEEFF", SK = "#FFD3AE";
 const leaf = (x, y) => p(`M${x} ${y} q8 -20 32 -16 q-6 22 -32 16z`, G);

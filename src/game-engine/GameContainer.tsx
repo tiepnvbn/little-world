@@ -18,10 +18,11 @@ import { NEW_ITEM_LINE, syncRewards } from "@/games/dressup/rewards";
 import { ITEM_BY_ID } from "@/games/dressup/wardrobe";
 import { ParentCheck } from "@/components/kids-ui/ParentGate";
 import { playSfx, speak, speakParts, stopSpeech, unlockAudio } from "./audio";
-import type { CompleteResult, GameApi, GameEventType } from "./types";
+import type { CompleteResult, GameApi, GameEventType, LessonStep } from "./types";
 import { Celebration } from "@/components/kids-ui/Celebration";
 import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
+import { LessonIntro, lessonLabel } from "@/components/kids-ui/LessonIntro";
 import { TripStrip } from "@/components/kids-ui/TripStrip";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
@@ -30,7 +31,10 @@ import { neighbour, type Step } from "./flow";
 import { startsInFind } from "./world";
 import { usePremium } from "@/services/premium/premium";
 import { FLOW, TRIP } from "@/services/comeback/lines";
-import { advanceTrip, getTrip, stopIndex, tripStars, useTrip } from "./trip";
+import { advanceTrip, getTrip, isBreakStop, lessonStopIndex, stopIndex, tripStars, useTrip, type Lane } from "./trip";
+import { markLessonDone } from "@/services/parent/roadmap";
+import { T as PATH_TEXT } from "@/games/path/text";
+import { PATH_GAME_IDS } from "./world";
 import { BYE } from "@/services/comeback/lines";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
@@ -47,12 +51,16 @@ export const WRONG_STREAK = 3;
 export const CALM_MS = 3000;
 /** On the ride: playing time after which any stop is done (a 2-year-old can't find ⏭). */
 export const STOP_MAX_MS = 150_000;
+/** A step made for a lesson ends by itself; this only frees a child who got stuck. */
+export const STEP_MAX_MS = 480_000;
+/** When ⏭ shows in a step made for a lesson (sooner in other stops, see TripStrip). */
+const STEP_SKIP_MS = 200_000;
 
 /**
  * Hosts one game: owns the session (start/pause/resume/destroy), tracks
  * active play time, persists progress and shows pause / celebration screens.
  */
-export function GameContainer({ gameId }: { gameId: string }) {
+export function GameContainer({ gameId, lesson = null }: { gameId: string; lesson?: LessonStep | null }) {
   const game = getGame(gameId)!;
   const Game = GAME_COMPONENTS[gameId];
   const settings = useSettings();
@@ -64,9 +72,16 @@ export function GameContainer({ gameId }: { gameId: string }) {
 
   useMarkVisit(gameId);
   // Played as a stop of today's train ride (trip.ts): fixed when the game opens.
-  const [tripAt] = useState(() => stopIndex(getTrip(childId), gameId, startsInFind()));
+  // Or as a step of the day's lesson on the way to first grade (its own ride, beside the train).
+  const [lane] = useState<Lane>(() => (lessonStopIndex(getTrip(childId, "lesson"), gameId, lesson) >= 0 ? "lesson" : "trip"));
+  const [tripAt] = useState(() =>
+    lane === "lesson" ? lessonStopIndex(getTrip(childId, "lesson"), gameId, lesson) : lesson ? -1 : stopIndex(getTrip(childId), gameId, startsInFind()),
+  );
   const inTrip = tripAt >= 0;
-  const trip = useTrip(childId);
+  // A lesson opens with its week, day and topic.
+  const [opening, setOpening] = useState(lane === "lesson" && tripAt === 0);
+  const trip = useTrip(childId, lane);
+  const pathStep = PATH_GAME_IDS.includes(gameId);
   const [paused, setPaused] = useState(false);
   const [playId, setPlayId] = useState(0);
   // Skills games are played in stages (stages.ts): the stage sets the level.
@@ -202,7 +217,7 @@ export function GameContainer({ gameId }: { gameId: string }) {
         firstTry.current = true;
         wrongStreak.current = 0;
         if (counts) stopAnswers.current += 1;
-        if (counts && tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
+        if (counts && !pathStep && tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
       },
       incorrect(detail) {
         playSfx("wrong");
@@ -259,7 +274,9 @@ export function GameContainer({ gameId }: { gameId: string }) {
         // few rounds of a game with nothing left to clear; else the next round starts.
         // On the train ride every stop is one round: the next stop opens after it.
         const trip = tripRef.current;
-        if (trip.at >= 0) tripStars(childId, trip.at, stars);
+        if (trip.at >= 0) tripStars(childId, trip.at, stars, lane);
+        // The last step played: the lesson counts even if the child closes the app on the stars.
+        if (lane === "lesson" && trip.last && trip.lesson) markLessonDone(childId, trip.lesson);
         const finished = trip.at >= 0 || allDone || (rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
         setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next, newItem, finished });
         const following = nextRef.current;
@@ -267,7 +284,11 @@ export function GameContainer({ gameId }: { gameId: string }) {
           ...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone),
           ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : []),
           ...(trip.at >= 0
-            ? t.line(trip.last ? TRIP.last : TRIP.next)
+            ? lane === "lesson"
+              ? trip.last
+                ? []
+                : [trip.beforeLast ? PATH_TEXT.lastStep : following && isBreakStop(following.id) ? PATH_TEXT.breakStep : PATH_TEXT.nextStep]
+              : t.line(trip.last ? TRIP.last : TRIP.next)
             : finished && following && getGame(following.id)
               ? [...t.line(FLOW.nextGame), ...t.gameTitle(getGame(following.id)!)]
               : []),
@@ -282,14 +303,14 @@ export function GameContainer({ gameId }: { gameId: string }) {
       speak: (text: string) => speak(text),
     };
     return self;
-  }, [childId, gameId, flushTime, track, t]);
+  }, [childId, gameId, flushTime, track, t, lane, pathStep]);
 
   // On the ride, a stop with no end (songs, the xylophone, a place to explore) closes by itself after a while.
   useEffect(() => {
     if (tripAt < 0 || paused || result) return;
-    const id = setTimeout(() => api.complete({ stars: 3 }), STOP_MAX_MS);
+    const id = setTimeout(() => api.complete({ stars: pathStep ? 1 : 3 }), pathStep ? STEP_MAX_MS : STOP_MAX_MS);
     return () => clearTimeout(id);
-  }, [tripAt, paused, result, api]);
+  }, [tripAt, paused, result, api, pathStep]);
 
   // --- Daily play limit: when today's time is up, the bear says it is time to rest.
   const [resting, setResting] = useState(false);
@@ -374,12 +395,14 @@ export function GameContainer({ gameId }: { gameId: string }) {
   const premium = usePremium();
   const [findMode] = useState(startsInFind);
   const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge || baseAge <= 3, unlocked: !!premium?.unlocked };
-  const tripNext: Step | null = inTrip && trip ? (trip.stops[tripAt + 1] ?? { id: TRIP_END, href: "/trip" }) : null;
+  const tripNext: Step | null = inTrip && trip ? (trip.stops[tripAt + 1] ?? { id: TRIP_END, href: lane === "lesson" ? "/roadmap/done" : "/trip" }) : null;
   const nextStep = tripNext ?? neighbour(gameId, findMode, 1, flowOpts);
   const prevStep = inTrip ? null : neighbour(gameId, findMode, -1, flowOpts);
-  const tripRef = useRef({ at: tripAt, last: false });
+  const tripRef = useRef<{ at: number; last: boolean; beforeLast: boolean; lesson?: number }>({ at: tripAt, last: false, beforeLast: false });
   useEffect(() => {
-    tripRef.current = { at: tripAt, last: !!trip && tripAt + 2 === trip.stops.length };
+    const len = trip?.stops.length ?? 0;
+    // On the train, "last" is said when the stop to come is the last one; a lesson is done with its last step.
+    tripRef.current = { at: tripAt, last: lane === "lesson" ? tripAt + 1 === len : tripAt + 2 === len, beforeLast: tripAt + 2 === len, lesson: trip?.lesson };
   });
   const nextRef = useRef<Step | null>(null);
   useEffect(() => {
@@ -399,7 +422,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
     if (!step) return undefined;
     // On the ride, going on moves the train first.
     const go = () => {
-      if (inTrip) advanceTrip(childId, tripAt);
+      if (inTrip) advanceTrip(childId, tripAt, lane);
+      if (lane === "lesson" && step.id === TRIP_END && trip?.lesson) markLessonDone(childId, trip.lesson);
       goTo(step);
     };
     if (step.id === TRIP_END) return { icon: "🏁", title: lang === "en" ? "Finish" : "Về đích", go };
@@ -422,8 +446,9 @@ export function GameContainer({ gameId }: { gameId: string }) {
         </Link>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           {/* Two short lines on a narrow phone rather than a cut-off name. */}
+          {lane === "lesson" && inTrip && lesson && <p className="text-xs leading-none font-extrabold text-violet-600 sm:text-base">{lessonLabel(lesson.lesson)}</p>}
           <h1 className="line-clamp-2 w-full text-center text-base leading-tight font-extrabold text-balance text-slate-700 min-[400px]:text-xl sm:truncate sm:text-3xl short:truncate short:text-2xl">
-            {gameTitle(game, lang)}
+            {lane === "lesson" && inTrip && isBreakStop(gameId) ? `Giải lao: ${gameTitle(game, lang)}` : gameTitle(game, lang)}
           </h1>
           {staged && (
             <ol className="flex items-center gap-1.5" aria-label={ui.stage(Math.min(stage, path.length - 1) + 1, path.length)}>
@@ -454,6 +479,8 @@ export function GameContainer({ gameId }: { gameId: string }) {
               at={tripAt}
               label={lang === "en" ? "Next stop" : "Trạm tiếp"}
               reducedMotion={reducedMotion}
+              icon={lane === "lesson" ? "🎒" : "🚂"}
+              skipAfter={pathStep ? STEP_SKIP_MS : undefined}
               onSkip={
                 result || !nextLink
                   ? undefined
@@ -484,15 +511,29 @@ export function GameContainer({ gameId }: { gameId: string }) {
           <Game
             key={playId}
             age={age}
-            paused={paused || resting || sleepy || result != null}
+            paused={paused || resting || sleepy || opening || result != null}
             reducedMotion={reducedMotion}
             playId={playId}
             savedState={playId === 0 ? initialSaved : undefined}
             api={api}
+            gameId={gameId}
+            lesson={lesson?.lesson}
             next={bedtime ? undefined : nextLink}
           />
         </LifecycleContext.Provider>
 
+        {opening && lesson && (
+          <LessonIntro
+            lesson={lesson.lesson}
+            accent={game.theme.accent}
+            reducedMotion={reducedMotion}
+            onStart={() => {
+              playSfx("whoosh");
+              stopSpeech();
+              setOpening(false);
+            }}
+          />
+        )}
         {calm && !paused && !resting && result == null && (
           <div className="absolute inset-0 z-20 flex items-end justify-center bg-white/40 px-4 pb-6" aria-live="polite">
             <div className="flex max-w-full items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg sm:px-5">

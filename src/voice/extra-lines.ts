@@ -2,6 +2,7 @@ import type { Line } from "./lines";
 import { habitLines } from "@/games/habits/data";
 import { grade1Lines } from "@/games/grade1/data";
 import { moreGrade1Lines } from "@/games/grade1/more";
+import { pathLines } from "@/games/path/text";
 import { storyLines } from "@/games/stories/data";
 import { episodeLines } from "@/games/episodes/data";
 import { speakLines } from "@/games/speak/data";
@@ -18,5 +19,5 @@ export function extraLines(): Line[] {
 
 /** Lines said only in Vietnamese, whatever the language mode (first-grade Vietnamese). */
 export function extraViLines(): string[] {
-  return [...grade1Lines(), ...moreGrade1Lines()];
+  return [...grade1Lines(), ...moreGrade1Lines(), ...pathLines()];
 }

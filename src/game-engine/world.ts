@@ -54,11 +54,14 @@ export function startsInFind(): boolean {
   return new URLSearchParams(window.location.search).get("mode") === "find";
 }
 
+/** Steps of the twelve-week path to first grade: the heart of the full pack. */
+export const PATH_GAME_IDS = ["path-review", "path-sound", "path-build", "path-write", "path-math", "path-story", "path-check", "path-test"];
+
 /**
  * Games outside the map that are part of the full pack ("lộ trình đầy đủ"):
- * the ready-for-school row, the story books and the kitchen.
+ * the twelve-week path, the ready-for-school row, the story books and the kitchen.
  */
-export const PACK_GAMES = new Set(["vn-letters", "tone-marks", "count-20", "read-words", "add-take", "stories", "kitchen"]);
+export const PACK_GAMES = new Set([...PATH_GAME_IDS, "vn-letters", "tone-marks", "count-20", "read-words", "add-take", "stories", "kitchen"]);
 
 /**
  * Free games: every other skill and creative game, and the places marked free.

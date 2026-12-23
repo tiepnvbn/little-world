@@ -695,13 +695,108 @@ export const GAMES: GameDefinition[] = [
   },
 ];
 
+/**
+ * Steps of the twelve-week path to first grade (src/games/path). Opened from a
+ * lesson, never listed among the games, so they are kept apart from `GAMES`.
+ */
+export const PATH_GAMES: GameDefinition[] = [
+  {
+    id: "path-review",
+    title: "Ôn bài cũ",
+    en: { title: "Look Back" },
+    icon: "🔁",
+    theme: { bg: "#E0F2FE", accent: "#0284C7" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language"],
+  },
+  {
+    id: "path-sound",
+    title: "Bài mới",
+    en: { title: "Something New" },
+    icon: "🔠",
+    theme: { bg: "#FDE8E1", accent: "#E4572E" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language"],
+  },
+  {
+    id: "path-build",
+    title: "Ghép tiếng và đọc",
+    en: { title: "Build and Read" },
+    icon: "🧩",
+    theme: { bg: "#F1E8FF", accent: "#8B5CF6" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language"],
+  },
+  {
+    id: "path-write",
+    title: "Tập viết",
+    en: { title: "Writing" },
+    icon: "✏️",
+    theme: { bg: "#FFF1DC", accent: "#F08A24" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language"],
+  },
+  {
+    id: "path-math",
+    title: "Toán vui",
+    en: { title: "Numbers" },
+    icon: "🔢",
+    theme: { bg: "#DCFCE7", accent: "#16A34A" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["math"],
+  },
+  {
+    id: "path-story",
+    title: "Bé đọc truyện",
+    en: { title: "I Can Read" },
+    icon: "📖",
+    theme: { bg: "#FFEDD5", accent: "#C2410C" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language"],
+  },
+  {
+    id: "path-check",
+    title: "Bé nhớ được gì?",
+    en: { title: "What I Remember" },
+    icon: "🌟",
+    theme: { bg: "#FEF3C7", accent: "#D97706" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language", "math"],
+  },
+  {
+    id: "path-test",
+    title: "Bé biết những gì?",
+    en: { title: "What I Know" },
+    icon: "🎈",
+    theme: { bg: "#E3F0FC", accent: "#2E86DE" },
+    minAge: 4,
+    maxAge: 5,
+    domain: "school",
+    categories: ["language", "math"],
+  },
+];
+
 /** Title in the language the child sees (bilingual mode keeps Vietnamese). */
 export function gameTitle(game: GameDefinition, lang: "vi" | "en"): string {
   return lang === "en" ? game.en.title : game.title;
 }
 
 export function getGame(id: string): GameDefinition | undefined {
-  return GAMES.find((g) => g.id === id);
+  return GAMES.find((g) => g.id === id) ?? PATH_GAMES.find((g) => g.id === id);
 }
 
 /** The child's age is within the ages that can play it. */

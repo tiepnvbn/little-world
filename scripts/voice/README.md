@@ -24,10 +24,16 @@ Thêm tên: sửa `NICKNAMES`, rồi chạy hai lệnh ở dưới.
 3. Tạo file âm thanh cho câu mới (cần Python 3.10+ và ffmpeg):
 
    ```bash
-   pip install vieneu soundfile
+   pip install vieneu soundfile "tokenizers<1"
    npm run voice:generate                  # chỉ tạo câu còn thiếu, xoá file thừa
    python scripts/voice/generate.py --voice male --force   # tạo lại toàn bộ giọng nam
    ```
+
+   `--list cau.txt` thu lại đúng các câu trong file (mỗi dòng một câu), dù đã có. Nghe thấy tiếng nào đọc sai
+   thì ghi cách đọc đúng vào `READ_AS` trong `generate.py`: máy tự đọc "on", "in", "pin" theo tiếng Anh, và đổi chữ "o" đứng riêng thành "ô" trước khi tra bảng (nên có `spoken()`).
+
+   Câu thu lại giữ nguyên tên file, mà điện thoại lưu file giọng mãi mãi. Vì vậy ghi các file đó vào
+   `scripts/voice/retaken.json` (thêm vào danh sách và đổi `take`) để mỗi máy bỏ bản cũ một lần khi app cập nhật.
 
    Lần đầu sẽ tải mô hình (~1 GB) từ Hugging Face. Trên CPU mất khoảng 3–5 giây mỗi câu.
 4. `npm test` báo lỗi nếu còn câu nào chưa có file cho cả hai giọng.

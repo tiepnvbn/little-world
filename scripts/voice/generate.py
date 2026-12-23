@@ -8,7 +8,7 @@ so adding a phrase only records the new lines. Clips that no longer match any
 phrase are deleted.
 
 Usage (see scripts/voice/README.md):
-    pip install vieneu soundfile      # plus ffmpeg on PATH
+    pip install vieneu soundfile "tokenizers<1"      # plus ffmpeg on PATH
     npm run voice:phrases             # refresh the phrase list
     npm run voice:generate            # or: python scripts/voice/generate.py --voice female --force
 """
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -36,8 +37,21 @@ BITRATE = "40k"
 SAMPLE_RATE = 24000
 
 
+# How the model must say some short words: it takes "on", "in" and "pin" for
+# English. The lone letter "o" needs a stand-in as well, because the model's own
+# text normaliser turns it into its name, "ô", before this table is looked up.
+# Both would teach a child the wrong sound. (sea-g2p phonemes.)
+O = "zoz"
+READ_AS = {O: "ˈɔ", "on": "ˈɔn", "in": "ˈin", "pin": "pˈin"}
+
+
 def normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).split())
+
+
+def spoken(text: str) -> str:
+    """The text as handed to the model."""
+    return re.sub(r"\bo\b", O, normalize(text), flags=re.IGNORECASE)
 
 
 def clip_id(text: str) -> str:
@@ -76,6 +90,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--voice", choices=["female", "male", "south"], action="append", help="only this voice (repeatable)")
     ap.add_argument("--force", action="store_true", help="re-record clips that already exist")
+    ap.add_argument("--list", help="file of phrases, one a line: record only these, again if they exist")
     ap.add_argument("--only", help="only phrases containing this text")
     args = ap.parse_args()
 
@@ -112,13 +127,16 @@ def main() -> int:
                     stale.unlink()
 
             todo = [p for p in phrases if not args.only or args.only in p]
+            if args.list:
+                again = set(Path(args.list).read_text("utf-8").splitlines())
+                todo = [p for p in todo if p in again]
             t0 = time.time()
             made = 0
             for i, text in enumerate(todo, 1):
                 mp3 = out_dir / f"{clip_id(text)}.mp3"
-                if mp3.exists() and not args.force:
+                if mp3.exists() and not args.force and not args.list:
                     continue
-                audio = tts.infer(normalize(text), voice=v["speaker"], show_progress=False)
+                audio = tts.infer(spoken(text), voice=v["speaker"], show_progress=False, phoneme_dict=READ_AS)
                 sf.write(wav, audio, tts.sample_rate)
                 encode(wav, mp3)
                 made += 1
