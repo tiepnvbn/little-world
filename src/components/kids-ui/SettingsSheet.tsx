@@ -9,7 +9,9 @@ import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type 
 import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { clearMastery } from "@/services/parent/mastery";
 import { clearEarned } from "@/games/dressup/rewards";
+import { clearRoadmap } from "@/services/parent/roadmap";
 import { KnowsReport } from "./KnowsReport";
+import { RoadmapReport } from "./RoadmapReport";
 import { HabitsCard } from "./HabitsCard";
 import { WeekReport, minutes } from "./WeekReport";
 import { SkillsBoard } from "./SkillsBoard";
@@ -123,6 +125,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
+        {s.child.age >= 4 && s.language !== "en" && <RoadmapReport childId={s.child.id} age={s.child.age} onUnlock={() => setUnlock(true)} />}
         <KnowsReport childId={s.child.id} />
         <HabitsCard childId={s.child.id} />
         <WeekReport childId={s.child.id} />
@@ -418,6 +421,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                     resetProgress(s.child.id);
                     clearActivity(s.child.id);
                     clearMastery(s.child.id);
+                    clearRoadmap(s.child.id);
                     clearEarned(s.child.id);
                     clearEvents();
                     setConfirmReset(false);

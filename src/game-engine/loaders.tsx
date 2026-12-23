@@ -10,6 +10,9 @@ import { LoadingBear } from "@/components/kids-ui/LoadingBear";
  * offline play.
  */
 
+/** Most steps of the twelve-week path are cards on one shared screen. */
+const PathCards = dynamic(() => import("@/games/path/PathCards"), { ssr: false, loading: () => <LoadingBear /> });
+
 export const GAME_COMPONENTS: Record<string, GameComponent> = {
   "odd-one": dynamic(() => import("@/games/odd-one/OddOneOut"), { ssr: false, loading: () => <LoadingBear /> }),
   compare: dynamic(() => import("@/games/compare/CompareGame"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -67,10 +70,20 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   park: dynamic(() => import("@/games/vocab/park/Park"), { ssr: false, loading: () => <LoadingBear /> }),
   clinic: dynamic(() => import("@/games/vocab/doctor/Clinic"), { ssr: false, loading: () => <LoadingBear /> }),
   "shopping-trip": dynamic(() => import("@/games/roleplay/shop/ShoppingTrip"), { ssr: false, loading: () => <LoadingBear /> }),
+  "path-review": PathCards,
+  "path-sound": PathCards,
+  "path-build": PathCards,
+  "path-math": PathCards,
+  "path-story": PathCards,
+  "path-check": PathCards,
+  "path-test": PathCards,
+  "path-write": dynamic(() => import("@/games/path/PathWrite"), { ssr: false, loading: () => <LoadingBear /> }),
 };
 
 /** Warm the chunks in idle time so every game works offline after one visit. */
 export function preloadAllGames() {
+  void import("@/games/path/PathCards");
+  void import("@/games/path/PathWrite");
   void import("@/games/dressup/DressUp");
   void import("@/games/animal-sounds/AnimalSounds");
   void import("@/games/memory/MemoryCards");

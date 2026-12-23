@@ -23,6 +23,8 @@ import { WORLD_GAME_IDS, isGameFree } from "@/game-engine/world";
 import { startTrial, usePremium } from "@/services/premium/premium";
 import { VoiceStatus } from "./VoiceStatus";
 import { TripCard } from "./TripCard";
+import { RoadmapCard } from "./RoadmapCard";
+import { roadmapShown, useRoadmap } from "@/services/parent/roadmap";
 import { todaysTrip, useTrip } from "@/game-engine/trip";
 import { NextUpCard } from "./NextUpCard";
 import { nextUp } from "@/game-engine/nextUp";
@@ -77,6 +79,7 @@ export function KidsHome() {
   const sitting = useSitting(settings.child.id);
   const storedTrip = useTrip(settings.child.id);
   const minute = useMinuteClock();
+  const roadmap = useRoadmap(settings.child.id);
   const lastVisit = useLastVisit();
   // Lessons about a place live on the map; the rest are skill games, one row per development area.
   const corner = GAMES.filter((g) => !WORLD_GAME_IDS.has(g.id));
@@ -131,6 +134,7 @@ export function KidsHome() {
   const upNext = minute ? nextUp(progress, mastery, age, (id) => isGameFree(id) || !!premium?.unlocked, minute * 60000, lang) : null;
   const ride = minute ? todaysTrip(storedTrip, new Date(minute * 60000)) : null;
   const rideDone = !!ride && ride.at >= ride.stops.length;
+  const showPath = roadmapShown(roadmap, age, lang);
   const TONE_LABEL = lang === "en" ? { perfect: "Perfect", good: "Good", try: "Try again" } : { perfect: "Hoàn hảo", good: "Tốt", try: "Thử lại nhé" };
 
   const cardGrid = (list: GameDefinition[]) => (
@@ -276,7 +280,10 @@ export function KidsHome() {
 
       <main className="relative z-10 mx-auto flex max-w-7xl 2xl:max-w-[96rem] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-6 short:gap-3 short:py-3">
         <SeasonGreeting theme={theme} />
+        {/* The path to first grade leads for families who have it; locked, it waits below the free ride. */}
+        {showPath && premium?.unlocked && <RoadmapCard reducedMotion={reduce} />}
         <TripCard reducedMotion={reduce} />
+        {showPath && premium != null && !premium.unlocked && <RoadmapCard reducedMotion={reduce} locked />}
         {/* Once today's ride is over, the game to go on with. */}
         {upNext && rideDone && (
           <NextUpCard

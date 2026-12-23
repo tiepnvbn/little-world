@@ -86,7 +86,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - **Phòng khám**: 19 từ trong 3 cảnh 3D (phòng khám bệnh, phòng chờ, nhà thuốc); bác sĩ và y tá luôn cười, không có kim tiêm
   để bé không sợ. Code: `src/games/vocab/doctor/`, từ vựng ở `DOCTOR` trong `src/games/vocab/words.ts`.
 - **Miễn phí, dùng thử 7 ngày và Gói đầy đủ**: miễn phí mãi mãi Góc kỹ năng (trừ hàng Sẵn sàng vào lớp 1), Thói quen của bé, Góc sáng tạo,
-  Nhà của bé, Cơ thể của bé và báo cáo cho bố mẹ. Gói đầy đủ ("lộ trình chuẩn bị vào lớp 1") gồm Sẵn sàng vào lớp 1, Truyện kể, Bếp của bé
+  Nhà của bé, Cơ thể của bé và báo cáo cho bố mẹ. Gói đầy đủ ("lộ trình chuẩn bị vào lớp 1") gồm lộ trình 12 tuần, Sẵn sàng vào lớp 1, Truyện kể, Bếp của bé
   (`PACK_GAMES` trong `world.ts`) và các nơi khác trên bản đồ. Mỗi máy được dùng thử cả gói 7 ngày kể từ lần đầu mở trang chủ
   (`startTrial`, `TRIAL_DAYS` trong `src/services/premium/premium.ts`); trong 7 ngày đó `usePremium()` trả về `via: "trial"`.
   Phần bị khoá có ổ khóa 🔒; bé mở vào sẽ nghe "Bé nhờ bố mẹ mở nơi này nhé!", không bao giờ thấy giá hay nút mua.
@@ -104,6 +104,13 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   🅰️ **Chữ cái tiếng Việt** (29 chữ, đọc theo cách lớp 1 "bờ", "cờ", "ích xì"; bé 5 tuổi gặp các chữ dễ nhầm a/ă/â, o/ô/ơ, b/d, p/q),
   ✍️ **Dấu thanh** (nghe "bà", chọn đúng tiếng; đúng thì Gấu Nhỏ đánh vần "bờ a ba, huyền bà"; bé nhỏ chỉ có ngang, sắc, huyền),
   🔟 **Đếm đến 20** (hai hàng mười chấm: "mười, và năm nữa, là mười lăm"). Code: `src/games/grade1/`, màn chọn dùng chung `src/games/shared/PickGame.tsx`.
+- 🎒 **12 tuần vào lớp 1** (thẻ "Bài học hôm nay" trên trang chủ, phần chính của Gói đầy đủ; hiện khi bé 5 tuổi, bé 4 tuổi thì bố mẹ bật trong Cài đặt):
+  72 bài, mỗi tuần 6 bài, mỗi bài 10–15 phút. Ngày 1–5: ôn bài cũ, bài mới (29 chữ cái, 5 dấu thanh, âm hai chữ như *th, ngh*, các vần đầu tiên), một trò giải lao,
+  ghép tiếng và đọc, tập viết chữ thường, toán đến 20. Ngày 6: đọc một truyện ngắn chỉ gồm những chữ đã học, ôn và ghép tiếng, kiểm tra nhẹ và một tập phim.
+  Mỗi ngày mở một bài mới, nghỉ vài ngày không lỡ bài; bố mẹ mở thêm được một bài hoặc chuyển sang tuần khác.
+  Báo cáo cho bố mẹ: kết quả từng tuần, 10 câu cùng loại ở bài 1, bài 36 và bài 72 để so trước và sau, việc làm cùng con không cần màn hình.
+  Nội dung: `src/games/path/plan.ts` (chữ, tiếng, câu, truyện của từng ngày); `path.test.ts` kiểm tra mọi tiếng và câu chỉ dùng âm đã học đến hôm đó.
+  Chỗ bé đang học: `src/services/parent/roadmap.ts`. Một bài là một chuyến riêng (`lesson`) của `trip.ts`, địa chỉ có `?lesson=…&step=…`. Mỗi bài mở bằng màn hình "Tuần N · Ngày M" (`src/components/kids-ui/LessonIntro.tsx`).
 - 📖 **Truyện kể** – 7 truyện tranh ngắn tự viết (Gấu Nhỏ không sợ tối, Thỏ con biết chia sẻ, Mèo con rửa tay, Gấu Nhỏ đi khám bệnh,
   Đi siêu thị cùng bà, Hạt mầm bé xíu, Vịt con đi lạc), mỗi trang một câu được đọc to, cuối truyện có một câu hỏi để bố mẹ và bé nói chuyện.
   Code: `src/games/stories/`.

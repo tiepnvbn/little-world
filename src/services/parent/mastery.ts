@@ -15,7 +15,7 @@ import { dayKey } from "./activity";
  * not shown they know it. A thing counts as known once the child got it right
  * on the first try three times in a row, on at least two different days.
  */
-export type SkillId = "animals" | "colors" | "numbers" | "feelings" | "position" | "letters" | "english" | "safety" | "tracing" | "habits" | "vnletters" | "tones" | "kindness" | "science" | "jobs";
+export type SkillId = "animals" | "colors" | "numbers" | "feelings" | "position" | "letters" | "english" | "safety" | "tracing" | "habits" | "vnletters" | "tones" | "kindness" | "science" | "jobs" | "reading" | "math1";
 
 interface SkillRule {
   id: SkillId;
@@ -27,18 +27,23 @@ interface SkillRule {
   findMode?: boolean;
 }
 
+/** Steps of the twelve-week path ask about several skills: the detail's key says which. */
+const PATH_CARDS = ["path-review", "path-sound", "path-build", "path-math", "path-check"];
+
 export const SKILL_RULES: SkillRule[] = [
   { id: "animals", games: ["animal-sounds", "shadow"], key: "animal" },
   { id: "colors", games: ["color-matching"], key: "color" },
-  { id: "numbers", games: ["counting", "count-20"], key: "answer" },
-  { id: "vnletters", games: ["vn-letters"], key: "vnletter" },
-  { id: "tones", games: ["tone-marks"], key: "syllable" },
+  { id: "numbers", games: ["counting", "count-20", ...PATH_CARDS], key: "answer" },
+  { id: "vnletters", games: ["vn-letters", ...PATH_CARDS], key: "vnletter" },
+  { id: "tones", games: ["tone-marks", ...PATH_CARDS], key: "syllable" },
+  { id: "reading", games: [...PATH_CARDS], key: "read" },
+  { id: "math1", games: [...PATH_CARDS], key: "math" },
   { id: "feelings", games: ["feelings"], key: "feeling" },
   { id: "position", games: ["position"], key: "spot" },
   { id: "letters", games: ["find-letter"], key: "letter" },
   { id: "english", games: ["word-quiz", "blending", "home-day", "school-day", "park-day", "doctor-visit"], key: "word", findMode: true },
   { id: "safety", games: ["safety"], key: "deed" },
-  { id: "tracing", games: ["tracing"], key: "glyph" },
+  { id: "tracing", games: ["tracing", "path-write"], key: "glyph" },
   { id: "habits", games: ["habits"], key: "habit" },
   { id: "kindness", games: ["kind-choices"], key: "situation" },
   { id: "science", games: ["sink-float"], key: "thing" },
@@ -69,7 +74,8 @@ export const EMPTY_MASTERY: MasteryState = { v: 1, skills: {}, missed: [] };
 /** Which skill and item an answer tests, if any. */
 export function answerTarget(gameId: string, correct: boolean, detail: Record<string, unknown> | undefined): { skill: SkillId; item: string } | null {
   if (!detail) return null;
-  const rule = SKILL_RULES.find((r) => r.games.includes(gameId) || (r.findMode && detail.mode === "find"));
+  const fits = SKILL_RULES.filter((r) => r.games.includes(gameId) || (r.findMode && detail.mode === "find"));
+  const rule = fits.find((r) => detail[r.key] != null) ?? (PATH_CARDS.includes(gameId) ? undefined : fits[0]);
   if (!rule) return null;
   const raw = !correct && detail.expected != null ? detail.expected : detail[rule.key];
   if (typeof raw !== "string" && typeof raw !== "number") return null;

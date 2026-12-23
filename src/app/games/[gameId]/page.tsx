@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GAMES, getGame } from "@/game-engine/registry";
+import { GAMES, PATH_GAMES, getGame } from "@/game-engine/registry";
 import { GamePage } from "./GamePage";
 
 export function generateStaticParams() {
-  return GAMES.map((g) => ({ gameId: g.id }));
+  return [...GAMES, ...PATH_GAMES].map((g) => ({ gameId: g.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/games/[gameId]">): Promise<Metadata> {
