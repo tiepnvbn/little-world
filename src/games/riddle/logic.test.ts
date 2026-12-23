@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/game-engine/random";
+import { alsoDoes } from "./data";
 import { buildRiddleRounds, riddleConfig } from "./logic";
 
 describe("what is it for", () => {
@@ -15,5 +16,11 @@ describe("what is it for", () => {
         expect(r.options).toContain(r.answer);
       }
     }
+  });
+
+  it("never offers a second thing that does the job", () => {
+    for (let seed = 0; seed < 200; seed++)
+      for (const r of buildRiddleRounds(riddleConfig(6), seeded(seed)))
+        expect(r.options.filter((o) => alsoDoes(r.answer, o))).toEqual([]);
   });
 });

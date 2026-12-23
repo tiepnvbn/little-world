@@ -15,6 +15,8 @@ export interface Weather {
   en: string;
   bg: string;
   items: WearItem[];
+  /** Things of another weather that would be right here too (an umbrella keeps the sun off): never offered as wrong. */
+  alsoFits: string[];
 }
 
 const w = (id: string, emoji: string, vi: string, en: string, sayVi: string, sayEn: string): WearItem => ({ id, emoji, vi, en, say: { vi: sayVi, en: sayEn } });
@@ -26,6 +28,7 @@ export const WEATHERS: Weather[] = [
     vi: "Trời nắng to!",
     en: "It's hot and sunny!",
     bg: "#FEF3C7",
+    alsoFits: ["umbrella"],
     items: [
       w("cap", "🧢", "mũ", "cap", "Đội mũ để che nắng!", "A cap keeps the sun off!"),
       w("glasses", "🕶️", "kính râm", "sunglasses", "Đeo kính râm để bảo vệ mắt!", "Sunglasses protect your eyes!"),
@@ -40,6 +43,7 @@ export const WEATHERS: Weather[] = [
     vi: "Trời mưa rồi!",
     en: "It's raining!",
     bg: "#DBEAFE",
+    alsoFits: ["coat", "cap"],
     items: [
       w("umbrella", "☂️", "ô", "umbrella", "Che ô để không bị ướt!", "An umbrella keeps you dry!"),
       w("boots", "👢", "ủng", "boots", "Đi ủng để lội nước!", "Boots keep your feet dry!"),
@@ -51,6 +55,7 @@ export const WEATHERS: Weather[] = [
     vi: "Trời lạnh quá!",
     en: "It's so cold!",
     bg: "#E0F2FE",
+    alsoFits: ["boots"],
     items: [
       w("scarf", "🧣", "khăn quàng", "scarf", "Quàng khăn cho ấm cổ!", "A scarf keeps your neck warm!"),
       w("gloves", "🧤", "găng tay", "gloves", "Đeo găng tay cho ấm tay!", "Gloves keep your hands warm!"),

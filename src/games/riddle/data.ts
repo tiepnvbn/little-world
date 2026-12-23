@@ -44,5 +44,27 @@ export const TOOLS: Tool[] = [
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id)!;
+/**
+ * Things that do the asked job too, so they are never offered beside the answer:
+ * a phone also takes photos, a torch also lights up a room.
+ */
+const ALSO_DOES: Record<string, string[]> = {
+  flashlight: ["bulb"],
+  bulb: ["flashlight"],
+  pencil: ["crayon"],
+  crayon: ["pencil"],
+  camera: ["phone"],
+  tv: ["phone"],
+  clock: ["phone"],
+  backpack: ["basket"],
+  basket: ["backpack"],
+  key: ["door"],
+  door: ["key"],
+  soap: ["shower"],
+  shower: ["soap"],
+};
+/** Would `other` also be a right answer to what `id` is for? */
+export const alsoDoes = (id: string, other: string) => !!ALSO_DOES[id]?.includes(other);
+
 /** The English name without its article, for word cards: "key". */
 export const bareEn = (t: Tool) => t.en.replace(/^(a|an) /, "");

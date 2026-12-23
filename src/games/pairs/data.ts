@@ -42,4 +42,19 @@ export const PAIRS: Pair[] = [
   { id: "rod", a: th("🎣", "cần câu", "fishing rod"), b: th("🐟", "con cá", "fish") },
 ];
 
+/** Pairs whose second things could be swapped (a fishing rod goes with fish, and with water): never offered together. */
+const MIXED_UP: [string, string][] = [
+  ["goldfish", "rod"],
+  ["goldfish", "umbrella"],
+  ["paint", "pencil"],
+  ["letter", "pencil"],
+  ["car", "train"],
+  ["panda", "honey"],
+  ["cake", "gift"],
+  ["glove", "sock"],
+  ["mouse", "squirrel"],
+  ["pan", "spoon"],
+];
+export const mixedUp = (a: string, b: string) => MIXED_UP.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
 export const pairById = (id: string) => PAIRS.find((p) => p.id === id)!;

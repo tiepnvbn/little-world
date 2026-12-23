@@ -219,11 +219,12 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         if (counts) stopAnswers.current += 1;
         if (counts && !pathStep && tripRef.current.at >= 0 && stopAnswers.current === STOP_ANSWERS) setTimeout(() => self.complete({ stars: 3 }), 1500);
       },
-      incorrect(detail) {
+      incorrect(detail, opts) {
         playSfx("wrong");
         track("answer_incorrect", { level: level.current, detail });
         recordAnswer(childId, gameId, false, detail);
         firstTry.current = false;
+        if (opts?.explore) return;
         wrongStreak.current += 1;
         if (wrongStreak.current >= WRONG_STREAK) {
           wrongStreak.current = 0;

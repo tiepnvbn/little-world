@@ -74,10 +74,9 @@ export function Draggable({
           return;
         }
         const el = e.currentTarget;
-        const prev = el.style.visibility;
-        el.style.visibility = "hidden";
-        const under = document.elementFromPoint(e.clientX, e.clientY);
-        el.style.visibility = prev;
+        // What lies under the finger, below the thing being dragged. (Hiding the dragged thing for the
+        // look-up fails with reduced motion on: its 1 ms transition keeps it visible for that moment.)
+        const under = document.elementsFromPoint(e.clientX, e.clientY).find((x) => !el.contains(x));
         const target = under?.closest<HTMLElement>("[data-drop]")?.dataset.drop ?? null;
         setOffset(null);
         onDrop(target);

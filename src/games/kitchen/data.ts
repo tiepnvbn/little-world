@@ -27,7 +27,8 @@ export const FOODS: Food[] = [
   F("banana", "🍌", "Quả chuối", "Banana"),
   F("strawberry", "🍓", "Quả dâu tây", "Strawberry"),
   F("milk", "🥛", "Sữa", "Milk"),
-  F("mushroom", "🍄", "Cây nấm", "Mushroom"),
+  // The brown one: the red mushroom with white dots is poisonous, so no child should learn to cook it.
+  F("mushroom", "🍄‍🟫", "Cây nấm", "Mushroom"),
 ];
 
 export interface Tool {

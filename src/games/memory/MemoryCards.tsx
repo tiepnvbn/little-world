@@ -76,7 +76,7 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
       }, 450);
     } else {
       addMistake();
-      api.incorrect({ item: a, other: b });
+      api.incorrect({ item: a, other: b }, { explore: true });
       timers.schedule(() => setOpen([]), 1000);
     }
   };

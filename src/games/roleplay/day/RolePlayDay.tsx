@@ -79,6 +79,10 @@ export function RolePlayDay({
   const scene = useRef<TapSceneHandle>(null);
   const busy = useRef(false);
   const alive = useRef(true);
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
   const timers = usePausableTimers(paused);
   const step = steps[Math.min(index, steps.length - 1)];
   const room = script.places.find((r) => r.id === step.room)!;
@@ -99,23 +103,28 @@ export function RolePlayDay({
   const ask = (i: number) => {
     const s = steps[i];
     setLine({ en: s.en, vi: s.vi });
-    void say(t.dayStep(s, scriptWord(script, s.word)));
+    // Paused: the line is asked again on resume.
+    if (!pausedRef.current) void say(t.dayStep(s, scriptWord(script, s.word)));
   };
 
   // Opening, and again after a pause: say where we are.
   useEffect(() => {
     if (paused) return;
+    let stopped = false;
     const timer = setTimeout(async () => {
       if (phase === "morning" && !replies) {
-        if (!(await say(intro))) return;
+        if (!(await say(intro)) || stopped) return;
         setLine({ en: script.hello });
-        if (!(await say(t.guide(script.hello)))) return;
+        if (!(await say(t.guide(script.hello))) || stopped) return;
         setReplies("morning");
       } else if (phase === "steps") {
         ask(index);
       }
     }, 400);
-    return () => clearTimeout(timer);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
     // Only when opened or resumed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);

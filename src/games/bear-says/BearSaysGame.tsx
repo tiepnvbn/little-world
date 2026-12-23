@@ -85,7 +85,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
           <SpeakerButton onClick={() => void speakParts(command)} accent={ACCENT} label={ui.listen} />
           <div
             key={index}
-            className={`flex h-[clamp(180px,52vw,400px)] items-center justify-center gap-[clamp(4px,2vw,16px)] rounded-[2rem] px-[clamp(10px,3vw,24px)] shadow-inner short:h-[52vh] ${
+            className={`flex h-[min(38dvh,clamp(180px,52vw,400px))] items-center justify-center gap-[clamp(4px,2vw,16px)] rounded-[2rem] px-[clamp(10px,3vw,24px)] shadow-inner short:h-[52vh] ${
               round.trick ? "bg-pink-50" : "bg-orange-50"
             } ${reducedMotion ? "" : "animate-bounce-in"}`}
             role="img"
@@ -104,14 +104,14 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
         </div>
         <p className="max-w-md text-center text-[clamp(18px,4.5vw,28px)] font-bold text-orange-900">{say}</p>
       </div>
-      <div className="flex min-h-[clamp(120px,34vw,200px)] flex-1 items-center justify-center gap-[clamp(16px,5vw,48px)] short:flex-none">
+      <div className="flex min-h-[clamp(112px,min(34vw,24dvh),200px)] flex-1 items-center justify-center gap-[clamp(16px,5vw,48px)] short:flex-none">
         {ready ? (
           <>
             <button
               type="button"
               onClick={() => choose(false)}
               aria-label={lang === "en" ? "I did it" : "Bé làm xong rồi"}
-              className={`kid-btn flex aspect-square w-[clamp(120px,32vw,200px)] flex-col items-center justify-center gap-1 rounded-[2rem] border-4 bg-green-100 text-green-800 shadow-lg ${
+              className={`kid-btn flex aspect-square w-[clamp(112px,min(32vw,24dvh),200px)] flex-col items-center justify-center gap-1 rounded-[2rem] border-4 bg-green-100 text-green-800 shadow-lg ${
                 reducedMotion ? "" : "animate-bounce-in"
               } ${mine && !mine.still ? (mine.ok ? "border-green-500" : "border-rose-400") : "border-white"}`}
             >
@@ -125,7 +125,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
                 type="button"
                 onClick={() => choose(true)}
                 aria-label={lang === "en" ? "I stayed still" : "Bé đứng yên"}
-                className={`kid-btn flex aspect-square w-[clamp(120px,32vw,200px)] flex-col items-center justify-center gap-1 rounded-[2rem] border-4 bg-rose-100 text-rose-800 shadow-lg ${
+                className={`kid-btn flex aspect-square w-[clamp(112px,min(32vw,24dvh),200px)] flex-col items-center justify-center gap-1 rounded-[2rem] border-4 bg-rose-100 text-rose-800 shadow-lg ${
                   reducedMotion ? "" : "animate-bounce-in"
                 } ${mine?.still ? (mine.ok ? "border-green-500" : "border-rose-400") : "border-white"} ${!reducedMotion && mine?.still && !mine.ok ? "animate-wiggle" : ""}`}
               >

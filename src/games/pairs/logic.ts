@@ -1,6 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
-import { PAIRS } from "./data";
+import { PAIRS, mixedUp } from "./data";
 
 export interface PairsConfig {
   rounds: number;
@@ -21,6 +21,6 @@ export interface PairsRound {
 export function buildPairsRounds(cfg: PairsConfig, rng: Rng = Math.random): PairsRound[] {
   return sample(PAIRS, cfg.rounds, rng).map((p) => ({
     pair: p.id,
-    options: shuffle([p.id, ...sample(PAIRS.filter((x) => x.id !== p.id), cfg.options - 1, rng).map((x) => x.id)], rng),
+    options: shuffle([p.id, ...sample(PAIRS.filter((x) => x.id !== p.id && !mixedUp(p.id, x.id)), cfg.options - 1, rng).map((x) => x.id)], rng),
   }));
 }
