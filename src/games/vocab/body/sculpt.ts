@@ -151,3 +151,66 @@ export function meshOf(f: Sdf, min: V3, max: V3, cell: number) {
   });
   return { points, normals, faces };
 }
+
+/** How open each spot is: 1 in the open, darker in folds and creases of `whole`. */
+function openness(whole: Sdf, x: number, y: number, z: number, n: V3) {
+  let shade = 0;
+  for (const [h, w] of [[0.035, 1.1], [0.09, 0.8], [0.2, 0.5]]) {
+    shade += (w * Math.max(0, h - whole(x + n[0] * h, y + n[1] * h, z + n[2] * h))) / h;
+  }
+  return clamp01(1 - shade * 0.34);
+}
+
+export type PartAt = (x: number, y: number, z: number) => string;
+
+export interface CutOpts {
+  /** Lowest y and z of the box around the shape. */
+  min: [number, number];
+  /** Highest corner of the box (and, with `-max[0]`, its left side). */
+  max: V3;
+  /** Size of the triangles, roughly. */
+  cell: number;
+  /** Only the half with x > 0 is worked out and then mirrored, unless this is false. */
+  mirror?: boolean;
+  /** Everything near the shape, to darken the creases between things. */
+  whole: Sdf;
+  /** Names the part a triangle belongs to. */
+  partAt: PartAt;
+  /** Colour (0..1 each) at a spot, before the creases are darkened. */
+  colorAt(x: number, y: number, z: number): V3;
+}
+
+/** Meshes a shape, paints it, and cuts it into the parts `partAt` names (they share their points). */
+export function cutMesh(f: Sdf, { min: [minY, minZ], max, cell, mirror = true, whole, partAt, colorAt }: CutOpts) {
+  const { points, normals, faces } = meshOf(f, [mirror ? -cell / 2 : -max[0], minY, minZ], max, cell);
+  const half = points.length;
+  const colors = new Float32Array(mirror ? half * 2 : half);
+  for (let i = 0; i < half; i += 3) {
+    if (mirror && points[i] < cell * 0.3) points[i] = 0; // the seam
+    const [x, y, z] = [points[i], points[i + 1], points[i + 2]];
+    const c = colorAt(x, y, z);
+    const o = openness(whole, x, y, z, [normals[i], normals[i + 1], normals[i + 2]]);
+    // Creases go warm and deep rather than grey.
+    colors[i] = c[0] * mix(0.42, 1, o);
+    colors[i + 1] = c[1] * mix(0.26, 1, o);
+    colors[i + 2] = c[2] * mix(0.24, 1, o);
+  }
+  if (mirror) {
+    colors.copyWithin(half, 0, half);
+    for (let i = 0; i < half; i += 3) {
+      points.push(-points[i], points[i + 1], points[i + 2]);
+      normals.push(-normals[i], normals[i + 1], normals[i + 2]);
+    }
+    for (let i = 0, n = faces.length; i < n; i += 3) faces.push(faces[i] + half / 3, faces[i + 2] + half / 3, faces[i + 1] + half / 3);
+  }
+  const cuts = new Map<string, number[]>();
+  for (let i = 0; i < faces.length; i += 3) {
+    const [a, b, d] = [faces[i] * 3, faces[i + 1] * 3, faces[i + 2] * 3];
+    const mid = (k: number) => (points[a + k] + points[b + k] + points[d + k]) / 3;
+    const part = partAt(mid(0), mid(1), mid(2));
+    let list = cuts.get(part);
+    if (!list) cuts.set(part, (list = []));
+    list.push(faces[i], faces[i + 1], faces[i + 2]);
+  }
+  return { points, normals, colors, cuts };
+}

@@ -13,7 +13,7 @@ import { TapScene, type TapSceneHandle, type TapView } from "@/games/vocab/TapSc
 import { useVocabLesson } from "@/games/vocab/useVocabLesson";
 import { FriendFace } from "@/components/kids-ui/Avatar";
 import { createDoll, type DollModel } from "./dollModel";
-import { renderThumbs } from "./thumbs";
+import { drawThumbs } from "./thumbs";
 import {
   CLOTHES,
   FRIENDS,
@@ -30,7 +30,7 @@ import {
 } from "./wardrobe";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
-const VIEW: TapView = { fit: [3.4, 5.1], center: [0, 1.0, 0], elevation: 0.04, step: Math.PI / 2 };
+const VIEW: TapView = { fit: [3.3, 5.15], center: [0, 0.64, 0], elevation: 0.04, step: Math.PI / 2, softLight: true };
 
 /**
  * "Tủ đồ của bé": pick a friend (two princesses, a prince, a girl, a boy),
@@ -79,12 +79,11 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
     return d;
   }, []);
 
-  const [thumbs, setThumbs] = useState<Map<string, string> | null>(null);
-  useEffect(() => {
-    // Drawn after the first paint so the scene shows up first.
-    const id = window.setTimeout(() => setThumbs(renderThumbs(WARDROBE, friend)), 50);
-    return () => clearTimeout(id);
-  }, [friend]);
+  // Pictures of the open shelf, by friend and item (each friend has their own colours).
+  const items = useMemo(() => WARDROBE.filter((i) => SHELVES.find((s) => s.id === shelf)?.slots.includes(i.slot)), [shelf]);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const thumbOf = (id: string) => thumbs[`${friend.id}:${id}`];
+  useEffect(() => drawThumbs(items, friend, (id, url) => setThumbs((t) => ({ ...t, [`${friend.id}:${id}`]: url }))), [items, friend]);
 
   const update = (next: Closet) => {
     setCloset(next);
@@ -150,8 +149,6 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
       void speakParts(t.vocabTap(body));
     }
   };
-
-  const items = useMemo(() => WARDROBE.filter((i) => SHELVES.find((s) => s.id === shelf)?.slots.includes(i.slot)), [shelf]);
 
   const roundBtn = "kid-btn grid place-items-center rounded-full bg-white shadow-md";
 
@@ -232,9 +229,9 @@ export default function DressUp({ paused, savedState, api, reducedMotion }: Game
                     on ? "border-amber-400 bg-amber-50" : "border-white"
                   }`}
                 >
-                  {thumbs?.get(i.id) ? (
+                  {thumbOf(i.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={thumbs.get(i.id)} alt="" className={`size-16 sm:size-20 short:size-12 ${locked ? "opacity-40 grayscale" : ""}`} draggable={false} />
+                    <img src={thumbOf(i.id)} alt="" className={`size-16 sm:size-20 short:size-12 ${locked ? "opacity-40 grayscale" : ""}`} draggable={false} />
                   ) : (
                     <span className="grid size-16 place-items-center text-3xl sm:size-20 short:size-12" aria-hidden>
                       <Icon3D e={(SHELVES.find((s) => s.slots.includes(i.slot))?.icon) ?? ""} />

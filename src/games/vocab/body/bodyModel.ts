@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { TapModel } from "../TapScene";
-import { ball, carve, clamp01, ease, landOn, melt, meshOf, mix, overlap, rod, type Sdf, type V3 } from "./sculpt";
+import { addFace, CHEEK_AT, EYE, headBall, HEAD, HEAD_R, NOSE_Y } from "./kidFace";
+import { ball, carve, cutMesh, ease, melt, mix, overlap, rod, type PartAt, type Sdf, type V3 } from "./sculpt";
 
 /**
  * The "My Body" child: the boy from the app's pictures (CAST.boy in
@@ -15,7 +16,6 @@ export type BodyModel = TapModel;
 const SKIN = 0xffd3ae;
 const SKIN_DEEP = 0xf6b98e;
 const CHEEK = 0xff9c9c;
-const INK = 0x3f2a22;
 const HAIR = 0x5a3524;
 const SHIRT = 0x3fa9f5;
 const SHORTS = 0x34589c;
@@ -24,16 +24,8 @@ const WHITE = 0xffffff;
 
 // ---- Shapes (the child faces +z; left and right are mirror images) -----------
 
-const HEAD: V3 = [0, 1.66, 0];
-const HEAD_R: V3 = [1, 0.93, 0.9];
 const EAR: V3 = [0.985, 1.5, -0.04];
-/** Eyes, cheeks: x and y on the face. */
-const EYE = [0.36, 1.54];
-const CHEEK_AT = [0.63, 1.31];
-const NOSE_Y = 1.4;
-
-const headBall: Sdf = (x, y, z) => ball(x, y, z, HEAD, HEAD_R);
-const headSkin: Sdf = (x, y, z) => {
+export const headSkin: Sdf = (x, y, z) => {
   const ax = Math.abs(x);
   let d = headBall(x, y, z);
   if (z > 0.6) d = melt(d, ball(x, y, z, [0, NOSE_Y, 0.875], [0.075, 0.06, 0.06]), 0.05);
@@ -48,15 +40,15 @@ const headSkin: Sdf = (x, y, z) => {
 const WIDE = 1.2;
 const DEEP = 1.14;
 const TALL = 0.92;
-const FLOOR = -1.69;
+export const FLOOR = -1.69;
 const slimY = (y: number) => (y - FLOOR) / TALL + FLOOR;
-const chubby = <T>(f: (x: number, y: number, z: number) => T) => (x: number, y: number, z: number) => f(x / WIDE, slimY(y), z / DEEP);
-const chubbyAt = (x: number, y: number, z: number): V3 => [x * WIDE, (y - FLOOR) * TALL + FLOOR, z * DEEP];
+export const chubby = <T>(f: (x: number, y: number, z: number) => T) => (x: number, y: number, z: number) => f(x / WIDE, slimY(y), z / DEEP);
+export const chubbyAt = (x: number, y: number, z: number): V3 => [x * WIDE, (y - FLOOR) * TALL + FLOOR, z * DEEP];
 
-const SHOULDER: V3 = [0.38, 0.56, 0];
-const ELBOW: V3 = [0.575, 0.2, -0.02];
-const WRIST: V3 = [0.655, -0.16, 0.05];
-const PALM: V3 = [0.672, -0.265, 0.075];
+export const SHOULDER: V3 = [0.38, 0.56, 0];
+export const ELBOW: V3 = [0.575, 0.2, -0.02];
+export const WRIST: V3 = [0.655, -0.16, 0.05];
+export const PALM: V3 = [0.672, -0.265, 0.075];
 /** Finger roots go from the front (index) to the back (little finger). */
 const FINGERS = [0, 1, 2, 3].map((i) => {
   const root: V3 = [0.628 + i * 0.034, -0.335 + (i === 3 ? 0.018 : 0), 0.13 - i * 0.05];
@@ -71,7 +63,7 @@ const THUMB: [V3, V3, V3] = [
   [0.565, -0.365, 0.175],
 ];
 
-const armSkin: Sdf = (sx, y, z) => {
+export const armSkin: Sdf = (sx, y, z) => {
   const x = Math.abs(sx);
   let d = melt(rod(x, y, z, SHOULDER, ELBOW, 0.1, 0.108), rod(x, y, z, ELBOW, WRIST, 0.108, 0.09), 0.06);
   if (y < 0.05) {
@@ -92,18 +84,18 @@ const TOES = [0, 1, 2, 3, 4].map((i): { c: V3; r: V3 } => {
   const r = i ? 0.037 - i * 0.002 : 0.053;
   return { c: [[0.205, 0.292, 0.358, 0.418, 0.47][i], -1.585 + r * 0.55, [0.375, 0.385, 0.365, 0.335, 0.295][i]], r: [r, r * 0.95, r * 1.35] };
 });
-const footShape: Sdf = (x, y, z) => melt(ball(x, y, z, [0.31, -1.53, 0.17], [0.145, 0.1, 0.23]), ball(x, y, z, [0.295, -1.51, -0.04], [0.11, 0.125, 0.125]), 0.1);
+export const footShape: Sdf = (x, y, z) => melt(ball(x, y, z, [0.31, -1.53, 0.17], [0.145, 0.1, 0.23]), ball(x, y, z, [0.295, -1.51, -0.04], [0.11, 0.125, 0.125]), 0.1);
 const foot: Sdf = (x, y, z) => {
   let d = footShape(x, y, z);
   if (z > 0.15) for (const { c, r } of TOES) d = melt(d, ball(x, y, z, c, r), 0.007);
   return overlap(d, -1.606 - y, 0.03);
 };
-const legShape: Sdf = (x, y, z) => {
+export const legShape: Sdf = (x, y, z) => {
   let d = melt(rod(x, y, z, [0.25, -0.45, 0], [0.272, -0.93, 0.015], 0.19, 0.155), rod(x, y, z, [0.272, -0.93, 0.01], [0.29, -1.42, -0.03], 0.15, 0.1), 0.06);
   d = melt(d, ball(x, y, z, [0.28, -1.13, -0.035], [0.135, 0.2, 0.13]), 0.08);
   return melt(d, ball(x, y, z, [0.272, -0.925, 0.095], [0.09, 0.085, 0.07]), 0.08);
 };
-const legSkin: Sdf = (sx, y, z) => {
+export const legSkin: Sdf = (sx, y, z) => {
   const x = Math.abs(sx);
   const d = legShape(x, y, z);
   return y < -1.2 ? melt(d, foot(x, y, z), 0.1) : d;
@@ -117,8 +109,8 @@ const sole = (cy: number, half: number): Sdf => (sx, y, z) => {
   const flat = Math.hypot(x - cx, z - t) - wide;
   return overlap(flat, Math.abs(y - cy) - half, 0.02);
 };
-const sandalSole = sole(-1.647, 0.044);
-const sandalStrap: Sdf = (sx, y, z) => {
+export const sandalSole = sole(-1.647, 0.044);
+export const sandalStrap: Sdf = (sx, y, z) => {
   const x = Math.abs(sx);
   const shell = Math.abs(melt(legShape(x, y, z), footShape(x, y, z), 0.1) - 0.012) - 0.018;
   const front = Math.max(Math.abs(z - 0.2 + (y + 1.5) * 0.3) - 0.06, y + 1.405);
@@ -128,14 +120,14 @@ const sandalStrap: Sdf = (sx, y, z) => {
 };
 
 /** Distance to an upright oval tube with half-widths a (sideways) and b (front to back). */
-const oval = (x: number, z: number, a: number, b: number) => {
+export const oval = (x: number, z: number, a: number, b: number) => {
   const k = Math.hypot(x / a, z / b);
   const g = Math.hypot(x / (a * a), z / (b * b));
   return g < 1e-6 ? -b : (k * (k - 1)) / g;
 };
 
 const SLEEVE_END: V3 = [0.535, 0.31, -0.012];
-const shirt: Sdf = (x, y, z) => {
+export const shirt: Sdf = (x, y, z) => {
   const ax = Math.abs(x);
   // Body of the shirt: a little wider at the hem, round tummy, sloping shoulders.
   const a = mix(0.462, 0.4, ease(-0.2, 0.6, y));
@@ -159,7 +151,7 @@ const shirt: Sdf = (x, y, z) => {
   return melt(d, Math.hypot(ring - 0.2, (y - cy) * 0.7) - 0.028, 0.015);
 };
 
-const shorts: Sdf = (x, y, z) => {
+export const shorts: Sdf = (x, y, z) => {
   const ax = Math.abs(x);
   const hips = Math.max(oval(x, z + 0.005, 0.425, 0.315), y + 0.08, -0.48 - y);
   const seat = ball(ax, y, z, [0.18, -0.34, -0.13], [0.21, 0.2, 0.21]);
@@ -173,7 +165,7 @@ const shorts: Sdf = (x, y, z) => {
 };
 
 /** A stripe is the shirt itself, a hair thicker, between two heights. */
-const stripes: Sdf = (x, y, z) => {
+export const stripes: Sdf = (x, y, z) => {
   const dip = y + 0.03 * Math.cos(Math.min(1, Math.abs(x) / 0.45) * 1.5);
   const band = Math.min(Math.abs(dip - 0.235), Math.abs(dip - 0.045)) - 0.044;
   // Only round the body, not on the sleeves.
@@ -200,7 +192,7 @@ const TUFTS = [[0.27, 0.27], [-0.25, 0.19]].map(([dx, dy]) =>
     return [dx * 0.12 + dx * (1 - Math.cos(a)), 2.55 + dy * Math.sin(a), 0.05 + 0.05 * a];
   }),
 );
-const hair: Sdf = (x, y, z) => {
+export const hair: Sdf = (x, y, z) => {
   const cap = ball(x, y, z, [0, HEAD[1] + 0.02, -0.025], [HEAD_R[0] + 0.055, HEAD_R[1] + 0.055, HEAD_R[2] + 0.055]);
   let d = overlap(cap, (hairline(x, z) - y) * 0.62, 0.07);
   if (y > 2.3) {
@@ -221,18 +213,9 @@ const slimBody: Sdf = (x, y, z) => {
 };
 const body = chubby(slimBody);
 const whole: Sdf = (x, y, z) => Math.min(y > 0.3 ? headSkin(x, y, z) : Infinity, y < 1 ? body(x, y, z) : Infinity);
-/** 1 in the open, darker in creases. */
-function openness(x: number, y: number, z: number, n: V3) {
-  let shade = 0;
-  for (const [h, w] of [[0.035, 1.1], [0.09, 0.8], [0.2, 0.5]]) {
-    shade += (w * Math.max(0, h - whole(x + n[0] * h, y + n[1] * h, z + n[2] * h))) / h;
-  }
-  return clamp01(1 - shade * 0.34);
-}
-
 // ---- What each tapped spot is called ------------------------------------------
 
-const headPart: Sdf2Part = (x, y, z) => {
+export const headPart: PartAt = (x, y, z) => {
   const ax = Math.abs(x);
   if (y < 0.79 && Math.hypot(x, z) < 0.4) return "neck";
   if (ax > 0.93 && y < 1.72 && y > 1.28 && z < 0.2) return "ear";
@@ -245,25 +228,24 @@ const headPart: Sdf2Part = (x, y, z) => {
   if (near(CHEEK_AT[0], CHEEK_AT[1], 0.17, 0.13)) return "cheek";
   return "face";
 };
-type Sdf2Part = (x: number, y: number, z: number) => string;
-const armPart: Sdf2Part = (sx, y, z) => {
+export const armPart: PartAt = (sx, y, z) => {
   const x = Math.abs(sx);
   if (y < -0.315) return "finger";
   if (rod(x, y, z, THUMB[0], THUMB[2], 0.05, 0.05) < 0 && z > 0.12) return "finger";
   if (y < -0.17) return "hand";
   return Math.abs(y - ELBOW[1]) < 0.095 ? "elbow" : "arm";
 };
-const legPart: Sdf2Part = (_x, y, z) => {
+export const legPart: PartAt = (_x, y, z) => {
   if (y < -1.36) return z > 0.305 && y < -1.48 ? "toe" : "foot";
   return Math.abs(y + 0.925) < 0.105 ? "knee" : "leg";
 };
-const shirtPart: Sdf2Part = (x, y, z) => {
+const shirtPart: PartAt = (x, y, z) => {
   const ax = Math.abs(x);
   if (ax > 0.3 && y > 0.56) return "shoulder";
   if (ax > 0.4 + (0.56 - y) * 0.12 && y > 0.2) return "arm";
   return z < -0.06 ? "back" : y > 0.36 ? "chest" : "tummy";
 };
-const shortsPart: Sdf2Part = (_x, y, z) => (z < -0.04 && y > -0.56 ? "bottom" : "leg");
+const shortsPart: PartAt = (_x, y, z) => (z < -0.04 && y > -0.56 ? "bottom" : "leg");
 
 // ---- Building -------------------------------------------------------------------
 
@@ -290,47 +272,26 @@ export function buildBody(): BodyModel {
     return mesh;
   }
 
-  /**
-   * Meshes a shape, paints it, and cuts it into the parts `partAt` names. Only
-   * the half with x > 0 is worked out and then mirrored, unless `mirror` is off.
-   */
-  function sculpt(f: Sdf, [minY, minZ]: [number, number], max: V3, cell: number, color: number, partAt: Sdf2Part, roughness: number, paint?: Paint, mirror = true) {
-    const { points, normals, faces } = meshOf(f, [mirror ? -cell / 2 : -max[0], minY, minZ], max, cell);
-    const half = points.length;
-    const colors = new Float32Array(mirror ? half * 2 : half);
+  /** Adds a sculpted, painted shape, cut into the parts `partAt` names. */
+  function sculpt(f: Sdf, [minY, minZ]: [number, number], max: V3, cell: number, color: number, partAt: PartAt, roughness: number, paint?: Paint, mirror = true) {
     const base = new THREE.Color(color);
     const c = new THREE.Color();
-    for (let i = 0; i < half; i += 3) {
-      if (mirror && points[i] < cell * 0.3) points[i] = 0; // the seam
-      const [x, y, z] = [points[i], points[i + 1], points[i + 2]];
-      paint?.(c.copy(base), x, y, z);
-      if (!paint) c.copy(base);
-      const o = openness(x, y, z, [normals[i], normals[i + 1], normals[i + 2]]);
-      // Creases go warm and deep rather than grey.
-      colors[i] = c.r * mix(0.42, 1, o);
-      colors[i + 1] = c.g * mix(0.26, 1, o);
-      colors[i + 2] = c.b * mix(0.24, 1, o);
-    }
-    if (mirror) {
-      colors.copyWithin(half, 0, half);
-      for (let i = 0; i < half; i += 3) {
-        points.push(-points[i], points[i + 1], points[i + 2]);
-        normals.push(-normals[i], normals[i + 1], normals[i + 2]);
-      }
-      for (let i = 0, n = faces.length; i < n; i += 3) faces.push(faces[i] + half / 3, faces[i + 2] + half / 3, faces[i + 1] + half / 3);
-    }
+    const { points, normals, colors, cuts } = cutMesh(f, {
+      min: [minY, minZ],
+      max,
+      cell,
+      mirror,
+      whole,
+      partAt,
+      colorAt(x, y, z) {
+        c.copy(base);
+        paint?.(c, x, y, z);
+        return [c.r, c.g, c.b];
+      },
+    });
     const position = new THREE.Float32BufferAttribute(points, 3);
     const normal = new THREE.Float32BufferAttribute(normals, 3);
     const colour = new THREE.BufferAttribute(colors, 3);
-    const cuts = new Map<string, number[]>();
-    for (let i = 0; i < faces.length; i += 3) {
-      const [a, b, d] = [faces[i] * 3, faces[i + 1] * 3, faces[i + 2] * 3];
-      const mid = (k: number) => (points[a + k] + points[b + k] + points[d + k]) / 3;
-      const part = partAt(mid(0), mid(1), mid(2));
-      let list = cuts.get(part);
-      if (!list) cuts.set(part, (list = []));
-      list.push(faces[i], faces[i + 1], faces[i + 2]);
-    }
     for (const [part, index] of cuts) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", position);
@@ -354,7 +315,7 @@ export function buildBody(): BodyModel {
     if (z > 0) c.lerp(cheek, 0.3 * Math.exp(-(((slimY(y) + 0.925) / 0.08) ** 2)) * ease(0.08, 0.18, z));
   };
   /** A piece of the slim body, made chubby; bounds are given in slim sizes. */
-  const chub = (f: Sdf, [y0, z0]: [number, number], max: V3, cell: number, color: number, part: Sdf2Part, paint?: Paint) => {
+  const chub = (f: Sdf, [y0, z0]: [number, number], max: V3, cell: number, color: number, part: PartAt, paint?: Paint) => {
     const [, y, z] = chubbyAt(0, y0, z0);
     sculpt(chubby(f), [y, z], chubbyAt(...max), cell, color, chubby(part), 0.75, paint);
   };
@@ -369,43 +330,7 @@ export function buildBody(): BodyModel {
   chub(sandalStrap, [-1.66, -0.22], [0.52, -1.28, 0.36], 0.0155, SANDAL, () => "foot");
   sculpt(hair, [1.0, -1.06], [1.14, 2.92, 1.02], 0.032, HAIR, () => "hair", 0.85, undefined, false);
 
-  // ---- Eyes, eyebrows and an open smile, lying on the round face.
-  const onFace = (x: number, y: number, out: number) => {
-    const p = new THREE.Vector3(...landOn(headBall, [x, y, 1.2], [0, 0, -1]));
-    return p.addScaledVector(p.clone().sub(new THREE.Vector3(...HEAD)).normalize(), out);
-  };
-  for (const s of [-1, 1]) {
-    const eye = new THREE.Group();
-    eye.position.copy(onFace(s * EYE[0], EYE[1], -0.012));
-    eye.lookAt(eye.position.clone().multiplyScalar(2).sub(new THREE.Vector3(...HEAD)).setY(eye.position.y));
-    root.add(eye);
-    const dot = (rx: number, ry: number, x: number, y: number, z: number, color: number) => {
-      const m = add(new THREE.SphereGeometry(1, 28, 18), "eye", color === WHITE ? { color, emissive: 0xffffff } : { color, roughness: 0.3 }, eye);
-      m.scale.set(rx, ry, color === WHITE ? 0.02 : 0.055);
-      m.position.set(x, y, z);
-    };
-    dot(0.125, 0.162, 0, 0, 0, INK);
-    dot(0.047, 0.05, 0.038, 0.064, 0.047, WHITE);
-    dot(0.02, 0.021, -0.04, -0.06, 0.047, WHITE);
-
-    const brow = [0, 1, 2, 3, 4].map((i) => onFace(s * mix(0.25, 0.49, i / 4), 1.83 + 0.045 * Math.sin((Math.PI * (i + 1)) / 5.5), 0.004));
-    add(taper(brow, 0.024), "eyebrow", { color: HAIR });
-  }
-  /** A patch on the face between two curves; u goes from -1 (left) to 1. */
-  const patch = (half: number, top: (u: number) => number, bottom: (u: number) => number, out: number, color: number) => {
-    const geo = new THREE.PlaneGeometry(1, 1, 24, 8);
-    const pos = geo.getAttribute("position");
-    for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i) * 2;
-      const p = onFace(u * half, mix(bottom(u), top(u), pos.getY(i) + 0.5), out);
-      pos.setXYZ(i, p.x, p.y, p.z);
-    }
-    geo.computeVertexNormals();
-    add(geo, "mouth", { color, roughness: 0.8 });
-  };
-  const round = (u: number) => Math.sqrt(Math.max(0, 1 - u * u));
-  patch(0.215, (u) => 1.255 + 0.03 * u * u, (u) => 1.285 - 0.235 * round(u) ** 1.1, 0.008, 0xa8323e);
-  patch(0.115, (u) => 1.075 + 0.05 * round(u), (u) => 1.09 - 0.022 * round(u), 0.013, 0xff8f8f);
+  addFace(add, HAIR);
 
   // Soft shadow on the floor (not tappable).
   const floor = new THREE.CircleGeometry(1, 40);
@@ -460,24 +385,4 @@ export function buildBody(): BodyModel {
       materials.forEach((m) => m.dispose());
     },
   };
-}
-
-/** A thin line through `path` that narrows at both ends. */
-function taper(path: THREE.Vector3[], radius: number) {
-  const curve = new THREE.CatmullRomCurve3(path);
-  const RINGS = 40;
-  const SIDES = 6;
-  const geo = new THREE.TubeGeometry(curve, RINGS, radius, SIDES);
-  const pos = geo.getAttribute("position");
-  const p = new THREE.Vector3();
-  for (let i = 0; i <= RINGS; i++) {
-    const c = curve.getPointAt(i / RINGS);
-    const k = 0.25 + 0.75 * Math.sqrt(Math.sin((Math.PI * i) / RINGS) + 1e-9);
-    for (let j = 0; j <= SIDES; j++) {
-      const n = i * (SIDES + 1) + j;
-      p.fromBufferAttribute(pos, n).sub(c).multiplyScalar(k).add(c);
-      pos.setXYZ(n, p.x, p.y, p.z);
-    }
-  }
-  return geo;
 }

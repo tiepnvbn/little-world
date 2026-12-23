@@ -20,57 +20,56 @@ export interface WearItem extends VocabWord {
   anchor: [number, number, number];
 }
 
-const HEAD_Y = 1.85;
 const it = (id: string, en: string, vi: string, slot: Slot, color: number, anchor: [number, number, number], yaw?: number): WearItem => ({ id, en, vi, slot, color, anchor, yaw });
 
 export const WARDROBE: WearItem[] = [
   // Hairstyles (the colour comes from the friend).
-  it("short-hair", "short hair", "tóc ngắn", "hair", 0, [0, HEAD_Y + 0.75, 0.2]),
-  it("long-hair", "long hair", "tóc dài", "hair", 0, [0.6, HEAD_Y - 0.6, 0.2]),
-  it("ponytail", "ponytail", "tóc đuôi ngựa", "hair", 0, [0, HEAD_Y - 0.1, -0.95], Math.PI),
-  it("pigtails", "pigtails", "tóc buộc hai bên", "hair", 0, [0.95, HEAD_Y - 0.2, -0.1]),
-  it("curly-hair", "curly hair", "tóc xoăn", "hair", 0, [0.5, HEAD_Y + 0.6, 0.3]),
-  it("bun", "bun", "búi tóc", "hair", 0, [0, HEAD_Y + 0.95, -0.15]),
+  it("short-hair", "short hair", "tóc ngắn", "hair", 0, [0, 2.3, 0.75]),
+  it("long-hair", "long hair", "tóc dài", "hair", 0, [0.95, 0.95, 0.3]),
+  it("ponytail", "ponytail", "tóc đuôi ngựa", "hair", 0, [0, 1.9, -1.6], Math.PI),
+  it("pigtails", "pigtails", "tóc buộc hai bên", "hair", 0, [1.33, 1.28, 0.05]),
+  it("curly-hair", "curly hair", "tóc xoăn", "hair", 0, [0.45, 2.35, 0.75]),
+  it("bun", "bun", "búi tóc", "hair", 0, [0, 2.8, 0.2]),
   // Tops.
-  it("t-shirt", "T-shirt", "áo phông", "top", 0x4d8df7, [0, 0.55, 0.45]),
-  it("shirt", "shirt", "áo sơ mi", "top", 0x9ccc65, [0, 0.55, 0.45]),
-  it("sweater", "sweater", "áo len", "top", 0xef5350, [0, 0.55, 0.47]),
-  it("jacket", "jacket", "áo khoác", "top", 0x26a69a, [0.3, 0.55, 0.48]),
+  it("t-shirt", "T-shirt", "áo phông", "top", 0x4d8df7, [0, 0.4, 0.4]),
+  it("shirt", "shirt", "áo sơ mi", "top", 0x9ccc65, [0.12, 0.3, 0.4]),
+  it("sweater", "sweater", "áo len", "top", 0xef5350, [0, 0.35, 0.42]),
+  it("jacket", "jacket", "áo khoác", "top", 0x26a69a, [0.2, 0.3, 0.42]),
   // Dresses (they take the place of both a top and a bottom).
-  it("dress", "dress", "váy liền", "dress", 0xf06292, [0, -0.2, 0.7]),
-  it("princess-dress", "princess dress", "váy công chúa", "dress", 0xce93d8, [0, -0.6, 0.85]),
+  it("dress", "dress", "váy liền", "dress", 0xf06292, [0, -0.45, 0.6]),
+  it("princess-dress", "princess dress", "váy công chúa", "dress", 0xce93d8, [0, -1.0, 0.75]),
   // Bottoms.
-  it("shorts", "shorts", "quần đùi", "bottom", 0xf2b705, [0, -0.45, 0.46]),
-  it("trousers", "trousers", "quần dài", "bottom", 0x3949ab, [0.27, -1.0, 0.22]),
-  it("skirt", "skirt", "chân váy", "bottom", 0xff8a65, [0, -0.5, 0.62]),
+  it("shorts", "shorts", "quần đùi", "bottom", 0xf2b705, [0.3, -0.6, 0.3]),
+  it("trousers", "trousers", "quần dài", "bottom", 0x3949ab, [0.32, -1.0, 0.25]),
+  it("skirt", "skirt", "chân váy", "bottom", 0xff8a65, [0, -0.5, 0.6]),
   // Shoes.
-  it("sneakers", "sneakers", "giày thể thao", "shoes", 0xef5350, [0.28, -1.5, 0.35]),
-  it("sandals", "sandals", "dép quai hậu", "shoes", 0x8d6e63, [0.28, -1.58, 0.35]),
-  it("boots", "boots", "đôi ủng", "shoes", 0xfdd835, [0.28, -1.3, 0.25]),
-  it("flip-flops", "flip-flops", "dép tông", "shoes", 0x29b6f6, [0.28, -1.6, 0.35]),
+  it("sneakers", "sneakers", "giày thể thao", "shoes", 0xef5350, [0.38, -1.4, 0.35]),
+  it("sandals", "sandals", "dép quai hậu", "shoes", 0x8d6e63, [0.36, -1.38, 0.2]),
+  it("boots", "boots", "đôi ủng", "shoes", 0xfdd835, [0.35, -1.25, 0.2]),
+  it("flip-flops", "flip-flops", "dép tông", "shoes", 0x29b6f6, [0.38, -1.64, 0.5]),
   // On the head.
-  it("cap", "cap", "mũ lưỡi trai", "hat", 0x1e88e5, [0, HEAD_Y + 0.5, 0.9]),
-  it("sun-hat", "sun hat", "mũ rộng vành", "hat", 0xf6e3b4, [0.9, HEAD_Y + 0.45, 0.4]),
-  it("woolly-hat", "woolly hat", "mũ len", "hat", 0xec407a, [0, HEAD_Y + 0.8, 0.45]),
-  it("crown", "crown", "vương miện", "hat", 0xffd54f, [0, HEAD_Y + 0.95, 0.35]),
-  it("bow", "bow", "cái nơ", "hat", 0xff6fa8, [0.45, HEAD_Y + 0.7, 0.3]),
+  it("cap", "cap", "mũ lưỡi trai", "hat", 0x1e88e5, [0, 2.4, 0.9]),
+  it("sun-hat", "sun hat", "mũ rộng vành", "hat", 0xf6e3b4, [0, 2.5, 0.7]),
+  it("woolly-hat", "woolly hat", "mũ len", "hat", 0xec407a, [0, 2.5, 0.75]),
+  it("crown", "crown", "vương miện", "hat", 0xffd54f, [0, 2.56, 0.55]),
+  it("bow", "bow", "cái nơ", "hat", 0xff6fa8, [0.56, 2.52, 0.45]),
   // Glasses.
-  it("glasses", "glasses", "kính mắt", "glasses", 0x37474f, [0.27, HEAD_Y - 0.07, 0.85]),
-  it("sunglasses", "sunglasses", "kính râm", "glasses", 0xe53935, [0.27, HEAD_Y - 0.07, 0.85]),
+  it("glasses", "glasses", "kính mắt", "glasses", 0x37474f, [0.37, 1.77, 0.9]),
+  it("sunglasses", "sunglasses", "kính râm", "glasses", 0xe53935, [0.37, 1.54, 0.93]),
   // Bags.
-  it("backpack", "backpack", "ba lô", "bag", 0x43a047, [0, 0.4, -0.85], Math.PI),
-  it("handbag", "handbag", "túi xách", "bag", 0xd81b60, [-0.98, -0.1, 0.4]),
+  it("backpack", "backpack", "ba lô", "bag", 0x43a047, [0, 0.0, -0.97], Math.PI),
+  it("handbag", "handbag", "túi xách", "bag", 0xd81b60, [-0.81, -0.83, 0.22]),
   // Round the neck.
-  it("scarf", "scarf", "khăn quàng", "neck", 0xe53935, [0.17, 0.75, 0.5]),
-  it("necklace", "necklace", "vòng cổ", "neck", 0xfdfdfd, [0, 0.8, 0.5]),
+  it("scarf", "scarf", "khăn quàng", "neck", 0xe53935, [0.22, 0.45, 0.5]),
+  it("necklace", "necklace", "vòng cổ", "neck", 0xfdfdfd, [0, 0.33, 0.44]),
   // Earned by playing around the app (see rewards.ts).
-  it("slippers", "slippers", "dép đi trong nhà", "shoes", 0x90caf9, [0.28, -1.45, 0.4]),
-  it("tote-bag", "tote bag", "túi vải", "bag", 0xe8d5b0, [-0.98, -0.1, 0.4]),
-  it("bow-tie", "bow tie", "nơ cổ", "neck", 0xe53935, [0, 0.95, 0.5]),
-  it("helmet", "helmet", "mũ bảo hiểm", "hat", 0x43a047, [0, HEAD_Y + 0.95, 0.4]),
-  it("stethoscope", "stethoscope", "ống nghe", "neck", 0x546e7a, [0.2, 0.25, 0.55]),
-  it("chef-hat", "chef's hat", "mũ đầu bếp", "hat", 0xffffff, [0, HEAD_Y + 1.25, 0.3]),
-  it("cape", "cape", "áo choàng", "neck", 0xe53935, [0, 0.1, -0.85], Math.PI),
+  it("slippers", "slippers", "dép đi trong nhà", "shoes", 0x90caf9, [0.38, -1.42, 0.35]),
+  it("tote-bag", "tote bag", "túi vải", "bag", 0xe8d5b0, [-0.95, -1.0, 0.2]),
+  it("bow-tie", "bow tie", "nơ cổ", "neck", 0xe53935, [0.12, 0.45, 0.5]),
+  it("helmet", "helmet", "mũ bảo hiểm", "hat", 0x43a047, [0, 2.35, 0.9]),
+  it("stethoscope", "stethoscope", "ống nghe", "neck", 0x546e7a, [0.25, -0.03, 0.45]),
+  it("chef-hat", "chef's hat", "mũ đầu bếp", "hat", 0xffffff, [0, 2.7, 1.15]),
+  it("cape", "cape", "áo choàng", "neck", 0xe53935, [0, -0.3, -0.75], Math.PI),
 ];
 
 export const ITEM_BY_ID = new Map(WARDROBE.map((i) => [i.id, i]));

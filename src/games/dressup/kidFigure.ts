@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { FLOOR } from "@/games/vocab/body/bodyModel";
 import { createDoll } from "./dollModel";
 import { ITEM_BY_ID, itemColor, type Friend, type Outfit } from "./wardrobe";
 
@@ -8,8 +9,8 @@ export interface KidLook {
   outfit: Outfit;
 }
 
-/** Height of the doll's soles below its origin (see dollModel's chibi transform). */
-const FOOT = 1.252;
+/** Height of the doll's soles below its origin. */
+const FOOT = -FLOOR;
 
 /**
  * The dressed friend from Tủ đồ as a figure for another scene, with its feet
