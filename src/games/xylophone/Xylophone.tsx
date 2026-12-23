@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
-import { usePausableTimers } from "@/game-engine/lifecycle";
+import { useFreePlay, usePausableTimers } from "@/game-engine/lifecycle";
 import { playNote, playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { BARS, SONGS, songById } from "./songs";
@@ -15,6 +15,7 @@ const songLength = (age: number, full: number) => (age <= 2 ? 7 : age === 3 ? Ma
 export default function Xylophone({ age, paused, api, reducedMotion }: GameProps) {
   const { t, lang } = useI18n();
   const timers = usePausableTimers(paused);
+  useFreePlay(api);
   const [song, setSong] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [hit, setHit] = useState<{ bar: number; n: number } | null>(null);
@@ -40,7 +41,8 @@ export default function Xylophone({ age, paused, api, reducedMotion }: GameProps
     if (nextStep >= notes.length) {
       setFinished(true);
       api.correct({ song });
-      timers.schedule(() => api.complete({ stars: 3 }), 900);
+      // A cheer, then the bars are free to play again.
+      timers.schedule(() => void speakParts([...t.gameDone, ...api.cheer()]), 900);
     } else setStep(nextStep);
   };
 

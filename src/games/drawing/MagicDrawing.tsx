@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
-import { useGameLifecycle } from "@/game-engine/lifecycle";
+import { useFreePlay, useGameLifecycle } from "@/game-engine/lifecycle";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { LINE_WIDTH, TEMPLATES } from "./templates";
@@ -79,6 +79,7 @@ export default function MagicDrawing({ paused, savedState, api }: GameProps) {
 
   const [template, setTemplate] = useState<string>(() => (isSaved(savedState) ? savedState.template : "blank"));
   const { t: say, lang } = useI18n();
+  useFreePlay(api);
   const en = lang === "en";
   const L = (vi: string, english: string) => (en ? english : vi);
   const [tool, setTool] = useState<Tool>("brush");

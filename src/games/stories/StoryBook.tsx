@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
+import { useFreePlay } from "@/game-engine/lifecycle";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
@@ -31,6 +32,7 @@ function devPage(): { story: Story; page: number } | null {
  */
 export default function StoryBook({ paused, api, reducedMotion, playId }: GameProps) {
   const { t, lang, ui } = useI18n();
+  useFreePlay(api);
   // The first round starts at the shelf; later rounds open the next story.
   const [story, setStory] = useState<Story | null>(() => devPage()?.story ?? (playId > 0 ? after(lastRead) : null));
   const [page, setPage] = useState(() => devPage()?.page ?? 0);

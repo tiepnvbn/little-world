@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
-import { usePausableTimers } from "@/game-engine/lifecycle";
+import { useFreePlay, usePausableTimers } from "@/game-engine/lifecycle";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
@@ -16,11 +16,12 @@ type Phase = "fill" | "cooking" | "ready" | "eating";
 /**
  * Bếp của bé: free pretend play. Pick a pot, pan, blender or plate, tap food
  * to put it in, cook, then serve a friend. Nothing is wrong; every tap is
- * named aloud. Each dish served counts as a finished play.
+ * named aloud. Every third dish gets a cheer and the cooking goes on.
  */
 export default function Kitchen({ paused, api, reducedMotion, playId }: GameProps) {
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
+  useFreePlay(api);
   const [tool, setTool] = useState<Tool>(TOOLS[0]);
   const [inside, setInside] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("fill");
@@ -87,8 +88,7 @@ export default function Kitchen({ paused, api, reducedMotion, playId }: GameProp
         setInside([]);
         setGuest(null);
         setPhase("fill");
-        // After three dishes, celebrate; the child can keep cooking with "Chơi lại".
-        if (n % 3 === 0) api.complete({ stars: 3 });
+        if (n % 3 === 0) void speakParts([...t.gameDone, ...api.cheer()]);
       }, 700),
     );
   };

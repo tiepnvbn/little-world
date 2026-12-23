@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
+import { useFreePlay } from "@/game-engine/lifecycle";
 import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
@@ -14,6 +15,7 @@ const ACCENT = "#F08A24";
 /** Picture cards by topic: tap a card to hear the English word (and its Vietnamese meaning). */
 export default function WordCards({ paused, savedState, api, reducedMotion }: GameProps) {
   const { t, mode } = useI18n();
+  useFreePlay(api);
   const [topicId, setTopicId] = useState<string>(() =>
     typeof (savedState as { topic?: unknown })?.topic === "string" ? topicById((savedState as { topic: string }).topic).id : TOPICS[0].id,
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import type { GameLifecycleHandlers } from "./types";
+import type { GameApi, GameLifecycleHandlers } from "./types";
 
 type Bus = {
   subscribe(h: GameLifecycleHandlers): () => void;
@@ -39,6 +39,15 @@ export function useGameLifecycle(handlers: GameLifecycleHandlers) {
       onDestroy: () => ref.current.onDestroy?.(),
     });
   }, [bus]);
+}
+
+/** Marks (this mode of) a game as free play: see `GameApi.setFreePlay`. */
+export function useFreePlay({ setFreePlay }: Pick<GameApi, "setFreePlay">, on = true) {
+  useEffect(() => {
+    if (!on) return;
+    setFreePlay(true);
+    return () => setFreePlay(false);
+  }, [setFreePlay, on]);
 }
 
 /** Breath after the last word before the next question starts. */
