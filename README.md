@@ -29,6 +29,10 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - 📦 **Ở đâu nhỉ?** – tìm bức tranh bạn mèo ở trên, dưới, trong hay bên cạnh cái hộp; bé 2 tuổi chỉ có trên và dưới.
   - ✂️ **Dùng để làm gì?** – "Cái gì dùng để cắt giấy?": chọn đồ vật đúng trong 3–4 hình, Gấu Nhỏ nói lại công dụng.
   - 🛡️ **Bé ngoan, bé an toàn** – việc này nên hay không nên (rửa tay, qua đường, bếp lửa, ổ điện, người lạ…); trả lời đúng thì Gấu Nhỏ giải thích vì sao.
+  - 🫧 **Chạm vỡ bong bóng** – mỗi lần chạm là một bong bóng vỡ và được đếm to; bé 3 tuổi chỉ chạm một màu.
+  - 🌷 **Tưới hoa cho nở** – chạm vào chậu để tưới, vài lần thì hoa nở; không có câu sai.
+  - ⚽ **Lăn bóng cho bạn** – đẩy bóng lên cho Gấu và các bạn; bé 2 tuổi chỉ cần chạm, bé 3 tuổi phải đẩy đúng hướng.
+  - 🤗 **Dỗ bạn nín khóc** – bạn đói, lạnh, sợ tối, bị ngã... bé chọn thứ giúp bạn hết khóc.
   - 🐻 **Gấu bảo bé làm** – trò vận động cả người: nhảy như ếch, đi như chim cánh cụt…; bé 5 tuổi có thêm lượt "Thỏ bảo" để tập đứng yên.
   - 🗺️ **Chặng và album hình dán** – mỗi trò (trừ Vẽ, Đàn, Bảng chữ cái) có 3–5 chặng theo tuổi, từ một bậc dễ hơn đến một bậc khó hơn; bé 5 tuổi có chặng cuối "5+ nâng cao". Qua chặng (từ 2 sao) thì mở chặng sau và được một hình dán vào album 📒 ở trang chủ.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.

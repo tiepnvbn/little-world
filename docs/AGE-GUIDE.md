@@ -84,6 +84,9 @@ Mức độ chắc chắn được ghi ở cột cuối:
 |---|---|---|---|---|
 | Tô nét chữ số | 3–5 | 4–5 | 5–6 tuổi: vẽ hình và sao chép chữ cái, chữ số. Cần kiểm soát ngón tay. | CT |
 | Nối điểm | 3–5 | 4–5 | Cần biết thứ tự số và kiểm soát nét. | CT~ |
+| Chạm vỡ bong bóng | 2–3 | 2 | Nhà trẻ 24–36 tháng: phối hợp tay và mắt, nhận biết màu đỏ, vàng, xanh. Đếm to theo từng lần chạm để bé làm quen với số. | CT~ |
+| Tưới hoa cho nở | 2–3 | 2 | Chạm lặp lại và thấy kết quả lớn dần (nguyên nhân – kết quả). Không có câu sai. | TK |
+| Lăn bóng cho bạn | 2–3 | 2–3 | Nhà trẻ: lăn, bắt bóng với người khác. Trên màn hình là động tác đẩy ngón tay có hướng. | CT~ |
 | Gấu bảo bé làm | 2–5 | 2–3 | Vận động toàn thân theo lời nói, dành cho bé chưa thao tác màn hình tinh. | CT~ |
 
 ### ❤️ Cảm xúc và ứng xử

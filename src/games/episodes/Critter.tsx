@@ -149,7 +149,9 @@ function Face({ s, l, mood }: { s: Species; l: Look; mood: Mood }) {
         </>
       )}
       {l.muzzle && <ellipse cx="50" cy="58" rx={s === "rabbit" || s === "cat" ? 9 : 12} ry={s === "rabbit" || s === "cat" ? 7 : 9} fill={l.muzzle} />}
-      {s === "panda" ? (
+      {s === "panda" && (mood === "sleep" || mood === "cheer") ? (
+        <path d={mood === "sleep" ? "M36 47 q3 3 6 0 M58 47 q3 3 6 0" : "M36 48 q3 -4 6 0 M58 48 q3 -4 6 0"} stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : s === "panda" ? (
         <>
           <ellipse cx="39" cy="47" rx="2.6" ry="3.2" fill="#fff" />
           <ellipse cx="61" cy="47" rx="2.6" ry="3.2" fill="#fff" />

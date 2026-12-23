@@ -38,6 +38,10 @@ export const GAME_COMPONENTS: Record<string, GameComponent> = {
   position: dynamic(() => import("@/games/position/PositionGame"), { ssr: false, loading: () => <LoadingBear /> }),
   riddle: dynamic(() => import("@/games/riddle/RiddleGame"), { ssr: false, loading: () => <LoadingBear /> }),
   safety: dynamic(() => import("@/games/safety/SafetyGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "pop-bubbles": dynamic(() => import("@/games/toddler/PopBubblesGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "water-flowers": dynamic(() => import("@/games/toddler/WaterFlowersGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "roll-ball": dynamic(() => import("@/games/toddler/RollBallGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "comfort-friend": dynamic(() => import("@/games/toddler/ComfortGame"), { ssr: false, loading: () => <LoadingBear /> }),
   "bear-says": dynamic(() => import("@/games/bear-says/BearSaysGame"), { ssr: false, loading: () => <LoadingBear /> }),
   tracing: dynamic(() => import("@/games/tracing/TracingGame"), { ssr: false, loading: () => <LoadingBear /> }),
   sorting: dynamic(() => import("@/games/sorting/SortingGame"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -115,6 +119,10 @@ export function preloadAllGames() {
   void import("@/games/position/PositionGame");
   void import("@/games/riddle/RiddleGame");
   void import("@/games/safety/SafetyGame");
+  void import("@/games/toddler/PopBubblesGame");
+  void import("@/games/toddler/WaterFlowersGame");
+  void import("@/games/toddler/RollBallGame");
+  void import("@/games/toddler/ComfortGame");
   void import("@/games/bear-says/BearSaysGame");
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");
