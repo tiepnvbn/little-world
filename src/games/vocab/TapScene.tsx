@@ -48,6 +48,8 @@ export interface TapView {
   step: number;
   /** The camera never turns (no swipe, no arrow buttons). */
   fixed?: boolean;
+  /** Warmer light with more shape to it, for sculpted figures. */
+  softLight?: boolean;
   /** Show the pulsing dot and glow on the tapped part (default true). */
   markTaps?: boolean;
 }
@@ -175,12 +177,13 @@ export function TapScene({
     box.appendChild(el);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2c8, 2.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(2, 4, 5);
+    const soft = view.softLight;
+    scene.add(soft ? new THREE.HemisphereLight(0xfffaf4, 0xffe6d6, 2.5) : new THREE.HemisphereLight(0xffffff, 0xffe2c8, 2.2));
+    const sun = soft ? new THREE.DirectionalLight(0xfff4e8, 1.25) : new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(soft ? -2.5 : 2, 4, 5);
     scene.add(sun);
-    const back = new THREE.DirectionalLight(0xffffff, 0.6);
-    back.position.set(-3, 2, -4);
+    const back = new THREE.DirectionalLight(0xffffff, soft ? 0.8 : 0.6);
+    back.position.set(soft ? 3 : -3, soft ? 3 : 2, -4);
     scene.add(back);
 
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);

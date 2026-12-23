@@ -14,10 +14,10 @@ import { EASY_BODY_PARTS } from "../findLogic";
 import { buildBody } from "./bodyModel";
 
 const WORDS = BODY_PARTS.words;
-const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.45, 0], elevation: 0.03, step: Math.PI / 2 };
+const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.52, 0], elevation: 0.03, step: Math.PI / 2, softLight: true };
 
 /**
- * "My Body": a cartoon child the kid can spin all the way round (swipe or the
+ * "My Body": a sculpted cartoon child the kid can spin all the way round (swipe or the
  * arrow buttons) and tap anywhere to hear the English name of that part
  * ("Nose!" then "cái mũi"). The word list works the other way round: tap a
  * word and the figure turns to show it. Done once every part was heard.
