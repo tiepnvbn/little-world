@@ -10,6 +10,8 @@ import { clearActivity, dayKey, useActivity } from "@/services/parent/activity";
 import { clearMastery } from "@/services/parent/mastery";
 import { clearEarned } from "@/games/dressup/rewards";
 import { clearRoadmap } from "@/services/parent/roadmap";
+import { JourneyCard } from "./JourneyCard";
+import { clearJourney } from "@/game-engine/journey";
 import { KnowsReport } from "./KnowsReport";
 import { RoadmapReport } from "./RoadmapReport";
 import { HabitsCard } from "./HabitsCard";
@@ -271,10 +273,16 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <Chip active={!s.autoPlay} onClick={() => updateSettings({ autoPlay: false })}>Tắt</Chip>
         </Row>
         <p className="-mt-2 pb-2 text-sm text-slate-500">
-          Khi bật: mở app sau 5 giây tự vào trò Gấu Nhỏ chọn sẵn, chơi xong tự sang lượt sau và trò sau. Mặc định tắt để bé tự chọn chơi tiếp hay dừng; nên bật chỉ khi bố mẹ ngồi cùng.
+          Khi bật: mở app sau 5 giây tự vào trạm đang sáng trên bản đồ, chơi xong tự sang lượt sau và trò sau. Mặc định tắt để bé tự chọn chơi tiếp hay dừng; nên bật chỉ khi bố mẹ ngồi cùng.
         </p>
 
-        <Row label="Trò chưa hợp tuổi của bé">
+        <JourneyCard />
+        <Row label="Các trò trong Góc chơi">
+          <Chip active={!s.showAllGames} onClick={() => updateSettings({ showAllGames: false })}>Mở dần theo bản đồ</Chip>
+          <Chip active={s.showAllGames} onClick={() => updateSettings({ showAllGames: true })}>Hiện tất cả</Chip>
+        </Row>
+
+        <Row label="Trò chưa hợp tuổi của bé (khi hiện tất cả)">
           <Chip active={!s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: false })}>Để cuối danh sách</Chip>
           <Chip active={s.hideOutOfAge} onClick={() => updateSettings({ hideOutOfAge: true })}>Ẩn đi</Chip>
         </Row>
@@ -422,6 +430,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                     clearActivity(s.child.id);
                     clearMastery(s.child.id);
                     clearRoadmap(s.child.id);
+                    clearJourney(s.child.id);
                     clearEarned(s.child.id);
                     clearEvents();
                     setConfirmReset(false);

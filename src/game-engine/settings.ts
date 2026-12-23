@@ -68,6 +68,8 @@ export interface Settings {
   autoPlay: boolean;
   /** Hide skill games outside the child's ages instead of listing them last. */
   hideOutOfAge: boolean;
+  /** Show every game in the play corner at once, by area, instead of only those the child has met on the map. */
+  showAllGames: boolean;
   /** Each game gets a step harder or easier with the child's results. */
   adaptive: boolean;
   /** The look the parent picked for the home screen. */
@@ -97,6 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sessionLimit: 20,
   autoPlay: false,
   hideOutOfAge: false,
+  showAllGames: false,
   adaptive: true,
   theme: DEFAULT_THEME,
   seasonal: true,

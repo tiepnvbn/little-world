@@ -7,7 +7,7 @@ Tài liệu này ghi lại **vì sao** mỗi trò trong Little World được g�
 | Trường | Ý nghĩa | Ảnh hưởng trong app |
 |---|---|---|
 | `minAge`–`maxAge` | Các tuổi chơi được | Ngoài khoảng này, trò bị xếp cuối danh sách, hoặc bị ẩn nếu phụ huynh chọn "Ẩn đi" |
-| `bestAge` | Các tuổi hợp nhất, **tối đa 2 nhóm tuổi** (test bắt buộc) | Trò được xếp lên đầu và có ⭐, được ưu tiên trong "Hôm nay chơi gì" |
+| `bestAge` | Các tuổi hợp nhất, **tối đa 2 nhóm tuổi** (test bắt buộc) | Trò được xếp lên đầu và có ⭐, đến sớm hơn trên bản đồ chặng |
 | Cấu hình theo tuổi trong từng trò | Độ khó (số lượng, số lựa chọn, thời gian xem…) | Mỗi trò chơi ở đúng tuổi của bé, đi theo chặng từ dễ hơn một bậc tới khó hơn một bậc, rồi tự điều chỉnh theo kết quả |
 
 Có 4 nhóm tuổi: **2** (24–36 tháng, tương ứng nhóm nhà trẻ), **3** (mẫu giáo bé, 3–4 tuổi), **4** (mẫu giáo nhỡ, 4–5 tuổi), **5+** (mẫu giáo lớn, 5–6 tuổi). Nhóm "5+ nâng cao" chỉ là một chặng khó hơn của nhóm 5.

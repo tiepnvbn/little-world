@@ -54,23 +54,26 @@ export const FLOW = {
   slowDown: line("Từ từ nào! Bé nghe kỹ rồi hãy chọn nhé.", "Slow down! Listen carefully, then choose."),
 };
 
-/** The day's train ride (trip.ts). */
+/** Riding through a leg of the journey (journey.ts). */
 export const TRIP = {
   start: line("Lên tàu nào! Mình cùng đi chuyến tàu hôm nay nhé!", "All aboard! Let's go on today's train ride!"),
   next: line("Tút tút! Tàu đến trạm tiếp theo rồi!", "Toot toot! Here comes the next stop!"),
   last: line("Trạm cuối cùng rồi đó!", "This is the last stop!"),
   done: line("Về đích rồi! Hôm nay bé học được thật nhiều điều hay. Gấu Nhỏ thương bé lắm!", "We made it! You learned so many new things today. Little Bear is so proud of you!"),
-  tomorrow: line("Mai mình lại đi chuyến tàu mới nhé!", "Tomorrow we'll take a new train ride!"),
   skip: line("Mình đi tiếp nhé!", "Let's go on!"),
 };
 
-/** Said with the game's title when the app opens on the game to play next (nextUp.ts). */
-export const NEXT_UP = {
-  continue: line("Mình chơi tiếp nhé!", "Let's keep playing!"),
-  practice: line("Mình luyện thêm một chút nhé!", "Let's practise a little more!"),
-  new: line("Mình thử trò mới nhé!", "Let's try a new game!"),
+/** The map on the home screen and the play corner. */
+export const JOURNEY = {
+  /** Two games at a stop. */
+  choose: line("Bé thích trò nào? Chạm vào một trò nhé!", "Which game do you like? Tap one!"),
+  /** Tapping a stop further on. */
+  wait: line("Mình chơi ở trạm đang sáng trước nhé!", "Let's play at the shining stop first!"),
+  corner: line("Góc chơi của bé đây! Bé thích chơi gì nào?", "Here is your play corner! What would you like to play?"),
+  /** At the end of a leg that put a new game in the play corner. */
+  opened: line("Góc chơi có trò mới rồi đó!", "There is a new game in your play corner!"),
 };
 
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(NEXT_UP)];
+  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(JOURNEY)];
 }

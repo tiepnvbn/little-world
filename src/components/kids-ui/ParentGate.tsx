@@ -75,7 +75,7 @@ export function ParentGate({ onOpen }: { onOpen: () => void }) {
         onClick={() => setAsking(true)}
         className="flex h-12 items-center gap-2 rounded-full bg-white/80 px-4 text-sm font-bold text-slate-500 shadow-sm select-none"
       >
-        ⚙️ Bố mẹ
+        ⚙️<span className="max-[400px]:hidden"> Bố mẹ</span>
       </button>
       {asking && (
         <ParentCheck
