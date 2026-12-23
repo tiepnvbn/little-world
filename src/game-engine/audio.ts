@@ -271,41 +271,31 @@ let speakToken = 0;
 /**
  * Speakers, Bluetooth headphones and laptop sound chips fall asleep in silence
  * and swallow the first fraction of a second when sound comes back, which cut
- * the first word off a line ("Về nhà" was heard as "nhà"). So a hiss far too
- * quiet to hear runs under the voice and between lines, and a line waits a
- * moment before its first word, longer when the speaker may have been asleep.
+ * the first word off a line ("Về nhà" was heard as "nhà"). So a line that
+ * follows a silence opens with a short pulse too low and faint to hear (20 Hz,
+ * about -50 dB), and the first word comes once the speaker is awake. Nothing
+ * keeps playing between lines.
  */
-const HISS_LEVEL = 0.0015; // about -56 dB
-const HISS_LINGER_MS = 30_000;
-const LEAD_ASLEEP = 0.45;
-const LEAD_AWAKE = 0.15;
+const WAKE_SECONDS = 0.4;
+const AWAKE_FOR = 0.3;
+let lastVoiceEnd = -Infinity;
 
-let hiss: AudioBufferSourceNode | null = null;
-let hissTimer: ReturnType<typeof setTimeout> | undefined;
-
-/** Keeps the speaker awake; returns how many seconds to wait before the first word. */
+/** Wakes the speaker if it may be asleep; returns how many seconds to wait before the first word. */
 function wakeSpeaker(c: AudioContext): number {
-  clearTimeout(hissTimer);
-  if (hiss) return LEAD_AWAKE;
-  const buf = c.createBuffer(1, c.sampleRate, c.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * HISS_LEVEL;
-  hiss = c.createBufferSource();
-  hiss.buffer = buf;
-  hiss.loop = true;
-  hiss.connect(c.destination);
-  hiss.start();
-  return LEAD_ASLEEP;
-}
-
-/** Lets the speaker sleep again once nothing has been said for a while. */
-function restSpeaker() {
-  clearTimeout(hissTimer);
-  hissTimer = setTimeout(() => {
-    hiss?.stop();
-    hiss?.disconnect();
-    hiss = null;
-  }, HISS_LINGER_MS);
+  const t0 = c.currentTime;
+  if (t0 - lastVoiceEnd < AWAKE_FOR) return 0;
+  const osc = c.createOscillator();
+  const g = c.createGain();
+  osc.frequency.value = 20;
+  // Faded in and out so the pulse itself makes no click.
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(0.003, t0 + 0.1);
+  g.gain.setValueAtTime(0.003, t0 + WAKE_SECONDS);
+  g.gain.linearRampToValueAtTime(0, t0 + WAKE_SECONDS + 0.1);
+  osc.connect(g).connect(c.destination);
+  osc.start(t0);
+  osc.stop(t0 + WAKE_SECONDS + 0.1);
+  return WAKE_SECONDS;
 }
 
 function playBuffer(c: AudioContext, buf: AudioBuffer, lead: number): Promise<void> {
@@ -426,7 +416,6 @@ async function speakNow(parts: SpeechPart[]): Promise<void> {
   });
   const c = audioCtx();
   if (!c || !voiceGain) return;
-  let first = true;
   for (const load of loads) {
     const buf = await load;
     if (token !== speakToken) return;
@@ -434,10 +423,8 @@ async function speakNow(parts: SpeechPart[]): Promise<void> {
     if (c.state !== "running") await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
     if (token !== speakToken) return;
     const line = atSpeed(c, buf, s.voiceSpeed);
-    const lead = wakeSpeaker(c);
-    await playBuffer(c, line, first ? lead : 0);
-    restSpeaker();
-    first = false;
+    await playBuffer(c, line, wakeSpeaker(c));
+    lastVoiceEnd = c.currentTime;
     if (token !== speakToken) return;
   }
 }
