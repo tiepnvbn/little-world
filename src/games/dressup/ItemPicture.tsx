@@ -16,14 +16,13 @@ export function ItemPicture({ id, className = "" }: { id: string; className?: st
     // three.js is loaded only when a picture is drawn, so screens that may show one (the
     // celebration, the home screen) do not download it up front.
     let live = true;
-    const t = window.setTimeout(() => {
-      void import("./thumbs").then(({ renderThumbs }) => {
-        if (live) setSrc(renderThumbs([item], friend)?.get(id) ?? null);
-      });
-    }, 30);
+    let stop = () => {};
+    void import("./thumbs").then(({ drawThumbs }) => {
+      if (live) stop = drawThumbs([item], friend, (_id, url) => setSrc(url));
+    });
     return () => {
       live = false;
-      clearTimeout(t);
+      stop();
     };
   }, [id, friend]);
   return src ? (

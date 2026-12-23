@@ -72,6 +72,20 @@ const shade = (n: number, k: number) => {
   return `rgb(${c.join(",")})`;
 };
 
+const SIDE_LOCKS = "Q17 25 60 25 Q103 25 104 66 Q103 76 98 80";
+/** The front edge of each hairstyle, the same shapes as in dressup/hair.ts. */
+const BANGS = `M22 80 Q17 76 16 66 ${SIDE_LOCKS} Q95 66 91 54 Q82 50 75 55 Q60 48 45 55 Q38 50 29 54 Q25 66 22 80 Z`;
+const PARTED = `M22 80 Q17 76 16 66 ${SIDE_LOCKS} Q95 60 60 42 Q25 60 22 80 Z`;
+const FRINGE: Record<string, string> = {
+  "short-hair": "M16 68 Q15 25 60 25 Q105 25 104 68 Q99 58 93 50 Q78 54 66 53 Q56 52 51 44 Q44 54 34 57 Q22 61 16 68 Z",
+  "long-hair": PARTED,
+  bun: PARTED,
+  pigtails: BANGS,
+  "curly-hair": BANGS,
+  ponytail: `M22 80 Q17 76 16 66 ${SIDE_LOCKS} Q97 62 88 55 Q66 52 46 44 Q28 52 22 80 Z`,
+};
+
+/** The friend's face as a small flat picture, matching the 3D figure. */
 export function FriendFace({ friend, outfit, size = 120, className = "" }: { friend: Friend; outfit: Outfit; size?: number; className?: string }) {
   const H = hex(friend.hairColor);
   const skin = hex(friend.skin);
@@ -82,66 +96,86 @@ export function FriendFace({ friend, outfit, size = 120, className = "" }: { fri
   const hair = outfit.hair;
   const hat = outfit.hat;
   const glasses = outfit.glasses;
-  const curls = Array.from({ length: 11 }, (_, i) => {
-    const a = Math.PI * (0.95 + (i / 10) * 1.1);
-    return [60 + Math.cos(a) * 42, 62 + Math.sin(a) * 40] as const;
+  const covered = hat !== undefined && hat !== "crown" && hat !== "bow";
+  const curls = Array.from({ length: 13 }, (_, i) => {
+    const a = Math.PI * (0.92 + (i / 12) * 1.16);
+    return [60 + Math.cos(a) * 42, 64 + Math.sin(a) * 38] as const;
   });
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} className={className} role="img" aria-label={friend.vi}>
       {/* hair behind the head */}
-      {hair === "long-hair" && <path d="M16 62 Q16 20 60 20 Q104 20 104 62 L108 116 L12 116 Z" fill={H} />}
+      {hair === "long-hair" && <path d="M15 62 Q15 24 60 24 Q105 24 105 62 Q109 84 104 100 Q102 112 96 116 L24 116 Q18 112 16 100 Q11 84 15 62 Z" fill={H} />}
       {hair === "pigtails" && (
         <>
-          <ellipse cx="14" cy="76" rx="11" ry="18" fill={H} />
-          <ellipse cx="106" cy="76" rx="11" ry="18" fill={H} />
-          <circle cx="19" cy="58" r="5" fill="#FF6FA8" />
-          <circle cx="101" cy="58" r="5" fill="#FF6FA8" />
+          <path d="M17 60 Q3 62 4 78 Q5 92 13 98 Q20 88 21 74 Z" fill={H} />
+          <path d="M103 60 Q117 62 116 78 Q115 92 107 98 Q100 88 99 74 Z" fill={H} />
+          <circle cx="17" cy="61" r="4.5" fill="#FF6FA8" />
+          <circle cx="103" cy="61" r="4.5" fill="#FF6FA8" />
         </>
       )}
-      {hair === "ponytail" && <ellipse cx="102" cy="50" rx="12" ry="20" fill={H} transform="rotate(25 102 50)" />}
-      {hair === "bun" && <circle cx="60" cy="20" r="15" fill={H} />}
-      {hair === "curly-hair" && curls.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="13" fill={H} />)}
+      {hair === "ponytail" && !covered && (
+        <>
+          <path d="M74 28 Q88 10 104 20 Q118 32 110 56 Q104 48 98 42 Q88 34 78 34 Z" fill={H} />
+          <circle cx="79" cy="28" r="5" fill="#FF6FA8" />
+        </>
+      )}
+      {hair === "bun" && !covered && (
+        <>
+          <circle cx="60" cy="17" r="14" fill={H} />
+          <path d="M49 25.5 q11 5 22 0" stroke="#FF6FA8" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </>
+      )}
+      {hair === "short-hair" && !covered && <path d="M59 26 Q57 16 48 18 M61 26 Q64 13 75 15" stroke={H} strokeWidth="5" fill="none" strokeLinecap="round" />}
+      {hair === "curly-hair" && curls.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="11" fill={H} />)}
       {/* ears + head */}
-      <circle cx="20" cy="68" r="8" fill={skin} />
-      <circle cx="100" cy="68" r="8" fill={skin} />
-      <circle cx="60" cy="66" r="40" fill={skin} />
+      <circle cx="18.5" cy="73" r="7.5" fill={skin} />
+      <circle cx="101.5" cy="73" r="7.5" fill={skin} />
+      <circle cx="18.5" cy="73" r="4" fill="#E8754F" opacity="0.22" />
+      <circle cx="101.5" cy="73" r="4" fill="#E8754F" opacity="0.22" />
+      <ellipse cx="60" cy="67" rx="42" ry="39" fill={skin} />
       {/* fringe */}
-      <path d="M19 64 Q18 24 60 24 Q102 24 101 64 Q92 42 70 40 Q64 48 52 42 Q30 42 19 64 Z" fill={H} />
-      {/* face */}
-      <ellipse cx="45" cy="70" rx="7" ry="8.5" fill="#2B1D18" />
-      <ellipse cx="75" cy="70" rx="7" ry="8.5" fill="#2B1D18" />
-      <circle cx="47.5" cy="67" r="2.6" fill="#fff" />
-      <circle cx="77.5" cy="67" r="2.6" fill="#fff" />
-      <circle cx="42.8" cy="73.5" r="1.2" fill="#fff" />
-      <circle cx="72.8" cy="73.5" r="1.2" fill="#fff" />
+      <path d={FRINGE[hair] ?? FRINGE["short-hair"]} fill={H} />
+      {hair === "curly-hair" && [32, 46, 60, 74, 88].map((x) => <circle key={x} cx={x} cy={40 + Math.abs(x - 60) * 0.14} r="10" fill={H} />)}
+      {/* face, as on the 3D friend (vocab/body/kidFace.ts) */}
+      <path d="M39.5 59 q5 -3.5 10 -1.2 M80.5 59 q-5 -3.5 -10 -1.2" stroke={shade(friend.hairColor, 0.85)} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <ellipse cx="45" cy="71.5" rx="5.6" ry="7.2" fill="#3F2A22" />
+      <ellipse cx="75" cy="71.5" rx="5.6" ry="7.2" fill="#3F2A22" />
+      <circle cx="46.8" cy="68.7" r="2.2" fill="#fff" />
+      <circle cx="76.8" cy="68.7" r="2.2" fill="#fff" />
+      <circle cx="43.2" cy="74.3" r="1" fill="#fff" />
+      <circle cx="73.2" cy="74.3" r="1" fill="#fff" />
       {friend.lashes && (
         <>
-          <path d="M38.5 66 l-4.5 -2.5 M39.5 63 l-3 -4" stroke="#2B1D18" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M81.5 66 l4.5 -2.5 M80.5 63 l3 -4" stroke="#2B1D18" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M40.2 68.5 l-4.2 -1.6 M41.2 66 l-3.4 -3.2" stroke="#3F2A22" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M79.8 68.5 l4.2 -1.6 M78.8 66 l3.4 -3.2" stroke="#3F2A22" strokeWidth="1.8" strokeLinecap="round" />
         </>
       )}
-      <ellipse cx="34" cy="83" rx="7" ry="5" fill="#FF8FA3" opacity="0.55" />
-      <ellipse cx="86" cy="83" rx="7" ry="5" fill="#FF8FA3" opacity="0.55" />
-      <path d="M54 85 q6 0 12 0 q-1 7 -6 7 q-5 0 -6 -7 Z" fill="#A8323E" />
-      <path d="M56.5 89.5 q3.5 -2.5 7 0 q-1.5 2.5 -3.5 2.5 q-2 0 -3.5 -2.5 Z" fill="#FF8A95" />
+      <ellipse cx="33.5" cy="82" rx="6.5" ry="4.6" fill="#FF7F86" opacity="0.5" />
+      <ellipse cx="86.5" cy="82" rx="6.5" ry="4.6" fill="#FF7F86" opacity="0.5" />
+      <ellipse cx="60" cy="78" rx="3" ry="2.3" fill="#E8754F" opacity="0.35" />
+      <path d="M51 84 q9 1.6 18 0 q-0.5 10.5 -9 10.5 q-8.5 0 -9 -10.5 Z" fill="#A8323E" />
+      <path d="M54.8 91.8 q5.2 -3.4 10.4 0 q-2 2.7 -5.2 2.7 q-3.2 0 -5.2 -2.7 Z" fill="#FF8F8F" />
       {glasses && (
         <g>
-          <circle cx="45" cy="70" r="11.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
-          <circle cx="75" cy="70" r="11.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
-          <path d="M56.5 69 h7" stroke={color(glasses)} strokeWidth="3" />
+          <circle cx="45" cy="71.5" r="10.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
+          <circle cx="75" cy="71.5" r="10.5" fill={glasses === "sunglasses" ? "#263238" : "none"} stroke={color(glasses)} strokeWidth="3" />
+          <path d="M55.5 70 q4.5 -2.5 9 0" stroke={color(glasses)} strokeWidth="3" />
         </g>
       )}
       {/* on the head */}
       {hat === "crown" && (
         <g>
           <path d="M36 34 L36 14 L46 24 L53 8 L60 22 L67 8 L74 24 L84 14 L84 34 Z" fill={color(hat)} stroke={shade(itemColorNum(friend, hat), 0.8)} strokeWidth="1.5" />
-          <circle cx="60" cy="28" r="3.5" fill="#E53950" />
+          <circle cx="60" cy="27" r="3.8" fill="#F0476A" />
+          <circle cx="44" cy="28" r="2.2" fill="#4FC3F7" />
+          <circle cx="76" cy="28" r="2.2" fill="#FF8FC0" />
         </g>
       )}
       {hat === "cap" && (
         <g>
           <path d="M18 52 Q18 14 60 14 Q102 14 102 52 Z" fill={color(hat)} />
           <path d="M28 52 Q60 40 100 52 Q104 58 96 58 Q60 50 24 58 Q18 56 28 52 Z" fill={shade(itemColorNum(friend, hat), 0.8)} />
+          <path d="M60 22 l2.7 5.5 6 0.9 -4.3 4.2 1 6 -5.4 -2.8 -5.4 2.8 1 -6 -4.3 -4.2 6 -0.9 Z" fill="#fff" />
         </g>
       )}
       {hat === "woolly-hat" && (
@@ -156,6 +190,10 @@ export function FriendFace({ friend, outfit, size = 120, className = "" }: { fri
           <ellipse cx="60" cy="40" rx="58" ry="11" fill={color(hat)} />
           <path d="M28 40 Q28 8 60 8 Q92 8 92 40 Z" fill={color(hat)} />
           <rect x="28" y="30" width="64" height="8" fill="#FF7EB3" />
+          {[0, 72, 144, 216, 288].map((a) => (
+            <circle key={a} cx={80 + 5 * Math.cos((a * Math.PI) / 180)} cy={32 + 5 * Math.sin((a * Math.PI) / 180)} r="4" fill="#fff" />
+          ))}
+          <circle cx="80" cy="32" r="3.2" fill="#FFD23F" />
         </g>
       )}
       {hat === "helmet" && (
@@ -176,8 +214,7 @@ export function FriendFace({ friend, outfit, size = 120, className = "" }: { fri
       )}
       {hat === "bow" && (
         <g transform="translate(88 30) rotate(20)">
-          <path d="M0 0 L-16 -10 L-16 10 Z" fill={color(hat)} />
-          <path d="M0 0 L16 -10 L16 10 Z" fill={color(hat)} />
+          <path d="M0 0 Q-8 -12 -16 -8 Q-21 0 -16 8 Q-8 12 0 0 Z M0 0 Q8 -12 16 -8 Q21 0 16 8 Q8 12 0 0 Z" fill={color(hat)} />
           <circle r="5" fill={shade(itemColorNum(friend, hat), 0.85)} />
         </g>
       )}
