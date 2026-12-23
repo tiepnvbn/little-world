@@ -58,6 +58,12 @@ Câu tiếng Anh (chế độ English, Song ngữ và các bài học tiếng An
 - Chữ cái viết là `{name:A}` (tên chữ "ây") và `{sound:A}` (âm /æ/). Script đổi chúng thành phiên âm chính xác,
   vì máy đọc chữ "A" đứng một mình thành mạo từ "ơ". Âm của từng chữ nằm trong `SOUNDS` ở `generate_en.py`.
 
+- Từ đứng một mình hay bị đọc sai phụ âm ("Fish!" thành "vish", "Cap!" thành "cab"), vì Kokoro chọn kiểu đọc theo độ dài câu.
+  `takes-en.json` ghi cách đọc riêng cho từng câu như vậy: `style` là kiểu đọc của câu dài chừng ấy âm, `speed` là tốc độ.
+  Nghe thấy từ nào sai thì thử `style` 24, 40, 60, 100 rồi thu lại bằng `--list cau.txt`.
+- Từ bị chỉ sai cách đọc ("scissors", "close the window") thì sửa phiên âm trong `SAY_AS` ở `generate_en.py`.
+- Câu thu lại cũng phải ghi vào `retaken.json`, như giọng tiếng Việt.
+
 ```bash
 pip install kokoro-onnx soundfile
 npm run voice:phrases
