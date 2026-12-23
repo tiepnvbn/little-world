@@ -27,6 +27,8 @@ import { TripStrip } from "@/components/kids-ui/TripStrip";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
 import { useMarkVisit } from "./lastVisit";
+import { askChoice, cornerGames, getCameFrom, leaveStop, useJourney } from "./journey";
+import { useLegContext } from "./useLeg";
 import { neighbour, type Step } from "./flow";
 import { startsInFind } from "./world";
 import { usePremium } from "@/services/premium/premium";
@@ -40,6 +42,10 @@ import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** The ride's last "next stop": the finish line. */
 const TRIP_END = "__trip-end";
+/** The next stop has two games: the map asks which one. */
+const TRIP_CHOICE = "__trip-choice";
+/** A stop without an end (songs, a place to explore) counts as played after this long, even if the child leaves it. */
+const ENOUGH_MS = 60_000;
 
 /** Rounds in a row of a game with nothing left to clear before the next game opens by itself. */
 const ROUNDS_IN_A_ROW = 3;
@@ -71,8 +77,8 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   const baseAge = settings.child.age;
 
   useMarkVisit(gameId);
-  // Played as a stop of today's train ride (trip.ts): fixed when the game opens.
-  // Or as a step of the day's lesson on the way to first grade (its own ride, beside the train).
+  // Played as a stop of the leg on the map (journey.ts): fixed when the game opens.
+  // Or as a step of the day's lesson on the way to first grade (its own ride, beside the leg).
   const [lane] = useState<Lane>(() => (lessonStopIndex(getTrip(childId, "lesson"), gameId, lesson) >= 0 ? "lesson" : "trip"));
   const [tripAt] = useState(() =>
     lane === "lesson" ? lessonStopIndex(getTrip(childId, "lesson"), gameId, lesson) : lesson ? -1 : stopIndex(getTrip(childId), gameId, startsInFind()),
@@ -272,7 +278,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         rounds.current += 1;
         // Move on to the next game once every stage was just cleared, or after a
         // few rounds of a game with nothing left to clear; else the next round starts.
-        // On the train ride every stop is one round: the next stop opens after it.
+        // On a leg every stop is one round: the next stop opens after it.
         const trip = tripRef.current;
         if (trip.at >= 0) tripStars(childId, trip.at, stars, lane);
         // The last step played: the lesson counts even if the child closes the app on the stars.
@@ -394,8 +400,17 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   const router = useRouter();
   const premium = usePremium();
   const [findMode] = useState(startsInFind);
-  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge || baseAge <= 3, unlocked: !!premium?.unlocked };
-  const tripNext: Step | null = inTrip && trip ? (trip.stops[tripAt + 1] ?? { id: TRIP_END, href: lane === "lesson" ? "/roadmap/done" : "/trip" }) : null;
+  // Off the ride, "next game" stays among the games in the child's play corner.
+  const journey = useJourney(childId);
+  const legContext = useLegContext();
+  const only = useMemo(
+    () => (settings.showAllGames || !legContext ? undefined : new Set(cornerGames(journey, legContext).games.map((g) => g.id))),
+    [settings.showAllGames, legContext, journey],
+  );
+  const flowOpts = { age: baseAge, hideOutOfAge: settings.hideOutOfAge || baseAge <= 3, unlocked: !!premium?.unlocked, only };
+  const stopAfter = inTrip ? trip?.stops[tripAt + 1] : undefined;
+  const tripNext: Step | null =
+    inTrip && trip ? (stopAfter?.alt ? { id: TRIP_CHOICE, href: "/" } : (stopAfter ?? { id: TRIP_END, href: lane === "lesson" ? "/roadmap/done" : "/trip" })) : null;
   const nextStep = tripNext ?? neighbour(gameId, findMode, 1, flowOpts);
   const prevStep = inTrip ? null : neighbour(gameId, findMode, -1, flowOpts);
   const tripRef = useRef<{ at: number; last: boolean; beforeLast: boolean; lesson?: number }>({ at: tripAt, last: false, beforeLast: false });
@@ -426,9 +441,32 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
       if (lane === "lesson" && step.id === TRIP_END && trip?.lesson) markLessonDone(childId, trip.lesson);
       goTo(step);
     };
+    if (step.id === TRIP_CHOICE)
+      return {
+        icon: "🗺️",
+        title: ui.nextStop,
+        go: () => {
+          askChoice();
+          go();
+        },
+      };
     if (step.id === TRIP_END) return { icon: "🏁", title: lang === "en" ? "Finish" : "Về đích", go };
     const g = getGame(step.id);
     return g ? { icon: g.icon, title: gameTitle(g, lang), go } : undefined;
+  };
+  // 🏠 goes back to the map or the play corner, wherever the game was opened.
+  const [homeHref] = useState(() => (inTrip ? "/" : getCameFrom()));
+  const opened = useRef(0);
+  useEffect(() => {
+    opened.current = Date.now();
+  }, []);
+  /** Leaving a stop, done or not, opens the one after it (journey.ts). */
+  const leave = () => {
+    if (inTrip && lane === "trip") leaveStop(childId, tripAt, !staged && Date.now() - opened.current > ENOUGH_MS);
+  };
+  const goHome = () => {
+    playSfx("tap");
+    leave();
   };
   const nextLink = link(nextStep);
   const prevLink = link(prevStep);
@@ -437,9 +475,9 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
     <div className="flex h-dvh flex-col overflow-hidden" style={{ background: game.theme.bg }}>
       <header className="flex shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 short:py-1.5">
         <Link
-          href="/"
+          href={homeHref}
           aria-label={ui.home}
-          onClick={() => playSfx("tap")}
+          onClick={goHome}
           className="kid-btn grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:h-16 sm:w-16 sm:text-3xl short:h-12 short:w-12 short:text-2xl"
         >
           <Icon3D e="🏠" />
@@ -486,6 +524,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
                   ? undefined
                   : () => {
                       void speakParts(t.line(TRIP.skip));
+                      leave();
                       nextLink.go();
                     }
               }
@@ -589,8 +628,9 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
                 ▶
               </button>
               <Link
-                href="/"
+                href={homeHref}
                 aria-label={ui.home}
+                onClick={goHome}
                 className="kid-btn grid h-28 w-28 place-items-center rounded-full bg-white text-5xl shadow-lg short:h-24 short:w-24"
               >
                 <Icon3D e="🏠" />

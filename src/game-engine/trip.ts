@@ -2,23 +2,19 @@
 
 import { useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
-import type { LangMode } from "@/i18n/lang";
-import { GAMES, domainGames, isRecommended } from "./registry";
-import { PATH_GAME_IDS, PLACES, WORLD_GAME_IDS, isGameFree, type Place } from "./world";
-import { todayPick } from "./today";
-import type { AgeGroup, DomainId, LessonStep } from "./types";
+import { PATH_GAME_IDS } from "./world";
+import type { LessonStep } from "./types";
 
 /**
- * "Chuyến tàu hôm nay": one tap starts a short ride through a few games from
- * different areas (a place lesson, thinking, words, a song or movement break,
- * feelings...), each opening by itself after the one before, and then the
- * ride ends with Gấu Nhỏ saying goodbye. It keeps what makes short videos easy
- * to start (no choosing, always something new next) but it has an end, and
- * every stop teaches something.
+ * A ride: a short row of games played one after another, with an end. The stops of a
+ * leg of the journey ("Chặng", see journey.ts) are one, the steps of a first-grade
+ * lesson (services/parent/roadmap.ts) another.
  */
 export interface TripStop {
   id: string;
   href: string;
+  /** The other game the child can pick at this stop. */
+  alt?: { id: string; href: string };
 }
 
 export interface Trip {
@@ -27,110 +23,36 @@ export interface Trip {
   stops: TripStop[];
   /** Index of the stop to play now; `stops.length` once the ride is over. */
   at: number;
-  /** Stars won at each stop (0 when the stop had no score). */
+  /** Stars won at each stop (0 when it was left before the end). */
   stars: number[];
+  /** On the "trip" lane: which leg of the journey this is (1, 2, 3...). */
+  leg?: number;
   /** On the "lesson" lane: which lesson of the twelve-week path this is (1–72). */
   lesson?: number;
 }
 
 /**
- * Two rides can be under way side by side: today's train ("trip") and the
- * day's lesson on the way to first grade ("lesson", see services/parent/roadmap.ts),
- * whose stops carry `?lesson=…&step=…` in their address.
+ * Two rides can be under way side by side: the leg of the journey ("trip") and the
+ * day's lesson on the way to first grade ("lesson"), whose stops carry
+ * `?lesson=…&step=…` in their address.
  */
 export type Lane = "trip" | "lesson";
 
-/** Every ride ends with an episode of "Phim cùng Gấu": the treat at the end of the line. */
+/** Every leg ends with an episode of "Phim cùng Gấu": the treat at the end of the line. */
 export const EPISODE_STOP: TripStop = { id: "episodes", href: "/games/episodes?ep=next" };
-
-/** Games that are not a stop: open-ended corners, the calm story shelf, and the microphone game (a parent turns the mic on). */
-const NOT_A_STOP = new Set(["dress-up", "stories", "drawing", "kitchen", "speak", EPISODE_STOP.id]);
-
-/** Stops in a ride for the age: about 15 minutes for a small child. */
-export function tripLength(age: AgeGroup): number {
-  return age <= 2 ? 4 : age === 3 ? 5 : 6;
-}
 
 export function dayKey(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Days since 2024-01-01, local time. */
-function dayIndex(d: Date): number {
-  return Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(2024, 0, 1).getTime()) / 86400000);
-}
-
-/**
- * Today's ride (pure, the same all day): today's pick first, then one game from
- * each area in turn, a movement or music break in the middle. Five-year-olds
- * (not in English mode) always get a "ready for school" stop.
- */
-export function buildTrip(
-  d: Date,
-  age: AgeGroup,
-  open: (p: Place) => boolean,
-  pack = PLACES.every(open),
-  lang: LangMode = "vi",
-): TripStop[] {
-  // The last stop is always an episode.
-  const n = tripLength(age) - 1;
-  const day = dayIndex(d);
-  const first = todayPick(d, age, open, pack, lang);
-  const firstId = first.kind === "place" ? first.gameId : first.game.id;
-  // Story or drawing days start the ride with the place of the week instead.
-  const stops: TripStop[] = NOT_A_STOP.has(firstId) ? [] : [{ id: firstId, href: first.href }];
-  const used = new Set(stops.map((s) => s.id));
-
-  const corner = GAMES.filter(
-    (g) =>
-      !WORLD_GAME_IDS.has(g.id) &&
-      !NOT_A_STOP.has(g.id) &&
-      isRecommended(g, age) &&
-      (pack || isGameFree(g.id)) &&
-      (lang !== "en" || g.domain !== "school"),
-  );
-  const rowOf = (id: DomainId) => domainGames(corner, id, age, true);
-  const pickFrom = (id: DomainId, k: number) => {
-    const row = rowOf(id).filter((g) => !used.has(g.id));
-    if (!row.length) return null;
-    const g = row[(day + k) % row.length];
-    used.add(g.id);
-    return { id: g.id, href: `/games/${g.id}` };
-  };
-
-  // Learning areas in turn, starting at a different one each day; school first at five.
-  const learning: DomainId[] = ["thinking", "language", "feelings", ...(age >= 4 ? (["school"] as DomainId[]) : [])];
-  const turn = learning.map((_, i) => learning[(i + day) % learning.length]);
-  if (age >= 5 && lang !== "en") turn.sort((a, b) => (a === "school" ? -1 : b === "school" ? 1 : 0));
-  const middle = Math.floor(n / 2);
-  let k = 0;
-  for (let guard = 0; stops.length < n && guard < 4 * n; guard++) {
-    if (stops.length === middle) {
-      // A break to move or sing, half way.
-      const brk = pickFrom(day % 2 ? "movement" : "arts", k) ?? pickFrom(day % 2 ? "arts" : "movement", k);
-      if (brk) stops.push(brk);
-    }
-    if (stops.length >= n) break;
-    const s = pickFrom(turn[k % turn.length], Math.floor(k / turn.length));
-    k++;
-    if (s) stops.push(s);
-  }
-  return [...stops.slice(0, n), EPISODE_STOP];
-}
-
 const keyFor = (childId: string, lane: Lane = "trip") => `${lane}:${childId}`;
 
 export const getTrip = (childId: string, lane: Lane = "trip") => readKey<Trip | null>(keyFor(childId, lane), null);
 
-/** Today's trip as stored, or null when none was started today. */
-export function todaysTrip(t: Trip | null, now: Date): Trip | null {
-  return t && t.day === dayKey(now) ? t : null;
-}
-
-/** Starts (or restarts after a finished ride) today's trip. */
-export function startTrip(childId: string, stops: TripStop[], now = new Date(), lesson?: number): Trip {
-  const t: Trip = { day: dayKey(now), stops, at: 0, stars: stops.map(() => 0), ...(lesson ? { lesson } : {}) };
+/** Starts a ride: a lesson when `lesson` is given, else a leg of the journey. */
+export function startTrip(childId: string, stops: TripStop[], now = new Date(), lesson?: number, leg?: number): Trip {
+  const t: Trip = { day: dayKey(now), stops, at: 0, stars: stops.map(() => 0), ...(lesson ? { lesson } : {}), ...(leg ? { leg } : {}) };
   writeKey(keyFor(childId, lesson ? "lesson" : "trip"), t);
   return t;
 }
@@ -159,6 +81,22 @@ export function tripStars(childId: string, at: number, stars: number, lane: Lane
   const next = [...t.stars];
   next[at] = Math.max(next[at] ?? 0, stars);
   writeKey(keyFor(childId, lane), { ...t, stars: next });
+}
+
+/** The child picked the other game at stop `at`: the two change places. */
+export function pickAlt(childId: string, at: number) {
+  const t = getTrip(childId);
+  const s = t?.stops[at];
+  if (!t || !s?.alt) return;
+  const stops = [...t.stops];
+  stops[at] = { ...s.alt, alt: { id: s.id, href: s.href } };
+  writeKey(keyFor(childId), { ...t, stops });
+}
+
+/** Puts other stops from the current one on (the games left can no longer be opened, or the child had a birthday). */
+export function replaceRest(childId: string, stops: TripStop[]) {
+  const t = getTrip(childId);
+  if (t) writeKey(keyFor(childId), { ...t, stops, stars: stops.map((_, i) => t.stars[i] ?? 0) });
 }
 
 /** Moves on from stop `at`; returns the next stop, or null when the ride is over. */
