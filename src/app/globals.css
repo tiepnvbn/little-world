@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./lw-pics.css";
 
 /*
  * Responsive helpers.
@@ -16,7 +17,8 @@
  * pictures in the games (a 200px apple) looked blurry. Noto Color Emoji
  * (SIL Open Font License, public/fonts/noto-emoji/OFL.txt) is a vector
  * colour font (COLRv1), split by Unicode range so only the slices in use
- * download. Browsers that cannot draw COLRv1 (Safari) keep the system emoji.
+ * download. Our own icons ("LW Pics", lw-pics.css) come first; Noto covers the
+ * emoji we have not drawn. Browsers that cannot draw COLRv1 (Safari) keep the system emoji.
  */
 @font-face {
   font-family: "LW Emoji";
@@ -95,7 +97,7 @@
 }
 @supports font-tech(color-COLRv1) {
   :root {
-    --font-app: var(--font-kids), "LW Emoji", ui-rounded, system-ui, sans-serif;
+    --font-app: var(--font-kids), "LW Pics", "LW Emoji", ui-rounded, system-ui, sans-serif;
   }
 }
 

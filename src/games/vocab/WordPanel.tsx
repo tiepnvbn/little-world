@@ -2,6 +2,7 @@
 
 import type { VocabWord } from "./words";
 import { useI18n } from "@/game-engine/settings";
+import { SpeakerIcon } from "@/components/kids-ui/SpeakerButton";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /**
@@ -226,7 +227,7 @@ export function FindCard({
       ) : (
         <>
           <button type="button" onClick={onListen} aria-label={listenLabel} className={btn}>
-            <Icon3D e="🔈" />
+            <SpeakerIcon />
           </button>
           <span className="min-w-0 flex-1 text-center" aria-live="polite">
             {found ? (

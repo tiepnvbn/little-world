@@ -5,6 +5,8 @@
  * one leg with arms up like a tree. Used in demos.ts as "@frog:jump",
  * "@kid:hug", "@mum:open".
  */
+import { BackHair, CAST, Head } from "@/games/shared/action-pic/people";
+
 export type FigureName = "frog" | "kid" | "mum";
 
 export function Figure({ name, pose }: { name: FigureName; pose: string }) {
@@ -19,44 +21,44 @@ function Frog({ pose }: { pose: string }) {
       {jump ? (
         <>
           {/* back legs stretched out behind and down */}
-          <path d="M44 74 L22 100 L8 112" stroke="#4CAF50" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M76 74 L98 100 L112 112" stroke="#4CAF50" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <ellipse cx="6" cy="113" rx="9" ry="4" fill="#388E3C" />
-          <ellipse cx="114" cy="113" rx="9" ry="4" fill="#388E3C" />
+          <path d="M44 74 L22 100 L8 112" stroke="#57B356" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M76 74 L98 100 L112 112" stroke="#57B356" strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="6" cy="113" rx="9" ry="4" fill="#3F9A3C" />
+          <ellipse cx="114" cy="113" rx="9" ry="4" fill="#3F9A3C" />
           {/* front legs reaching up */}
-          <path d="M44 50 L30 24" stroke="#4CAF50" strokeWidth="9" strokeLinecap="round" />
-          <path d="M76 50 L90 24" stroke="#4CAF50" strokeWidth="9" strokeLinecap="round" />
-          <circle cx="29" cy="21" r="6" fill="#388E3C" />
-          <circle cx="91" cy="21" r="6" fill="#388E3C" />
-          <ellipse cx="60" cy="62" rx="26" ry="30" fill="#66BB6A" />
-          <ellipse cx="60" cy="70" rx="15" ry="18" fill="#C5E1A5" />
+          <path d="M44 50 L30 24" stroke="#57B356" strokeWidth="9" strokeLinecap="round" />
+          <path d="M76 50 L90 24" stroke="#57B356" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="29" cy="21" r="6" fill="#3F9A3C" />
+          <circle cx="91" cy="21" r="6" fill="#3F9A3C" />
+          <ellipse cx="60" cy="62" rx="26" ry="30" fill="#6CC961" />
+          <ellipse cx="60" cy="70" rx="15" ry="18" fill="#B9EAA2" />
         </>
       ) : (
         <>
           {/* sitting: back legs folded at the sides, ready to jump */}
-          <ellipse cx="26" cy="92" rx="20" ry="14" fill="#4CAF50" />
-          <ellipse cx="94" cy="92" rx="20" ry="14" fill="#4CAF50" />
-          <ellipse cx="14" cy="106" rx="13" ry="5" fill="#388E3C" />
-          <ellipse cx="106" cy="106" rx="13" ry="5" fill="#388E3C" />
-          <ellipse cx="60" cy="80" rx="36" ry="28" fill="#66BB6A" />
-          <ellipse cx="60" cy="88" rx="20" ry="16" fill="#C5E1A5" />
-          <path d="M46 96 v12 M74 96 v12" stroke="#4CAF50" strokeWidth="9" strokeLinecap="round" />
-          <ellipse cx="46" cy="110" rx="8" ry="4" fill="#388E3C" />
-          <ellipse cx="74" cy="110" rx="8" ry="4" fill="#388E3C" />
+          <ellipse cx="26" cy="92" rx="20" ry="14" fill="#57B356" />
+          <ellipse cx="94" cy="92" rx="20" ry="14" fill="#57B356" />
+          <ellipse cx="14" cy="106" rx="13" ry="5" fill="#3F9A3C" />
+          <ellipse cx="106" cy="106" rx="13" ry="5" fill="#3F9A3C" />
+          <ellipse cx="60" cy="80" rx="36" ry="28" fill="#6CC961" />
+          <ellipse cx="60" cy="88" rx="20" ry="16" fill="#B9EAA2" />
+          <path d="M46 96 v12 M74 96 v12" stroke="#57B356" strokeWidth="9" strokeLinecap="round" />
+          <ellipse cx="46" cy="110" rx="8" ry="4" fill="#3F9A3C" />
+          <ellipse cx="74" cy="110" rx="8" ry="4" fill="#3F9A3C" />
         </>
       )}
       {/* head with big eyes on top */}
       <g transform={jump ? "translate(0 -16)" : "translate(0 4)"}>
-        <ellipse cx="60" cy="48" rx="30" ry="22" fill="#66BB6A" />
-        <circle cx="44" cy="30" r="12" fill="#66BB6A" />
-        <circle cx="76" cy="30" r="12" fill="#66BB6A" />
+        <ellipse cx="60" cy="48" rx="30" ry="22" fill="#6CC961" />
+        <circle cx="44" cy="30" r="12" fill="#6CC961" />
+        <circle cx="76" cy="30" r="12" fill="#6CC961" />
         <circle cx="44" cy="29" r="8" fill="#fff" />
         <circle cx="76" cy="29" r="8" fill="#fff" />
-        <circle cx="45" cy="30" r="4.5" fill="#1B2A1B" />
-        <circle cx="77" cy="30" r="4.5" fill="#1B2A1B" />
-        <path d={jump ? "M48 54 q12 12 24 0" : "M46 54 q14 8 28 0"} stroke="#1B5E20" strokeWidth="3.5" fill={jump ? "#E57373" : "none"} strokeLinecap="round" />
-        <circle cx="38" cy="50" r="4" fill="#FF8A80" opacity="0.7" />
-        <circle cx="82" cy="50" r="4" fill="#FF8A80" opacity="0.7" />
+        <circle cx="45" cy="30" r="4.5" fill="#4A2C20" />
+        <circle cx="77" cy="30" r="4.5" fill="#4A2C20" />
+        <path d={jump ? "M48 54 q12 12 24 0" : "M46 54 q14 8 28 0"} stroke="#4A2C20" strokeWidth="3.5" fill={jump ? "#A8323E" : "none"} strokeLinecap="round" />
+        <circle cx="38" cy="50" r="4" fill="#FF8D8D" opacity="0.7" />
+        <circle cx="82" cy="50" r="4" fill="#FF8D8D" opacity="0.7" />
       </g>
     </svg>
   );
@@ -87,12 +89,12 @@ function limb(x: number, y: number, len: number, deg: number, side = 1) {
 function Person({ adult, pose }: { adult: boolean; pose: string }) {
   const p = POSES[pose] ?? POSES.stand;
   // Adults are taller, with longer legs.
-  const s = adult ? { head: 15, top: 22, body: 42, leg: 38, arm: 30 } : { head: 17, top: 28, body: 32, leg: 28, arm: 24 };
+  const s = adult ? { head: 18, top: 16, body: 42, leg: 38, arm: 30 } : { head: 20, top: 22, body: 32, leg: 28, arm: 24 };
   const neckY = s.top + s.head * 2 - 2;
   const hipY = neckY + s.body;
-  const skin = "#F6C9A0";
-  const shirt = adult ? "#EC407A" : "#42A5F5";
-  const trousers = adult ? "#6D4C41" : "#1E88E5";
+  const skin = "#FFD3AE";
+  const shirt = adult ? "#FF7FA3" : "#3FA9F5";
+  const trousers = adult ? "#8D5FD3" : "#34589C";
   const leg = (dx: number, deg: number, knee?: number) => {
     const hip = { x: 50 + dx, y: hipY - 2 };
     if (knee) {
@@ -105,7 +107,7 @@ function Person({ adult, pose }: { adult: boolean; pose: string }) {
     return (
       <>
         <path d={`M${hip.x} ${hip.y} L${f.x} ${f.y}`} stroke={trousers} strokeWidth="11" strokeLinecap="round" />
-        <ellipse cx={f.x + 3} cy={f.y + 2} rx="7" ry="4" fill="#37474F" />
+        <ellipse cx={f.x + 3} cy={f.y + 2} rx="7" ry="4" fill={adult ? "#7A4B35" : "#FF6B57"} />
       </>
     );
   };
@@ -131,15 +133,11 @@ function Person({ adult, pose }: { adult: boolean; pose: string }) {
       )}
       {arm(-14, p.la)}
       {arm(14, p.ra)}
-      {/* head */}
-      {adult && <path d={`M${50 - s.head - 3} ${s.top + s.head} q0 ${s.head * 2.2} 6 ${s.head * 2.4} h${s.head * 2 - 6} q6 -${s.head * 0.2} 6 -${s.head * 2.4}z`} fill="#5D4037" />}
-      <circle cx="50" cy={s.top + s.head} r={s.head} fill={skin} />
-      <path d={`M${50 - s.head} ${s.top + s.head - 2} q${s.head} -${s.head * 1.6} ${s.head * 2} 0 q-${s.head * 0.4} -${s.head * 0.5} -${s.head} -${s.head * 0.55} q-${s.head * 0.7} 0 -${s.head} ${s.head * 0.55}z`} fill={adult ? "#5D4037" : "#3E2723"} />
-      <circle cx="44" cy={s.top + s.head + 1} r="2.2" fill="#2B1B12" />
-      <circle cx="56" cy={s.top + s.head + 1} r="2.2" fill="#2B1B12" />
-      <path d={`M44 ${s.top + s.head + 7} q6 5 12 0`} stroke="#B23A48" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <circle cx="40" cy={s.top + s.head + 6} r="2.6" fill="#FF9AA2" opacity="0.7" />
-      <circle cx="60" cy={s.top + s.head + 6} r="2.6" fill="#FF9AA2" opacity="0.7" />
+      {/* the same heads as in the action pictures */}
+      <g transform={`translate(50 ${s.top + s.head}) scale(${s.head / 38})`}>
+        <BackHair look={adult ? CAST.mum : CAST.boy} />
+        <Head look={adult ? CAST.mum : CAST.boy} face="smile" />
+      </g>
     </svg>
   );
 }
