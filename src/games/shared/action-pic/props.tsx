@@ -228,6 +228,177 @@ export const Sponge = () => (
   </g>
 );
 
+/** A green bin with a swing lid. */
+export const Bin = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M-30 -84 H30 L24 0 H-24Z" fill="#4CC38A" />
+    <path d="M-14 -70 L-11 -12 M0 -70 V-12 M14 -70 L11 -12" stroke="#34A872" strokeWidth={5} strokeLinecap="round" />
+    <rect x={-36} y={-94} width={72} height={14} rx={7} fill="#34A872" />
+  </g>
+);
+
+export const BananaPeel = ({ x = 0, y = 0, s = 1 }: { x?: number; y?: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" strokeLinecap="round">
+    <path d="M0 -14 Q-24 -14 -28 6 M0 -14 Q24 -14 28 6 M0 -14 Q-6 -2 -4 10" stroke="#FFD23F" strokeWidth={11} />
+    <path d="M0 -14 V-22" stroke="#8F5A38" strokeWidth={6} />
+  </g>
+);
+
+/** The toy box: open with toys looking out when `full`. */
+export const ToyBox = ({ x, y, full = false }: { x: number; y: number; full?: boolean }) => (
+  <g transform={`translate(${x} ${y})`}>
+    {full && (
+      <>
+        <Teddy x={-20} y={-74} s={0.95} />
+        <Ball x={24} y={-70} r={17} />
+      </>
+    )}
+    <rect x={-50} y={-62} width={100} height={62} rx={9} fill="#54BDF7" />
+    <rect x={-56} y={-68} width={112} height={15} rx={7} fill="#2497DF" />
+    <path d="M0 -18 C-16 -29 -9 -40 0 -32 C9 -40 16 -29 0 -18Z" fill="#FFFFFF" />
+  </g>
+);
+
+export const Block = ({ x, y, color, r = 0 }: { x: number; y: number; color: string; r?: number }) => (
+  <g transform={`translate(${x} ${y}) rotate(${r})`}>
+    <rect x={-12} y={-12} width={24} height={24} rx={5} fill={color} />
+    <circle r={5} fill="#FFFFFF" opacity={0.7} />
+  </g>
+);
+
+export const Cookie = ({ x = 0, y = 0, s = 1 }: { x?: number; y?: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <circle r={17} fill="#D99A58" />
+    <circle r={14.5} fill="#E8B173" />
+    {[[-6, -5], [5, -7], [7, 4], [-3, 6]].map(([a, b]) => (
+      <circle key={`${a}${b}`} cx={a} cy={b} r={2.8} fill="#7A4B35" />
+    ))}
+  </g>
+);
+
+/** A cot with the baby in it: asleep, or awake and crying. */
+export const Cot = ({ x, y, awake = false }: { x: number; y: number; awake?: boolean }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-72} y={-54} width={144} height={30} rx={10} fill="#FFFFFF" />
+    <g transform="translate(-36 -66)">
+      <circle r={25} fill="#FFD3AE" />
+      <path d="M0 -24 q0 -9 8 -8" stroke="#5A3524" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {awake ? (
+        <>
+          <path d="M-13 -5 l8 3 l-8 3 M13 -5 l-8 3 l8 3" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+          <ellipse cy={11} rx={7} ry={7} fill="#A8323E" />
+          <path d="M-19 4 q-6 9 0 11 q6 -2 0 -11z M19 4 q-6 9 0 11 q6 -2 0 -11z" fill="#4DB8F0" />
+        </>
+      ) : (
+        <path d="M-14 -1 q5 5 9 0 M5 -1 q5 5 9 0 M-4 10 q4 3 8 0" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+      )}
+      <circle cx={-15} cy={8} r={4} fill="#FF8D8D" opacity={0.6} />
+      <circle cx={15} cy={8} r={4} fill="#FF8D8D" opacity={0.6} />
+    </g>
+    <path d="M-20 -46 Q0 -76 34 -66 Q66 -62 70 -40 V-24 H-20Z" fill="#8F7BF0" />
+    <path d="M-76 -96 V4 M76 -96 V4" stroke="#D39A6A" strokeWidth={10} strokeLinecap="round" />
+    <rect x={-80} y={-36} width={160} height={11} rx={5} fill="#D39A6A" />
+    <rect x={-80} y={-8} width={160} height={11} rx={5} fill="#D39A6A" />
+    <path d="M-50 -30 V-4 M-25 -30 V-4 M0 -30 V-4 M25 -30 V-4 M50 -30 V-4" stroke="#C48856" strokeWidth={7} />
+  </g>
+);
+
+export const Drum = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M-34 -48 V-8 Q0 12 34 -8 V-48Z" fill="#FF6B57" />
+    <path d="M-32 -40 L-16 -4 L0 -36 L16 -4 L32 -40" stroke="#FFD23F" strokeWidth={5} fill="none" strokeLinejoin="round" />
+    <ellipse cy={-48} rx={35} ry={12} fill="#FFFFFF" />
+    <ellipse cy={-48} rx={35} ry={12} fill="none" stroke="#FFD23F" strokeWidth={5} />
+  </g>
+);
+
+/** A sitting cat with its tail out to the left; `cross` when someone hurts it. */
+export const Cat = ({ x, y, cross = false }: { x: number; y: number; cross?: boolean }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d={cross ? "M-20 -14 Q-50 -10 -74 -40" : "M-20 -10 Q-58 0 -50 -34"} stroke="#EE9B45" strokeWidth={12} fill="none" strokeLinecap="round" />
+    <path d="M-30 0 C-34 -52 -14 -66 4 -66 C26 -66 36 -46 32 0Z" fill="#F7AE5C" />
+    <ellipse cx={3} cy={-16} rx={15} ry={18} fill="#FFF0DA" />
+    <ellipse cx={-10} cy={-2} rx={11} ry={7} fill="#F7AE5C" />
+    <ellipse cx={16} cy={-2} rx={11} ry={7} fill="#F7AE5C" />
+    <g transform="translate(4 -82)">
+      <path d="M-30 -8 L-26 -40 L-6 -26Z M30 -8 L26 -40 L6 -26Z" fill="#EE9B45" />
+      <ellipse rx={33} ry={28} fill="#F7AE5C" />
+      <path d="M-7 -26 V-16 M0 -28 V-15 M7 -26 V-16" stroke="#DD8630" strokeWidth={4} strokeLinecap="round" />
+      <ellipse cx={0} cy={10} rx={13} ry={9} fill="#FFF0DA" />
+      {cross ? (
+        <path d="M-19 -9 L-8 -4 M19 -9 L8 -4 M-6 15 q6 -7 12 0" stroke={INK} strokeWidth={3.4} fill="none" strokeLinecap="round" />
+      ) : (
+        <path d="M-18 -1 q5 -7 10 0 M8 -1 q5 -7 10 0 M-6 11 q3 4 6 0 q3 4 6 0" stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
+      )}
+      {cross && [-13, 13].map((cx) => <circle key={cx} cx={cx} cy={0} r={3.6} fill={INK} />)}
+      <ellipse cy={6} rx={3.4} ry={2.4} fill="#E8608F" />
+      <path d="M-20 8 l-18 -3 M-20 13 l-17 4 M20 8 l18 -3 M20 13 l17 4" stroke="#DD8630" strokeWidth={2.4} strokeLinecap="round" />
+    </g>
+  </g>
+);
+
+export const Flower = ({ x = 0, y = 0, s = 1, color = "#FF7FA3", stem = 46 }: { x?: number; y?: number; s?: number; color?: string; stem?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d={`M0 0 V${-stem}`} stroke="#4AA853" strokeWidth={5} strokeLinecap="round" />
+    <path d={`M0 ${-stem * 0.4} q14 -14 20 -2 q-10 9 -20 2z`} fill="#4AA853" />
+    {[0, 72, 144, 216, 288].map((a) => (
+      <circle key={a} cx={0} cy={-stem - 11} r={8.5} fill={color} transform={`rotate(${a} 0 ${-stem})`} />
+    ))}
+    <circle cy={-stem} r={6.5} fill="#FFD23F" />
+  </g>
+);
+
+export const FlowerBed = ({ x, y }: { x: number; y: number }) => (
+  <g>
+    <ellipse cx={x + 40} cy={y} rx={78} ry={13} fill="#8A5A3C" />
+    <Flower x={x - 14} y={y} color="#FF7FA3" stem={50} />
+    <Flower x={x + 22} y={y + 3} color="#8F7BF0" stem={62} />
+    <Flower x={x + 58} y={y} color="#FFB52E" stem={48} />
+    <Flower x={x + 94} y={y + 3} color="#FF6B57" stem={58} />
+  </g>
+);
+
+export const Bag = ({ x = 0, y = 0, s = 1, color = "#54BDF7" }: { x?: number; y?: number; s?: number; color?: string }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-12 26 C-14 -4 14 -4 12 26" stroke="#7A4B35" strokeWidth={5} fill="none" />
+    <path d="M8 24 q14 -26 26 -20 q0 12 -16 24z" fill="#4CC38A" />
+    <circle cx={-10} cy={22} r={10} fill="#FF6B57" />
+    <path d="M-28 22 H28 L24 72 Q24 76 19 76 H-19 Q-24 76 -24 72Z" fill={color} />
+  </g>
+);
+
+/** The washbasin; `on` when water is running over. */
+export const Basin = ({ x, y, on = false }: { x: number; y: number; on?: boolean }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M-12 -78 H12 L18 0 H-18Z" fill="#DCE8F5" />
+    <path d="M22 -100 V-140 Q22 -156 4 -156 H-10 V-142" stroke="#9AA5B8" strokeWidth={12} fill="none" strokeLinecap="round" />
+    <path d="M10 -164 H34" stroke="#FF6B57" strokeWidth={9} strokeLinecap="round" />
+    {on && <path d="M-10 -138 V-94" stroke="#4DB8F0" strokeWidth={12} strokeLinecap="round" />}
+    <path d="M-58 -104 H58 Q54 -66 20 -66 H-20 Q-54 -66 -58 -104Z" fill="#FFFFFF" stroke="#C3D0E3" strokeWidth={4} />
+    <rect x={-64} y={-112} width={128} height={14} rx={7} fill="#FFFFFF" stroke="#C3D0E3" strokeWidth={4} />
+    {on && (
+      <>
+        <path d="M-46 -102 Q-56 -70 -52 -34 M44 -102 Q56 -66 50 -20" stroke="#4DB8F0" strokeWidth={9} fill="none" strokeLinecap="round" />
+        <ellipse cy={3} rx={76} ry={9} fill="#8FD3F7" />
+      </>
+    )}
+  </g>
+);
+
+export const Phone = () => (
+  <g transform="rotate(14)">
+    <rect x={-8} y={-22} width={16} height={32} rx={5} fill="#3A4152" />
+  </g>
+);
+
+export const Notes = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`} fill="#F04444" stroke="#F04444">
+    <ellipse cx={0} cy={0} rx={7} ry={5} />
+    <path d="M6 -1 V-26 L28 -32 V-7" strokeWidth={5} fill="none" strokeLinejoin="round" />
+    <ellipse cx={22} cy={-6} rx={7} ry={5} />
+  </g>
+);
+
 export const Heart = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 9 C-16 -2 -9 -13 0 -5 C9 -13 16 -2 0 9Z" fill="#FF5C7A" />
 );

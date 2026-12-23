@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { useI18n } from "@/game-engine/settings";
 import { PickGame, type PickRound, type PickSpec } from "@/games/shared/PickGame";
+import { Icon3D } from "@/components/kids-ui/Icon3D";
 import { JOB_TEXT, jobById, jobRounds } from "./data";
 
 /** Ai làm nghề này?: see a tool, tap the person who uses it. */
@@ -20,12 +21,12 @@ export default function Jobs(props: GameProps) {
       label: (id) => (lang === "en" ? jobById(id).name.en : jobById(id).name.vi),
       top: (r) => (
         <div className="rounded-3xl bg-white/80 px-6 py-2 leading-none shadow" style={{ fontSize: "min(14vw, 16vh, 110px)" }} aria-hidden>
-          {jobById(r.answer).tool}
+          <Icon3D e={jobById(r.answer).tool} />
         </div>
       ),
       option: (id, size) => (
         <span className="leading-none" style={{ fontSize: size * 0.55 }} aria-hidden>
-          {jobById(id).person}
+          <Icon3D e={jobById(id).person} />
         </span>
       ),
     }),

@@ -15,9 +15,9 @@ const ALL = FEELINGS.map((f) => f.id);
 export function feelingsConfig(age: PlayLevel): FeelingsConfig {
   switch (age) {
     case 2:
-      return { rounds: 4, options: 2, feelings: ["happy", "sad", "sleepy", "surprised"], stories: 0 };
+      return { rounds: 5, options: 2, feelings: ["happy", "sad", "sleepy", "surprised"], stories: 2 };
     case 3:
-      return { rounds: 5, options: 3, feelings: ALL, stories: 0 };
+      return { rounds: 6, options: 3, feelings: ALL, stories: 2 };
     case 4:
       return { rounds: 6, options: 3, feelings: ALL, stories: 2 };
     case 5:
@@ -36,7 +36,8 @@ export interface FeelingsRound {
 }
 
 export function buildFeelingsRounds(cfg: FeelingsConfig, rng: Rng = Math.random): FeelingsRound[] {
-  const stories = sample(SITUATIONS, cfg.stories, rng);
+  // Only stories about a feeling this age is learning.
+  const stories = sample(SITUATIONS.filter((s) => cfg.feelings.includes(s.feeling)), cfg.stories, rng);
   const finds: string[] = [];
   while (finds.length < cfg.rounds - stories.length) finds.push(...shuffle(cfg.feelings, rng));
   const asks = [

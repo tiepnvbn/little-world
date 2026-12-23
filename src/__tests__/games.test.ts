@@ -16,6 +16,7 @@ import {
   pieceConfig,
   sliceConfig,
 } from "@/games/picture-match/logic";
+import { SCENES } from "@/games/picture-match/scenes";
 import { sliceFrame, wedgeBox } from "@/games/picture-match/PieArt";
 import { buildShoppingList, COINS_ON_HAND, listSize, MAX_LIST, shopWord, TALK } from "@/games/roleplay/shop/script";
 
@@ -81,6 +82,8 @@ describe.each(AGE_GROUPS)("age %i", (age) => {
   it("missing-piece choices are distinct and include the missing piece once", () => {
     const cfg = pieceConfig(age);
     for (const r of buildPieceRounds(cfg, seeded(age))) {
+      const alike = r.grid === 3 ? (SCENES.find((s) => s.id === r.scene)!.alike ?? []).filter((g) => g.includes(r.missing)).flat() : [];
+      for (const o of r.options) if (o.scene === r.scene && o.cell !== r.missing) expect(alike).not.toContain(o.cell);
       const keys = r.options.map((p) => `${p.scene}:${p.cell}`);
       expect(keys).toHaveLength(cfg.options);
       expect(new Set(keys).size).toBe(cfg.options);
