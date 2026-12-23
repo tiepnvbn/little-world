@@ -24,6 +24,7 @@ import { SoundToggle } from "@/components/kids-ui/SoundToggle";
 import { Mascot } from "@/components/kids-ui/Mascot";
 import { LessonIntro, lessonLabel } from "@/components/kids-ui/LessonIntro";
 import { TripStrip } from "@/components/kids-ui/TripStrip";
+import { FreeNav, FreeNavButton, type FreeNavLink } from "@/components/kids-ui/FreeNav";
 import { GRACE_SECONDS, getSitting, overBy, recordSittingTime, stateOf } from "./session";
 import { treatForGame } from "@/services/comeback/companion";
 import { useMarkVisit } from "./lastVisit";
@@ -55,7 +56,7 @@ export const STOP_ANSWERS = 8;
 export const WRONG_STREAK = 3;
 /** How long the board ignores taps then. */
 export const CALM_MS = 3000;
-/** On the ride: playing time after which any stop is done (a 2-year-old can't find ⏭). */
+/** On the ride: playing time after which a stop with questions is done (a 2-year-old can't find ⏭). Never in free play. */
 export const STOP_MAX_MS = 150_000;
 /** A step made for a lesson ends by itself; this only frees a child who got stuck. */
 export const STEP_MAX_MS = 480_000;
@@ -123,6 +124,13 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   const wrongStreak = useRef(0);
   const firstTry = useRef(true);
   const [calm, setCalm] = useState(false);
+  // Free play (GameApi.setFreePlay): the child decides when to go on.
+  const [free, setFree] = useState(false);
+  const freeRef = useRef(false);
+  /** Things tapped in free play, and whether this play was already counted as finished. */
+  const explored = useRef(0);
+  const cheered = useRef(false);
+  const tripRef = useRef<{ at: number; last: boolean; beforeLast: boolean; lesson?: number }>({ at: tripAt, last: false, beforeLast: false });
   const bus = useMemo(() => createLifecycleBus(), []);
   const activeSince = useRef<number | null>(null);
   const level = useRef(1);
@@ -150,6 +158,8 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   useEffect(() => {
     activeSince.current = Date.now();
     level.current = 1;
+    explored.current = 0;
+    cheered.current = false;
     updateGameProgress(childId, gameId, (p) => ({
       ...p,
       plays: p.plays + 1,
@@ -211,14 +221,53 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
     };
   }, [calm, t]);
 
+  /** Counts a finished play: progress, a treat for the pet, stars on the ride, a new thing to wear. */
+  const bookPlay = useCallback(
+    (stars: number) => {
+      const { staged, stage, baseAge } = stageInfo.current;
+      let before = 0;
+      let after = 0;
+      updateGameProgress(childId, gameId, (p) => {
+        before = p.stagesCleared ?? 0;
+        after = staged ? afterStage(before, stage, stars, baseAge) : before;
+        return {
+          ...p,
+          completions: p.completions + 1,
+          bestStars: Math.max(p.bestStars, stars),
+          lastStars: stars,
+          ...afterGame(p, stars, staged ? 0 : 1),
+          ...(staged ? { stagesCleared: after } : {}),
+        };
+      });
+      // Learning feeds the child's pet.
+      treatForGame(childId);
+      // A place played for the first time can give a new thing to wear.
+      const newItem = syncRewards(childId, getProgress(childId), getHabitLog(childId))[0];
+      // On a leg every stop is one round: the next stop opens after it.
+      const trip = tripRef.current;
+      if (trip.at >= 0) tripStars(childId, trip.at, stars, lane);
+      return { before, after, newItem };
+    },
+    [childId, gameId, lane],
+  );
+
   const api: GameApi = useMemo(() => {
+    const itemLine = (id: string | undefined) => {
+      const item = id ? ITEM_BY_ID.get(id) : undefined;
+      return item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : [];
+    };
     const self: GameApi = {
       correct(detail) {
         playSfx("correct");
         track("answer_correct", { level: level.current, detail });
         recordLearned(childId, detail);
         recordAnswer(childId, gameId, true, detail);
-        // On the ride, a stop that never ends by itself (a place, a word lesson) ends after enough right answers.
+        // Looking round is not answering: it never ends the stop.
+        if (freeRef.current) {
+          explored.current += 1;
+          return;
+        }
+        // On the ride, a stop that never ends by itself (the "find it" game of a place) ends after enough right answers.
         const counts = firstTry.current;
         firstTry.current = true;
         wrongStreak.current = 0;
@@ -248,30 +297,12 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         const secs = flushTime();
         const stars = Math.max(1, Math.min(3, Math.round(r.stars)));
         const { staged, stage, baseAge } = stageInfo.current;
-        let before = 0;
-        let after = 0;
-        updateGameProgress(childId, gameId, (p) => {
-          before = p.stagesCleared ?? 0;
-          after = staged ? afterStage(before, stage, stars, baseAge) : before;
-          return {
-            ...p,
-            completions: p.completions + 1,
-            bestStars: Math.max(p.bestStars, stars),
-            lastStars: stars,
-            ...afterGame(p, stars, staged ? 0 : 1),
-            ...(staged ? { stagesCleared: after } : {}),
-            savedState: undefined,
-          };
-        });
+        const { before, after, newItem } = bookPlay(stars);
+        updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: undefined }));
         track("game_completed", { level: level.current, durationSeconds: secs });
-        // Learning feeds the child's pet.
-        treatForGame(childId);
         playSfx("tada");
         const newStage = after > before;
         const allDone = newStage && after >= stagePath(baseAge).length;
-        // A place played for the first time can give a new thing to wear.
-        const newItem = syncRewards(childId, getProgress(childId), getHabitLog(childId))[0];
-        const item = newItem ? ITEM_BY_ID.get(newItem) : undefined;
         const len = stagePath(baseAge).length;
         // The next stage is open once this one is cleared (or was cleared before).
         const next = staged && stage + 1 < len && stage + 1 <= after;
@@ -279,17 +310,16 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         rounds.current += 1;
         // Move on to the next game once every stage was just cleared, or after a
         // few rounds of a game with nothing left to clear; else the next round starts.
-        // On a leg every stop is one round: the next stop opens after it.
+        // Free play (a drawing put away, a story read) never moves on by itself.
         const trip = tripRef.current;
-        if (trip.at >= 0) tripStars(childId, trip.at, stars, lane);
         // The last step played: the lesson counts even if the child closes the app on the stars.
         if (lane === "lesson" && trip.last && trip.lesson) markLessonDone(childId, trip.lesson);
-        const finished = trip.at >= 0 || allDone || (rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
+        const finished = trip.at >= 0 || allDone || (!freeRef.current && rounds.current >= ROUNDS_IN_A_ROW && (!staged || after >= len));
         setResult({ stars, sticker: newStage ? stickerFor(gameId, before) : undefined, next, newItem, finished });
         const following = nextRef.current;
         void speakParts([
           ...(allDone ? t.stagesAll : newStage ? t.stageClear : t.gameDone),
-          ...(item ? [...t.line(NEW_ITEM_LINE), ...t.vocabTap(item)] : []),
+          ...itemLine(newItem),
           ...(trip.at >= 0
             ? lane === "lesson"
               ? trip.last
@@ -301,6 +331,16 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
               : []),
         ]);
       },
+      setFreePlay(on) {
+        freeRef.current = on;
+        setFree(on);
+      },
+      cheer() {
+        cheered.current = true;
+        track("game_completed", { level: level.current });
+        playSfx("tada");
+        return itemLine(bookPlay(3).newItem);
+      },
       saveState(state) {
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: state }));
       },
@@ -310,14 +350,14 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
       speak: (text: string) => speak(text),
     };
     return self;
-  }, [childId, gameId, flushTime, track, t, lane, pathStep]);
+  }, [childId, gameId, flushTime, track, t, lane, pathStep, bookPlay]);
 
-  // On the ride, a stop with no end (songs, the xylophone, a place to explore) closes by itself after a while.
+  // On the ride, a stop with questions closes by itself after a while; free play goes on as long as the child likes.
   useEffect(() => {
-    if (tripAt < 0 || paused || result) return;
+    if (tripAt < 0 || free || paused || result) return;
     const id = setTimeout(() => api.complete({ stars: pathStep ? 1 : 3 }), pathStep ? STEP_MAX_MS : STOP_MAX_MS);
     return () => clearTimeout(id);
-  }, [tripAt, paused, result, api, pathStep]);
+  }, [tripAt, free, paused, result, api, pathStep]);
 
   // --- Daily play limit: when today's time is up, the bear says it is time to rest.
   const [resting, setResting] = useState(false);
@@ -414,7 +454,6 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
     inTrip && trip ? (stopAfter?.alt ? { id: TRIP_CHOICE, href: "/" } : (stopAfter ?? { id: TRIP_END, href: lane === "lesson" ? "/roadmap/done" : "/trip" })) : null;
   const nextStep = tripNext ?? neighbour(gameId, findMode, 1, flowOpts);
   const prevStep = inTrip ? null : neighbour(gameId, findMode, -1, flowOpts);
-  const tripRef = useRef<{ at: number; last: boolean; beforeLast: boolean; lesson?: number }>({ at: tripAt, last: false, beforeLast: false });
   useEffect(() => {
     const len = trip?.stops.length ?? 0;
     // On the train, "last" is said when the stop to come is the last one; a lesson is done with its last step.
@@ -434,6 +473,17 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
     },
     [gameId, router],
   );
+  const opened = useRef(0);
+  useEffect(() => {
+    opened.current = Date.now();
+  }, []);
+  /** Leaving a stop after looking round in it for a while: it is done, with its stars, not left half way. */
+  const countFreePlay = () => {
+    if (!inTrip || !freeRef.current || cheered.current || completed.current) return;
+    if (explored.current < STOP_ANSWERS && Date.now() - opened.current < ENOUGH_MS) return;
+    cheered.current = true;
+    bookPlay(3);
+  };
   const link = (step: Step | null) => {
     if (!step) return undefined;
     // On the ride, going on moves the train first.
@@ -457,12 +507,9 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   };
   // 🏠 goes back to the map or the play corner, wherever the game was opened.
   const [homeHref] = useState(() => (inTrip ? "/" : getCameFrom()));
-  const opened = useRef(0);
-  useEffect(() => {
-    opened.current = Date.now();
-  }, []);
   /** Leaving a stop, done or not, opens the one after it (journey.ts). */
   const leave = () => {
+    countFreePlay();
     if (inTrip && lane === "trip") leaveStop(childId, tripAt, !staged && Date.now() - opened.current > ENOUGH_MS);
   };
   const goHome = () => {
@@ -471,6 +518,26 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
   };
   const nextLink = link(nextStep);
   const prevLink = link(prevStep);
+  const skipStop = () => {
+    if (!nextLink) return;
+    void speakParts(t.line(TRIP.skip));
+    leave();
+    nextLink.go();
+  };
+  // Free play has no end, so its ways out always show: back (to the map on the ride) and on.
+  const freeNav = free && !result && !bedtime;
+  const freeBack: FreeNavLink | undefined = !freeNav
+    ? undefined
+    : inTrip
+      ? { icon: "🗺️", label: lang === "en" ? "Back to the map" : "Về bản đồ" }
+      : prevLink && { icon: prevLink.icon, label: `${ui.prevGame}: ${prevLink.title}` };
+  const freeNext: FreeNavLink | undefined = freeNav && nextLink ? { icon: nextLink.icon, label: `${inTrip ? ui.nextStop : ui.nextGame}: ${nextLink.title}` } : undefined;
+  const goBack = () => {
+    if (!inTrip) return prevLink?.go();
+    goHome();
+    router.push(homeHref);
+  };
+  const goOn = () => (inTrip ? skipStop() : nextLink?.go());
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden" style={{ background: game.theme.bg }}>
@@ -483,6 +550,7 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         >
           <Icon3D e="🏠" />
         </Link>
+        {freeBack && <FreeNavButton dir="back" {...freeBack} onClick={goBack} className="max-sm:hidden" />}
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           {/* Two short lines on a narrow phone rather than a cut-off name. */}
           {lane === "lesson" && inTrip && lesson && <p className="text-xs leading-none font-extrabold text-violet-600 sm:text-base">{lessonLabel(lesson.lesson)}</p>}
@@ -520,18 +588,11 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
               reducedMotion={reducedMotion}
               icon={lane === "lesson" ? "🎒" : "🚂"}
               skipAfter={pathStep ? STEP_SKIP_MS : undefined}
-              onSkip={
-                result || !nextLink
-                  ? undefined
-                  : () => {
-                      void speakParts(t.line(TRIP.skip));
-                      leave();
-                      nextLink.go();
-                    }
-              }
+              onSkip={result || !nextLink || freeNav ? undefined : skipStop}
             />
           )}
         </div>
+        {freeNext && <FreeNavButton dir="next" {...freeNext} onClick={goOn} className="max-sm:hidden" />}
         <SoundToggle />
         <button
           type="button"
@@ -545,6 +606,8 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
           <Icon3D e="⏸️" />
         </button>
       </header>
+
+      <FreeNav back={freeBack} next={freeNext} onBack={goBack} onNext={goOn} className="sm:hidden" />
 
       <main className="relative min-h-0 flex-1">
         <LifecycleContext.Provider value={bus}>
@@ -645,7 +708,10 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
                     <button
                       key={l.sign}
                       type="button"
-                      onClick={l.go}
+                      onClick={() => {
+                        countFreePlay();
+                        l.go();
+                      }}
                       aria-label={`${l.label}: ${l.title}`}
                       className="kid-btn flex h-16 items-center gap-2 rounded-full bg-white px-4 text-3xl shadow-md short:h-14"
                     >

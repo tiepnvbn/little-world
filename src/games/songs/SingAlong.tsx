@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
+import { useFreePlay } from "@/game-engine/lifecycle";
 import { audioNow, playMelody, playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import { getSettings, useI18n } from "@/game-engine/settings";
 import { Mascot } from "@/components/kids-ui/Mascot";
@@ -29,8 +30,9 @@ function words(line: Song["lines"][number]) {
  * Sing along: a music box plays a traditional song while each word lights up,
  * for the child and parent to sing together.
  */
-export default function SingAlong({ paused, reducedMotion }: GameProps) {
+export default function SingAlong({ paused, api, reducedMotion }: GameProps) {
   const { t, mode } = useI18n();
+  useFreePlay(api);
   const [songId, setSongId] = useState<string | null>(null);
   const [pos, setPos] = useState<{ line: number; index: number } | null>(null);
   const [playing, setPlaying] = useState(false);

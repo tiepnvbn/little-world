@@ -20,7 +20,7 @@ const VIEW: TapView = { fit: [2.8, 5], center: [0, 0.52, 0], elevation: 0.03, st
  * "My Body": a sculpted cartoon child the kid can spin all the way round (swipe or the
  * arrow buttons) and tap anywhere to hear the English name of that part
  * ("Nose!" then "cái mũi"). The word list works the other way round: tap a
- * word and the figure turns to show it. Done once every part was heard.
+ * word and the figure turns to show it. Every part heard gets a cheer.
  * "Find it" mode asks for a part ("Find the nose!") and the child taps it.
  */
 export default function BodyParts({ age, paused, savedState, api, reducedMotion, next }: GameProps) {

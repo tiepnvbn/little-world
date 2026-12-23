@@ -25,7 +25,7 @@ function placeFrom(saved: unknown, places: SceneTopic[]): SceneTopic {
 /**
  * A lesson made of several 3D places (rooms of a house, corners of a shop):
  * pick a place with the buttons (its name is spoken), tap a thing to hear its
- * English name, swipe to turn. Done once every thing in every place was heard.
+ * English name, swipe to turn. Every thing in every place heard gets a cheer; the child stays as long as they like.
  */
 export function SceneLesson({
   places,
@@ -79,7 +79,7 @@ export function SceneLesson({
     if (paused || r.id === place.id) return;
     playSfx("whoosh");
     setPlace(r);
-    api.saveState({ heard, room: r.id });
+    if (heard.length < allWords.length) api.saveState({ heard, room: r.id });
     // In find mode the new room starts a new round, which speaks for itself.
     if (mode === "learn") void speakParts(t.vocabTap(r.name));
   };

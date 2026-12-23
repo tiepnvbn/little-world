@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { SpeechPart } from "./audio";
 
 /** Age groups used across the app. 5 means "5 tuổi trở lên". */
 export type AgeGroup = 2 | 3 | 4 | 5;
@@ -80,6 +81,18 @@ export interface GameApi {
   incorrect(detail?: Record<string, unknown>, opts?: { explore?: boolean }): void;
   levelComplete(level: number): void;
   complete(result: CompleteResult): void;
+  /**
+   * Free play: a place to look round, listen or make something, with nothing to test.
+   * While it is on, nothing ends or opens the next game by itself; the child leaves
+   * with ⏮ ⏭ when they have had enough. Use `useFreePlay` (lifecycle.ts).
+   */
+  setFreePlay(on: boolean): void;
+  /**
+   * Something worth cheering in free play (every word heard, a song played): counts as a
+   * finished play, but the child stays where they are. Returns what to say about a
+   * new thing to wear, if it earned one.
+   */
+  cheer(): SpeechPart[];
   /** Persist in-progress state so the child can resume later. */
   saveState(state: unknown): void;
   clearState(): void;

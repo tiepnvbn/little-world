@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
-import { usePausableTimers } from "@/game-engine/lifecycle";
+import { useFreePlay, usePausableTimers } from "@/game-engine/lifecycle";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import { getSettings, useI18n } from "@/game-engine/settings";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
@@ -24,14 +24,16 @@ export function songLetterAt(time: number): string | null {
 /**
  * ABC board: tap a letter to hear its name and a picture word ("A. apple!").
  * The music tile after Z plays the ABC song and lights up each letter as it
- * is sung. Finishes once every letter has been heard.
+ * is sung. Every letter heard gets a cheer, and the child goes on as long as they like.
  */
 export default function AbcBoard({ paused, savedState, api, reducedMotion }: GameProps) {
   const { t, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const [heard, setHeard] = useState<string[]>(() => heardFrom(savedState));
   const [current, setCurrent] = useState<Letter | null>(null);
-  const [finished, setFinished] = useState(false);
+  /** Goes up with every tap, so the cheer never talks over the next letter or the song. */
+  const taps = useRef(0);
+  useFreePlay(api);
   const [singing, setSinging] = useState<string | null | false>(false);
   const song = useRef<HTMLAudioElement | null>(null);
 
@@ -42,6 +44,7 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
   };
 
   const toggleSong = () => {
+    taps.current += 1;
     if (song.current) return stopSong();
     if (!getSettings().sound) return;
     stopSpeech();
@@ -72,25 +75,26 @@ export default function AbcBoard({ paused, savedState, api, reducedMotion }: Gam
   }, [paused]);
 
   const tap = (l: Letter) => {
-    if (paused || finished) return;
+    if (paused) return;
+    const n = ++taps.current;
     if (song.current) stopSong();
     playSfx("pop");
     setCurrent(l);
-    const next = heard.includes(l.id) ? heard : [...heard, l.id];
+    const fresh = !heard.includes(l.id);
+    const next = fresh ? [...heard, l.id] : heard;
     setHeard(next);
     api.correct({ letter: l.id });
-    if (next.length === LETTERS.length) {
-      setFinished(true);
-      api.clearState();
-      void speakParts(t.letterTap(l)).then(() => {
-        timers.schedule(() => {
-          void speakParts(t.abcDone).then(() => api.complete({ stars: 3 }));
-        }, 300);
-      });
-    } else {
-      api.saveState({ heard: next });
-      void speakParts(t.letterTap(l));
-    }
+    const spoken = speakParts(t.letterTap(l));
+    if (next.length < LETTERS.length) return api.saveState({ heard: next });
+    if (!fresh) return;
+    // Every letter heard: a cheer, and next time the stars start anew.
+    api.clearState();
+    const wear = api.cheer();
+    void spoken.then(() =>
+      timers.schedule(() => {
+        if (n === taps.current) void speakParts([...t.abcDone, ...wear]);
+      }, 300),
+    );
   };
 
   const { ref, cols, size } = useFitGrid<HTMLDivElement>(LETTERS.length + 1, { gap: 10, max: 150 });
