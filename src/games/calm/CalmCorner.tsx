@@ -13,6 +13,7 @@ import { BYE, CALM } from "@/services/comeback/lines";
 import { STORIES, type Story } from "@/games/stories/data";
 import { SONGS, schedule, type Song } from "@/games/songs/songs";
 import { getGallery, type SavedDrawing } from "@/games/drawing/gallery";
+import { StoryStage, pageSeen } from "@/games/stories/film/StoryStage";
 import type { Line } from "@/voice/lines";
 import { useMarkVisit } from "@/game-engine/lastVisit";
 import { PageShell } from "@/components/kids-ui/PageShell";
@@ -145,6 +146,7 @@ function StoryShow({ stories, night, onEnd }: { stories: Story[]; night: boolean
   const tx = (l: Line) => (lang === "en" ? l.en : l.vi);
   const [at, setAt] = useState<{ story: number; page: number } | null>(null);
   const [done, setDone] = useState(false);
+  const clock = useRef(0);
   const list = stories.slice(0, PER_SHOW);
 
   useShow(async (alive) => {
@@ -153,9 +155,10 @@ function StoryShow({ stories, night, onEnd }: { stories: Story[]; night: boolean
       for (let p = 0; p < list[s].pages.length; p++) {
         if (!alive()) return;
         setAt({ story: s, page: p });
-        const start = Date.now();
-        await speakParts([...(p === 0 ? t.line(list[s].title) : []), ...t.line(list[s].pages[p].say)]);
-        await wait(Math.max(dwell(1400), 2500 - (Date.now() - start)));
+        const { id, title, pages } = list[s];
+        clock.current = 0;
+        const spoken = speakParts([...(p === 0 ? t.line(title) : []), ...t.line(pages[p].say)]);
+        await pageSeen({ id, page: p, text: tx(pages[p].say), spoken, clock, still: reduce, alive });
       }
       if (!alive()) return;
       await wait(1000);
@@ -177,12 +180,14 @@ function StoryShow({ stories, night, onEnd }: { stories: Story[]; night: boolean
         </span>
       ) : story && page ? (
         <>
-          <p className={`text-lg font-bold ${night ? "text-indigo-200" : "text-slate-500"}`}>
+          <p className={`shrink-0 text-lg font-bold ${night ? "text-indigo-200" : "text-slate-500"}`}>
             <Icon3D e={story.icon} /> {tx(story.title)}
           </p>
-          <span key={`${at?.story}-${at?.page}`} className={`leading-none tracking-widest ${reduce ? "" : "animate-bounce-in"}`} style={{ fontSize: "min(15vw, 24vh, 160px)" }} aria-hidden>
-            <span className={reduce ? "" : "animate-drift inline-block"}>{page.scene}</span>
-          </span>
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center portrait:flex-initial">
+            <div className="aspect-[3/2] h-full max-h-full max-w-full overflow-hidden rounded-[1.5rem] bg-slate-800 shadow-lg portrait:aspect-[6/5] portrait:h-auto portrait:w-full">
+              <StoryStage key={`${story.id}-${at?.page}`} id={story.id} page={at!.page} still={reduce} clock={clock} />
+            </div>
+          </div>
           <p className={`text-[clamp(18px,3.2vw,32px)] leading-snug font-bold ${night ? "text-white" : "text-slate-700"}`}>{tx(page.say)}</p>
         </>
       ) : (

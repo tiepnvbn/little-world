@@ -977,6 +977,25 @@ html[data-reduce-motion="true"] .animate-drift {
   animation: ep-fx 0.9s ease-out both;
 }
 
+/* The name of a story over the start of its film. */
+@keyframes story-title {
+  0% {
+    transform: translateY(-60%);
+    opacity: 0;
+  }
+  12%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.story-title {
+  animation: story-title 2.6s ease-out both;
+}
+
 @keyframes cr-blink {
   0%,
   92%,
