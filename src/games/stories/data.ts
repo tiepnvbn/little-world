@@ -118,7 +118,7 @@ export const STORIES: Story[] = [
       p("Một bác ếch đi tới hỏi: Con có cần giúp không? Mẹ con tên gì?", "Uncle Frog asks: Do you need help? What is your mum's name?"),
       p("Vịt út lễ phép đáp: Mẹ con là Vịt Trắng ạ! Thế là bác ếch gọi mẹ thật to.", "He answers politely: My mum is White Duck! So Uncle Frog calls her, very loudly."),
       p("Vịt mẹ tìm đến, ôm vịt út thật chặt.", "Mother Duck finds him and gives him a big hug."),
-      p("Vịt mẹ nói: Cảm ơn bác ếch nhiều lắm! Vịt út cũng cúi đầu: Con cảm ơn bác ạ!", "Mother Duck says: Thank you so much, Uncle Frog! The duckling bows too: Thank you!"),
+      p("Vịt mẹ nói: Cảm ơn bác ếch nhiều lắm! Vịt út cũng cúi đầu: Con cảm ơn bác ạ!", "Mother Duck says: Thank you so much, Uncle Frog! The duckling says: Thank you!"),
       p("Vịt mẹ dặn: Con biết đứng yên chờ mẹ, giỏi lắm! Lần sau con nhớ đi sát bên mẹ nhé.", "Mother Duck says: You stayed where you were, well done! Next time, keep close to me."),
     ],
     ask: line("Nếu bị lạc bố mẹ, con sẽ làm gì?", "If you get lost, what should you do?"),
