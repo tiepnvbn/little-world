@@ -1,5 +1,3 @@
-import * as THREE from "three";
-
 /**
  * A tiny sculpting kit: soft shapes are described by a distance function
  * (negative inside, positive outside), melted together, then turned into a
@@ -152,42 +150,4 @@ export function meshOf(f: Sdf, min: V3, max: V3, cell: number) {
     if (inside !== val[at(i, j, k + 1)] < 0) quad(vert[at(i - 1, j - 1, k)], vert[at(i, j - 1, k)], vert[at(i, j, k)], vert[at(i - 1, j, k)], !inside);
   });
   return { points, normals, faces };
-}
-
-/** One lock of hair: a flat leaf that follows `path`, pointed at the tip, with fine strands. */
-export function lockGeometry(path: THREE.Vector3[], up: THREE.Vector3[], width: number, thick: number) {
-  const AROUND = 14;
-  const rings = path.length;
-  const points: number[] = [];
-  const faces: number[] = [];
-  const along: number[] = [];
-  const dir = new THREE.Vector3();
-  const side = new THREE.Vector3();
-  const top = new THREE.Vector3();
-  for (let r = 0; r < rings; r++) {
-    const t = r / (rings - 1);
-    dir.subVectors(path[Math.min(rings - 1, r + 1)], path[Math.max(0, r - 1)]).normalize();
-    side.crossVectors(dir, up[r]).normalize();
-    top.crossVectors(side, dir);
-    const w = r === 0 ? 0.02 : t < 0.42 ? 0.5 + 0.5 * Math.sin((t / 0.42) * (Math.PI / 2)) : Math.max(0.01, 1 - ((t - 0.42) / 0.58) ** 1.8);
-    for (let i = 0; i < AROUND; i++) {
-      const a = (i / AROUND) * Math.PI * 2;
-      const strand = i % 2 ? 0.93 : 1.03;
-      const c = Math.cos(a) * width * w * strand;
-      const s = Math.sin(a) * thick * Math.sqrt(w) * w * strand;
-      points.push(path[r].x + side.x * c + top.x * s, path[r].y + side.y * c + top.y * s, path[r].z + side.z * c + top.z * s);
-      along.push(t);
-      if (r) {
-        const j = (i + 1) % AROUND;
-        const a0 = (r - 1) * AROUND;
-        const b0 = r * AROUND;
-        faces.push(a0 + i, b0 + i, a0 + j, a0 + j, b0 + i, b0 + j);
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
-  geo.setIndex(faces);
-  geo.computeVertexNormals();
-  return { geo, along };
 }

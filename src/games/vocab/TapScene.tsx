@@ -178,11 +178,11 @@ export function TapScene({
 
     const scene = new THREE.Scene();
     const soft = view.softLight;
-    scene.add(soft ? new THREE.HemisphereLight(0xfffaf4, 0xffe0cc, 2) : new THREE.HemisphereLight(0xffffff, 0xffe2c8, 2.2));
-    const sun = soft ? new THREE.DirectionalLight(0xfff4e8, 1.9) : new THREE.DirectionalLight(0xffffff, 1.4);
+    scene.add(soft ? new THREE.HemisphereLight(0xfffaf4, 0xffe6d6, 2.5) : new THREE.HemisphereLight(0xffffff, 0xffe2c8, 2.2));
+    const sun = soft ? new THREE.DirectionalLight(0xfff4e8, 1.25) : new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(soft ? -2.5 : 2, 4, 5);
     scene.add(sun);
-    const back = new THREE.DirectionalLight(0xffffff, soft ? 1.1 : 0.6);
+    const back = new THREE.DirectionalLight(0xffffff, soft ? 0.8 : 0.6);
     back.position.set(soft ? 3 : -3, soft ? 3 : 2, -4);
     scene.add(back);
 
