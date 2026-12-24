@@ -117,7 +117,7 @@ export function Together() {
                 <Icon3D e="🔀" />
               </button>
               <Link href={c.pet ? "/pet" : "/"} onClick={() => playSfx("tap")} aria-label={c.pet ? (lang === "en" ? pet.en : pet.vi) : ui.home} className="kid-btn grid size-24 place-items-center rounded-full bg-white text-5xl shadow-lg">
-                {c.pet ? pet.stages[1] : "🏠"}
+                {c.pet ? pet.face : "🏠"}
               </Link>
             </div>
           </div>

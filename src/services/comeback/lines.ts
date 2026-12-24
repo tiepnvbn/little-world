@@ -1,4 +1,5 @@
 import { line, type Line } from "@/voice/lines";
+import { tripLines } from "@/games/pet/trips";
 
 /** What Gấu Nhỏ and the pet say around the comeback features (recorded, see voice/extra-lines.ts). */
 export const BYE = {
@@ -28,6 +29,26 @@ export const PET = {
   noTreats: line("Hết đồ ăn rồi! Bé chơi xong một trò là có thêm đồ ăn cho bạn nhỏ.", "No food left! Finish a game to get more food for your pet."),
   bath: line("Tắm xong thơm phức rồi!", "All clean and fresh!"),
   play: line("Hihi, vui quá! Bạn nhỏ thích chơi với bé lắm.", "Yay, that was fun! Your pet loves playing with you."),
+  /** The story of the lost colours. */
+  story1: line("Trên ngọn đồi xanh có một cầu vồng bảy màu rất đẹp.", "On a green hill there was a beautiful rainbow with seven colours."),
+  story2: line("Vù vù! Gió to thổi bay mất hết các màu rồi!", "Whoosh! A big wind blew all the colours away!"),
+  story3: line("Có một chiếc hộp trước cửa nhà! Bé chạm vào hộp để mở nhé.", "There is a box at the door! Tap the box to open it."),
+  story4: line("Bé chăm cho bạn nhỏ mau lớn, rồi mình cùng đi tìm lại bảy màu cầu vồng nhé!", "Look after your pet and help it grow. Then let's find the seven rainbow colours together!"),
+  /** Opening the food tray, the bath, the ball, bed and tricks. */
+  menu: line("Bạn nhỏ ăn gì nào? Bé chọn một món nhé!", "What shall we give your pet? Pick some food!"),
+  bigger: line("Bạn nhỏ lớn thêm một chút rồi!", "Your pet has grown a little bigger!"),
+  scrub: line("Bạn nhỏ lấm bùn rồi. Bé xoa cho sạch nhé!", "Your pet is muddy. Rub the mud away!"),
+  throwBall: line("Bé chạm vào bãi cỏ để ném bóng nhé!", "Tap the grass to throw the ball!"),
+  bedtime: line("Bạn nhỏ buồn ngủ rồi. Bé vuốt ve cho bạn ấy ngủ nhé!", "Your pet is sleepy. Stroke it gently to help it sleep!"),
+  wake: line("Bạn nhỏ ngủ dậy rồi, khỏe quá!", "Your pet is awake and feeling great!"),
+  tricks: line("Bé chọn một trò để bạn nhỏ biểu diễn nhé!", "Pick a trick for your pet to show you!"),
+  trickLater: line("Bạn nhỏ lớn thêm chút nữa là làm được trò này đó!", "Your pet will learn this trick when it grows bigger!"),
+  /** Trips. */
+  tripReady: line("Bạn nhỏ khỏe rồi! Mình đi tìm màu cầu vồng nhé!", "Your pet is strong now! Let's go and find a rainbow colour!"),
+  eatFirst: line("Bạn nhỏ ăn một chút rồi mình mới đi xa được nhé!", "Your pet needs to eat a little before the trip!"),
+  map: line("Mình đi đâu nào? Bé chạm vào nơi đang sáng nhé!", "Where shall we go? Tap the shining place!"),
+  tripTomorrow: line("Mai mình đi tìm màu tiếp theo nhé! Hôm nay bé thăm lại bạn cũ được đó.", "Tomorrow we can find the next colour! Today you can visit your old friends."),
+  whole: line("Cầu vồng đủ bảy màu rồi! Các bạn đến ăn mừng cùng bé nè!", "The rainbow has all seven colours! All your friends are here to celebrate with you!"),
   grew: line("Ồ! Bạn nhỏ lớn lên rồi! Nhờ bé chăm ngoan đó.", "Wow! Your pet has grown! Because you took such good care of it."),
   pat: line("Bạn nhỏ thương bé lắm!", "Your pet loves you!"),
 };
@@ -75,5 +96,5 @@ export const JOURNEY = {
 };
 
 export function comebackLines(): Line[] {
-  return [...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(JOURNEY)];
+  return [...tripLines(), ...Object.values(BYE), ...Object.values(PET), ...Object.values(GIFT), ...Object.values(CALM), ...Object.values(FLOW), ...Object.values(TRIP), ...Object.values(JOURNEY)];
 }

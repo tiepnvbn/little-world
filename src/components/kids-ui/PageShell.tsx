@@ -6,11 +6,16 @@ import { playSfx } from "@/game-engine/audio";
 import { SoundToggle } from "./SoundToggle";
 import { Icon3D } from "./Icon3D";
 
-/** A full-screen kids page with a home button, a title and the sound button. */
-export function PageShell({ title, home, bg, extra, children }: { title: string; home: string; bg: string; extra?: ReactNode; children: ReactNode }) {
+/**
+ * A full-screen kids page with a home button, a title and the sound button.
+ * `scene` is a picture that fills the page behind everything; it can be tapped
+ * wherever the content on top lets taps through (pointer-events-none).
+ */
+export function PageShell({ title, home, bg, extra, scene, children }: { title: string; home: string; bg: string; extra?: ReactNode; scene?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden" style={{ background: bg }}>
-      <header className="flex shrink-0 items-center gap-3 px-3 py-2 sm:px-5 sm:py-3">
+    <div className="relative flex h-dvh flex-col overflow-hidden" style={{ background: bg }}>
+      {scene}
+      <header className="relative flex shrink-0 items-center gap-3 px-3 py-2 sm:px-5 sm:py-3">
         <Link
           href="/"
           aria-label={home}
@@ -23,7 +28,7 @@ export function PageShell({ title, home, bg, extra, children }: { title: string;
         {extra}
         <SoundToggle className="shrink-0" />
       </header>
-      <main className="flex min-h-0 flex-1 flex-col items-center gap-3 px-4 pb-5 sm:gap-5">{children}</main>
+      <main className={`relative flex min-h-0 flex-1 flex-col items-center gap-3 px-4 pb-5 sm:gap-5 ${scene ? "pointer-events-none" : ""}`}>{children}</main>
     </div>
   );
 }
