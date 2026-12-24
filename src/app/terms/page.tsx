@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { PACK_LOCK_ON } from "@/services/premium/lock";
 
 export const metadata: Metadata = { title: "Điều khoản sử dụng – Little World" };
 
@@ -18,6 +19,7 @@ const vi: LegalSection[] = [
     title: "2. Phần miễn phí, dùng thử và Gói đầy đủ",
     body: (
       <>
+        {!PACK_LOCK_ON && <p>App đang trong giai đoạn phát triển nên hiện mọi nội dung đều mở miễn phí. Các quy định dưới đây áp dụng khi Gói đầy đủ ra mắt.</p>}
         <p>
           Góc kỹ năng, Thói quen của bé, Góc sáng tạo, hai nơi Nhà của bé, Cơ thể của bé và báo cáo cho bố mẹ luôn miễn phí. Sẵn sàng vào lớp 1,
           Truyện kể, Bếp của bé và các nơi còn lại trên bản đồ thuộc Gói đầy đủ, mở bằng gói trả phí hoặc mã kích hoạt. Mỗi thiết bị được dùng
@@ -94,12 +96,15 @@ const en: LegalSection[] = [
   {
     title: "Free content, the free week and the full pack",
     body: (
-      <p>
-        The skills corner, Good Habits, the creative corner, My home, My body and the parent report are always free. Ready for school, Story Time,
-        My Kitchen and the other places are part of the full pack (free to try for 7 days on each device), unlocked by
-        a purchase or an activation code. Codes are gifts for families, classes and schools: please do not resell or publish them. The pack is
-        unlocked on the device where the code was entered, and must be entered again after deleting data.
-      </p>
+      <>
+        {!PACK_LOCK_ON && <p>The app is still in development, so everything is open for free now. The rules below apply once the full pack launches.</p>}
+        <p>
+          The skills corner, Good Habits, the creative corner, My home, My body and the parent report are always free. Ready for school, Story Time,
+          My Kitchen and the other places are part of the full pack (free to try for 7 days on each device), unlocked by
+          a purchase or an activation code. Codes are gifts for families, classes and schools: please do not resell or publish them. The pack is
+          unlocked on the device where the code was entered, and must be entered again after deleting data.
+        </p>
+      </>
     ),
   },
   {

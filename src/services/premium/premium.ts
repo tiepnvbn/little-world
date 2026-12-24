@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { readKey, subscribeKey, writeKey } from "@/services/storage/local-store";
 import CODES from "./codes.json";
+import { PACK_LOCK_ON } from "./lock";
 
 /**
  * The "world" pack (every place on the map, a new place each month).
@@ -27,6 +28,7 @@ export interface PremiumState {
 const KEY = "premium";
 const TRIAL_KEY = "trial";
 const LOCKED: PremiumState = { unlocked: false };
+const OPEN: PremiumState = { unlocked: true, via: "open" };
 
 /** Every family gets the full pack free for a week from the first day they open the app. */
 export const TRIAL_DAYS = 7;
@@ -44,16 +46,18 @@ export function trialDaysLeft(trial: Trial | null, now: Date): number {
   return used < 0 ? 0 : Math.max(0, TRIAL_DAYS - used);
 }
 
-/** Starts the free week on this device, once. */
-export function startTrial(now = new Date()) {
+/** Starts the free week on this device, once. Waits while the lock is off, so nobody uses up their week now. */
+export function startTrial(now = new Date(), lockOn = PACK_LOCK_ON) {
+  if (!lockOn) return;
   if (!readKey<Trial | null>(TRIAL_KEY, null)) writeKey<Trial>(TRIAL_KEY, { start: now.toISOString() });
 }
 
 // Snapshots must be stable for useSyncExternalStore: reuse the last one while nothing changed.
 let last: { p: PremiumState; t: Trial | null; left: number; out: PremiumState } | null = null;
 
-/** The pack as unlocked by a code, or open while the free week runs. */
-export function getPremium(): PremiumState {
+/** The pack as unlocked by a code, or open while the free week runs or the lock is off. */
+export function getPremium(lockOn = PACK_LOCK_ON): PremiumState {
+  if (!lockOn) return OPEN;
   const p = readKey<PremiumState>(KEY, LOCKED);
   const t = readKey<Trial | null>(TRIAL_KEY, null);
   const left = p.unlocked ? 0 : trialDaysLeft(t, new Date());
@@ -74,7 +78,7 @@ export function usePremium(): PremiumState | null {
         b();
       };
     },
-    getPremium,
+    () => getPremium(),
     () => null,
   );
 }
