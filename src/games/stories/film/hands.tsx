@@ -152,7 +152,8 @@ function germs(t: number): ReactNode {
   );
 }
 
-const TILES = (
+/** The bathroom wall and floor. */
+export const TILES = (
   <>
     <rect width={W} height={H} fill="#CDEFF7" />
     <path d={`${Array.from({ length: 12 }, (_, i) => `M${i * 42} 0 V250`).join(" ")} ${Array.from({ length: 6 }, (_, i) => `M0 ${i * 42 + 20} H480`).join(" ")}`} stroke="#E6F8FC" strokeWidth={4} />
@@ -168,7 +169,7 @@ const TILES = (
   </>
 );
 
-const Bubble = ({ x, y, r }: { x: number; y: number; r: number }) => (
+export const Bubble = ({ x, y, r }: { x: number; y: number; r: number }) => (
   <g>
     <circle cx={x} cy={y} r={r} fill="#FFFFFF" opacity={0.75} />
     <circle cx={x} cy={y} r={r} fill="none" stroke="#9FDCF0" strokeWidth={1.5} />

@@ -7,7 +7,7 @@ import { Sun } from "./sets";
 
 // --- The night outside --------------------------------------------------------------------
 
-const Moon = ({ x, y, r, sleepy = false }: { x: number; y: number; r: number; sleepy?: boolean }) => (
+export const Moon = ({ x, y, r, sleepy = false }: { x: number; y: number; r: number; sleepy?: boolean }) => (
   <g transform={`translate(${x} ${y}) scale(${r / 20})`}>
     <circle r={34} fill="#FFF3B8" opacity={0.12} />
     <circle r={27} fill="#FFF3B8" opacity={0.18} />
@@ -253,10 +253,10 @@ export function Bedroom({ t, lamp = 0, curtain = 0, day, door = 0, dark = 0, sha
 }
 
 /** A band of moonlight from the window down over the bed. */
-const Moonbeam = ({ a }: { a: number }) => (a > 0 ? <path d="M250 140 H328 L372 292 H150Z" fill="#DDE8FF" opacity={0.26 * a} /> : null);
+export const Moonbeam = ({ a }: { a: number }) => (a > 0 ? <path d="M250 140 H328 L372 292 H150Z" fill="#DDE8FF" opacity={0.26 * a} /> : null);
 
 /** Little Bear lying down: his head on the pillow, the rest is under the quilt. */
-const Lying = ({ t, face, asleep }: { t: number; face: "hug" | "smile"; asleep: number }) => (
+export const Lying = ({ t, face, asleep }: { t: number; face: "hug" | "smile"; asleep: number }) => (
   <g transform={`translate(${208} ${186 + swing(t, 4) * 0.8}) rotate(${-14 + swing(t, 4)}) scale(0.68)`}>
     <Head look={CAST.bearPyjamas} face={asleep > 0.5 ? "hug" : face} shut={asleep > 0.2 && asleep <= 0.5} />
   </g>
@@ -478,7 +478,7 @@ function curtains(t: number): ReactNode {
   );
 }
 
-const Zs = ({ t }: { t: number }) =>
+export const Zs = ({ t }: { t: number }) =>
   [0, 1, 2].map((i) => {
     const k = (t / 3.6 + i / 3) % 1;
     return (
