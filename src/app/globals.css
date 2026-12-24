@@ -894,89 +894,6 @@ html[data-reduce-motion="true"] .animate-drift {
   }
 }
 
-/* "Phim cùng Gấu" (episodes): actors walking on, floating, rain. */
-@keyframes ep-in-left {
-  0% {
-    transform: translateX(-60cqw);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-@keyframes ep-in-right {
-  0% {
-    transform: translateX(60cqw);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-@keyframes ep-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8%);
-  }
-}
-@keyframes ep-rain {
-  0% {
-    transform: translateY(-10cqh);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(110cqh);
-    opacity: 0.6;
-  }
-}
-.ep-in-left {
-  animation: ep-in-left 1.4s ease-out both;
-}
-.ep-in-right {
-  animation: ep-in-right 1.4s ease-out both;
-}
-.ep-float {
-  animation: ep-float 3s ease-in-out infinite;
-}
-.ep-rain {
-  top: 0;
-  animation: ep-rain 1.2s linear infinite;
-}
-
-/* "Phim cùng Gấu": clouds drifting, and the whole-body characters (Critter.tsx). */
-@keyframes ep-drift {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(8cqw);
-  }
-}
-.ep-drift {
-  animation: ep-drift 16s ease-in-out infinite;
-}
-@keyframes ep-fx {
-  0% {
-    transform: translate(-50%, 0) scale(0.4);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -12cqmin) scale(1.2);
-    opacity: 0;
-  }
-}
-.ep-fx {
-  animation: ep-fx 0.9s ease-out both;
-}
-
 /* The name of a story over the start of its film. */
 @keyframes story-title {
   0% {
@@ -1232,8 +1149,7 @@ html[data-reduce-motion="true"] .animate-drift {
 }
 @media (prefers-reduced-motion: reduce) {
   .cr-blink,
-  .cr-tear,
-  .ep-drift {
+  .cr-tear {
     animation: none;
   }
 }

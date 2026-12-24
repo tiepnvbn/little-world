@@ -36,12 +36,13 @@ export const blink = (t: number, shift = 0) => (t + shift) % 3.1 > 2.97;
 /** A mouth that talks between `a` and `b`. */
 export const talking = (t: number, a: number, b: number) => (t < a || t > b ? 0 : 0.25 + 0.75 * Math.abs(Math.sin(t * 9) * Math.cos(t * 3.7)));
 
-/** Looks at (x, y) of the stage, `z` times closer, never past its edges. */
-export function Camera({ x = W / 2, y = H / 2, z = 1, children }: { x?: number; y?: number; z?: number; children: ReactNode }) {
+/** Where the camera moves the picture to look at (x, y) of the stage, `z` times closer, never past its edges. */
+export function lookAt({ x = W / 2, y = H / 2, z = 1 }: { x?: number; y?: number; z?: number }): string {
   const tx = Math.min(0, Math.max(W - W * z, W / 2 - x * z));
   const ty = Math.min(0, Math.max(H - H * z, H / 2 - y * z));
-  return <g transform={`translate(${tx} ${ty}) scale(${z})`}>{children}</g>;
+  return `translate(${tx} ${ty}) scale(${z})`;
 }
+export const Camera = ({ children, ...at }: { x?: number; y?: number; z?: number; children: ReactNode }) => <g transform={lookAt(at)}>{children}</g>;
 
 /** Legs, arms and bounce of someone walking; `step` turns once per two steps. */
 export function walk(step: number, adult = false, armed = true): Pick<PersonProps, "legs" | "front" | "back"> & { bob: number } {

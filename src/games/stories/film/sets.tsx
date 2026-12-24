@@ -27,7 +27,8 @@ export const Flower = ({ x, y, c, s = 1, t = 0 }: { x: number; y: number; c: str
   </g>
 );
 
-const FIELD = (
+/** Hills, trees and the fence of the yard, without the sky. */
+export const FIELD = (
   <>
     <path d="M0 190 Q110 142 240 180 T480 168 V320 H0Z" fill="#BFE9A9" />
     <Tree x={52} y={222} s={1.25} />

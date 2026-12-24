@@ -70,6 +70,10 @@ export const CAST = {
   pigGran: { animal: "pig", fur: ["#F9B4C0", "#E98DA0", "#FFD9E0"], hair: "short", hairColor: "", shirt: "#A77BDB", shade: "#8F61C6", trim: "#FFE169", pants: "#A77BDB", dress: 30, shoe: "#E98DA0", adult: true, extra: "glasses" },
   pandaDoctor: { animal: "panda", fur: ["#FBFAF7", "#3B3642", "#FFFFFF"], hair: "short", hairColor: "", shirt: "#FFFFFF", shade: "#DDE8EF", trim: "#7FD0E0", pants: "#FFFFFF", dress: 26, shoe: "#3B3642", adult: true, long: true },
   dogCashier: { animal: "dog", fur: ["#E9BC86", "#A8703F", "#FFF3DF"], hair: "short", hairColor: "", shirt: "#3DB67E", shade: "#2B9A67", trim: "#FFFFFF", pants: "#3DB67E", dress: 24, shoe: "#A8703F", adult: true },
+  // Guests in "Phim cùng Gấu".
+  puppy: { animal: "dog", fur: ["#EDC08A", "#A8703F", "#FFF3DF"], hair: "short", hairColor: "", shirt: "#5CC98B", shade: "#40AE71", stripe: "#E4F9EC", pants: "#3F6FB5", shoe: "#C98F55" },
+  froglet: { animal: "frog", fur: ["#7BD166", "#4C9F3B", "#D8F5C8"], hair: "short", hairColor: "", shirt: "#FF9F6B", shade: "#E98450", pants: "#5C7BD0", shoe: "#4C9F3B" },
+  rabbitMum: { animal: "rabbit", fur: ["#EFE6DD", "#CDBDB0", "#FFFFFF"], hair: "short", hairColor: "", shirt: "#8F7BF0", shade: "#7561DC", trim: "#FFE169", pants: "#8F7BF0", dress: 26, shoe: "#CDBDB0", adult: true },
   frogUncle: { animal: "frog", fur: ["#74C95F", "#4C9F3B", "#D8F5C8"], hair: "short", hairColor: "", shirt: "#FFC94A", shade: "#EBAE25", pants: "#8A6142", shoe: "#4C9F3B", adult: true, long: true },
 } satisfies Record<string, Look>;
 
@@ -276,7 +280,14 @@ function Arm({ from, to, look, hold, hand }: { from: Pt; to: Limb; look: Look; h
   );
 }
 
-function LegShape({ leg: [hip, knee, foot], look, turn = 0 }: { leg: Leg; look: Look; turn?: number }) {
+/** What someone can put on their feet; the number is how far it is on, 0 to 1. */
+export interface Footwear {
+  kind: "boots" | "sandals";
+  on: [number, number];
+}
+const BOOT = ["#FFD23F", "#EBAE25"];
+
+function LegShape({ leg: [hip, knee, foot], look, turn = 0, wear, on = 0 }: { leg: Leg; look: Look; turn?: number; wear?: Footwear["kind"]; on?: number }) {
   const [skin] = skinOf(look);
   const d = `M${hip} Q${knee} ${foot}`;
   const cloth = look.long ? 96 : look.dress ? 6 : 45;
@@ -295,7 +306,24 @@ function LegShape({ leg: [hip, knee, foot], look, turn = 0 }: { leg: Leg; look: 
             <path d="M-11 5 h33 q0 3 -2 3 h-28 q-3 0 -3 -3z" fill="#FFFFFF" />
           </>
         )}
+        {wear === "sandals" && on > 0.5 && (
+          <>
+            <path d="M-12 5 h34 q0 4 -3 4 h-28 q-3 0 -3 -4z" fill="#FF5C7A" />
+            <path d="M0 5 Q6 -10 14 5" stroke="#FF5C7A" strokeWidth={4} />
+          </>
+        )}
       </g>
+      {/* A rubber boot, pulled up over the foot and the shin. */}
+      {wear === "boots" && on > 0.02 && (
+        <g transform={`translate(0 ${(1 - on) * 26})`} opacity={Math.min(1, on * 3)}>
+          <path d={d} stroke={BOOT[0]} strokeWidth={23} pathLength={100} strokeDasharray="0 50 60 100" />
+          <path d={d} stroke={BOOT[1]} strokeWidth={26} pathLength={100} strokeDasharray="0 50 9 200" />
+          <g transform={`translate(${foot}) rotate(${turn})`}>
+            <path d="M-12 -12 h18 q19 2 20 16 q0 4 -4 4 h-30 q-5 0 -5 -5z" fill={BOOT[0]} />
+            <path d="M-13 4 h39 q1 6 -4 6 h-31 q-4 0 -4 -6z" fill={BOOT[1]} />
+          </g>
+        </g>
+      )}
     </g>
   );
 }
@@ -331,6 +359,10 @@ export interface PersonProps extends Live {
   wag?: number;
   /** Hands of another colour: mud, soap. */
   hands?: string;
+  /** Boots or sandals on the feet. */
+  shoes?: Footwear;
+  /** Something worn on the head or the face, drawn around the head's centre. */
+  onHead?: ReactNode;
 }
 
 const KID = { hip: 50, body: 56, neckToHead: 40, head: 1, w: 1 };
@@ -376,8 +408,8 @@ export function Person(p: PersonProps) {
           <Tail species={look.animal} fur={look.fur} wag={p.wag} />
         </g>
       )}
-      <LegShape leg={legs[0]} look={look} turn={turns[0]} />
-      <LegShape leg={legs[1]} look={look} turn={turns[1]} />
+      <LegShape leg={legs[0]} look={look} turn={turns[0]} wear={p.shoes?.kind} on={p.shoes?.on[0]} />
+      <LegShape leg={legs[1]} look={look} turn={turns[1]} wear={p.shoes?.kind} on={p.shoes?.on[1]} />
       {!p.bothInFront && backArm}
       <g transform={`translate(${up(0, L)}) rotate(${lean})`}>
         <rect x={-7 * w} y={-12} width={14 * w} height={20} rx={6} fill={skin2} />
@@ -404,6 +436,7 @@ export function Person(p: PersonProps) {
       </g>
       <g transform={`translate(${head}) rotate(${lean * 0.6 + tilt}) scale(${g.head})`}>
         <Head look={look} face={face} gaze={p.gaze} shut={p.shut} talk={p.talk} />
+        {p.onHead}
       </g>
       {p.bothInFront && backArm}
       <Arm from={up(14 * w, shoulder)} to={front} look={look} hold={p.hold} hand={p.hands} />

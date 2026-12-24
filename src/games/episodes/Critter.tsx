@@ -1,24 +1,14 @@
 "use client";
 
 /**
- * Whole-body characters for "Phim cùng Gấu", drawn in SVG so they can walk,
- * jump, wave and show feelings (an emoji is only a head). One skeleton
+ * Whole-body animals for the skill and toddler games, drawn in SVG so they can walk,
+ * jump, wave and show feelings. One skeleton
  * (legs, body, arms, head) dressed per animal; the moves are CSS on the parts
  * (see .cr-* in globals.css).
  */
 export type Species = "bear" | "rabbit" | "frog" | "dog" | "cat" | "panda";
 export type Pose = "idle" | "walk" | "jump" | "wave" | "dance" | "breathe";
 export type Mood = "happy" | "sad" | "sleep" | "cheer";
-
-/** Which emoji in the episode data are played by a character. */
-export const CRITTER_OF: Record<string, Species> = {
-  "🐻": "bear",
-  "🐰": "rabbit",
-  "🐸": "frog",
-  "🐶": "dog",
-  "🐱": "cat",
-  "🐼": "panda",
-};
 
 interface Look {
   fur: string;
@@ -178,7 +168,7 @@ function Face({ s, l, mood }: { s: Species; l: Look; mood: Mood }) {
 
 /**
  * One character. The box is 100 × 140 SVG units; the head's centre sits a
- * third of the way down, so placing it by its head works like the emoji did.
+ * third of the way down.
  */
 export function Critter({ species, pose = "idle", mood = "happy", reducedMotion }: { species: Species; pose?: Pose; mood?: Mood; reducedMotion?: boolean }) {
   const l = LOOK[species];

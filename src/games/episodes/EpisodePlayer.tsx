@@ -1,43 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
-import { useI18n, useSettings } from "@/game-engine/settings";
+import { getSettings, useI18n, useSettings } from "@/game-engine/settings";
 import { readKey, writeKey } from "@/services/storage/local-store";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
-import { EPISODES, EP_TEXT, type Actor, type Beat, type Episode } from "./data";
-import { CRITTER_OF, Critter, type Pose } from "./Critter";
-import { Scenery, sceneSky } from "./Scenery";
-import { Icon3D } from "@/components/kids-ui/Icon3D";
+import type { Line } from "@/voice/lines";
+import { EPISODES, EP_TEXT, type Beat, type Episode } from "./data";
+import { EpisodeStage, NOTHING, ScenePoster, type Log } from "./EpisodeStage";
+import { EPISODE_FILMS } from "./film/films";
+import type { Pt } from "./film/play";
 
 const ACCENT = "#7C3AED";
 
-/** How an emoji moves (animals use poses instead, see `poseOf`). */
-const MOVE_CLASS: Record<string, string> = {
-  "in-left": "ep-in-left",
-  "in-right": "ep-in-right",
-  bob: "animate-bob",
-  wiggle: "animate-wiggle",
-  hop: "animate-hop",
-  float: "ep-float",
-  pop: "animate-pop",
-  none: "",
-};
-
-/** An animal's body: walking on, then what the scene asks (hop = jumping). */
-const poseOf = (actor: Actor): Pose => actor.pose ?? (actor.move === "hop" ? "jump" : "idle");
-
-/** How long walking on takes (matches .ep-in-left / .ep-in-right). */
-const WALK_MS = 1800;
-
-/** A one-off move on top of an animal's pose: a jump, a wave, a breath. */
-interface Kick {
-  n: number;
-  pose: Pose;
-  /** Which sprites: "a<i>" for actors, "i<i>" for items. */
-  who: string[];
-}
+/** What touching a spot once is worth, for a child who taps instead of rubbing. */
+const RUB_TAP = 0.34;
 
 const watchedKey = (childId: string) => `episodes:${childId}`;
 
@@ -63,95 +41,13 @@ function startsWithNext(): boolean {
   return new URLSearchParams(window.location.search).get("ep") === "next";
 }
 
-function Sprite({
-  actor,
-  onTap,
-  done,
-  reduce,
-  big,
-  kick,
-  dim,
-  glow,
-  fly,
-}: {
-  actor: Actor;
-  onTap?: () => void;
-  done?: boolean;
-  reduce: boolean;
-  big?: boolean;
-  /** A one-off pose (restarts when its number changes). */
-  kick?: { n: number; pose: Pose };
-  /** Not lit yet (candles, stars) or blown out. */
-  dim?: boolean;
-  glow?: boolean;
-  /** Moves smoothly to a new place: "arc" flies up then down (into the basket), "hop" jumps forward. */
-  fly?: "arc" | "hop";
-}) {
-  const species = CRITTER_OF[actor.e];
-  const walkIn = actor.move === "in-left" || actor.move === "in-right";
-  const [walking, setWalking] = useState(walkIn && !reduce);
-  useEffect(() => {
-    if (!walking) return;
-    const id = setTimeout(() => setWalking(false), WALK_MS);
-    return () => clearTimeout(id);
-  }, [walking]);
-  // A tapped animal does its move for a moment, then goes back.
-  const [burst, setBurst] = useState<{ n: number; pose: Pose } | null>(null);
-  const [seen, setSeen] = useState(kick?.n ?? 0);
-  if (kick && kick.n !== seen) {
-    setSeen(kick.n);
-    setBurst(kick);
-  }
-  useEffect(() => {
-    if (!burst) return;
-    const id = setTimeout(() => setBurst(null), burst.pose === "breathe" ? 3200 : 800);
-    return () => clearTimeout(id);
-  }, [burst]);
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-  const move = reduce || (species && !walkIn && actor.move !== "wiggle" && actor.move !== "pop") ? "" : MOVE_CLASS[actor.move ?? "none"];
-  const transition =
-    fly === "arc"
-      ? "left 0.8s linear, top 0.8s cubic-bezier(0.3, -0.9, 0.7, 1), font-size 0.8s ease-in"
-      : fly === "hop"
-        ? "left 0.7s ease-in-out"
-        : undefined;
-  const filter = dim ? "grayscale(1) brightness(0.75)" : glow ? "drop-shadow(0 0 2.5cqmin rgba(253,224,71,0.95))" : undefined;
-  let style: CSSProperties;
-  let cls: string;
-  let body: ReactNode;
-  if (species) {
-    // Placed by the feet: the scene's y is about the chest, as the emoji's head was.
-    const h = actor.s * 1.7;
-    style = { left: `${actor.x}%`, top: `${actor.y + actor.s * 0.4}%`, height: `${h}cqmin`, width: `${(h * 100) / 140}cqmin`, transition, filter };
-    cls = "absolute -translate-x-1/2 -translate-y-full select-none";
-    const pose: Pose = walking ? "walk" : burst ? burst.pose : poseOf(actor);
-    body = (
-      <span className={`block h-full w-full ${move}`} style={actor.flip ? { transform: "scaleX(-1)" } : undefined}>
-        <Critter key={burst ? `k${burst.n}` : pose} species={species} pose={pose} mood={actor.mood} reducedMotion={reduce} />
-      </span>
-    );
-  } else {
-    style = { left: `${actor.x}%`, top: `${actor.y}%`, fontSize: `${actor.s}cqmin`, transition, filter };
-    cls = `absolute -translate-x-1/2 -translate-y-1/2 select-none ${big ? "drop-shadow-lg" : "drop-shadow"}`;
-    body = (
-      <span key={burst ? `k${burst.n}` : "e"} className={`block leading-none ${burst && !reduce ? "animate-pop" : move}`} style={actor.flip ? { transform: "scaleX(-1)" } : undefined}>
-        <Icon3D e={actor.e} />
-      </span>
-    );
-  }
-  if (!onTap) {
-    return (
-      <span className={`pointer-events-none ${cls}`} style={style} aria-hidden>
-        {body}
-      </span>
-    );
-  }
-  return (
-    <button type="button" onClick={onTap} className={`${cls} kid-btn rounded-full`} style={style} aria-label={actor.e}>
-      {body}
-      {done && <span className="absolute -top-1 -right-1 text-[4cqmin] leading-none"><Icon3D e="✅" /></span>}
-    </button>
-  );
+/** How far point `c` is from the stroke between `a` and `b`. */
+function distance([ax, ay]: Pt, [bx, by]: Pt, [cx, cy]: Pt): number {
+  const len2 = (bx - ax) ** 2 + (by - ay) ** 2;
+  const k = len2 ? Math.min(1, Math.max(0, ((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / len2)) : 0;
+  return Math.hypot(ax + k * (bx - ax) - cx, ay + k * (by - ay) - cy);
 }
 
 /** Phim cùng Gấu: pick an episode, then watch and help; scenes move on by themselves. */
@@ -164,39 +60,63 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
     () => devScene()?.ep ?? (startsWithNext() || playId > 0 ? nextEpisode(readKey<string[]>(watchedKey(childId), [])) : null),
   );
   const [beat, setBeat] = useState(() => devScene()?.beat ?? 0);
-  // Taps in the current beat: counted things, a found thing, jumps.
-  const [tapped, setTapped] = useState<number[]>([]);
-  const [jumps, setJumps] = useState(0);
-  const [wrong, setWrong] = useState<number | null>(null);
-  const [cleared, setCleared] = useState(false);
-  const [kick, setKick] = useState<Kick | null>(null);
+  /** What the child has done in this scene. */
+  const [log, setLog] = useState<Log>(NOTHING);
+  /** What was chosen in earlier scenes of the episode. */
+  const [keep, setKeep] = useState<Record<string, number>>({});
+  const clock = useRef(0);
+  const busy = useRef(false);
+  /** Goes up with every scene opened, so that something still talking knows it is late. */
+  const turn = useRef(0);
+  /** The same as `log.clean`, at hand between two pictures while the finger moves. */
+  const clean = useRef<number[]>([]);
+  const step = useRef(0);
+
+  const fresh = () => {
+    setLog(NOTHING);
+    clock.current = 0;
+    busy.current = false;
+    clean.current = [];
+    step.current = 0;
+    turn.current += 1;
+  };
+  const open = (e: Episode) => {
+    fresh();
+    setKeep({});
+    setBeat(0);
+    setEpisode(e);
+  };
   const [play, setPlay] = useState(playId);
   if (play !== playId) {
     setPlay(playId);
     setEpisode(nextEpisode(watched));
     setBeat(0);
+    setLog(NOTHING);
+    setKeep({});
   }
-  const text = (l: { vi: string; en: string }) => (lang === "en" ? l.en : l.vi);
-  const b: Beat | null = episode && beat < episode.beats.length ? episode.beats[beat] : null;
-  const busy = useRef(false);
-
-  const reset = () => {
-    setTapped([]);
-    setJumps(0);
-    setWrong(null);
-    setCleared(false);
-    setKick(null);
+  useEffect(() => {
+    clock.current = 0;
     busy.current = false;
-  };
+    clean.current = [];
+    step.current = 0;
+    turn.current += 1;
+  }, [playId]);
 
-  /** Makes some animals do a move once (a jump when picking, all jumping together...). */
-  const doKick = (pose: Pose, who: string[]) => setKick((k) => ({ n: (k?.n ?? 0) + 1, pose, who }));
-  /** All the animals on stage. */
-  const animals = (beat: Beat) => beat.actors.flatMap((ac, i) => (CRITTER_OF[ac.e] ? [`a${i}`] : []));
+  // Leaving the game: nothing that is still talking may go on to the next scene.
+  useEffect(
+    () => () => {
+      turn.current += 1;
+    },
+    [],
+  );
+
+  const text = (l: Line) => (lang === "en" ? l.en : l.vi);
+  const b: Beat | null = episode && beat < episode.beats.length ? episode.beats[beat] : null;
+  const film = episode && EPISODE_FILMS[episode.id];
+  const scene = film ? film.scenes[Math.min(beat, film.scenes.length - 1)] : null;
 
   const goOn = () => {
     if (!episode) return;
-    reset();
     const next = beat + 1;
     if (next >= episode.beats.length) {
       const list = [...watched.filter((id) => id !== episode.id), episode.id];
@@ -206,26 +126,26 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
       void speakParts(t.line(EP_TEXT.end)).then(() => api.complete({ stars: 3 }));
       return;
     }
+    fresh();
     setBeat(next);
   };
 
-  // Read each scene when it shows (and again after resume); a plain scene moves on by itself.
+  // Read each scene when it shows (and again after resume); a plain scene moves on by
+  // itself once the voice is done and the picture has told its part.
   useEffect(() => {
     if (paused) return;
     let live = true;
-    const id = setTimeout(() => {
-      if (!episode) {
-        void speakParts(t.line(EP_TEXT.pick));
-        return;
-      }
-      if (!b) return;
+    const id = setTimeout(async () => {
+      if (!episode) return void speakParts(t.line(EP_TEXT.pick));
+      if (!b || !scene || busy.current) return;
       const started = Date.now();
-      void speakParts([...(beat === 0 ? t.line(episode.title) : []), ...t.line(b.say)]).then(() => {
-        if (!live || b.kind !== "say") return;
-        // Without sound, give the parent time to read the line out.
-        const min = Math.max(0, text(b.say).length * 55 - (Date.now() - started));
-        setTimeout(() => live && goOn(), 900 + min);
-      });
+      await speakParts([...(beat === 0 ? t.line(episode.title) : []), ...t.line(b.say)]);
+      if (b.kind !== "say") return;
+      // Without sound, give the parent time to read the line out.
+      const least = getSettings().voice ? 2500 : 1500 + text(b.say).length * 70;
+      while (live && (clock.current < scene.min || Date.now() - started < least)) await wait(100);
+      await wait(700);
+      if (live) goOn();
     }, 400);
     return () => {
       live = false;
@@ -234,198 +154,184 @@ export default function EpisodePlayer({ paused, api, reducedMotion, playId }: Ga
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [episode, beat, paused]);
 
-  /** Says the beat's closing line, then the next scene. */
-  const finish = (doneLine: { vi: string; en: string }) => {
+  /** The moment something is done. The scene jumps ahead if its start was still playing. */
+  const now = () => {
+    clock.current = Math.max(clock.current, scene?.ready ?? 0);
+    return clock.current;
+  };
+
+  /** Solved: says the closing line, lets the picture play out, then the next scene. */
+  const finish = async (doneLine: Line) => {
     if (busy.current) return;
     busy.current = true;
-    setCleared(true);
+    const at = clock.current;
+    const mine = turn.current;
     playSfx("tada");
     api.correct({ episode: episode?.id, beat });
-    void speakParts(t.line(doneLine)).then(() => setTimeout(goOn, 600));
+    setLog((l) => ({ ...l, over: at }));
+    await speakParts(t.line(doneLine));
+    while (turn.current === mine && clock.current - at < (scene?.hold ?? 2.2)) await wait(100);
+    await wait(500);
+    if (turn.current === mine) goOn();
+  };
+
+  const slip = (i: number, react: Line) => {
+    const at = now();
+    playSfx("wrong");
+    setLog((l) => ({ ...l, wrong: { i, at } }));
+    api.incorrect({ episode: episode?.id, beat });
+    void speakParts(t.line(react));
   };
 
   const choose = (i: number) => {
     if (!b || b.kind !== "choose" || paused || busy.current) return;
     const o = b.options[i];
     stopSpeech();
-    if (o.ok) {
-      setTapped([i]);
-      finish(o.react);
-    } else {
-      playSfx("wrong");
-      setWrong(i);
-      api.incorrect({ episode: episode?.id, beat });
-      void speakParts(t.line(o.react));
+    if (!o.ok) return slip(i, o.react);
+    const at = now();
+    setLog((l) => ({ ...l, wrong: null, pick: { i, at } }));
+    const { keep: name } = b;
+    if (name) setKeep((k) => ({ ...k, [name]: i }));
+    void finish(o.react);
+  };
+
+  const tap = (i: number, where: Pt) => {
+    if (!b || paused || busy.current) return;
+    if (b.kind === "choose") return choose(i);
+    if (b.kind === "find") {
+      stopSpeech();
+      if (i !== b.target) return slip(i, EP_TEXT.notThis);
+      const at = now();
+      setLog((l) => ({ ...l, wrong: null, done: [{ i, at }] }));
+      return void finish(b.done);
+    }
+    if (b.kind === "count") {
+      if (log.done.some((d) => d.i === i)) return;
+      const at = now();
+      const n = log.done.length + 1;
+      const mine = turn.current;
+      setLog((l) => (l.done.some((d) => d.i === i) ? l : { ...l, done: [...l.done, { i, at, where }] }));
+      playSfx("pop");
+      stopSpeech();
+      return void speakParts(t.number(n)).then(() => {
+        if (turn.current === mine && n === b.n) void finish(b.done);
+      });
+    }
+    if (b.kind === "act") {
+      const at = now();
+      const n = log.done.length;
+      if (n >= b.taps) return;
+      setLog((l) => (l.done.length > n ? l : { ...l, done: [...l.done, { i: n, at, where }] }));
+      playSfx(n + 1 < b.taps ? "pop" : "whoosh");
+      if (n + 1 === b.taps) void finish(b.done);
     }
   };
 
-  const count = (i: number) => {
-    if (!b || b.kind !== "count" || paused || busy.current || tapped.includes(i)) return;
-    const list = [...tapped, i];
-    setTapped(list);
-    playSfx("pop");
-    stopSpeech();
-    // The animal picking jumps up to reach; a counted animal hops.
-    if (CRITTER_OF[b.items[i].e]) doKick("jump", [`i${i}`]);
-    else if (b.into !== undefined) doKick("jump", animals(b).slice(0, 1));
-    void speakParts(t.number(list.length)).then(() => {
-      if (list.length === b.items.length) finish(b.done);
+  const rub = (from: Pt, to: Pt) => {
+    if (!b || b.kind !== "rub" || !scene?.rubs || paused || busy.current) return;
+    const moved = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const at = now();
+    const next = scene.rubs.map((r, i) => {
+      const was = clean.current[i] ?? 0;
+      if (r.step !== step.current || distance(from, to, [r.x, r.y]) > r.r) return was;
+      return Math.min(1, was + (moved ? moved / r.need : RUB_TAP));
     });
-  };
-
-  const find = (i: number) => {
-    if (!b || b.kind !== "find" || paused || busy.current) return;
+    clean.current = next;
+    const stepDone = scene.rubs.every((r, i) => r.step !== step.current || next[i] >= 1);
+    const n = step.current;
+    if (stepDone) step.current += 1;
+    setLog((l) => ({ ...l, clean: next, done: stepDone ? [...l.done, { i: n, at }] : l.done }));
+    if (!stepDone) return;
     stopSpeech();
-    if (i === b.target) {
-      setTapped([i]);
-      finish(b.done);
-    } else {
-      playSfx("wrong");
-      setWrong(i);
-      void speakParts(t.line(EP_TEXT.notThis));
-    }
+    const more = b.next?.[n];
+    if (!more) return void finish(b.done);
+    playSfx("correct");
+    void speakParts(t.line(more));
   };
 
-  const jump = () => {
-    if (!b || b.kind !== "act" || paused || busy.current) return;
-    const n = jumps + 1;
-    setJumps(n);
-    playSfx("pop");
-    doKick(b.tapPose ?? "jump", animals(b));
-    if (n >= b.taps) finish(b.done);
-  };
-
-  if (!episode) {
+  if (!episode || !scene || !film) {
     return (
       <div className="flex h-full flex-col items-center gap-3 overflow-y-auto px-3 pb-4 sm:gap-5 sm:px-4 sm:pb-6">
         <SpeakerButton onClick={() => void speakParts(t.line(EP_TEXT.pick))} accent={ACCENT} label={ui.listen} />
-        <ul className="grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
-          {EPISODES.map((e, i) => (
-            <li key={e.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx("tap");
-                  reset();
-                  setBeat(0);
-                  setEpisode(e);
-                }}
-                className="kid-btn relative flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border-4 border-white bg-white p-2 shadow-lg"
-              >
-                <span className="absolute top-2 left-3 text-sm font-black text-violet-500">{lang === "en" ? `Ep. ${i + 1}` : `Tập ${i + 1}`}</span>
-                {!watched.includes(e.id) && (
-                  <span className="absolute top-2 right-2 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-black text-white">{lang === "en" ? "NEW" : "MỚI"}</span>
-                )}
-                <span className="leading-none" style={{ fontSize: "min(14vw, 14vh, 90px)" }} aria-hidden>
-                  <Icon3D e={e.icon} />
-                </span>
-                <span className="text-center text-[clamp(14px,2.4vw,20px)] leading-tight font-bold text-slate-700">{text(e.title)}</span>
-              </button>
-            </li>
-          ))}
+        <ul className="grid w-full max-w-3xl grid-cols-2 gap-3 sm:gap-5 landscape:max-w-[max(80vh,24rem)] short:max-w-none short:grid-cols-4">
+          {EPISODES.map((e, i) => {
+            const { scenes, poster } = EPISODE_FILMS[e.id];
+            return (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("tap");
+                    open(e);
+                  }}
+                  className="kid-btn relative flex w-full flex-col items-center gap-1 rounded-[1.75rem] border-4 border-white bg-white p-1.5 pb-3 shadow-lg"
+                >
+                  <span className="block aspect-[6/5] w-full overflow-hidden rounded-[1.25rem] sm:aspect-[3/2]">
+                    <ScenePoster scene={scenes[poster[0]]} play={poster[1]} />
+                  </span>
+                  <span className="absolute top-3.5 left-3.5 rounded-full bg-white/95 px-2.5 py-0.5 text-sm font-black text-violet-600">{lang === "en" ? `Ep. ${i + 1}` : `Tập ${i + 1}`}</span>
+                  {!watched.includes(e.id) && (
+                    <span className="absolute top-3.5 right-3.5 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-black text-white">{lang === "en" ? "NEW" : "MỚI"}</span>
+                  )}
+                  <span className="flex min-h-[2.5em] items-center text-center text-[clamp(14px,2.4vw,20px)] leading-tight font-bold text-slate-700 sm:min-h-0">{text(e.title)}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
     );
   }
 
-  const shown = b ?? episode.beats[episode.beats.length - 1];
-  const items = shown.kind === "count" || shown.kind === "find" ? shown.items : [];
+  const answers = b?.kind === "choose" && scene.options ? b.options : [];
   return (
-    <div className="flex h-full flex-col items-center gap-2 px-2 pb-2 sm:gap-3 sm:px-4 sm:pb-4 short:flex-row">
-      {/* The stage: a fixed shape so the scene looks the same on every screen. */}
-      <div className="relative flex min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch">
-        <div
-          className="relative aspect-[16/10] h-full max-h-full max-w-full portrait:aspect-[4/5] portrait:h-auto portrait:w-full portrait:max-w-5xl overflow-hidden rounded-[2rem] border-4 border-white shadow-lg [container-type:size]"
-          style={{ background: sceneSky(shown.bg) }}
-        >
-          <Scenery bg={shown.bg} reduce={reducedMotion} />
-          <div key={beat} className="absolute inset-0">
-            {shown.actors.map((ac, i) => {
-              const k = kick?.who.includes(`a${i}`) ? kick : undefined;
-              if (shown.kind === "act" && i === 0) {
-                // The one the child taps; with `step` it hops forward each time.
-                const at = { ...ac, x: ac.x + (shown.step ?? 0) * jumps, move: "none" as const };
-                return <Sprite key={i} actor={at} onTap={jump} reduce={reducedMotion} big kick={k} fly={shown.step ? "hop" : undefined} />;
-              }
-              const out = shown.kind === "act" && shown.off ? shown.off.indexOf(i) : -1;
-              return <Sprite key={i} actor={ac} reduce={reducedMotion} kick={k} dim={out >= 0 && out < jumps} />;
-            })}
-            {items.map((it, i) => {
-              const got = tapped.includes(i);
-              const into = shown.kind === "count" && shown.into !== undefined ? shown.actors[shown.into] : undefined;
-              // Picked things pile up in the basket, a little to each side.
-              const order = tapped.indexOf(i);
-              const at: Actor =
-                into && got
-                  ? { ...it, x: into.x + (order - 1) * into.s * 0.22, y: into.y - into.s * 0.32 - (order % 2) * 1.5, s: it.s * 0.62, move: "none" }
-                  : { ...it, move: wrong === i ? "wiggle" : got && !CRITTER_OF[it.e] && !into ? "hop" : it.move, mood: got && CRITTER_OF[it.e] ? "cheer" : it.mood };
-              const light = shown.kind === "count" && shown.light;
-              return (
-                <Sprite
-                  key={`i${i}`}
-                  actor={at}
-                  onTap={into && got ? undefined : () => (shown.kind === "count" ? count(i) : find(i))}
-                  done={shown.kind === "count" && got && !into && !light}
-                  reduce={reducedMotion}
-                  kick={kick?.who.includes(`i${i}`) ? kick : undefined}
-                  dim={light && !got}
-                  glow={light && got}
-                  fly={into ? "arc" : undefined}
-                />
-              );
-            })}
-            {shown.kind === "act" && (
-              <>
-                {/* A puff, a splash or a sparkle with each tap. */}
-                {shown.fx && jumps > 0 && (
-                  <span
-                    key={`fx${jumps}`}
-                    aria-hidden
-                    className={`pointer-events-none absolute text-[9cqmin] leading-none ${reducedMotion ? "" : "ep-fx"}`}
-                    style={{ left: `${shown.actors[0].x + (shown.step ?? 0) * jumps + (shown.step ? -shown.step / 2 : 0)}%`, top: `${shown.actors[0].y - (CRITTER_OF[shown.actors[0].e] ? 0 : shown.actors[0].s * 0.6)}%` }}
-                  >
-                    {shown.fx}
-                  </span>
-                )}
-                <span
-                  key={jumps}
-                  aria-hidden
-                  className={`pointer-events-none absolute rounded-full bg-white/85 px-[1.5cqmin] text-[6cqmin] leading-tight font-black text-violet-600 ${jumps && !reducedMotion ? "animate-pop" : ""}`}
-                  style={{ left: `${Math.min(88, shown.actors[0].x + (shown.step ?? 0) * jumps + 10)}%`, top: `${Math.max(4, shown.actors[0].y - shown.actors[0].s * 1.1)}%` }}
-                >
-                  {cleared ? "🎉" : jumps ? `${jumps}/${shown.taps}` : "👆"}
-                </span>
-              </>
-            )}
-          </div>
-          {shown.kind === "choose" && (
-            <div className="absolute inset-x-0 bottom-3 flex justify-center gap-4 sm:gap-8">
-              {shown.options.map((o, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => choose(i)}
-                  aria-label={o.e}
-                  className={`kid-btn grid size-[24cqmin] place-items-center rounded-full border-4 bg-white/95 text-[15cqmin] leading-none shadow-lg ${
-                    tapped.includes(i) ? "border-green-400" : wrong === i ? "border-rose-300" : "border-white"
-                  } ${wrong === i && !reducedMotion ? "animate-wiggle" : ""}`}
-                >
-                  <Icon3D e={o.e} />
-                </button>
-              ))}
-            </div>
-          )}
+    <div className="flex h-full flex-col items-center gap-2 px-2 pb-2 sm:gap-3 sm:px-4 sm:pb-4 portrait:justify-center short:flex-row">
+      {/* The stage: nothing lies over it, so the child sees all of what is asked about. */}
+      <div className="relative flex min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch portrait:flex-initial">
+        <div className="relative aspect-[3/2] h-full max-h-full max-w-full overflow-hidden rounded-[2rem] border-4 border-white bg-slate-800 shadow-lg portrait:aspect-[6/5] portrait:h-auto portrait:w-full portrait:max-w-4xl">
+          <EpisodeStage
+            key={`${episode.id}-${playId}-${Math.min(beat, episode.beats.length - 1)}`}
+            scene={scene}
+            log={log}
+            clock={clock}
+            keep={keep}
+            paused={paused}
+            still={reducedMotion}
+            counting={b?.kind === "count" || b?.kind === "act"}
+            onTap={tap}
+            onRub={rub}
+          />
           {/* Progress through the episode. */}
-          <div className="absolute top-2 left-1/2 flex -translate-x-1/2 gap-1" aria-hidden>
+          <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-1" aria-hidden>
             {episode.beats.map((_, i) => (
-              <span key={i} className={`h-2 w-4 rounded-full sm:w-6 ${i < beat ? "bg-white" : i === beat ? "bg-amber-300" : "bg-white/40"}`} />
+              <span key={i} className={`h-2 w-4 rounded-full shadow sm:w-6 ${i < beat ? "bg-white" : i === beat ? "bg-amber-300" : "bg-white/40"}`} />
             ))}
           </div>
         </div>
       </div>
-      <div className="flex w-full max-w-5xl shrink-0 items-center gap-3 rounded-3xl bg-white/90 px-3 py-2 shadow-md short:w-52 short:flex-col short:self-stretch short:justify-center">
-        <SpeakerButton onClick={() => void speakParts(t.line(b ? b.say : EP_TEXT.end))} accent={ACCENT} label={ui.listen} />
-        <p className="flex-1 text-[clamp(15px,2.4vw,24px)] leading-snug short:text-sm font-bold text-slate-700">{text(b ? b.say : EP_TEXT.end)}</p>
+      <div className="flex w-full max-w-5xl shrink-0 items-center gap-3 rounded-3xl bg-white/90 px-3 py-2 shadow-md portrait:flex-col landscape:min-h-[clamp(88px,15vh,128px)] short:min-h-0 short:w-56 short:flex-col short:justify-center short:self-stretch">
+        <div className="flex w-full min-w-0 flex-1 items-center gap-3 portrait:min-h-[5.5rem] short:flex-none short:flex-col">
+          <SpeakerButton onClick={() => void speakParts(t.line(b ? b.say : EP_TEXT.end))} accent={ACCENT} label={ui.listen} />
+          <p className="min-w-0 flex-1 text-[clamp(18px,2.4vw,24px)] leading-snug font-bold text-slate-700 short:w-full short:flex-none short:text-center short:text-sm">{text(b ? b.say : EP_TEXT.end)}</p>
+        </div>
+        {/* The answers; on an upright screen their place is kept, so the stage does not move. */}
+        <div className={`flex shrink-0 items-center justify-center gap-3 sm:gap-4 short:gap-2.5 portrait:h-[clamp(88px,26vw,150px)] ${answers.length ? "" : "landscape:hidden"}`}>
+          {answers.map((o, i) => (
+            <button
+              key={`${beat}-${i}`}
+              type="button"
+              onClick={() => choose(i)}
+              aria-label={text(o.name)}
+              className={`kid-btn size-[clamp(72px,13vh,112px)] overflow-hidden rounded-3xl border-4 bg-violet-50 shadow-lg portrait:size-[clamp(84px,25vw,144px)] ${answers.length > 2 ? "short:size-[58px]" : "short:size-[clamp(58px,20vh,84px)]"} ${
+                log.pick?.i === i ? "border-green-400" : log.wrong?.i === i ? "border-rose-300" : "border-violet-200"
+              } ${log.wrong?.i === i && !reducedMotion ? "animate-wiggle" : ""}`}
+            >
+              <svg viewBox="-50 -50 100 100" className="block h-full w-full" aria-hidden>
+                {scene.options?.[i]}
+              </svg>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
