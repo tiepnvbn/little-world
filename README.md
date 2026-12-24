@@ -88,6 +88,12 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
     với thu ngân bằng cách chọn câu ("I'm fine, thank you!", "Yes, please!"...), đếm xu trả tiền. Thu ngân và bé dùng
     hai giọng khác nhau. Ba góc nhìn: 🗺️ cả siêu thị (mặc định trên tablet), 🎥 đi theo bé (mặc định trên điện thoại),
     👀 nhìn bằng mắt bé (thấy hai tay đẩy xe, vuốt để quay đầu); món đồ có vùng chạm rộng. Code: `src/games/roleplay/` (`shop/script.ts` là kịch bản hội thoại, `shop/shopWorld.ts` là cảnh 3D).
+- 🐶 **Thú cưng của bé** (`/pet`) – có cốt truyện: gió thổi bay bảy màu của cầu vồng trên nhà bạn nhỏ. Bé chăm bạn nhỏ lớn lên rồi cùng đi tìm lại
+  từng màu. Mỗi ngày một chuyến mới, mỗi chuyến giúp một người bạn bằng một cách chơi khác nhau (hái táo, tìm hạt dẻ, xoa cát, nhảy lá sen, vuốt mây,
+  thắp sao, làm hoa nở); bạn đó về ở quanh nhà. Đủ bảy màu thì cả nhà ăn mừng, sau đó vẫn thăm lại bạn cũ được.
+  Mỗi bữa ăn, lần tắm, chơi bóng, giấc ngủ (tính lần đầu trong ngày) và chuyến đi đều làm bạn nhỏ to thêm một chút; qua bốn cỡ, mỗi cỡ thêm một trò
+  biểu diễn. Bé tự chọn món, tự xoa sạch bùn, tự ném bóng, vuốt ve cho ngủ. Không bao giờ có bạn nhỏ ốm hay buồn vì bé vắng mặt.
+  Luật lớn lên và chuyến đi: `src/services/comeback/companion.ts`; các chuyến: `src/games/pet/trips.ts`, cách chơi: `TripHelp.tsx`.
 - **Bản đồ chặng** (trang chủ): mỗi chặng là một con đường 4–6 trạm, khoảng 15 phút, mỗi lúc chỉ một trạm sáng. Chạm trạm sáng thì hiện
   **2 trò cùng chủ đề** để bé chọn; trạm cuối là Phim cùng Gấu, rồi mở quà. Các trạm lần lượt thuộc chủ đề khác nhau (tư duy, ngôn ngữ,
   vận động hoặc âm nhạc, cảm xúc hoặc một nơi trong Thế giới của bé); chặng 1 mở đầu bằng trò vận động hoặc âm nhạc.

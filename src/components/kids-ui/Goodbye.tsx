@@ -39,7 +39,7 @@ export function Goodbye({ state }: { state: Exclude<SittingState, "playing"> }) 
   const today = useActivity(childId)[day];
   const companion = useCompanion(childId);
   const [askParent, setAskParent] = useState(false);
-  const stage = growStage(companion.careDays);
+  const stage = growStage(companion.growth);
   const played = Object.keys(today?.games ?? {})
     .map((id) => (id === "calm" ? "📺" : getGame(id)?.icon))
     .filter(Boolean)

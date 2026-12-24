@@ -13,7 +13,7 @@ import { preloadAllGames } from "@/game-engine/loaders";
 import { useJourney } from "@/game-engine/journey";
 import { stateOf, useMinuteClock, useSitting } from "@/game-engine/session";
 import { startTrial } from "@/services/premium/premium";
-import { MEALS_A_DAY, PETS, giftOpened, growStage, todayOf, useCompanion, useDay } from "@/services/comeback/companion";
+import { MEALS_A_DAY, PETS, giftOpened, growStage, todayOf, useCompanion, useDay, newTripReady, strongEnough } from "@/services/comeback/companion";
 import { PetFigure } from "@/games/pet/PetFigure";
 import { AvatarPicker } from "./AvatarPicker";
 import { AvatarFace } from "./Avatar";
@@ -101,6 +101,8 @@ export function KidsHome() {
   };
   const album = albumCount(progress, settings.child.age);
   const pet = c.pet ? PETS[c.pet] : null;
+  /** The pet has eaten and can go and find a colour today. */
+  const tripReady = !!pet && !!today && newTripReady(c, today) && strongEnough(c, today);
   const hungry = !!pet && !!today && todayOf(c, today).fed < MEALS_A_DAY;
   const round = "kid-btn relative grid size-13 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md sm:size-16 sm:text-3xl short:size-12";
   const door = "kid-card relative flex h-15 items-center gap-2 rounded-3xl border-4 border-white pr-4 pl-2 text-base font-extrabold whitespace-nowrap text-slate-700 shadow-lg max-[380px]:gap-1 max-[380px]:pr-2.5 max-[380px]:text-sm sm:h-20 sm:gap-3 sm:pr-6 sm:pl-3 sm:text-2xl short:h-13 short:text-lg";
@@ -182,16 +184,16 @@ export function KidsHome() {
         </Link>
         <Link href="/pet" onClick={() => playSfx("pop")} className={`${door} bg-emerald-100`}>
           {c.pet ? (
-            <PetFigure kind={c.pet} stage={growStage(c.careDays)} pose="idle" className="w-9 sm:w-14 short:w-9" />
+            <PetFigure kind={c.pet} stage={growStage(c.growth)} pose="idle" className="w-9 sm:w-14 short:w-9" />
           ) : (
             <span className="text-3xl sm:text-5xl short:text-3xl" aria-hidden>
               <Icon3D e="🥚" />
             </span>
           )}
           {pet ? pet[lang] : lang === "en" ? "My pet" : "Thú cưng"}
-          {hungry && (
+          {(hungry || tripReady) && (
             <span className="absolute -top-2 -right-1 rounded-full bg-white px-1.5 text-lg shadow" aria-hidden>
-              {pet.food}
+              <Icon3D e={tripReady ? "🌈" : pet.food} />
             </span>
           )}
         </Link>

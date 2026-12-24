@@ -3,7 +3,7 @@
 import type { PetKind } from "@/services/comeback/companion";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
-export type PetPose = "idle" | "eat" | "bath" | "happy" | "play";
+export type PetPose = "idle" | "eat" | "bath" | "happy" | "play" | "walk" | "sleep";
 
 const COLORS: Record<PetKind, { fur: string; dark: string; light: string; inner: string }> = {
   dog: { fur: "#D9A066", dark: "#8B5A2B", light: "#F6DDBF", inner: "#F4B6A6" },
@@ -11,37 +11,53 @@ const COLORS: Record<PetKind, { fur: string; dark: string; light: string; inner:
   chick: { fur: "#FFD23F", dark: "#F59E0B", light: "#FFF1A8", inner: "#FB923C" },
 };
 
+/** Head at each stage, in the drawing's 200 units: its centre's height and its radius. */
+export const HEAD = [
+  { y: 100, r: 47 },
+  { y: 84, r: 42 },
+  { y: 72, r: 38 },
+  { y: 60, r: 36 },
+];
+
 /**
  * The child's pet, drawn as an original inline SVG so it can move: it
  * blinks and wags while waiting, lowers its head and chews when fed, shuts
- * its eyes happily in the bath and jumps for the ball. It grows from a
- * round-headed baby to a grown-up wearing a bow, a scarf, then a crown.
+ * its eyes happily in the bath, trots and naps. It grows from a round-headed
+ * baby on short legs to a tall grown-up, wearing a bow, a scarf, then a crown.
  */
 export function PetFigure({ kind, stage, pose, className = "", style }: { kind: PetKind; stage: number; pose: PetPose; className?: string; style?: React.CSSProperties }) {
   const c = COLORS[kind];
   const happy = pose === "happy" || pose === "bath" || pose === "play";
   const eating = pose === "eat";
-  // Babies have bigger heads and shorter bodies.
-  const headR = [44, 41, 38, 36][stage] ?? 38;
-  const bodyRy = [26, 30, 34, 36][stage] ?? 34;
-  const headY = eating ? 104 : 78;
+  const asleep = pose === "sleep";
+  // Babies have a big head, big eyes and a small body low to the ground; each stage stands taller.
+  const s = Math.min(3, Math.max(0, stage));
+  const headR = HEAD[s].r;
+  const bodyRx = [37, 43, 48, 52][s];
+  const bodyRy = [23, 29, 34, 38][s];
+  const legTop = [170, 165, 160, 154][s];
+  const bodyY = legTop + 8 - bodyRy;
+  const eyeR = [9, 7.6, 7, 6.6][s];
+  const headUp = HEAD[s].y;
+  const headY = eating ? Math.min(118, headUp + 28) : asleep ? headUp + 14 : headUp;
+  const legs = pose === "walk";
 
   const eyes = happy ? (
     <g stroke="#3B2618" strokeWidth="5" strokeLinecap="round" fill="none">
       <path d={`M${84 - 10} ${headY - 2} q10 -10 20 0`} />
       <path d={`M${116 - 10} ${headY - 2} q10 -10 20 0`} />
     </g>
-  ) : eating ? (
+  ) : eating || asleep ? (
     <g stroke="#3B2618" strokeWidth="5" strokeLinecap="round" fill="none">
       <path d={`M${84 - 9} ${headY - 4} q9 7 18 0`} />
       <path d={`M${116 - 9} ${headY - 4} q9 7 18 0`} />
     </g>
   ) : (
     <g className="pet-blink" style={{ transformOrigin: `100px ${headY - 4}px` }}>
-      <circle cx="84" cy={headY - 4} r="7" fill="#3B2618" />
-      <circle cx="116" cy={headY - 4} r="7" fill="#3B2618" />
-      <circle cx="86.5" cy={headY - 6.5} r="2.4" fill="#fff" />
-      <circle cx="118.5" cy={headY - 6.5} r="2.4" fill="#fff" />
+      <circle cx="84" cy={headY - 4} r={eyeR} fill="#3B2618" />
+      <circle cx="116" cy={headY - 4} r={eyeR} fill="#3B2618" />
+      <circle cx="86.5" cy={headY - 6.5} r={eyeR / 2.9} fill="#fff" />
+      <circle cx="118.5" cy={headY - 6.5} r={eyeR / 2.9} fill="#fff" />
     </g>
   );
 
@@ -61,42 +77,63 @@ export function PetFigure({ kind, stage, pose, className = "", style }: { kind: 
     <svg viewBox="0 0 200 200" className={className} style={style} role="img" aria-hidden overflow="visible">
       {/* tail */}
       {kind === "dog" && (
-        <path className={`pet-wag ${happy ? "pet-wag-fast" : ""}`} d="M142 140 q26 -8 24 -34" stroke={c.fur} strokeWidth="11" fill="none" strokeLinecap="round" />
+        <path className={`pet-wag ${happy ? "pet-wag-fast" : ""}`} d={`M${92 + bodyRx} ${bodyY} q26 -8 24 -34`} stroke={c.fur} strokeWidth="11" fill="none" strokeLinecap="round" />
       )}
       {kind === "cat" && (
-        <path className={`pet-wag ${happy ? "pet-wag-fast" : ""}`} d="M144 150 q34 0 30 -38 q-2 -14 -12 -12" stroke={c.fur} strokeWidth="10" fill="none" strokeLinecap="round" />
+        <path className={`pet-wag ${happy ? "pet-wag-fast" : ""}`} d={`M${94 + bodyRx} ${bodyY + 6} q34 0 30 -38 q-2 -14 -12 -12`} stroke={c.fur} strokeWidth="10" fill="none" strokeLinecap="round" />
       )}
-      {kind === "chick" && <path className="pet-wag" d="M150 128 l16 -10 l-4 16 z" fill={c.dark} />}
+      {kind === "chick" && s < 3 && <path className="pet-wag" d={`M${96 + bodyRx} ${bodyY - 8} l18 -10 l-4 18 z`} fill={c.dark} />}
+      {kind === "chick" && s >= 3 && (
+        <g className="pet-wag" strokeWidth="11" fill="none" strokeLinecap="round">
+          <path d={`M${88 + bodyRx} ${bodyY} q34 -10 26 -52`} stroke="#EF4444" />
+          <path d={`M${88 + bodyRx} ${bodyY + 4} q44 -6 42 -36`} stroke={c.dark} />
+          <path d={`M${88 + bodyRx} ${bodyY + 10} q40 4 46 -14`} stroke="#3FB466" />
+        </g>
+      )}
 
       {/* body */}
       <g className="pet-breathe">
         {kind === "chick" ? (
           <>
-            <ellipse cx="100" cy="138" rx="50" ry={bodyRy + 12} fill={c.fur} />
-            <ellipse cx="100" cy="148" rx="30" ry={bodyRy - 4} fill={c.light} />
-            <ellipse className={happy ? "pet-flap" : ""} cx="54" cy="136" rx="12" ry="22" fill={c.dark} opacity="0.55" transform="rotate(20 54 136)" />
-            <ellipse className={happy ? "pet-flap pet-flap-r" : ""} cx="146" cy="136" rx="12" ry="22" fill={c.dark} opacity="0.55" transform="rotate(-20 146 136)" />
-            <path d="M84 176 l-6 12 m6 -12 l0 13 m0 -13 l6 12 M116 176 l-6 12 m6 -12 l0 13 m0 -13 l6 12" stroke={c.inner} strokeWidth="4" strokeLinecap="round" />
+            {[86, 114].map((x, i) => (
+              <path key={x} className={legs ? (i ? "pet-leg pet-leg-b" : "pet-leg") : ""} d={`M${x} ${legTop + 2} V188 m-9 0 h18`} stroke={c.inner} strokeWidth="5" strokeLinecap="round" fill="none" />
+            ))}
+            <ellipse cx="100" cy={bodyY - 2} rx={bodyRx} ry={bodyRy + 8} fill={c.fur} />
+            <ellipse cx="100" cy={bodyY + 6} rx={bodyRx * 0.6} ry={bodyRy - 6} fill={c.light} />
+            <ellipse className={happy ? "pet-flap" : ""} cx={104 - bodyRx} cy={bodyY - 2} rx="12" ry={bodyRy * 0.62} fill={c.dark} opacity="0.55" transform={`rotate(20 ${104 - bodyRx} ${bodyY - 2})`} />
+            <ellipse className={happy ? "pet-flap pet-flap-r" : ""} cx={96 + bodyRx} cy={bodyY - 2} rx="12" ry={bodyRy * 0.62} fill={c.dark} opacity="0.55" transform={`rotate(-20 ${96 + bodyRx} ${bodyY - 2})`} />
           </>
         ) : (
           <>
-            <ellipse cx="100" cy="146" rx="48" ry={bodyRy} fill={c.fur} />
-            <ellipse cx="100" cy="152" rx="26" ry={bodyRy - 10} fill={c.light} />
+            {[-0.62, -0.24, 0.24, 0.62].map((k, i) => (
+              <rect
+                key={k}
+                className={legs ? (i % 2 ? "pet-leg pet-leg-b" : "pet-leg") : ""}
+                x={100 + k * bodyRx - 8}
+                y={legTop}
+                width="16"
+                height={190 - legTop}
+                rx="8"
+                fill={c.fur}
+                stroke={c.dark}
+                strokeOpacity="0.25"
+                strokeWidth="2"
+              />
+            ))}
+            <ellipse cx="100" cy={bodyY} rx={bodyRx} ry={bodyRy} fill={c.fur} />
+            <ellipse cx="100" cy={bodyY + 5} rx={bodyRx * 0.55} ry={bodyRy * 0.7} fill={c.light} />
             {kind === "cat" && (
-              <g stroke={c.dark} strokeWidth="5" strokeLinecap="round" opacity="0.5">
-                <path d="M62 132 q8 6 6 16" fill="none" />
-                <path d="M138 132 q-8 6 -6 16" fill="none" />
+              <g stroke={c.dark} strokeWidth="5" strokeLinecap="round" opacity="0.5" fill="none">
+                <path d={`M${110 - bodyRx} ${bodyY - 10} q8 6 6 16`} />
+                <path d={`M${90 + bodyRx} ${bodyY - 10} q-8 6 -6 16`} />
               </g>
             )}
-            {[70, 88, 112, 130].map((x) => (
-              <rect key={x} x={x - 8} y={164} width="16" height="22" rx="8" fill={c.fur} stroke={c.dark} strokeOpacity="0.25" strokeWidth="2" />
-            ))}
           </>
         )}
       </g>
 
       {/* scarf, from the third stage */}
-      {stage >= 2 && kind !== "chick" && (
+      {stage >= 2 && (
         <g>
           <path d={`M66 ${headY + 34} q34 18 68 0 l0 10 q-34 18 -68 0 z`} fill="#3B82F6" />
           <rect x="114" y={headY + 40} width="12" height="24" rx="4" fill="#2563EB" transform={`rotate(-12 120 ${headY + 40})`} />
@@ -104,7 +141,7 @@ export function PetFigure({ kind, stage, pose, className = "", style }: { kind: 
       )}
 
       {/* head */}
-      <g className={eating ? "pet-nod" : happy ? "" : "pet-tilt"} style={{ transformOrigin: `100px ${headY + 30}px` }}>
+      <g className={eating ? "pet-nod" : happy || asleep ? "" : "pet-tilt"} style={{ transformOrigin: `100px ${headY + 30}px` }}>
         {kind === "dog" && (
           <>
             <ellipse cx={100 - headR + 4} cy={headY - 6} rx="14" ry="28" fill={c.dark} transform={`rotate(18 ${100 - headR + 4} ${headY - 6})`} />
@@ -163,10 +200,10 @@ export function PetFigure({ kind, stage, pose, className = "", style }: { kind: 
 export function Bowl({ food, left, className = "" }: { food: string; left: number; className?: string }) {
   return (
     <div className={className || "relative"} aria-hidden>
-      <div className="absolute inset-x-[18%] -top-[42%] flex justify-center gap-0 text-[min(7vw,2.6rem)] leading-none">
+      <div className="absolute inset-x-[18%] -top-[42%] flex justify-center gap-0 text-[min(7vw,7vh,2.6rem)] leading-none">
         {Array.from({ length: left }, (_, i) => (
           <span key={i} className="pet-food-drop" style={{ animationDelay: `${i * 0.12}s` }}>
-            {food}
+            <Icon3D e={food} />
           </span>
         ))}
       </div>
@@ -216,7 +253,7 @@ export function BathTub({ reduce }: { reduce: boolean }) {
         <rect x="36" y="88" width="14" height="20" rx="6" fill="#94A3B8" />
         <rect x="190" y="88" width="14" height="20" rx="6" fill="#94A3B8" />
       </svg>
-      <span className={`absolute -top-[18%] left-[10%] text-[min(9vw,3rem)] leading-none ${reduce ? "" : "animate-bob"}`}><Icon3D e="🦆" /></span>
+      <span className={`absolute -top-[18%] left-[10%] text-[min(9vw,8vh,3rem)] leading-none ${reduce ? "" : "animate-bob"}`}><Icon3D e="🦆" /></span>
     </div>
   );
 }
