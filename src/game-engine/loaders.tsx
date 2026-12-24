@@ -14,6 +14,16 @@ import { LoadingBear } from "@/components/kids-ui/LoadingBear";
 const PathCards = dynamic(() => import("@/games/path/PathCards"), { ssr: false, loading: () => <LoadingBear /> });
 
 export const GAME_COMPONENTS: Record<string, GameComponent> = {
+  peekaboo: dynamic(() => import("@/games/skills/HideGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "bring-it": dynamic(() => import("@/games/skills/GiveGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "red-light": dynamic(() => import("@/games/skills/LightGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  remember: dynamic(() => import("@/games/skills/PackGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "rule-switch": dynamic(() => import("@/games/skills/RuleGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  rhyme: dynamic(() => import("@/games/skills/RhymeGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "fair-share": dynamic(() => import("@/games/skills/ShareGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "calm-down": dynamic(() => import("@/games/skills/CalmDownGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  rhythm: dynamic(() => import("@/games/skills/BeatGame"), { ssr: false, loading: () => <LoadingBear /> }),
+  "mirror-art": dynamic(() => import("@/games/skills/MirrorGame"), { ssr: false, loading: () => <LoadingBear /> }),
   "odd-one": dynamic(() => import("@/games/odd-one/OddOneOut"), { ssr: false, loading: () => <LoadingBear /> }),
   compare: dynamic(() => import("@/games/compare/CompareGame"), { ssr: false, loading: () => <LoadingBear /> }),
   feelings: dynamic(() => import("@/games/feelings/FeelingsGame"), { ssr: false, loading: () => <LoadingBear /> }),
@@ -123,6 +133,16 @@ export function preloadAllGames() {
   void import("@/games/toddler/WaterFlowersGame");
   void import("@/games/toddler/RollBallGame");
   void import("@/games/toddler/ComfortGame");
+  void import("@/games/skills/HideGame");
+  void import("@/games/skills/GiveGame");
+  void import("@/games/skills/LightGame");
+  void import("@/games/skills/PackGame");
+  void import("@/games/skills/RuleGame");
+  void import("@/games/skills/RhymeGame");
+  void import("@/games/skills/ShareGame");
+  void import("@/games/skills/CalmDownGame");
+  void import("@/games/skills/BeatGame");
+  void import("@/games/skills/MirrorGame");
   void import("@/games/bear-says/BearSaysGame");
   void import("@/games/color-matching/ColorMatching");
   void import("@/games/counting/Counting");

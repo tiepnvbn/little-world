@@ -110,6 +110,52 @@ export const TOPICS: Topic[] = [
       w("sun", "mặt trời", "☀️"), w("moon", "mặt trăng", "🌙"), w("star", "ngôi sao", "⭐"), w("key", "chìa khóa", "🔑"),
     ],
   },
+  {
+    id: "vehicles",
+    en: "Things that go",
+    vi: "Xe cộ",
+    icon: "🚂",
+    minAge: 2,
+    words: [
+      w("train", "tàu hỏa", "🚂"), w("plane", "máy bay", "✈️"), w("bicycle", "xe đạp", "🚲"), w("motorbike", "xe máy", "🛵"),
+      w("boat", "thuyền", "⛵"), w("truck", "xe tải", "🚚"), w("fire engine", "xe cứu hỏa", "🚒"), w("ambulance", "xe cứu thương", "🚑"),
+      w("police car", "xe cảnh sát", "🚓"), w("tractor", "máy cày", "🚜"), w("helicopter", "máy bay trực thăng", "🚁"), w("rocket", "tên lửa", "🚀"),
+    ],
+  },
+  {
+    id: "family",
+    en: "My family",
+    vi: "Gia đình",
+    icon: "👨‍👩‍👧",
+    minAge: 2,
+    words: [
+      w("mother", "mẹ", "👩"), w("father", "bố", "👨"), w("grandmother", "bà", "👵"), w("grandfather", "ông", "👴"),
+      w("baby", "em bé", "👶"), w("boy", "bé trai", "👦"), w("girl", "bé gái", "👧"), w("family", "gia đình", "👨‍👩‍👧"),
+    ],
+  },
+  {
+    id: "clothes",
+    en: "Clothes",
+    vi: "Quần áo",
+    icon: "👕",
+    minAge: 3,
+    words: [
+      w("shirt", "cái áo", "👕"), w("trousers", "cái quần", "👖"), w("dress", "cái váy", "👗"), w("coat", "áo khoác", "🧥"),
+      w("socks", "đôi tất", "🧦"), w("sandals", "đôi dép", "👡"), w("cap", "mũ lưỡi trai", "🧢"), w("scarf", "khăn quàng cổ", "🧣"),
+      w("gloves", "găng tay", "🧤"), w("glasses", "kính mắt", "👓"), w("backpack", "ba lô", "🎒"),
+    ],
+  },
+  {
+    id: "weather",
+    en: "Weather",
+    vi: "Thời tiết",
+    icon: "🌈",
+    minAge: 3,
+    words: [
+      w("rain", "mưa", "🌧️"), w("cloud", "đám mây", "☁️"), w("wind", "gió", "🌬️"), w("snow", "tuyết", "❄️"),
+      w("storm", "cơn bão", "⛈️"), w("rainbow", "cầu vồng", "🌈"), w("sunshine", "nắng", "☀️"),
+    ],
+  },
 ];
 
 export const topicById = (id: string) => TOPICS.find((t) => t.id === id) ?? TOPICS[0];

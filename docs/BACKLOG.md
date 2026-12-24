@@ -19,7 +19,10 @@ Ghi lại từ đợt thêm tiếng Anh / song ngữ (tháng 12/2026). Việc đ
 - [x] **Trò "Where is the nose?"** cho cơ thể: nghe từ, chạm đúng bộ phận trên hình 3D (đã làm thành "Trò chơi tìm" cho cả Nhà và Siêu thị).
 - [x] **Thêm bài học tiếng Anh:** Thẻ từ vựng (6 chủ đề: con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật), Nghe và chọn hình,
       Ghép âm (c-a-t → cat), chữ thường trong Tìm chữ cái (bé 4–5 tuổi).
-- [ ] **Thêm từ vựng / chủ đề** (quần áo, xe cộ, thời tiết, gia đình...) và câu ngắn ("I see a dog").
+- [x] **Thêm từ vựng / chủ đề:** quần áo, xe cộ, thời tiết, gia đình.
+- [ ] **Câu tiếng Anh ngắn** ("I see a dog").
+- [ ] **Trò theo lứa tuổi, đợt 2:** hôm qua và ngày mai, chờ đến lượt, kể chuyện theo tranh, đo bằng gang tay,
+      nhớ tên và số điện thoại bố mẹ, thêm thử thách chơi cùng bố mẹ.
 - [ ] **Nghe duyệt âm ghép** trong bài Ghép âm (âm /b/, /k/... do máy đọc từ phiên âm, `SOUNDS` trong `generate_en.py`).
 - [ ] **Giọng Anh-Anh** (`bf_*`, `bm_*`) như một lựa chọn thêm cho bố mẹ.
 

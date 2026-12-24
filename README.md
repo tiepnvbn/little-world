@@ -34,13 +34,24 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - ⚽ **Lăn bóng cho bạn** – đẩy bóng lên cho Gấu và các bạn; bé 2 tuổi chỉ cần chạm, bé 3 tuổi phải đẩy đúng hướng.
   - 🤗 **Dỗ bạn nín khóc** – bạn đói, lạnh, sợ tối, bị ngã... bé chọn thứ giúp bạn hết khóc.
   - 🐻 **Gấu bảo bé làm** – trò vận động cả người: nhảy như ếch, đi như chim cánh cụt…; bé 5 tuổi có thêm lượt "Thỏ bảo" để tập đứng yên.
+  - 🌳 **Ú òa, ai trốn đấy?** (2–3) – bạn trốn sau bụi cây, bé nhớ và chạm đúng bụi; bé 3 tuổi có lúc bụi cây đổi chỗ.
+  - 🎁 **Đưa giúp Gấu** (2–3) – "Bé đưa quyển sách cho Thỏ nhé!": nghe lời rồi đưa đúng món cho đúng bạn, dài dần tới hai việc.
+  - 🚦 **Đèn xanh, đèn đỏ** (3–5) – đèn xanh thì chạm để Gấu đi, đèn đỏ thì dừng tay.
+  - 🎒 **Nhớ hộ Gấu** (3–5) – nghe Gấu kể đồ cần mang, nhớ rồi tìm trong khay.
+  - 🧺 **Đổi luật rồi!** (4–5) – xếp thẻ vào giỏ theo màu, rồi đổi sang theo hình.
+  - 👂 **Nghe vần** (4–5) – tìm từ có vần giống từ của Gấu (mèo, kẹo); tiếng Việt và tiếng Anh có danh sách từ riêng.
+  - 🍓 **Chia đều cho bạn** (3–5) – chia bánh, dâu, kẹo cho các bạn sao cho bằng nhau.
+  - 🎈 **Giúp bạn bình tĩnh** (3–5) – bạn giận hoặc buồn: cùng bạn hít thở, đếm đến năm, ôm bạn.
+  - 🥁 **Gõ theo Gấu** (3–5) – nghe mẫu gõ rồi gõ lại đúng thứ tự.
+  - 🦋 **Tô nửa còn lại** (4–5) – tô nửa bên phải cho giống nửa bên trái.
+    Mười trò này nằm ở `src/games/skills/` (luật và câu nói ở `data.ts`).
   - 🗺️ **Chặng và album hình dán** – mỗi trò (trừ Vẽ, Đàn, Bảng chữ cái) có 3–5 chặng theo tuổi, từ một bậc dễ hơn đến một bậc khó hơn; bé 5 tuổi có chặng cuối "5+ nâng cao". Qua chặng (từ 2 sao) thì mở chặng sau và được một hình dán vào album 📒 ở trang chủ.
   - 🖍️ **Vẽ phép thuật** – bút màu, bút cầu vồng, đổ màu, con dấu, tẩy, hoàn tác, 5 tranh tô màu, tủ tranh lưu 6 bức gần nhất.
 - **Song ngữ Việt / Anh** (Cài đặt cho bố mẹ → Ngôn ngữ cho bé): *Tiếng Việt*, *English* (mọi câu nói và chữ của bé bằng tiếng Anh) hoặc *Song ngữ* (hướng dẫn tiếng Việt, từ đang học đọc thêm bằng tiếng Anh: "Đúng rồi! Con chó kêu gâu gâu!" + "Dog!", đếm số bằng tiếng Anh). Giọng Anh nam/nữ đi theo lựa chọn giọng Nữ/Nam.
 - **Học tiếng Anh** (mục riêng trên trang chủ):
   - 🔤 **Bảng chữ cái** – chạm chữ để nghe tên chữ và từ ví dụ ("A. apple!"), song ngữ đọc thêm nghĩa tiếng Việt; ô 🎵 **ABC** cuối bảng phát bài hát bảng chữ cái (giai điệu dân gian "Twinkle Twinkle"), chữ nào đang hát thì sáng lên. Dựng lại bài hát: `python3 scripts/song/abc_song.py` (cần `pyworld`; thêm `--chant` để đọc theo nhịp thay vì hát).
   - 🔎 **Tìm chữ cái** – nghe tên chữ, chạm đúng chữ (2→6 lựa chọn, bé nhỏ có hình gợi ý, bé lớn có thêm chữ thường).
-  - 🃏 **Thẻ từ vựng** – 6 chủ đề (con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật), chạm hình để nghe từ tiếng Anh và nghĩa tiếng Việt.
+  - 🃏 **Thẻ từ vựng** – 10 chủ đề (con vật, đồ ăn, màu sắc, số đếm, cơ thể, đồ vật, xe cộ, gia đình, quần áo, thời tiết), chạm hình để nghe từ tiếng Anh và nghĩa tiếng Việt.
   - 👂 **Nghe và chọn hình** – nghe từ tiếng Anh, chạm đúng hình.
   - 🧱 **Ghép âm** – nghe từng âm "c, a, t" rồi chọn hình "cat" (bé 4–5 tuổi).
   - 🎵 **Hát cùng bé** – 5 bài hát dân gian tiếng Anh: tiếng đàn chơi giai điệu, chữ sáng lên theo nhịp để hát theo.
