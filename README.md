@@ -122,6 +122,8 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   Mã kiểm tra ngay trên máy (SHA-256, chạy offline) để tặng trường mầm non, giáo viên, gia đình trước khi có thanh toán.
   Tạo mã: `node scripts/premium/make-codes.mjs 20 ten-dot` (in ra mã, chỉ lưu mã băm vào `src/services/premium/codes.json`).
   Nơi nào miễn phí: cờ `free` trong `src/game-engine/world.ts`.
+  **Đang tạm tắt khoá trong lúc phát triển**: `PACK_LOCK_ON = false` trong `src/services/premium/lock.ts`, nên mọi trò đều mở, không tính ngày
+  dùng thử và ẩn mục Gói đầy đủ trong Cài đặt. Khi lên App Store, đổi lại thành `true`.
 - **Chuẩn bị lần đầu** (cho bố mẹ, khoảng 30 giây): lần đầu mở app sẽ hỏi tên gọi của bé (gợi ý tên có sẵn giọng đọc), độ tuổi,
   ngôn ngữ và giọng đọc, rồi Gấu Nhỏ chào bé. Máy đã lưu cài đặt từ trước thì bỏ qua bước này. Code: `src/components/kids-ui/Onboarding.tsx`.
 - **Tải giọng đọc có tiến trình**: service worker báo lại số câu đã tải; trang chủ hiện "Đang tải giọng đọc để chơi không cần mạng · 45%",

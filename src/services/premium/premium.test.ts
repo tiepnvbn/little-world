@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { hashCode, normalizeCode, redeemCode, getPremium, trialDaysLeft } from "./premium";
+import { hashCode, normalizeCode, redeemCode, getPremium, startTrial, trialDaysLeft } from "./premium";
 import { isGameFree } from "@/game-engine/world";
 import { GAMES } from "@/game-engine/registry";
 
@@ -27,11 +27,18 @@ describe("world pack", () => {
     expect(await hashCode("lw-7k3m-q9xd")).toBe(sha("LW7K3MQ9XD"));
   });
 
+  it("opens everything and starts no trial while the lock is off", () => {
+    startTrial(new Date(), false);
+    expect(getPremium(false)).toEqual({ unlocked: true, via: "open" });
+    // No trial was started: with the lock on, the pack is closed.
+    expect(getPremium(true).unlocked).toBe(false);
+  });
+
   it("unlocks only with a listed code", async () => {
     const hashes = [sha("LW7K3MQ9XD")];
     expect(await redeemCode("LW-AAAA-BBBB", hashes)).toBe(false);
-    expect(getPremium().unlocked).toBe(false);
+    expect(getPremium(true).unlocked).toBe(false);
     expect(await redeemCode("lw 7k3m q9xd", hashes)).toBe(true);
-    expect(getPremium().unlocked).toBe(true);
+    expect(getPremium(true).unlocked).toBe(true);
   });
 });

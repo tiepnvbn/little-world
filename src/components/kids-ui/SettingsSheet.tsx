@@ -28,6 +28,7 @@ import { NameRecorder } from "./NameRecorder";
 import { UnlockSheet } from "./UnlockSheet";
 import { FeedbackSheet } from "./FeedbackSheet";
 import { refreshReplies, unreadReplies, useFeedbackOutbox } from "@/services/feedback/outbox";
+import { PACK_LOCK_ON } from "@/services/premium/lock";
 import { usePremium } from "@/services/premium/premium";
 import { wipeAllData } from "@/services/storage/wipe";
 import { THEMES, getTheme, holidayPickFor, isHolidayTheme } from "@/game-engine/themes";
@@ -157,19 +158,21 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
 
         <ParentTips />
 
-        <Row label="Gói đầy đủ">
-          {premium?.unlocked && premium.via !== "trial" ? (
-            <span className="font-semibold text-emerald-700">✓ Đã mở khóa</span>
-          ) : premium?.via === "trial" ? (
-            <Chip active={false} onClick={() => setUnlock(true)}>
-              🎁 Dùng thử, còn {premium.trialDaysLeft} ngày · Nhập mã
-            </Chip>
-          ) : (
-            <Chip active={false} onClick={() => setUnlock(true)}>
-              Xem / nhập mã
-            </Chip>
-          )}
-        </Row>
+        {PACK_LOCK_ON && (
+          <Row label="Gói đầy đủ">
+            {premium?.unlocked && premium.via !== "trial" ? (
+              <span className="font-semibold text-emerald-700">✓ Đã mở khóa</span>
+            ) : premium?.via === "trial" ? (
+              <Chip active={false} onClick={() => setUnlock(true)}>
+                🎁 Dùng thử, còn {premium.trialDaysLeft} ngày · Nhập mã
+              </Chip>
+            ) : (
+              <Chip active={false} onClick={() => setUnlock(true)}>
+                Xem / nhập mã
+              </Chip>
+            )}
+          </Row>
+        )}
 
         <div className="border-b border-slate-100 py-4">
           <span className="font-semibold text-slate-700">Giao diện</span>
