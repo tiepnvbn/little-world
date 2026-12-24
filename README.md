@@ -34,7 +34,7 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
   - ⚽ **Lăn bóng cho bạn** – đẩy bóng lên cho Gấu và các bạn; bé 2 tuổi chỉ cần chạm, bé 3 tuổi phải đẩy đúng hướng.
   - 🤗 **Dỗ bạn nín khóc** – bạn đói, lạnh, sợ tối, bị ngã... bé chọn thứ giúp bạn hết khóc.
   - 🐻 **Gấu bảo bé làm** – trò vận động cả người: nhảy như ếch, đi như chim cánh cụt…; bé 5 tuổi có thêm lượt "Thỏ bảo" để tập đứng yên.
-  - 🌳 **Ú òa, ai trốn đấy?** (2–3) – bạn trốn sau bụi cây, bé nhớ và chạm đúng bụi; bé 3 tuổi có lúc bụi cây đổi chỗ.
+  - 🌳 **Ú òa, ai trốn đấy?** (2–3) – bạn trốn sau bụi cây, bé nhớ và chạm đúng bụi; bé 3 tuổi có thêm bạn khác cùng trốn.
   - 🎁 **Đưa giúp Gấu** (2–3) – "Bé đưa quyển sách cho Thỏ nhé!": nghe lời rồi đưa đúng món cho đúng bạn, dài dần tới hai việc.
   - 🚦 **Đèn xanh, đèn đỏ** (3–5) – đèn xanh thì chạm để Gấu đi, đèn đỏ thì dừng tay.
   - 🎒 **Nhớ hộ Gấu** (3–5) – nghe Gấu kể đồ cần mang, nhớ rồi tìm trong khay.

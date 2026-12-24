@@ -54,7 +54,7 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Ở đâu nhỉ? | 2–5 | 3–4 | 3–4 tuổi: nhận biết phía trên – dưới, trước – sau của bản thân. | CT |
 | Chìm hay nổi? | 3–5 | 4–5 | Khám phá khoa học qua thí nghiệm đơn giản. Đòi hỏi suy đoán trước khi xem kết quả. | TK |
 | Ai làm nghề này? | 3–5 | 3–4 | 3–4 tuổi: tên gọi, sản phẩm và ích lợi của một số nghề phổ biến. Thu hẹp từ "3–5". | CT |
-| Ú òa, ai trốn đấy? | 2–3 | 2 | Nhớ bạn vừa trốn ở đâu và tìm lại. Bé 2 tuổi: hai bụi cây. Bé 3 tuổi: có lúc các bụi cây đổi chỗ. | TK |
+| Ú òa, ai trốn đấy? | 2–3 | 2 | Nhớ bạn vừa trốn ở đâu và tìm lại. Bé 2 tuổi: hai bụi cây. Bé 3 tuổi: nhiều bụi cây hơn và có bạn khác cùng trốn. | TK |
 | Đổi luật rồi! | 4–5 | 4–5 | Đang xếp theo màu thì đổi sang xếp theo hình: bỏ luật cũ để theo luật mới. Hướng dẫn của Harvard xếp trò đổi luật ở nhóm 3–5 tuổi. | TK |
 
 ### 🗣️ Ngôn ngữ

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
@@ -11,30 +11,34 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { Critter } from "@/games/episodes/Critter";
 import { Shell } from "@/games/toddler/Shell";
 import { HIDE_TEXT, hideRounds, type HideRound } from "./data";
-import type { RoundProps } from "./shared";
+import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#3FB466";
 /** Time to see who stands where before they duck. */
 const LOOK_MS = 3000;
+const PEEP_MS = 1600;
 
 /** Ú òa, ai trốn đấy?: a friend ducks behind a bush; the child finds them. */
 export default function HideGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => hideRounds(age), savedState, api, starsFor });
   const [hiddenFor, setHiddenFor] = useState(-1);
   const hidden = hiddenFor === index;
+  const field = useRef<AgainHandle>(null);
   return (
-    <Shell total={total} index={index} accent={ACCENT} ask={hidden ? HIDE_TEXT.ask[round.who] : HIDE_TEXT.hide[round.who]} quiet={paused || done}>
-      <Bushes key={index} round={round} hidden={hidden} onHide={() => setHiddenFor(index)} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
+    <Shell total={total} index={index} accent={ACCENT} ask={hidden ? HIDE_TEXT.ask[round.who] : HIDE_TEXT.hide[round.who]} quiet={paused || done} onAgain={() => field.current?.again()}>
+      <Bushes key={index} ref={field} round={round} hidden={hidden} onHide={() => setHiddenFor(index)} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
     </Shell>
   );
 }
 
-function Bushes({ round, hidden, onHide, paused, still, api, onMiss, onDone }: RoundProps<HideRound> & { hidden: boolean; onHide: () => void; api: GameProps["api"] }) {
+function Bushes({ ref, round, hidden, onHide, paused, still, api, onMiss, onDone }: RoundProps<HideRound> & { ref: Ref<AgainHandle>; hidden: boolean; onHide: () => void; api: GameProps["api"] }) {
   const { t, lang } = useI18n();
   const timers = usePausableTimers(paused);
   const [open, setOpen] = useState<number[]>([]);
+  /** Everybody pops up for a moment, for a child who missed where they went. */
+  const [peep, setPeep] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.bushes.length, { gap: 12, max: 280 });
+  const { ref: grid, cols, size } = useFitGrid<HTMLDivElement>(round.bushes.length, { gap: 12, max: 280 });
   const found = open.some((i) => round.bushes[i] === round.who);
 
   useEffect(() => {
@@ -45,6 +49,16 @@ function Bushes({ round, hidden, onHide, paused, still, api, onMiss, onDone }: R
     // Once a round.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useImperativeHandle(ref, () => ({
+    again() {
+      if (paused || found) return;
+      void speakParts(t.line(hidden ? HIDE_TEXT.ask[round.who] : HIDE_TEXT.hide[round.who]));
+      if (!hidden || peep) return;
+      setPeep(true);
+      timers.schedule(() => setPeep(false), PEEP_MS);
+    },
+  }));
 
   const look = (i: number) => {
     if (paused || !hidden || found || open.includes(i)) return;
@@ -64,10 +78,10 @@ function Bushes({ round, hidden, onHide, paused, still, api, onMiss, onDone }: R
   };
 
   return (
-    <div ref={ref} className="grid h-full w-full place-items-center rounded-[2rem] bg-gradient-to-b from-sky-100 to-lime-200">
+    <div ref={grid} className="grid h-full w-full place-items-center rounded-[2rem] bg-gradient-to-b from-sky-100 to-lime-200">
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
         {round.bushes.map((who, i) => {
-          const up = !hidden || open.includes(i);
+          const up = !hidden || peep || open.includes(i);
           // How far the friend is above the bush: whole head, only the ears, or nothing.
           const lift = up ? 0 : round.peek && who === round.who ? 25 : 62;
           return (
