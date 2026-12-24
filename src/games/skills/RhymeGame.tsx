@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
@@ -11,7 +11,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { Shell } from "@/games/toddler/Shell";
 import { RHYME_TEXT, rhymeRounds, rhymeWord, sayRhyme, type RhymeRound } from "./data";
-import type { RoundProps } from "./shared";
+import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#EA580C";
 const say = (r: RhymeRound, word: string): SpeechPart => (r.lang === "en" ? { lang: "en", text: sayRhyme("en", word) } : sayRhyme("vi", word));
@@ -21,33 +21,47 @@ export default function RhymeGame({ age, paused, savedState, api, reducedMotion 
   const { t, lang } = useI18n();
   const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => rhymeRounds(age, lang), savedState, api, starsFor });
   const ask = useMemo(() => [...t.line(RHYME_TEXT.ask), say(round, round.word)], [t, round]);
+  const field = useRef<AgainHandle>(null);
   return (
-    <Shell total={total} index={index} accent={ACCENT} ask={ask} quiet={paused || done}>
-      <Words key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
+    <Shell total={total} index={index} accent={ACCENT} ask={ask} quiet={paused || done} onAgain={() => field.current?.again()}>
+      <Words key={index} ref={field} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
     </Shell>
   );
 }
 
-function Words({ round, paused, still, api, onMiss, onDone }: RoundProps<RhymeRound> & { api: GameProps["api"] }) {
+function Words({ ref, round, paused, still, api, onMiss, onDone }: RoundProps<RhymeRound> & { ref: Ref<AgainHandle>; api: GameProps["api"] }) {
   const { t } = useI18n();
   const timers = usePausableTimers(paused);
   const [lit, setLit] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ word: string; ok: boolean } | null>(null);
   /** The child has touched something: Bear stops reading the answers out. */
   const busy = useRef(false);
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 14, max: 230 });
+  const { ref: grid, cols, size } = useFitGrid<HTMLDivElement>(round.options.length, { gap: 14, max: 230 });
+
+  const read = (i: number) => {
+    if (busy.current) return;
+    if (i >= round.options.length) return setLit(null);
+    setLit(round.options[i]);
+    timers.afterSpeech(speakParts([say(round, round.options[i])]), () => read(i + 1), 900, { gap: 200 });
+  };
 
   useEffect(() => {
-    const read = (i: number) => {
-      if (busy.current) return;
-      if (i >= round.options.length) return setLit(null);
-      setLit(round.options[i]);
-      timers.afterSpeech(speakParts([say(round, round.options[i])]), () => read(i + 1), 900, { gap: 200 });
-    };
     timers.schedule(() => timers.afterSpeech(whenSpeechDone(), () => read(0), 0, { gap: 300 }), 700);
     // Once a round.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** The question, the word and every answer once more. */
+  useImperativeHandle(ref, () => ({
+    again() {
+      if (paused || picked?.ok) return;
+      timers.clearAll();
+      busy.current = false;
+      setLit(null);
+      setPicked(null);
+      timers.afterSpeech(speakParts([...t.line(RHYME_TEXT.ask), say(round, round.word)]), () => read(0), 0, { gap: 300 });
+    },
+  }));
 
   const choose = (word: string) => {
     if (paused || picked?.ok) return;
@@ -85,7 +99,7 @@ function Words({ round, paused, still, api, onMiss, onDone }: RoundProps<RhymeRo
         </span>
         <span className="text-[clamp(24px,6vw,40px)] font-black text-orange-900">{round.word}</span>
       </button>
-      <div ref={ref} className="grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto">
+      <div ref={grid} className="grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto">
         <div className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
           {round.options.map((word) => {
             const state = picked?.word === word ? (picked.ok ? "ok" : "no") : null;

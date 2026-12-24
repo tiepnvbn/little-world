@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
@@ -12,7 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { Critter } from "@/games/episodes/Critter";
 import { Shell } from "@/games/toddler/Shell";
 import { PACK_SAY, PACK_TEXT, packRounds, packThing, type PackRound } from "./data";
-import type { RoundProps } from "./shared";
+import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#E8508F";
 
@@ -21,14 +21,15 @@ export default function PackGame({ age, paused, savedState, api, reducedMotion }
   const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => packRounds(age), savedState, api, starsFor });
   const [packFor, setPackFor] = useState(-1);
   const packing = packFor === index;
+  const field = useRef<AgainHandle>(null);
   return (
-    <Shell total={total} index={index} accent={ACCENT} ask={packing ? PACK_TEXT.ask : round.heard ? PACK_TEXT.heard : PACK_TEXT.trip} quiet={paused || done}>
-      <Bag key={index} round={round} packing={packing} onPack={() => setPackFor(index)} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
+    <Shell total={total} index={index} accent={ACCENT} ask={packing ? PACK_TEXT.ask : round.heard ? PACK_TEXT.heard : PACK_TEXT.trip} quiet={paused || done} onAgain={() => field.current?.again()}>
+      <Bag key={index} ref={field} round={round} packing={packing} onPack={() => setPackFor(index)} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
     </Shell>
   );
 }
 
-function Bag({ round, packing, onPack, paused, still, api, onMiss, onDone }: RoundProps<PackRound> & { packing: boolean; onPack: () => void; api: GameProps["api"] }) {
+function Bag({ ref, round, packing, onPack, paused, still, api, onMiss, onDone }: RoundProps<PackRound> & { ref: Ref<AgainHandle>; packing: boolean; onPack: () => void; api: GameProps["api"] }) {
   const { t, lang } = useI18n();
   const timers = usePausableTimers(paused);
   /** Things named so far; -1 before Bear starts. */
@@ -38,18 +39,31 @@ function Bag({ round, packing, onPack, paused, still, api, onMiss, onDone }: Rou
   const [misses, setMisses] = useState(0);
   /** After two misses Bear shows the list once more. */
   const [showing, setShowing] = useState(false);
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.tray.length, { gap: 10, max: 150 });
+  const { ref: grid, cols, size } = useFitGrid<HTMLDivElement>(round.tray.length, { gap: 10, max: 150 });
+
+  const name = (i: number) => {
+    if (i >= round.need.length) return timers.schedule(onPack, 1100);
+    setNamed(i + 1);
+    timers.afterSpeech(speakParts(t.line(PACK_SAY[round.need[i]])), () => name(i + 1), 1300, { gap: 250 });
+  };
 
   useEffect(() => {
-    const name = (i: number) => {
-      if (i >= round.need.length) return timers.schedule(onPack, 1100);
-      setNamed(i + 1);
-      timers.afterSpeech(speakParts(t.line(PACK_SAY[round.need[i]])), () => name(i + 1), 1300, { gap: 250 });
-    };
     timers.schedule(() => timers.afterSpeech(whenSpeechDone(), () => name(0), 0, { gap: 200 }), 700);
     // Once a round.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** The list once more: from the start while Bear is naming it, and only by ear what is still missing while packing. */
+  useImperativeHandle(ref, () => ({
+    again() {
+      const left = round.need.filter((x) => !got.includes(x));
+      if (paused || !left.length) return;
+      if (packing) return void speakParts([...t.line(PACK_TEXT.trip), ...left.flatMap((x) => t.line(PACK_SAY[x]))]);
+      timers.clearAll();
+      setNamed(0);
+      timers.afterSpeech(speakParts(t.line(round.heard ? PACK_TEXT.heard : PACK_TEXT.trip)), () => name(0), 0, { gap: 200 });
+    },
+  }));
 
   const put = (id: string) => {
     if (paused || !packing || showing || got.includes(id) || got.length === round.need.length) return;
@@ -93,7 +107,7 @@ function Bag({ round, packing, onPack, paused, still, api, onMiss, onDone }: Rou
           })}
         </div>
       </div>
-      <div ref={ref} className={packing ? "grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto" : "hidden"}>
+      <div ref={grid} className={packing ? "grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto" : "hidden"}>
         <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
           {round.tray.map((id) => (
             <button

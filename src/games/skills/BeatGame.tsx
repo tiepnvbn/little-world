@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
@@ -12,7 +12,7 @@ import { starsFor } from "@/games/animal-sounds/logic";
 import { Critter } from "@/games/episodes/Critter";
 import { Shell } from "@/games/toddler/Shell";
 import { BEAT_TEXT, beatRounds, PADS, type BeatRound } from "./data";
-import type { RoundProps } from "./shared";
+import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#F08A24";
 const BEAT_MS = 750;
@@ -20,21 +20,22 @@ const BEAT_MS = 750;
 /** Gõ theo Gấu: Bear plays a few sounds, the child plays them back in the same order. */
 export default function BeatGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => beatRounds(age), savedState, api, starsFor });
+  const field = useRef<AgainHandle>(null);
   return (
-    <Shell total={total} index={index} accent={ACCENT} ask={BEAT_TEXT.listen} quiet={paused || done}>
-      <Band key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
+    <Shell total={total} index={index} accent={ACCENT} ask={BEAT_TEXT.listen} quiet={paused || done} onAgain={() => field.current?.again()}>
+      <Band key={index} ref={field} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />
     </Shell>
   );
 }
 
-function Band({ round, paused, still, api, onMiss, onDone }: RoundProps<BeatRound> & { api: GameProps["api"] }) {
+function Band({ ref, round, paused, still, api, onMiss, onDone }: RoundProps<BeatRound> & { ref: Ref<AgainHandle>; api: GameProps["api"] }) {
   const { t, lang } = useI18n();
   const timers = usePausableTimers(paused);
   const [lit, setLit] = useState<number | null>(null);
   const [mine, setMine] = useState(false);
   const [at, setAt] = useState(0);
   const [won, setWon] = useState(false);
-  const { ref, cols, size } = useFitGrid<HTMLDivElement>(round.pads, { gap: 16, max: 240 });
+  const { ref: grid, cols, size } = useFitGrid<HTMLDivElement>(round.pads, { gap: 16, max: 240 });
   const flash = useRef(0);
 
   const hit = (pad: number) => {
@@ -67,6 +68,18 @@ function Band({ round, paused, still, api, onMiss, onDone }: RoundProps<BeatRoun
     // Once a round.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** The question and the whole pattern once more, from any point in the round. */
+  useImperativeHandle(ref, () => ({
+    again() {
+      if (paused || won) return;
+      timers.clearAll();
+      setMine(false);
+      setAt(0);
+      setLit(null);
+      timers.afterSpeech(speakParts(t.line(BEAT_TEXT.listen)), show, 0, { gap: 250 });
+    },
+  }));
 
   const tap = (pad: number) => {
     if (paused || !mine || won) return;
@@ -101,7 +114,7 @@ function Band({ round, paused, still, api, onMiss, onDone }: RoundProps<BeatRoun
           ))}
         </span>
       </div>
-      <div ref={ref} className="grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto">
+      <div ref={grid} className="grid min-h-0 w-full min-w-0 flex-1 place-items-center short:h-full short:w-auto">
         <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, visibility: size ? "visible" : "hidden" }}>
           {PADS.slice(0, round.pads).map((p, i) => (
             <button

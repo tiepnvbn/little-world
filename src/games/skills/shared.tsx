@@ -26,3 +26,8 @@ export interface RoundProps<R> {
   onMiss: () => void;
   onDone: () => void;
 }
+
+/** What the "listen again" button calls in a game that has more to replay than its question. */
+export interface AgainHandle {
+  again(): void;
+}
