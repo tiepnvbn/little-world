@@ -81,7 +81,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
     <div className="flex h-full flex-col items-center gap-3 px-3 pb-4 sm:gap-5 sm:px-4 sm:pb-6 short:flex-row short:justify-center short:gap-6 short:pb-3">
       <div className="flex shrink-0 flex-col items-center gap-3 short:justify-center">
         <RoundDots total={total} done={index} accent={ACCENT} />
-        <div className="flex items-center gap-3 short:flex-col">
+        <div className="flex items-center gap-3">
           <SpeakerButton onClick={() => void speakParts(command)} accent={ACCENT} label={ui.listen} />
           <div
             key={index}
@@ -102,7 +102,7 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
             <Mover move={move.id} paused={paused} still={reducedMotion} className="h-full w-auto py-2" />
           </div>
         </div>
-        <p className="max-w-md text-center text-[clamp(18px,4.5vw,28px)] font-bold text-orange-900">{say}</p>
+        <p className="max-w-md text-center text-[clamp(18px,4.5vw,28px)] font-bold short:max-w-[350px] short:text-[clamp(18px,6vh,26px)] short:leading-tight text-orange-900">{say}</p>
       </div>
       <div className="flex min-h-[clamp(112px,min(34vw,24dvh),200px)] flex-1 items-center justify-center gap-[clamp(16px,5vw,48px)] short:flex-none">
         {ready ? (
