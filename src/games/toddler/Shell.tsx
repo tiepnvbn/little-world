@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, type ReactNode } from "react";
-import { speakParts } from "@/game-engine/audio";
+import { speakParts, type SpeechPart } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import type { Line } from "@/voice/lines";
 
 /** Dots and the "listen again" button above a field that fills the rest of the screen; says `ask` when a round starts. */
-export function Shell({ total, index, accent, ask, quiet, children }: { total: number; index: number; accent: string; ask: Line; quiet: boolean; children: ReactNode }) {
+export function Shell({ total, index, accent, ask, quiet, children }: { total: number; index: number; accent: string; ask: Line | SpeechPart[]; quiet: boolean; children: ReactNode }) {
   const { t, ui } = useI18n();
-  const prompt = useCallback(() => speakParts(t.line(ask)), [t, ask]);
+  const prompt = useCallback(() => speakParts("vi" in ask ? t.line(ask) : ask), [t, ask]);
   useEffect(() => {
     if (quiet) return;
     const id = setTimeout(() => void prompt(), 350);

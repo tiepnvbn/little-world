@@ -54,6 +54,8 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Ở đâu nhỉ? | 2–5 | 3–4 | 3–4 tuổi: nhận biết phía trên – dưới, trước – sau của bản thân. | CT |
 | Chìm hay nổi? | 3–5 | 4–5 | Khám phá khoa học qua thí nghiệm đơn giản. Đòi hỏi suy đoán trước khi xem kết quả. | TK |
 | Ai làm nghề này? | 3–5 | 3–4 | 3–4 tuổi: tên gọi, sản phẩm và ích lợi của một số nghề phổ biến. Thu hẹp từ "3–5". | CT |
+| Ú òa, ai trốn đấy? | 2–3 | 2 | Nhớ bạn vừa trốn ở đâu và tìm lại. Bé 2 tuổi: hai bụi cây. Bé 3 tuổi: có lúc các bụi cây đổi chỗ. | TK |
+| Đổi luật rồi! | 4–5 | 4–5 | Đang xếp theo màu thì đổi sang xếp theo hình: bỏ luật cũ để theo luật mới. Hướng dẫn của Harvard xếp trò đổi luật ở nhóm 3–5 tuổi. | TK |
 
 ### 🗣️ Ngôn ngữ
 
@@ -67,6 +69,9 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Tủ đồ của bé | 2–5 | 3–4 | Gọi tên quần áo và đồ dùng cá nhân. Thao tác kéo thả. Thu hẹp từ "3–5". | CT~ |
 | Thẻ từ vựng | 2–5 | 2–3 | Nghe và gọi tên đồ vật, con vật quen thuộc. Chỉ cần chạm. Thu hẹp từ "2–4". | CT~ |
 | Nghe và chọn hình | 3–5 | 3–4 | Nghe từ rồi chọn đúng hình trong nhiều lựa chọn. Thu hẹp từ "3–5". | CT~ |
+| Đưa giúp Gấu | 2–3 | 2–3 | Nhà trẻ 24–36 tháng: thực hiện yêu cầu gồm 2–3 hành động bằng lời. Câu dài dần theo chặng. | CT~ |
+| Nhớ hộ Gấu | 3–5 | 4–5 | Nghe Gấu kể đồ cần mang (1 đến 4 món), giữ trong đầu rồi tìm trong khay. | TK |
+| Nghe vần | 4–5 | 4–5 | Chuẩn bị học đọc: nghe hai tiếng có vần giống nhau. Mọi từ đều được đọc to, bé không cần biết chữ. | TK |
 | Ghép âm | 4–5 | 5 | Ghép âm tiếng Anh (c-a-t). Cần biết chữ cái trước. Thu hẹp từ "4–5". | TK |
 
 ### 🎒 Sẵn sàng vào lớp 1
@@ -88,6 +93,7 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Tưới hoa cho nở | 2–3 | 2 | Chạm lặp lại và thấy kết quả lớn dần (nguyên nhân – kết quả). Không có câu sai. | TK |
 | Lăn bóng cho bạn | 2–3 | 2–3 | Nhà trẻ: lăn, bắt bóng với người khác. Trên màn hình là động tác đẩy ngón tay có hướng. | CT~ |
 | Gấu bảo bé làm | 2–5 | 2–3 | Vận động toàn thân theo lời nói, dành cho bé chưa thao tác màn hình tinh. | CT~ |
+| Đèn xanh, đèn đỏ | 3–5 | 3–4 | Đèn xanh thì chạm để đi, đèn đỏ thì dừng tay lại. Tập kìm lại một việc đang làm và làm quen tín hiệu đèn. | CT~ |
 
 ### ❤️ Cảm xúc và ứng xử
 
@@ -97,6 +103,8 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Bé ngoan, bé an toàn | 3–5 | 3–4 | 3–4 tuổi: nhận ra và tránh một số vật dụng nguy hiểm (bàn là, bếp đang đun, phích nước nóng…) khi được nhắc. | CT |
 | Bé sẽ làm gì? | 3–5 | 4–5 | Chọn cách ứng xử trong một tình huống. Cần hiểu câu chuyện ngắn và hậu quả. Thu hẹp từ "3–5". | CT~ |
 | Thói quen của bé | 2–5 | 2–3 | Nhà trẻ: tập một số việc tự phục vụ như rửa tay, đánh răng. Thu hẹp từ "2–4". | CT~ |
+| Chia đều cho bạn | 3–5 | 4–5 | Chia cho công bằng, đồng thời tách một nhóm thành các phần bằng nhau. | CT~ |
+| Giúp bạn bình tĩnh | 3–5 | 4–5 | Khi bạn giận hoặc buồn: hít thở, đếm đến năm, ôm bạn. Tiếp theo trò Cảm xúc của bé, từ gọi tên cảm xúc sang biết làm gì. | CT~ |
 
 ### 🎨 Sáng tạo và chơi giả vờ
 
@@ -106,6 +114,8 @@ Mức độ chắc chắn được ghi ở cột cuối:
 | Vẽ phép thuật | 2–5 | 3–4 | 3–4 tuổi: vẽ được hình tròn theo mẫu. Bé 2 tuổi chủ yếu di ngón tay. Thu hẹp từ "2–5". | CT~ |
 | Bếp của bé | 2–5 | 3–4 | Chơi đóng vai, bắt đầu rõ ở mẫu giáo bé. Thu hẹp từ "2–4". | CT~ |
 | Hát cùng bé | 2–5 | 2–3 | Nghe và hát theo bài hát ngắn. Thu hẹp từ "2–5". | TK |
+| Gõ theo Gấu | 3–5 | 4–5 | Nghe một mẫu tiếng gõ ngắn rồi gõ lại đúng thứ tự (2 đến 4 tiếng). | CT~ |
+| Tô nửa còn lại | 4–5 | 5 | Nhìn nửa bên trái, tô nửa bên phải cho đối xứng. | TK |
 
 ### 🗺️ Thế giới của bé (bản đồ các địa điểm)
 
