@@ -267,6 +267,8 @@ export function ruleRounds(level: PlayLevel, rng: Rng = Math.random): RuleRound[
 export interface RhymeWord {
   word: string;
   emoji: string;
+  /** What is said for it. */
+  say: string;
 }
 /** Words that end alike. Words of groups that sound close ("tay", "cây") are never set against each other. */
 export interface RhymeGroup {
@@ -274,24 +276,33 @@ export interface RhymeGroup {
   words: RhymeWord[];
   near?: string[];
 }
-const R = (id: string, words: string, near: string[] = []): RhymeGroup => ({ id, near, words: words.split(" ").map((w) => { const [word, emoji] = w.split(":"); return { word, emoji }; }) });
+/** Written "con_mèo:🐱" when the word is said with the little word that goes before it. */
+const R = (id: string, words: string, near: string[] = []): RhymeGroup => ({
+  id,
+  near,
+  words: words.split(" ").map((w) => {
+    const [name, emoji] = w.split(":");
+    const word = name.split("_").at(-1)!;
+    return { word, emoji, say: word === name ? `${cap(word)}. ${cap(word)}!` : `${cap(name.replace("_", " "))}.` };
+  }),
+});
 
 export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
   vi: [
-    R("eo", "mèo:🐱 kẹo:🍬", ["ao"]),
-    R("ao", "sao:⭐ táo:🍎 cáo:🦊", ["eo", "a"]),
-    R("a", "cá:🐟 lá:🍃 gà:🐔 nhà:🏠", ["ao", "ua"]),
-    R("o", "bò:🐮 thỏ:🐰 chó:🐶 nho:🍇"),
-    R("ong", "ong:🐝 bóng:⚽"),
-    R("ua", "rùa:🐢 cua:🦀", ["ưa", "a"]),
-    R("ưa", "dưa:🍉 mưa:🌧️", ["ua"]),
-    R("ay", "tay:✋ váy:👗 giày:👟", ["ây"]),
-    R("ây", "cây:🌳 mây:☁️", ["ay"]),
-    R("im", "chim:🐦 tim:❤️"),
-    R("ăng", "trăng:🌙 răng:🦷"),
-    R("en", "đèn:💡 kèn:🎺"),
-    R("u", "mũ:👒 cú:🦉"),
-    R("ê", "dê:🐐 lê:🍐"),
+    R("eo", "con_mèo:🐱 cái_kẹo:🍬", ["ao"]),
+    R("ao", "ngôi_sao:⭐ quả_táo:🍎 con_cáo:🦊", ["eo", "a"]),
+    R("a", "con_cá:🐟 chiếc_lá:🍃 con_gà:🐔 ngôi_nhà:🏠", ["ao", "ua"]),
+    R("o", "con_bò:🐮 con_thỏ:🐰 con_chó:🐶 quả_nho:🍇"),
+    R("ong", "con_ong:🐝 quả_bóng:⚽"),
+    R("ua", "con_rùa:🐢 con_cua:🦀", ["ưa", "a"]),
+    R("ưa", "quả_dưa:🍉 cơn_mưa:🌧️", ["ua"]),
+    R("ay", "bàn_tay:✋ cái_váy:👗 đôi_giày:👟", ["ây"]),
+    R("ây", "cái_cây:🌳 đám_mây:☁️", ["ay"]),
+    R("im", "con_chim:🐦 trái_tim:❤️"),
+    R("ăng", "mặt_trăng:🌙 cái_răng:🦷"),
+    R("en", "cái_đèn:💡 cái_kèn:🎺"),
+    R("u", "cái_mũ:👒 con_cú:🦉"),
+    R("ê", "con_dê:🐐 quả_lê:🍐"),
   ],
   en: [
     R("at", "cat:🐱 hat:👒"),
@@ -310,8 +321,11 @@ export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
 };
 export const rhymeGroupOf = (lang: "vi" | "en", word: string) => RHYMES[lang].find((g) => g.words.some((w) => w.word === word))!;
 export const rhymeWord = (lang: "vi" | "en", word: string) => rhymeGroupOf(lang, word).words.find((w) => w.word === word)!;
-/** Said twice: one short syllable on its own is easy to miss. */
-export const sayRhyme = (word: string) => `${cap(word)}. ${cap(word)}!`;
+/**
+ * English words are said twice, as one short syllable is easy to miss. The Vietnamese voice
+ * stumbles over a lone syllable, so there the word comes with its classifier ("Con mèo.").
+ */
+export const sayRhyme = (lang: "vi" | "en", word: string) => rhymeWord(lang, word).say;
 
 export const RHYME_TEXT = {
   ask: line("Tiếng nào nghe giống tiếng này? Bé nghe nhé:", "Which word sounds like this one? Listen:"),
@@ -336,7 +350,7 @@ export function rhymeRounds(level: PlayLevel, lang: "vi" | "en", rng: Rng = Math
   });
 }
 /** The words of the rhyme game are a list of their own in each language. */
-export const rhymeWords = (lang: "vi" | "en"): string[] => RHYMES[lang].flatMap((g) => g.words.map((w) => sayRhyme(w.word)));
+export const rhymeWords = (lang: "vi" | "en"): string[] => RHYMES[lang].flatMap((g) => g.words.map((w) => w.say));
 
 // --- Chia đều cho bạn --------------------------------------------------------------------
 

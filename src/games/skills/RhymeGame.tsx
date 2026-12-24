@@ -14,7 +14,7 @@ import { RHYME_TEXT, rhymeRounds, rhymeWord, sayRhyme, type RhymeRound } from ".
 import type { RoundProps } from "./shared";
 
 const ACCENT = "#EA580C";
-const say = (r: RhymeRound, word: string): SpeechPart => (r.lang === "en" ? { lang: "en", text: sayRhyme(word) } : sayRhyme(word));
+const say = (r: RhymeRound, word: string): SpeechPart => (r.lang === "en" ? { lang: "en", text: sayRhyme("en", word) } : sayRhyme("vi", word));
 
 /** Nghe vần: which word ends like this one? Every word is said aloud, nothing has to be read. */
 export default function RhymeGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
