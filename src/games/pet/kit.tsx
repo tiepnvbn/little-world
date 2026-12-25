@@ -3,9 +3,19 @@
 import { useCallback, useEffect, useRef } from "react";
 import { speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
-import { Critter, CRITTER_OF, type Pose } from "@/games/episodes/Critter";
+import { Critter, type Pose, type Species } from "@/games/episodes/Critter";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 import type { Line } from "@/voice/lines";
+
+/** Which emoji are drawn as a whole animal that can move. */
+const CRITTER_OF: Record<string, Species> = {
+  "🐻": "bear",
+  "🐰": "rabbit",
+  "🐸": "frog",
+  "🐶": "dog",
+  "🐱": "cat",
+  "🐼": "panda",
+};
 
 /** Timers that stop when the screen they belong to closes. */
 export function useTimers() {
