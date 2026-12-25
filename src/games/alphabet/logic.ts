@@ -1,4 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { LETTERS } from "./letters";
 
@@ -38,13 +39,9 @@ export interface FindRound {
 }
 
 /** Rounds with distinct answers where the pool allows, never the same letter twice in a row. */
-export function buildFindRounds(cfg: FindConfig, rng: Rng = Math.random): FindRound[] {
-  const answers: string[] = [];
-  while (answers.length < cfg.rounds) {
-    for (const id of shuffle(cfg.pool, rng)) if (answers.at(-1) !== id) answers.push(id);
-  }
+export function buildFindRounds(cfg: FindConfig, rng: Rng = Math.random, asked: Asked = []): FindRound[] {
   const lowerRounds = Math.round(cfg.rounds * cfg.lowercase);
-  return answers.slice(0, cfg.rounds).map((answer, i) => {
+  return deal(cfg.pool, cfg.rounds, (id) => id, asked, rng).map((answer, i) => {
     const others = sample(
       cfg.pool.filter((x) => x !== answer),
       cfg.options - 1,

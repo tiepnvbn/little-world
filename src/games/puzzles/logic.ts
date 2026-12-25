@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deck, hand, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { SHAPES } from "./shapes";
 
 export interface PuzzleConfig {
@@ -32,9 +33,11 @@ export interface PuzzleBoard {
   tray: string[];
 }
 
-export function buildBoards(cfg: PuzzleConfig, rng: Rng = Math.random): PuzzleBoard[] {
+export function buildBoards(cfg: PuzzleConfig, rng: Rng = Math.random, asked: Asked = []): PuzzleBoard[] {
+  const pieces = Math.min(cfg.pieces, cfg.pool.length);
+  const shapes = deck(cfg.pool, pieces * cfg.boards, (id) => id, asked, rng);
   return Array.from({ length: cfg.boards }, () => {
-    const slots = sample(cfg.pool, Math.min(cfg.pieces, cfg.pool.length), rng);
+    const slots = hand(shapes, pieces);
     return { slots, tray: shuffle(slots, rng) };
   });
 }

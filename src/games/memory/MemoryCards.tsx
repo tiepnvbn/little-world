@@ -24,7 +24,8 @@ export default function MemoryCards({ age, paused, savedState, api, reducedMotio
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildBoards(cfg, Math.random, metPictures()),
+    build: (asked) => buildBoards(cfg, Math.random, metPictures(), asked),
+    keysOf: (b) => b.cards,
     savedState,
     api,
     starsFor: (misses) => memoryStars(misses, cfg.pairs),

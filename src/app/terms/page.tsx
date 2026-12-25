@@ -75,7 +75,7 @@ const vi: LegalSection[] = [
     title: "7. Nguồn âm thanh",
     body: (
       <p>
-        Tiếng kêu con vật lấy từ các bản ghi tặng công cộng (CC0) trên Freesound và MediaCollege.com. Tiếng mèo của blimp66 và tiếng gà con của
+        Tiếng kêu con vật lấy từ các bản ghi tặng công cộng (CC0) trên Freesound, OpenGameArt và MediaCollege.com. Tiếng mèo của blimp66 và tiếng gà con của
         www.bonson.ca dùng theo giấy phép <a className="text-sky-700 underline" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>,
         đã được cắt ngắn và chỉnh âm lượng.
       </p>
@@ -145,7 +145,7 @@ const en: LegalSection[] = [
     title: "Sound credits",
     body: (
       <p>
-        Animal sounds are public domain (CC0) recordings from Freesound and MediaCollege.com, except the cat by blimp66 and the chick by
+        Animal sounds are public domain (CC0) recordings from Freesound, OpenGameArt and MediaCollege.com, except the cat by blimp66 and the chick by
         www.bonson.ca, used under <a className="text-sky-700 underline" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed
         and level-adjusted.
       </p>

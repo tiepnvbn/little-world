@@ -18,7 +18,7 @@ const PUSH_PX = 14;
 
 /** Lăn bóng cho bạn: push the ball up the grass to a friend, who rolls it back. */
 export default function RollBallGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => ballRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => ballRounds(age, Math.random, asked), keysOf: (r) => r.friend, savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={ballFriend(round.friend).ask} quiet={paused || done}>
       <Field key={index} round={round} level={age} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

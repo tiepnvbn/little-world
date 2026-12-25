@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
-import { shuffle } from "@/game-engine/random";
+import { deal } from "@/game-engine/deck";
 import { Mascot } from "@/components/kids-ui/Mascot";
 import { SPEAK_ITEMS, SPEAK_TEXT, type SpeakItem } from "./data";
 import { openListener, type Listener } from "./listen";
@@ -22,7 +22,7 @@ type Phase = "start" | "bear" | "listen" | "react" | "tap";
  */
 export default function SpeakGame({ age, paused, api, reducedMotion, playId }: GameProps) {
   const { t, lang, ui } = useI18n();
-  const [items] = useState<SpeakItem[]>(() => shuffle(SPEAK_ITEMS).slice(0, ROUND));
+  const [items] = useState<SpeakItem[]>(() => deal(SPEAK_ITEMS, ROUND, (x) => x.id, api.asked(), Math.random));
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("start");
   const [level, setLevel] = useState(0);
@@ -31,6 +31,7 @@ export default function SpeakGame({ age, paused, api, reducedMotion, playId }: G
   const tries = useRef(0);
   const live = useRef(true);
   const item = items[Math.min(index, items.length - 1)];
+  useEffect(() => api.markAsked([item.id]), [api, item.id]);
   const say = age >= 4 ? item.phrase : item.word;
   const text = (l: { vi: string; en: string }) => (lang === "en" ? l.en : l.vi);
 

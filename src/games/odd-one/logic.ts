@@ -1,4 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, deck, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { SORT_SETS } from "@/games/sorting/data";
 
@@ -28,17 +29,16 @@ export interface OddRound {
   odd: string;
 }
 
-export function buildOddRounds(cfg: OddConfig, rng: Rng = Math.random): OddRound[] {
-  const out: OddRound[] = [];
-  let lastOdd = "";
-  while (out.length < cfg.rounds) {
-    const set = SORT_SETS[Math.floor(rng() * SORT_SETS.length)];
-    const [main, other] = shuffle(set.groups, rng);
-    const odd = sample(other.items, 1, rng)[0];
-    if (odd.id === lastOdd) continue;
-    lastOdd = odd.id;
+const setKey = (id: string) => `set:${id}`;
+/** What a round is remembered by: the pair of groups, then the odd picture. */
+export const oddKeys = (r: OddRound) => [setKey(SORT_SETS.find((s) => s.groups.some((g) => g.items.some((i) => i.id === r.odd)))!.id), r.odd];
+
+export function buildOddRounds(cfg: OddConfig, rng: Rng = Math.random, asked: Asked = []): OddRound[] {
+  const odds = SORT_SETS.map((s) => deck(s.groups.flatMap((g) => g.items), 2, (i) => i.id, asked, rng));
+  return deal(SORT_SETS, cfg.rounds, (s) => setKey(s.id), asked, rng).map((set) => {
+    const odd = odds[SORT_SETS.indexOf(set)].draw();
+    const main = set.groups.find((g) => !g.items.includes(odd))!;
     const rest = sample(main.items, cfg.options - 1, rng);
-    out.push({ items: shuffle([odd, ...rest], rng).map((i) => i.id), odd: odd.id });
-  }
-  return out;
+    return { items: shuffle([odd, ...rest], rng).map((i) => i.id), odd: odd.id };
+  });
 }

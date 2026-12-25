@@ -1,9 +1,10 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
 
-/** Animals whose shadows are easy to tell apart (the chick looks like the duck). */
-export const SHADOW_ANIMALS: Animal[] = ANIMALS.filter((a) => a.id !== "chick");
+/** Animals whose shadows are easy to tell apart (the chick looks like the duck, the mouse like the frog). */
+export const SHADOW_ANIMALS: Animal[] = ANIMALS.filter((a) => a.id !== "chick" && a.id !== "mouse");
 
 export interface ShadowConfig {
   options: number;
@@ -30,10 +31,8 @@ export interface ShadowRound {
   options: string[];
 }
 
-export function buildShadowRounds(cfg: ShadowConfig, rng: Rng = Math.random): ShadowRound[] {
-  const answers: Animal[] = [];
-  while (answers.length < cfg.rounds) answers.push(...shuffle(SHADOW_ANIMALS, rng));
-  return answers.slice(0, cfg.rounds).map((a) => {
+export function buildShadowRounds(cfg: ShadowConfig, rng: Rng = Math.random, asked: Asked = []): ShadowRound[] {
+  return deal(SHADOW_ANIMALS, cfg.rounds, (a) => a.id, asked, rng).map((a) => {
     const others = sample(
       SHADOW_ANIMALS.filter((x) => x.id !== a.id),
       cfg.options - 1,

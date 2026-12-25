@@ -10,7 +10,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { metPictures } from "@/games/shared/metPictures";
-import { COUNT_ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countConfig, countIndices, countStars } from "./logic";
+import { COUNT_ITEMS, NUMBER_WORDS, NUMBER_WORDS_EN, buildCountRounds, countKeys, countConfig, countIndices, countStars } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#F2B705";
@@ -30,7 +30,8 @@ export default function Counting({ age, paused, savedState, api, reducedMotion }
   const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildCountRounds(cfg, Math.random, countIndices(metPictures())),
+    build: (asked) => buildCountRounds(cfg, Math.random, countIndices(metPictures()), asked),
+    keysOf: countKeys,
     savedState,
     api,
     starsFor: countStars,

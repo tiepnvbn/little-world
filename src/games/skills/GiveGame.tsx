@@ -18,7 +18,7 @@ const ACCENT = "#D99A00";
 /** Đưa giúp Gấu: listen, take the right thing, and give it to the right friend. */
 export default function GiveGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const { t } = useI18n();
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => giveRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => giveRounds(age, Math.random, asked), keysOf: (r) => r.steps.map((s) => s.gift), savedState, api, starsFor });
   const ask = useMemo(() => round.steps.flatMap((s) => t.line(giveLine(s.gift, s.to))), [round, t]);
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={ask} quiet={paused || done}>

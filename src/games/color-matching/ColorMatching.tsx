@@ -9,7 +9,7 @@ import { useI18n } from "@/game-engine/settings";
 import { Draggable } from "@/components/kids-ui/Draggable";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
-import { buildColorRounds, colorById, colorConfig, colorStars } from "./logic";
+import { buildColorRounds, colorKey, colorById, colorConfig, colorStars } from "./logic";
 import { OBJECTS } from "./data";
 import { Cute, ObjectArt } from "./ObjectArt";
 
@@ -42,7 +42,8 @@ export default function ColorMatching({ age, paused, savedState, api, reducedMot
   const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildColorRounds(cfg),
+    build: (asked) => buildColorRounds(cfg, Math.random, asked),
+    keysOf: colorKey,
     savedState,
     api,
     starsFor: colorStars,

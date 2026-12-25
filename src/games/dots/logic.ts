@@ -1,5 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
 import type { Rng } from "@/game-engine/random";
 import { DOT_SHAPES } from "./shapes";
 
@@ -34,9 +34,9 @@ export interface DotsRound {
   letters: boolean;
 }
 
-export function buildDotsRounds(cfg: DotsConfig, rng: Rng = Math.random): DotsRound[] {
+export function buildDotsRounds(cfg: DotsConfig, rng: Rng = Math.random, asked: Asked = []): DotsRound[] {
   const pool = DOT_SHAPES.filter((s) => s.dots.length >= cfg.minDots && s.dots.length <= cfg.maxDots);
-  const picks = sample(pool, Math.min(cfg.rounds, pool.length), rng);
+  const picks = deal(pool, Math.min(cfg.rounds, pool.length), (s) => s.id, asked, rng);
   return picks
     .sort((a, b) => a.dots.length - b.dots.length)
     .map((s, i) => ({ shape: s.id, letters: cfg.letters && i % 2 === 1 }));

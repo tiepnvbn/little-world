@@ -1,4 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { WEATHERS } from "./data";
 
@@ -19,12 +20,17 @@ export interface WeatherRound {
   options: string[];
 }
 
-export function buildWeatherRounds(cfg: WeatherConfig, rng: Rng = Math.random): WeatherRound[] {
-  const order: string[] = [];
-  while (order.length < cfg.rounds) order.push(...shuffle(WEATHERS.map((x) => x.id), rng));
-  return order.slice(0, cfg.rounds).map((id) => {
-    const weather = WEATHERS.find((x) => x.id === id)!;
-    const answers = sample(weather.items, Math.min(cfg.answers, weather.items.length), rng).map((i) => i.id);
+const itemKey = (weather: string, item: string) => `${weather}/${item}`;
+/** What a round is remembered by: what helped in this weather, then the weather. */
+export const weatherKeys = (r: WeatherRound) => [...r.answers.map((a) => itemKey(r.weather, a)), r.weather];
+
+export function buildWeatherRounds(cfg: WeatherConfig, rng: Rng = Math.random, asked: Asked = []): WeatherRound[] {
+  const before = [...asked];
+  return deal(WEATHERS, cfg.rounds, (x) => x.id, asked, rng).map((weather) => {
+    const id = weather.id;
+    // Rain comes back often, so each time something else keeps the child dry.
+    const answers = deal(weather.items, Math.min(cfg.answers, weather.items.length), (i) => itemKey(id, i.id), before, rng).map((i) => i.id);
+    before.push(...answers.map((a) => itemKey(id, a)));
     const others = WEATHERS.filter((x) => x.id !== id).flatMap((x) => x.items).filter((i) => !weather.alsoFits.includes(i.id));
     const wrong = sample(others, cfg.options - answers.length, rng).map((i) => i.id);
     return { weather: id, answers, options: shuffle([...answers, ...wrong], rng) };

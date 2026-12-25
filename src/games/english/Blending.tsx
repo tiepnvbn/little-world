@@ -22,7 +22,8 @@ export default function Blending({ age, paused, savedState, api, reducedMotion }
   const { t, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildBlendRounds(cfg),
+    build: (asked) => buildBlendRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.answer,
     savedState,
     api,
     starsFor: lessonStars,

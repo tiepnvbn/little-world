@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { pick, sample, shuffle, type Rng } from "@/game-engine/random";
+import { deck, type Asked } from "@/game-engine/deck";
+import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { COLORS, OBJECTS } from "./data";
 
 export interface ColorConfig {
@@ -31,22 +32,18 @@ export interface ColorRound {
   baskets: string[];
 }
 
-export function buildColorRounds(cfg: ColorConfig, rng: Rng = Math.random): ColorRound[] {
+/** What a round is remembered by: the thing to sort, or the balloon's colour. */
+export const colorKey = (r: Pick<ColorRound, "color" | "object">) => (r.object ? r.object.id : `balloon:${r.color}`);
+
+export function buildColorRounds(cfg: ColorConfig, rng: Rng = Math.random, asked: Asked = []): ColorRound[] {
   const rounds: ColorRound[] = [];
-  let last = "";
+  const things: { color: string; object: ColorRound["object"] }[] = cfg.objects
+    ? OBJECTS.map((o) => ({ color: o.color, object: { id: o.id, name: o.name } }))
+    : COLORS.map((c) => ({ color: c.id, object: null }));
+  const cards = deck(things, cfg.rounds, colorKey, asked, rng);
   for (let i = 0; i < cfg.rounds; i++) {
-    let color: string;
-    let object: ColorRound["object"] = null;
-    do {
-      if (cfg.objects) {
-        const o = pick(OBJECTS, rng);
-        color = o.color;
-        object = { id: o.id, name: o.name };
-      } else {
-        color = pick(COLORS, rng).id;
-      }
-    } while (color === last);
-    last = color;
+    // Never the same colour twice running.
+    const { color, object } = cards.draw((x) => x.color !== rounds.at(-1)?.color);
     const others = sample(
       COLORS.filter((c) => c.id !== color).map((c) => c.id),
       cfg.baskets - 1,

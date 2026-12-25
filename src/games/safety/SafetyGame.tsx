@@ -22,7 +22,8 @@ export default function SafetyGame({ age, paused, savedState, api, reducedMotion
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildSafetyRounds(rounds),
+    build: (asked) => buildSafetyRounds(rounds, Math.random, asked),
+    keysOf: (deed) => deed,
     savedState,
     api,
     starsFor,

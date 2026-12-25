@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { pick, randInt, sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import type { PickRound } from "@/games/shared/PickGame";
 
 /**
@@ -59,10 +60,10 @@ export const vnLetter = (id: string) => VN_LETTERS.find((l) => l.id === id) ?? V
 /** Letters that look alike, offered together from five years old. */
 const LOOKALIKE = [["a", "ă", "â"], ["o", "ô", "ơ"], ["u", "ư"], ["e", "ê"], ["d", "đ"], ["b", "d"], ["p", "q"], ["m", "n"]];
 
-export function letterRounds(level: PlayLevel, rng: Rng = Math.random): PickRound[] {
+export function letterRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): PickRound[] {
   const options = level <= 2 ? 2 : level === 3 ? 3 : level === 4 ? 4 : 6;
   const rounds = level <= 3 ? 6 : 8;
-  return sample(VN_LETTERS, rounds, rng).map((l) => {
+  return deal(VN_LETTERS, rounds, (l) => l.id, asked, rng).map((l) => {
     const twins = level >= 5 ? (LOOKALIKE.find((g) => g.includes(l.id)) ?? []).filter((x) => x !== l.id) : [];
     const rest = shuffle(VN_LETTERS.filter((x) => x.id !== l.id && !twins.includes(x.id)), rng).map((x) => x.id);
     return { answer: l.id, options: shuffle([l.id, ...[...twins, ...rest].slice(0, options - 1)], rng) };
@@ -128,12 +129,11 @@ export function tonesFor(level: PlayLevel): Tone[] {
   return TONES;
 }
 
-export function toneRounds(level: PlayLevel, rng: Rng = Math.random): ToneRound[] {
+export function toneRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): ToneRound[] {
   const tones = tonesFor(level);
   const options = Math.min(tones.length, level <= 3 ? 3 : 4);
-  return Array.from({ length: level <= 3 ? 6 : 8 }, () => {
-    const base = pick(BASES, rng);
-    const tone = pick(tones, rng);
+  const syllables = BASES.flatMap((base) => tones.map((tone) => ({ base, tone })));
+  return deal(syllables, level <= 3 ? 6 : 8, (s) => s.base.forms[s.tone.id], asked, rng).map(({ base, tone }) => {
     const others = shuffle(tones.filter((t) => t.id !== tone.id), rng).slice(0, options - 1);
     return { base: base.id, tone: tone.id, answer: base.forms[tone.id], options: shuffle([tone, ...others], rng).map((t) => base.forms[t.id]) };
   });
@@ -162,15 +162,11 @@ export interface CountRound20 extends PickRound {
   n: number;
 }
 
-export function count20Rounds(level: PlayLevel, rng: Rng = Math.random): CountRound20[] {
+export function count20Rounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): CountRound20[] {
   const [lo, hi] = level <= 3 ? [5, 12] : level === 4 ? [8, 16] : [11, 20];
   const options = level <= 3 ? 3 : 4;
-  let last = -1;
-  return Array.from({ length: level <= 3 ? 5 : 7 }, () => {
-    let n: number;
-    do n = randInt(lo, hi, rng);
-    while (n === last);
-    last = n;
+  const numbers = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  return deal(numbers, level <= 3 ? 5 : 7, String, asked, rng).map((n) => {
     const near = shuffle([n - 2, n - 1, n + 1, n + 2].filter((x) => x >= 1 && x <= 20), rng).slice(0, options - 1);
     return { n, answer: String(n), options: [n, ...near].sort((a, b) => a - b).map(String) };
   });

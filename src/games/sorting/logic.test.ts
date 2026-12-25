@@ -8,7 +8,7 @@ describe("sorting game", () => {
     for (const age of AGE_GROUPS) {
       const cfg = sortConfig(age);
       for (const set of SORT_SETS) {
-        const rounds = buildSortRounds(cfg, Math.random, set);
+        const rounds = buildSortRounds(cfg, Math.random, [], set);
         expect(rounds).toHaveLength(cfg.items);
         expect(new Set(rounds.map((r) => r.item)).size).toBe(cfg.items);
         for (const r of rounds) {

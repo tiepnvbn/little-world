@@ -13,7 +13,8 @@ export default function KindChoices(props: GameProps) {
   const spec = useMemo<PickSpec<KindRound>>(
     () => ({
       accent: "#DB2777",
-      build: (level) => kindRounds(level),
+      build: (level, asked) => kindRounds(level, Math.random, asked),
+      keyOf: (r) => r.situation,
       prompt: (r) => t.line(situationById(r.situation).ask),
       right: (r) => t.line(situationById(r.situation).why),
       wrong: (r) => t.line(situationById(r.situation).oops),

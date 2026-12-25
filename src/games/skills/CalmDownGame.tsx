@@ -20,7 +20,7 @@ const STEPS: Partial<Record<Way, number>> = { breathe: 3, count: 5, hug: 3 };
 
 /** Giúp bạn bình tĩnh: a cross friend, and ways to calm down that the child does along: breathing, counting, a long hug. */
 export default function CalmDownGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => calmRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => calmRounds(age, Math.random, asked), keysOf: (r) => r.upset, savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={upsetById(round.upset).ask} quiet={paused || done}>
       <Calming key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

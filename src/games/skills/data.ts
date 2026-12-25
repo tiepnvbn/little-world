@@ -1,5 +1,6 @@
 import type { Species } from "@/games/episodes/Critter";
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, deck, hand, type Asked } from "@/game-engine/deck";
 import { pick, randInt, sample, shuffle, type Rng } from "@/game-engine/random";
 import { line, type Line } from "@/voice/lines";
 
@@ -52,9 +53,9 @@ export interface HideRound {
   peek: boolean;
 }
 
-export function hideRounds(level: PlayLevel, rng: Rng = Math.random): HideRound[] {
+export function hideRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): HideRound[] {
   const sizes = level <= 2 ? [2, 2, 3, 3] : level === 3 ? [3, 3, 4, 4] : [4, 4, 5, 5, 6];
-  const who = sample(FRIENDS, sizes.length, rng).map((f) => f.id);
+  const who = deal(ALL, sizes.length, (id) => id, asked, rng);
   return sizes.map((n, i) => {
     // From age 3 a second friend hides as well, later in the game.
     const others = level <= 2 ? 0 : level === 3 ? (i >= 2 ? 1 : 0) : i >= 2 ? 2 : 1;
@@ -81,6 +82,14 @@ export const GIFTS: Thing[] = [
   T("book", "📖", "quyển sách", "the book"),
   T("hat", "👒", "cái mũ", "the hat"),
   T("flower", "🌷", "bông hoa", "the flower"),
+  T("cake", "🍰", "miếng bánh kem", "the cake"),
+  T("car", "🚗", "ô tô đồ chơi", "the toy car"),
+  T("teddy", "🧸", "con gấu bông", "the teddy bear"),
+  T("carrot", "🥕", "củ cà rốt", "the carrot"),
+  T("spoon", "🥄", "cái thìa", "the spoon"),
+  T("umbrella", "☂️", "cái ô", "the umbrella"),
+  T("crayon", "🖍️", "cái bút màu", "the crayon"),
+  T("drum", "🥁", "cái trống", "the drum"),
 ];
 export const giftById = (id: string) => GIFTS.find((g) => g.id === id) ?? GIFTS[0];
 /** Friends who ask for something. */
@@ -106,12 +115,15 @@ export interface GiveRound {
   steps: { gift: string; to: Species }[];
 }
 
-export function giveRounds(level: PlayLevel, rng: Rng = Math.random): GiveRound[] {
+export function giveRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): GiveRound[] {
   const plan = level <= 2 ? [[1, 2, 1], [1, 2, 1], [1, 3, 1], [1, 3, 1]] : level === 3 ? [[2, 2, 1], [2, 3, 1], [2, 3, 1], [2, 3, 1], [2, 4, 1]] : [[2, 3, 1], [3, 4, 1], [2, 4, 2], [3, 4, 2], [3, 4, 2]];
+  // Never asked to bring the same thing until the others had their turn.
+  const things = deck(GIFTS.map((g) => g.id), plan.reduce((n, [, , steps]) => n + steps, 0), (id) => id, asked, rng);
   return plan.map(([nFriends, nGifts, nSteps], i) => {
     const friends = level <= 2 ? [TAKERS[i % TAKERS.length]] : shuffle(sample(TAKERS, nFriends, rng), rng);
-    const gifts = sample(GIFTS, nGifts, rng).map((g) => g.id);
-    const wanted = sample(gifts, nSteps, rng);
+    const wanted = hand(things, nSteps);
+    const others = sample(GIFTS.filter((g) => !wanted.includes(g.id)), nGifts - nSteps, rng).map((g) => g.id);
+    const gifts = shuffle([...wanted, ...others], rng);
     const to = nSteps === 1 ? [pick(friends, rng)] : sample(friends, nSteps, rng);
     return { friends, gifts, steps: wanted.map((gift, k) => ({ gift, to: to[k] })) };
   });
@@ -139,12 +151,12 @@ export interface LightRound {
   yellow: boolean;
 }
 
-export function lightRounds(level: PlayLevel, rng: Rng = Math.random): LightRound[] {
+export function lightRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): LightRound[] {
   const rounds = level <= 3 ? 3 : level <= 5 ? 4 : 5;
   // How many steps, how long green and red last.
   const [steps, green, red] = level <= 2 ? [7, [4200, 5200], [2200, 2800]] : level === 3 ? [9, [3400, 4600], [2600, 3400]] : level === 4 ? [11, [2600, 4000], [2600, 4200]] : level === 5 ? [13, [1900, 3600], [2400, 4800]] : [15, [1500, 3200], [2200, 5200]];
-  const who = sample(FRIENDS, rounds, rng).map((f) => f.id);
-  const goals = sample(["🏠", "🏫", "🏞️", "🏥", "🏖️"], rounds, rng);
+  const who = deal(ALL, rounds, (id) => id, asked, rng);
+  const goals = deal(["🏠", "🏫", "🏞️", "🏥", "🏖️"], rounds, (id) => id, asked, rng);
   return who.map((w, i) => ({
     who: w,
     goal: goals[i],
@@ -174,6 +186,30 @@ export const PACK_THINGS: Thing[] = [
   T("kite", "🪁", "cái diều", "a kite"),
   T("apple", "🍎", "quả táo", "an apple"),
   T("scarf", "🧣", "cái khăn", "a scarf"),
+  T("sunglasses", "🕶️", "cái kính râm", "sunglasses"),
+  T("gloves", "🧤", "đôi găng tay", "gloves"),
+  T("shoes", "👟", "đôi giày", "shoes"),
+  T("coat", "🧥", "cái áo khoác", "a coat"),
+  T("map", "🗺️", "tấm bản đồ", "a map"),
+  T("tent", "⛺", "cái lều", "a tent"),
+  T("key", "🔑", "cái chìa khoá", "a key"),
+  T("soap", "🧼", "bánh xà phòng", "soap"),
+  T("clock", "⏰", "cái đồng hồ", "a clock"),
+  T("bucket", "🪣", "cái xô", "a bucket"),
+  T("spoon", "🥄", "cái thìa", "a spoon"),
+  T("drum", "🥁", "cái trống", "a drum"),
+  T("guitar", "🎸", "cây đàn", "a guitar"),
+  T("crayon", "🖍️", "cái bút màu", "a crayon"),
+  T("puzzle", "🧩", "bộ xếp hình", "a puzzle"),
+  T("car", "🚗", "ô tô đồ chơi", "a toy car"),
+  T("carrot", "🥕", "củ cà rốt", "a carrot"),
+  T("grapes", "🍇", "chùm nho", "grapes"),
+  T("orange", "🍊", "quả cam", "an orange"),
+  T("corn", "🌽", "bắp ngô", "corn"),
+  T("egg", "🥚", "quả trứng", "an egg"),
+  T("milk", "🥛", "cốc sữa", "milk"),
+  T("cookie", "🍪", "cái bánh quy", "a cookie"),
+  T("candy", "🍬", "cái kẹo", "candy"),
 ];
 export const packThing = (id: string) => PACK_THINGS.find((x) => x.id === id) ?? PACK_THINGS[0];
 export const PACK_SAY: Record<string, Line> = Object.fromEntries(PACK_THINGS.map((x) => [x.id, line(`${cap(x.name.vi)}.`, `${cap(x.name.en)}.`)]));
@@ -193,12 +229,11 @@ export interface PackRound {
   heard: boolean;
 }
 
-export function packRounds(level: PlayLevel, rng: Rng = Math.random): PackRound[] {
+export function packRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): PackRound[] {
   const [sizes, tray, heardFrom] = level <= 2 ? [[1, 1, 2], 3, 9] : level === 3 ? [[1, 2, 2, 2], 4, 9] : level === 4 ? [[2, 2, 3, 3], 6, 9] : level === 5 ? [[2, 3, 3, 3, 4], 8, 3] : [[3, 3, 4, 4, 5], 9, 2];
-  let last: string[] = [];
+  const things = deck(PACK_THINGS.map((x) => x.id), sizes.reduce((a, b) => a + b, 0), (id) => id, asked, rng);
   return sizes.map((n, i) => {
-    const need = sample(PACK_THINGS.filter((x) => !last.includes(x.id)), n, rng).map((x) => x.id);
-    last = need;
+    const need = hand(things, n);
     const more = sample(PACK_THINGS.filter((x) => !need.includes(x.id)), tray - n, rng).map((x) => x.id);
     return { need, tray: shuffle([...need, ...more], rng), heard: i >= heardFrom };
   });
@@ -233,10 +268,13 @@ export interface RuleRound {
   baskets: [RuleCard, RuleCard];
 }
 
+/** What a round is remembered by: the colours and shapes on the baskets. */
+export const ruleKeys = (r: RuleRound) => r.baskets.flatMap((b) => [b.color, b.shape]);
+
 /** The basket a card belongs in: 0 or 1. */
 export const basketFor = (r: Pick<RuleRound, "rule" | "card" | "baskets">) => (r.baskets[0][r.rule] === r.card[r.rule] ? 0 : 1);
 
-export function ruleRounds(level: PlayLevel, rng: Rng = Math.random): RuleRound[] {
+export function ruleRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): RuleRound[] {
   const first: Rule = pick(["color", "shape"] as const, rng);
   const second: Rule = first === "color" ? "shape" : "color";
   const run = (rule: Rule, n: number) => Array<Rule>(n).fill(rule);
@@ -245,8 +283,8 @@ export function ruleRounds(level: PlayLevel, rng: Rng = Math.random): RuleRound[
     : level === 4 ? [...run(first, 4), ...run(second, 4)]
     : level === 5 ? [...run(first, 3), ...run(second, 3), ...run(first, 2), ...run(second, 2)]
     : [...run(first, 2), ...run(second, 2), ...run(first, 2), ...run(second, 1), ...run(first, 1), ...run(second, 2), ...run(first, 1), ...run(second, 1)];
-  const [c1, c2] = sample(Object.keys(RULE_COLORS) as RuleColor[], 2, rng);
-  const [s1, s2] = sample(RULE_SHAPES, 2, rng);
+  const [c1, c2] = deal(Object.keys(RULE_COLORS) as RuleColor[], 2, (c) => c, asked, rng);
+  const [s1, s2] = deal(RULE_SHAPES, 2, (s) => s, asked, rng);
   // One basket shows a red star, the other a blue heart; every card is a blue star or a red heart, so only the rule can tell.
   const baskets: [RuleCard, RuleCard] = [{ color: c1, shape: s1 }, { color: c2, shape: s2 }];
   const cards: RuleCard[] = [{ color: c1, shape: s2 }, { color: c2, shape: s1 }];
@@ -303,6 +341,8 @@ export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
     R("en", "cái_đèn:💡 cái_kèn:🎺"),
     R("u", "cái_mũ:👒 con_cú:🦉"),
     R("ê", "con_dê:🐐 quả_lê:🍐"),
+    R("âu", "con_trâu:🐃 quả_dâu:🍓", ["ây", "ao"]),
+    R("ân", "bàn_chân:🦶 cái_cân:⚖️", ["ăng", "en"]),
   ],
   en: [
     R("at", "cat:🐱 hat:👒"),
@@ -317,6 +357,10 @@ export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
     R("ain", "rain:🌧️ train:🚂", ["ake"]),
     R("ock", "clock:⏰ sock:🧦", ["og"]),
     R("ake", "cake:🎂 snake:🐍", ["ain"]),
+    R("ell", "bell:🔔 shell:🐚", ["en"]),
+    R("en", "hen:🐔 pen:🖊️"),
+    R("ish", "fish:🐟 dish:🍽️"),
+    R("ook", "book:📖 cook:👩‍🍳"),
   ],
 };
 export const rhymeGroupOf = (lang: "vi" | "en", word: string) => RHYMES[lang].find((g) => g.words.some((w) => w.word === word))!;
@@ -340,10 +384,14 @@ export interface RhymeRound {
   options: string[];
 }
 
-export function rhymeRounds(level: PlayLevel, lang: "vi" | "en", rng: Rng = Math.random): RhymeRound[] {
+const rhymeKey = (lang: "vi" | "en", group: string) => `${lang}:${group}`;
+/** What a round is remembered by: the rhyme, then its two words. */
+export const rhymeKeys = (r: RhymeRound) => [rhymeKey(r.lang, rhymeGroupOf(r.lang, r.word).id), r.word, r.answer];
+
+export function rhymeRounds(level: PlayLevel, lang: "vi" | "en", rng: Rng = Math.random, asked: Asked = []): RhymeRound[] {
   const [rounds, options] = level <= 3 ? [4, 2] : level === 4 ? [5, 2] : level === 5 ? [6, 3] : [8, 4];
-  return sample(RHYMES[lang], rounds, rng).map((g) => {
-    const [word, answer] = sample(g.words, 2, rng).map((w) => w.word);
+  return deal(RHYMES[lang], rounds, (g) => rhymeKey(lang, g.id), asked, rng).map((g) => {
+    const [word, answer] = deal(g.words, 2, (w) => w.word, asked, rng).map((w) => w.word);
     const far = RHYMES[lang].filter((x) => x.id !== g.id && !g.near?.includes(x.id) && !x.near?.includes(g.id));
     const others = sample(far, options - 1, rng).map((x) => pick(x.words, rng).word);
     return { lang, word, answer, options: shuffle([answer, ...others], rng) };
@@ -372,10 +420,20 @@ export interface ShareRound {
   treat: string;
   each: number;
 }
-export function shareRounds(level: PlayLevel, rng: Rng = Math.random): ShareRound[] {
-  const plan = level <= 3 ? [[2, 1], [2, 2], [2, 2]] : level === 4 ? [[2, 2], [2, 3], [3, 2], [3, 2]] : level === 5 ? [[2, 3], [3, 2], [3, 3], [2, 5]] : [[3, 3], [4, 2], [3, 4], [4, 3], [3, 5]];
-  const treats = shuffle(TREATS, rng);
-  return plan.map(([n, each], i) => ({ friends: sample(ALL, n, rng), treat: treats[i % treats.length].emoji, each }));
+const shareKey = (friends: number, each: number) => `${friends}x${each}`;
+/** What a round is remembered by: the sum, then the treat. */
+export const shareKeys = (r: ShareRound) => [shareKey(r.friends.length, r.each), r.treat];
+
+export function shareRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): ShareRound[] {
+  // [friends, each]: more sums than a play has rounds, so a replay brings others; the small ones come first.
+  const [rounds, sums] =
+    level <= 3 ? [3, [[2, 1], [2, 2], [3, 1], [2, 3]]]
+    : level === 4 ? [4, [[2, 2], [3, 1], [2, 3], [3, 2], [2, 4], [4, 1]]]
+    : level === 5 ? [4, [[2, 3], [3, 2], [2, 4], [4, 2], [3, 3], [2, 5]]]
+    : [5, [[4, 2], [3, 3], [2, 5], [3, 4], [4, 3], [3, 5], [4, 4]]];
+  const plan = deal(sums, rounds, ([n, each]) => shareKey(n, each), asked, rng).sort((a, b) => a[0] * a[1] - b[0] * b[1]);
+  const treats = deal(TREATS.map((x) => x.emoji), plan.length, (e) => e, asked, rng);
+  return plan.map(([n, each], i) => ({ friends: sample(ALL, n, rng), treat: treats[i], each }));
 }
 export const treatAsk = (emoji: string) => TREATS.find((x) => x.emoji === emoji)!.ask;
 
@@ -400,6 +458,12 @@ export const UPSETS: Upset[] = [
   U("home", "frog", "🎠", "Ếch chưa muốn về nhà, Ếch giậm chân rồi! Bé giúp Ếch bình tĩnh nhé!", "Froggy doesn't want to go home and stamps a foot! Help Froggy calm down!"),
   U("wait", "cat", "🍦", "Mèo phải chờ kem lâu quá, Mèo sốt ruột rồi! Bé giúp Mèo bình tĩnh nhé!", "Kitty has to wait for ice cream and is getting cross! Help Kitty calm down!"),
   U("rain", "panda", "🌧️", "Trời mưa, Gấu Trúc không được đi chơi, bực quá! Bé giúp bạn bình tĩnh nhé!", "It's raining, Panda can't go out and is grumpy! Help Panda calm down!"),
+  U("drawing", "bear", "🖍️", "Tranh của Gấu bị rách, Gấu tức quá! Bé giúp Gấu bình tĩnh nhé!", "Bear's drawing got torn and Bear is so angry! Help Bear calm down!"),
+  U("balloon", "rabbit", "🎈", "Bóng bay của Thỏ bị nổ, Thỏ bực quá! Bé giúp Thỏ bình tĩnh nhé!", "Bunny's balloon popped and Bunny is so upset! Help Bunny calm down!"),
+  U("spill", "dog", "🥛", "Cún làm đổ cốc sữa, Cún cáu quá! Bé giúp Cún bình tĩnh nhé!", "Puppy spilled the milk and is so cross! Help Puppy calm down!"),
+  U("noise", "frog", "🥁", "Ồn quá, Ếch không ngủ được, Ếch cáu rồi! Bé giúp Ếch bình tĩnh nhé!", "It's too noisy, Froggy can't sleep and is getting cross! Help Froggy calm down!"),
+  U("puzzle", "cat", "🧩", "Mèo ghép hình mãi không xong, Mèo bực quá! Bé giúp Mèo bình tĩnh nhé!", "Kitty can't finish the puzzle and is so cross! Help Kitty calm down!"),
+  U("shoe", "panda", "👟", "Gấu Trúc đi giày mãi không được, bực quá! Bé giúp bạn bình tĩnh nhé!", "Panda can't get the shoes on and is so grumpy! Help Panda calm down!"),
 ];
 export const upsetById = (id: string) => UPSETS.find((u) => u.id === id) ?? UPSETS[0];
 
@@ -419,10 +483,10 @@ export interface CalmRound {
   upset: string;
   ways: Way[];
 }
-export function calmRounds(level: PlayLevel, rng: Rng = Math.random): CalmRound[] {
+export function calmRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): CalmRound[] {
   const rounds = level <= 4 ? 3 : level === 5 ? 4 : 5;
   const help: Way[] = ["breathe", "count", "hug"];
-  return sample(UPSETS, rounds, rng).map((u, i) => {
+  return deal(UPSETS, rounds, (u) => u.id, asked, rng).map((u, i) => {
     // From age 4 one way that does not help is among them; every helping way gets its turn.
     const good = level <= 3 ? help : [help[i % 3], help[(i + 1) % 3]];
     return { upset: u.id, ways: shuffle<Way>(level <= 3 ? good : [...good, pick(["shout", "throw"] as const, rng)], rng) };
@@ -447,13 +511,25 @@ export interface BeatRound {
   pads: number;
   notes: number[];
 }
-export function beatRounds(level: PlayLevel, rng: Rng = Math.random): BeatRound[] {
+/** What a round is remembered by: the tune. */
+export const beatKey = (r: BeatRound) => r.notes.join("-");
+
+export function beatRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): BeatRound[] {
   const [pads, sizes] = level <= 3 ? [2, [2, 2, 3, 3]] : level === 4 ? [2, [2, 3, 3, 4]] : level === 5 ? [3, [3, 3, 4, 4, 5]] : [4, [3, 4, 5, 5, 6]];
-  return sizes.map((n) => {
+  const before = [...asked];
+  const tune = (n: number) => {
     const notes = Array.from({ length: n }, () => randInt(0, pads - 1, rng));
     // Never one sound only.
     if (new Set(notes).size === 1) notes[n - 1] = (notes[0] + 1) % pads;
     return { pads, notes };
+  };
+  return sizes.map((n) => {
+    // Another tune than the ones played lately (short ones on two pads are few).
+    const lately = before.slice(-sizes.length);
+    let round = tune(n);
+    for (let guard = 0; guard < 20 && lately.includes(beatKey(round)); guard++) round = tune(n);
+    before.push(beatKey(round));
+    return round;
   });
 }
 
@@ -478,6 +554,10 @@ export const MIRROR_PICS: MirrorPic[] = [
   M("frog", true, "Con ếch", "A frog", ["GG..", "GKG.", "GGGG", "GRRR", ".GGG"]),
   M("cat", true, "Con mèo", "A cat", ["O...", "OO..", "OOOO", "OKOO", "OOOR", ".OOO"]),
   M("robot", true, "Người máy", "A robot", ["...R", ".BBB", ".BYB", ".BBR", "BB.B"]),
+  M("owl", true, "Con cú", "An owl", ["N...", "NNNN", "NYKN", "NYYO", ".NNN", "..O."]),
+  M("crab", true, "Con cua", "A crab", ["RR..", "R.K.", ".RRR", "RRRR", ".RRR", "R.R."]),
+  M("flower", true, "Bông hoa", "A flower", ["..VV", ".VVY", ".VVY", "..VV", "G..G", ".GGG"]),
+  M("crown", true, "Vương miện", "A crown", ["Y..Y", "YY.Y", "YYYY", "YRYB", "YYYY"]),
 ];
 export const mirrorById = (id: string) => MIRROR_PICS.find((x) => x.id === id) ?? MIRROR_PICS[0];
 export const MIRROR_TEXT = {
@@ -487,11 +567,10 @@ export const MIRROR_TEXT = {
 export interface MirrorRound {
   pic: string;
 }
-export function mirrorRounds(level: PlayLevel, rng: Rng = Math.random): MirrorRound[] {
-  const small = sample(MIRROR_PICS.filter((x) => !x.big), 4, rng);
-  const big = sample(MIRROR_PICS.filter((x) => x.big), 4, rng);
-  const list = level <= 4 ? small.slice(0, 2) : level === 5 ? [small[0], big[0], big[1]] : big.slice(0, 4);
-  return list.map((x) => ({ pic: x.id }));
+export function mirrorRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): MirrorRound[] {
+  const [nSmall, nBig] = level <= 4 ? [2, 0] : level === 5 ? [1, 2] : [0, 4];
+  const some = (big: boolean, n: number) => deal(MIRROR_PICS.filter((x) => x.big === big), n, (x) => x.id, asked, rng);
+  return [...some(false, nSmall), ...some(true, nBig)].map((x) => ({ pic: x.id }));
 }
 
 // --- For the voice scripts ----------------------------------------------------------------

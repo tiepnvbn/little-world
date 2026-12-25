@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { SpeechPart } from "./audio";
+import type { Asked } from "./deck";
 
 /** Age groups used across the app. 5 means "5 tuổi trở lên". */
 export type AgeGroup = 2 | 3 | 4 | 5;
@@ -97,6 +98,10 @@ export interface GameApi {
   saveState(state: unknown): void;
   clearState(): void;
   speak(text: string): Promise<void>;
+  /** Keys of the questions this child was asked in this game before, the latest last (deck.ts). */
+  asked(): Asked;
+  /** Remembers a question once the child has seen it, so a replay brings others first. */
+  markAsked(keys: Asked): void;
 }
 
 export interface GameProps {

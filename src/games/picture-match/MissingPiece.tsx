@@ -6,7 +6,7 @@ import { useRoundGame } from "@/game-engine/useRoundGame";
 import { useI18n } from "@/game-engine/settings";
 import { MatchShell } from "./MatchShell";
 import { SceneArt } from "./SceneArt";
-import { buildPieceRounds, matchStars, pieceConfig } from "./logic";
+import { buildPieceRounds, pieceKeys, matchStars, pieceConfig } from "./logic";
 
 const ACCENT = "#2F86D6";
 
@@ -15,7 +15,8 @@ export default function MissingPiece({ age, paused, savedState, api, reducedMoti
   const cfg = useMemo(() => pieceConfig(age), [age]);
   const { t, ui } = useI18n();
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildPieceRounds(cfg),
+    build: (asked) => buildPieceRounds(cfg, Math.random, asked),
+    keysOf: pieceKeys,
     savedState,
     api,
     starsFor: matchStars,

@@ -12,7 +12,8 @@ export default function VnLetters(props: GameProps) {
   const spec = useMemo<PickSpec<PickRound>>(
     () => ({
       accent: "#E4572E",
-      build: (level) => letterRounds(level),
+      build: (level, asked) => letterRounds(level, Math.random, asked),
+      keyOf: (r) => r.answer,
       prompt: (r) => [LETTER_TEXT.find(vnLetter(r.answer))],
       right: (r) => [LETTER_TEXT.right(vnLetter(r.answer))],
       wrong: (_, id) => [LETTER_TEXT.wrong(vnLetter(id))],

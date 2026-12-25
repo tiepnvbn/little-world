@@ -1,4 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 
 /** Picture sets a pattern is drawn from (emoji from Unicode 6–9, so old tablets show them). */
@@ -54,11 +55,15 @@ export interface PatternRound {
   options: string[];
 }
 
-export function buildPatternRounds(cfg: PatternConfig, rng: Rng = Math.random): PatternRound[] {
-  return Array.from({ length: cfg.rounds }, (_, i) => {
+const setKey = (set: readonly string[]) => `set:${set[0]}`;
+const rowKey = (shown: string[]) => shown.join("");
+/** What a round is remembered by: the pictures it is made of, then the very row. */
+export const patternKeys = (r: PatternRound) => [setKey(PATTERN_SETS.find((s) => s.includes(r.answer))!), rowKey(r.shown)];
+
+export function buildPatternRounds(cfg: PatternConfig, rng: Rng = Math.random, asked: Asked = []): PatternRound[] {
+  const make = (set: readonly string[], i: number): PatternRound => {
     const unit = UNITS[cfg.units[i % cfg.units.length]];
     const kinds = Math.max(...unit) + 1;
-    const set = PATTERN_SETS[Math.floor(rng() * PATTERN_SETS.length)];
     const pics = sample(set, Math.max(kinds, Math.min(cfg.options, set.length)), rng);
     // Stop anywhere in the next unit, so the answer is not always the first picture.
     const extra = Math.floor(rng() * unit.length);
@@ -66,6 +71,14 @@ export function buildPatternRounds(cfg: PatternConfig, rng: Rng = Math.random): 
     const answer = seq.pop()!;
     const others = pics.filter((p) => p !== answer);
     return { shown: seq, answer, options: shuffle([answer, ...others.slice(0, cfg.options - 1)], rng) };
+  };
+  const rows = new Set(asked);
+  return deal(PATTERN_SETS, cfg.rounds, setKey, asked, rng).map((set, i) => {
+    // The same pictures come back, but in a row not seen before.
+    let round = make(set, i);
+    for (let guard = 0; guard < 20 && rows.has(rowKey(round.shown)); guard++) round = make(set, i);
+    rows.add(rowKey(round.shown));
+    return round;
   });
 }
 

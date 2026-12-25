@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { GameProps } from "@/game-engine/types";
 import { PickGame, type PickSpec } from "@/games/shared/PickGame";
-import { SUM_TEXT, sumRounds, type SumRound } from "./more";
+import { SUM_TEXT, sumRounds, sumKey, type SumRound } from "./more";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 /** The story as a picture: the apples there first, then the ones added (green) or eaten (faded, crossed). */
@@ -39,7 +39,8 @@ export default function AddTake(props: GameProps) {
   const spec = useMemo<PickSpec<SumRound>>(
     () => ({
       accent: "#16A34A",
-      build: (level) => sumRounds(level),
+      build: (level, asked) => sumRounds(level, Math.random, asked),
+      keyOf: sumKey,
       prompt: (r) => [SUM_TEXT.ask(r.a, r.b, r.op)],
       right: (r) => [SUM_TEXT.right(Number(r.answer))],
       wrong: () => [SUM_TEXT.wrong],

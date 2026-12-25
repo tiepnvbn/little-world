@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import type { Rng } from "@/game-engine/random";
 import { MARKET, type VocabWord } from "@/games/vocab/words";
 
 /**
@@ -34,8 +35,8 @@ export function listSize(age: PlayLevel): number {
 }
 export const MAX_LIST = 3;
 
-export function buildShoppingList(age: PlayLevel, rng?: Rng): string[] {
-  return sample(SHOP_ITEMS, listSize(age), rng).map((i) => i.id);
+export function buildShoppingList(age: PlayLevel, rng: Rng = Math.random, asked: Asked = []): string[] {
+  return deal(SHOP_ITEMS, listSize(age), (i) => i.id, asked, rng).map((i) => i.id);
 }
 
 /** Coins shown at the till: always more than the price, so the child has to count. */

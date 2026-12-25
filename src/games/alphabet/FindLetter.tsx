@@ -21,7 +21,8 @@ export default function FindLetter({ age, paused, savedState, api, reducedMotion
   const { t, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildFindRounds(cfg),
+    build: (asked) => buildFindRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.answer,
     savedState,
     api,
     starsFor: findStars,

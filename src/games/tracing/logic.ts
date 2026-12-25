@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import type { Rng } from "@/game-engine/random";
 import { DIGIT_GLYPHS, LETTER_GLYPHS, type Stroke } from "./glyphs";
 
 export interface TraceConfig {
@@ -29,11 +30,9 @@ export function traceConfig(age: PlayLevel): TraceConfig {
   }
 }
 
-export function buildTraceRounds(cfg: TraceConfig, rng: Rng = Math.random): string[] {
-  const out: string[] = [];
-  while (out.length < cfg.rounds) out.push(...shuffle(cfg.pool, rng));
-  // No glyph twice in one game when the pool is big enough.
-  return cfg.pool.length >= cfg.rounds ? sample(cfg.pool, cfg.rounds, rng) : out.slice(0, cfg.rounds);
+/** No glyph twice in one game when the pool is big enough. */
+export function buildTraceRounds(cfg: TraceConfig, rng: Rng = Math.random, asked: Asked = []): string[] {
+  return deal(cfg.pool, cfg.rounds, (id) => id, asked, rng);
 }
 
 /** How many points ahead the finger may jump in one move (about 16 units). */

@@ -10,7 +10,7 @@ import { Icon3D } from "@/components/kids-ui/Icon3D";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { Shell } from "@/games/toddler/Shell";
-import { RHYME_TEXT, rhymeRounds, rhymeWord, sayRhyme, type RhymeRound } from "./data";
+import { RHYME_TEXT, rhymeRounds, rhymeKeys, rhymeWord, sayRhyme, type RhymeRound } from "./data";
 import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#EA580C";
@@ -19,7 +19,7 @@ const say = (r: RhymeRound, word: string): SpeechPart => (r.lang === "en" ? { la
 /** Nghe vần: which word ends like this one? Every word is said aloud, nothing has to be read. */
 export default function RhymeGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
   const { t, lang } = useI18n();
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => rhymeRounds(age, lang), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => rhymeRounds(age, lang, Math.random, asked), keysOf: rhymeKeys, savedState, api, starsFor });
   const ask = useMemo(() => [...t.line(RHYME_TEXT.ask), say(round, round.word)], [t, round]);
   const field = useRef<AgainHandle>(null);
   return (

@@ -30,7 +30,8 @@ export default function Count20(props: GameProps) {
   const spec = useMemo<PickSpec<CountRound20>>(
     () => ({
       accent: "#F97316",
-      build: (level) => count20Rounds(level),
+      build: (level, asked) => count20Rounds(level, Math.random, asked),
+      keyOf: (r) => r.answer,
       prompt: () => [COUNT20_TEXT.find],
       right: (r) => [COUNT20_TEXT.right(r.n)],
       wrong: () => [COUNT20_TEXT.wrong],

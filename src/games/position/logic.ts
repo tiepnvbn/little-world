@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deck, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { FRIENDS, SPOTS, type Spot } from "./data";
 
 export interface PositionConfig {
@@ -22,11 +23,22 @@ export interface PositionRound {
   options: Spot["id"][];
 }
 
-export function buildPositionRounds(cfg: PositionConfig, rng: Rng = Math.random): PositionRound[] {
+const spotKey = (friend: string, spot: string) => `${friend}/${spot}`;
+/** What a round is remembered by: the friend in that place. */
+export const positionKey = (r: PositionRound) => spotKey(r.friend, r.spot);
+
+export function buildPositionRounds(cfg: PositionConfig, rng: Rng = Math.random, asked: Asked = []): PositionRound[] {
   const spots: Spot["id"][] = [];
   while (spots.length < cfg.rounds) spots.push(...shuffle(cfg.spots, rng));
-  const friends: string[] = [];
-  while (friends.length < cfg.rounds) friends.push(...sample(FRIENDS, FRIENDS.length, rng).map((f) => f.thing.id));
+  // Every friend can be in every place; one play shows each friend once.
+  const places = cfg.spots.flatMap((spot) => FRIENDS.map((f) => ({ friend: f.thing.id, spot })));
+  const cards = deck(places, cfg.rounds, (x) => spotKey(x.friend, x.spot), asked, rng);
+  const met = new Set<string>();
+  const friendIn = (spot: Spot["id"]) => {
+    const { friend } = cards.draw((x) => x.spot === spot && !met.has(x.friend));
+    met.add(friend);
+    return friend;
+  };
   // Avoid asking about the same place twice in a row.
   for (let i = 1; i < cfg.rounds; i++)
     if (spots[i] === spots[i - 1]) {
@@ -34,7 +46,7 @@ export function buildPositionRounds(cfg: PositionConfig, rng: Rng = Math.random)
       if (j > 0) [spots[i], spots[j]] = [spots[j], spots[i]];
     }
   return Array.from({ length: cfg.rounds }, (_, i) => ({
-    friend: friends[i],
+    friend: friendIn(spots[i]),
     spot: spots[i],
     options: shuffle(SPOTS.filter((s) => cfg.spots.includes(s.id)).map((s) => s.id), rng),
   }));

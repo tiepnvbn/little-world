@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Asked } from "./deck";
 import type { GameApi } from "./types";
 
 interface Saved<R> {
@@ -17,26 +18,39 @@ function isSaved<R>(x: unknown): x is Saved<R> {
 /**
  * Shared flow for round-based games: builds the rounds once, resumes from a
  * saved state, saves after each round and completes the game at the end.
+ * Every question shown is remembered, so the next play can deal others.
  */
 export function useRoundGame<R>({
   build,
+  keysOf,
   savedState,
   api,
   starsFor,
 }: {
-  build: () => R[];
+  /** The rounds of a play. `asked`: what this child was asked before (deal from it with deck.ts). */
+  build: (asked: Asked) => R[];
+  /** What a round is remembered by, the same keys `build` deals with. */
+  keysOf: (round: R) => string | string[];
   savedState: unknown;
   api: GameApi;
   starsFor: (mistakes: number, rounds: number) => number;
 }) {
   const [state, setState] = useState<Saved<R>>(() => {
     if (isSaved<R>(savedState) && savedState.index < savedState.rounds.length) return savedState;
-    return { v: 1, rounds: build(), index: 0, mistakes: 0 };
+    return { v: 1, rounds: build(api.asked()), index: 0, mistakes: 0 };
   });
 
   useEffect(() => {
     if (state.index < state.rounds.length) api.saveState(state);
   }, [state, api]);
+
+  const keys = useRef(keysOf);
+  useEffect(() => {
+    keys.current = keysOf;
+  });
+  useEffect(() => {
+    if (state.index < state.rounds.length) api.markAsked([keys.current(state.rounds[state.index])].flat());
+  }, [state.rounds, state.index, api]);
 
   const next = useCallback(() => {
     setState((s) => {

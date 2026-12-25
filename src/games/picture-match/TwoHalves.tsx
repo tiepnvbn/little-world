@@ -23,7 +23,8 @@ export default function TwoHalves({ age, paused, savedState, api, reducedMotion 
   const cfg = useMemo(() => halvesConfig(age), [age]);
   const { t, ui, lang } = useI18n();
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildHalvesRounds(cfg),
+    build: (asked) => buildHalvesRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.object,
     savedState,
     api,
     starsFor: matchStars,

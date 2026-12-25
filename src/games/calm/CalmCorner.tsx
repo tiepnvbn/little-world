@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n, useReducedMotion, useSettings, getSettings } from "@/game-engine/settings";
 import { audioNow, playMelody, playSfx, speakParts, stopSpeech } from "@/game-engine/audio";
+import { getAsked, markAsked } from "@/game-engine/asked";
+import { deal } from "@/game-engine/deck";
 import { endSitting, getSitting, stateOf } from "@/game-engine/session";
 import { usePremium } from "@/services/premium/premium";
 import { usePlayClock } from "@/services/comeback/playClock";
@@ -206,7 +208,9 @@ function SongShow({ onEnd }: { onEnd: () => void }) {
   const [at, setAt] = useState<{ song: number; line: number } | null>(null);
   const stopRef = useRef<() => void>(() => {});
   // A different set each time, still only a few.
-  const [list] = useState(() => [...SONGS].sort(() => Math.random() - 0.5).slice(0, PER_SHOW));
+  const childId = useSettings().child.id;
+  const [list] = useState(() => deal(SONGS, PER_SHOW, (s) => s.id, getAsked(childId, "calm-songs"), Math.random));
+  useEffect(() => markAsked(childId, "calm-songs", list.map((s) => s.id)), [childId, list]);
 
   useEffect(() => () => stopRef.current(), []);
   useShow(async (alive) => {

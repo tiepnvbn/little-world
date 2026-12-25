@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { MOVES } from "./data";
 
 export interface BearConfig {
@@ -24,8 +25,8 @@ export interface BearRound {
   trick: boolean;
 }
 
-export function buildBearRounds(cfg: BearConfig, rng: Rng = Math.random): BearRound[] {
-  const moves = sample(MOVES, cfg.rounds, rng).map((x) => x.id);
+export function buildBearRounds(cfg: BearConfig, rng: Rng = Math.random, asked: Asked = []): BearRound[] {
+  const moves = deal(MOVES, cfg.rounds, (x) => x.id, asked, rng).map((x) => x.id);
   // The first round is always Bear, so the child learns the game first.
   const trickAt = new Set(shuffle(Array.from({ length: cfg.rounds - 1 }, (_, i) => i + 1), rng).slice(0, cfg.tricks));
   return moves.map((move, i) => ({ move, trick: trickAt.has(i) }));

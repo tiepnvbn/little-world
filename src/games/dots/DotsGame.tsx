@@ -22,7 +22,8 @@ export default function DotsGame({ age, paused, savedState, api, reducedMotion }
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next } = useRoundGame({
-    build: () => buildDotsRounds(cfg),
+    build: (asked) => buildDotsRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.shape,
     savedState,
     api,
     starsFor,

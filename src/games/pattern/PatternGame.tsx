@@ -8,7 +8,7 @@ import { playSfx, speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
-import { buildPatternRounds, patternConfig, patternStars } from "./logic";
+import { buildPatternRounds, patternKeys, patternConfig, patternStars } from "./logic";
 
 const ACCENT = "#14B8A6";
 
@@ -18,7 +18,8 @@ export default function PatternGame({ age, paused, savedState, api, reducedMotio
   const { t, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildPatternRounds(cfg),
+    build: (asked) => buildPatternRounds(cfg, Math.random, asked),
+    keysOf: patternKeys,
     savedState,
     api,
     starsFor: patternStars,

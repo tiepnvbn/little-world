@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { pick, randInt, shuffle, type Rng } from "@/game-engine/random";
+import { deck, type Asked } from "@/game-engine/deck";
+import { pick, shuffle, type Rng } from "@/game-engine/random";
 
 export type CompareKind = "big" | "small" | "order" | "more" | "fewer";
 
@@ -29,7 +30,7 @@ export function compareConfig(age: PlayLevel): CompareConfig {
   }
 }
 
-export const COMPARE_EMOJI = ["🐘", "🐻", "🐱", "🐶", "🍎", "⭐", "🎈", "🐟", "🚗", "🌸", "🐢", "🍓", "🐥", "⚽"];
+export const COMPARE_EMOJI = ["🐘", "🐻", "🐱", "🐶", "🍎", "⭐", "🎈", "🐟", "🚗", "🌸", "🐢", "🍓", "🐥", "⚽", "🐰", "🦋", "🌻", "🍌", "🚌", "🎁"];
 
 export interface SizeRound {
   kind: "big" | "small" | "order";
@@ -53,16 +54,22 @@ function sizes(n: number, rng: Rng): number[] {
   );
 }
 
-export function buildCompareRounds(cfg: CompareConfig, rng: Rng = Math.random): CompareRound[] {
+const pairKey = ([a, b]: readonly number[]) => `${Math.min(a, b)}<${Math.max(a, b)}`;
+/** What a round is remembered by: the two amounts (when counting), then the picture. */
+export const compareKeys = (r: CompareRound) => (isCount(r) ? [pairKey(r.counts), r.emoji] : [r.emoji]);
+
+export function buildCompareRounds(cfg: CompareConfig, rng: Rng = Math.random, asked: Asked = []): CompareRound[] {
   // Every kind comes up, then the rest at random.
   const kinds = [...cfg.kinds];
   while (kinds.length < cfg.rounds) kinds.push(pick(cfg.kinds, rng));
-  const emojis = shuffle(COMPARE_EMOJI, rng);
-  return shuffle(kinds.slice(0, cfg.rounds), rng).map((kind, i): CompareRound => {
-    const emoji = emojis[i % emojis.length];
+  const emojis = deck(COMPARE_EMOJI, cfg.rounds, (e) => e, asked, rng);
+  const pairs: [number, number][] = [];
+  for (let a = 1; a <= cfg.maxGroup - cfg.minGap; a++) for (let b = a + cfg.minGap; b <= cfg.maxGroup; b++) pairs.push([a, b]);
+  const amounts = deck(pairs, cfg.rounds, pairKey, asked, rng);
+  return shuffle(kinds.slice(0, cfg.rounds), rng).map((kind): CompareRound => {
+    const emoji = emojis.draw();
     if (kind === "more" || kind === "fewer") {
-      const a = randInt(1, cfg.maxGroup - cfg.minGap, rng);
-      const b = randInt(a + cfg.minGap, cfg.maxGroup, rng);
+      const [a, b] = amounts.draw();
       return { kind, emoji, counts: rng() < 0.5 ? [a, b] : [b, a] };
     }
     return { kind, emoji, sizes: sizes(kind === "order" ? Math.max(3, cfg.count) : cfg.count, rng) };

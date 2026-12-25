@@ -129,6 +129,9 @@ PWA trò chơi giáo dục an toàn cho bé 2–5 tuổi (ưu tiên 3–4 tuổi
 - **Tải giọng đọc có tiến trình**: service worker báo lại số câu đã tải; trang chủ hiện "Đang tải giọng đọc để chơi không cần mạng · 45%",
   tải xong báo một lần rồi ẩn, mất mạng giữa chừng thì báo sẽ tải tiếp. Code: `src/services/offline/voice-download.ts`, `VoiceStatus.tsx`.
 - **Game engine**: registry metadata tách khỏi code game (mỗi game là 1 chunk lazy-load), vòng đời start / pause / resume / destroy, tự tạm dừng khi tablet tắt màn hình, tính thời gian chơi thực tế (không tính lúc tạm dừng).
+- **Chơi lại không lặp câu**: mỗi trò nhớ câu bé đã gặp (theo từng bé, trên máy). Lượt sau hỏi câu chưa gặp trước, rồi tới câu lâu chưa gặp nhất.
+  Trò mới lấy câu bằng `deal` / `deck` (`src/game-engine/deck.ts`) và khai báo `keysOf` cho `useRoundGame`; `src/__tests__/replay.test.ts` chơi lại từng trò
+  nhiều lượt và báo lỗi nếu lượt sau trùng lượt trước khi vẫn còn câu khác.
 - **Lưu tiến trình trên máy** (localStorage): số lần chơi, số lần hoàn thành, thời gian, trạng thái dở dang để chơi tiếp; hàng đợi sự kiện analytics (`game_started`, `answer_correct`, …) có id để sau này đồng bộ Supabase không bị trùng.
 - 🎒 **Sẵn sàng vào lớp 1** (hàng riêng trong Góc kỹ năng, lên đầu khi bé 5 tuổi; luôn đọc tiếng Việt):
   🅰️ **Chữ cái tiếng Việt** (29 chữ, đọc theo cách lớp 1 "bờ", "cờ", "ích xì"; bé 5 tuổi gặp các chữ dễ nhầm a/ă/â, o/ô/ơ, b/d, p/q),

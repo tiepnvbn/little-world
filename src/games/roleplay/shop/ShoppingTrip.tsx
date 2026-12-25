@@ -78,7 +78,8 @@ export default function ShoppingTrip({ age, paused, savedState, api, reducedMoti
   const { t, ui, mode } = useI18n();
   const scene = useRef<TapSceneHandle>(null);
   const [resume] = useState(() => savedFrom(savedState));
-  const [list] = useState<string[]>(() => resume?.list ?? buildShoppingList(age));
+  const [list] = useState<string[]>(() => resume?.list ?? buildShoppingList(age, Math.random, api.asked()));
+  useEffect(() => api.markAsked(list), [api, list]);
   const [got, setGot] = useState<string[]>(() => resume?.got ?? []);
   const [me, setMe] = useState(myFriendId);
   const closet = useCloset();

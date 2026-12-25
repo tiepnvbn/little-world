@@ -10,7 +10,7 @@ import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
-import { isCount, answerOf, buildCompareRounds, compareConfig, orderOf, type CompareRound } from "./logic";
+import { isCount, answerOf, buildCompareRounds, compareKeys, compareConfig, orderOf, type CompareRound } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#2E86DE";
@@ -21,7 +21,8 @@ export default function CompareGame({ age, paused, savedState, api, reducedMotio
   const { t, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame<CompareRound>({
-    build: () => buildCompareRounds(cfg),
+    build: (asked) => buildCompareRounds(cfg, Math.random, asked),
+    keysOf: compareKeys,
     savedState,
     api,
     starsFor,

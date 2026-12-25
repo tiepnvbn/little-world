@@ -13,7 +13,8 @@ export default function Jobs(props: GameProps) {
   const spec = useMemo<PickSpec<PickRound>>(
     () => ({
       accent: "#7C3AED",
-      build: (level) => jobRounds(level),
+      build: (level, asked) => jobRounds(level, Math.random, asked),
+      keyOf: (r) => r.answer,
       prompt: (r) => t.line(jobById(r.answer).ask),
       right: (r) => t.line(jobById(r.answer).right),
       wrong: (_, id) => t.line(JOB_TEXT.wrong(jobById(id))),

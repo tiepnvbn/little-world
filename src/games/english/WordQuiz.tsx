@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { wordById } from "./vocab";
 import { WordArt } from "./WordArt";
-import { buildQuizRounds, lessonStars, quizConfig } from "./logic";
+import { buildQuizRounds, quizKeys, lessonStars, quizConfig } from "./logic";
 
 const ACCENT = "#5B6CF0";
 
@@ -21,7 +21,8 @@ export default function WordQuiz({ age, paused, savedState, api, reducedMotion }
   const { t, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildQuizRounds(cfg),
+    build: (asked) => buildQuizRounds(cfg, Math.random, asked),
+    keysOf: quizKeys,
     savedState,
     api,
     starsFor: lessonStars,

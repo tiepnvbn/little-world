@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { line, type Line } from "@/voice/lines";
 import type { PickRound } from "@/games/shared/PickGame";
 
@@ -145,8 +146,8 @@ export interface KindRound extends PickRound {
 }
 
 /** Options in a random order: in a fixed one, tapping the first picture was right six times out of eight. */
-export function kindRounds(level: PlayLevel, rng: Rng = Math.random): KindRound[] {
-  return sample(SITUATIONS, level <= 3 ? 5 : 6, rng).map((s) => ({
+export function kindRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): KindRound[] {
+  return deal(SITUATIONS, level <= 3 ? 5 : 6, (s) => s.id, asked, rng).map((s) => ({
     situation: s.id,
     answer: s.choices.find((c) => c.good)!.emoji,
     options: shuffle(s.choices, rng).map((c) => c.emoji),
@@ -206,8 +207,8 @@ export interface FloatRound extends PickRound {
   thing: string;
 }
 
-export function floatRounds(level: PlayLevel, rng: Rng = Math.random): FloatRound[] {
-  return sample(THINGS, level <= 3 ? 6 : 8, rng).map((t) => ({ thing: t.id, answer: t.floats ? FLOAT : SINK, options: [SINK, FLOAT] }));
+export function floatRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): FloatRound[] {
+  return deal(THINGS, level <= 3 ? 6 : 8, (t) => t.id, asked, rng).map((t) => ({ thing: t.id, answer: t.floats ? FLOAT : SINK, options: [SINK, FLOAT] }));
 }
 
 export const floatAsk = (t: Thing) => line(`Thả ${t.vi} vào nước. Chìm hay nổi?`, `Drop ${t.en} in the water. Sink or float?`);
@@ -263,9 +264,9 @@ export const JOBS: Job[] = [
 
 export const jobById = (id: string) => JOBS.find((j) => j.id === id) ?? JOBS[0];
 
-export function jobRounds(level: PlayLevel, rng: Rng = Math.random): PickRound[] {
+export function jobRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): PickRound[] {
   const n = level <= 2 ? 2 : level === 3 ? 3 : 4;
-  return sample(JOBS, level <= 3 ? 5 : 6, rng).map((j) => ({
+  return deal(JOBS, level <= 3 ? 5 : 6, (j) => j.id, asked, rng).map((j) => ({
     answer: j.id,
     options: shuffle([j.id, ...shuffle(JOBS.filter((x) => x.id !== j.id && !j.near.includes(x.id)), rng).slice(0, n - 1).map((x) => x.id)], rng),
   }));

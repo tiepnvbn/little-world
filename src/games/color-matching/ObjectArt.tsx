@@ -210,6 +210,123 @@ const ART: Record<string, Art> = {
       <path d="M57 99 q7 7 14 0" stroke={INK} strokeWidth={3.2} strokeLinecap="round" fill="none" />
     </>
   ),
+  tomato: (hex) => (
+    <>
+      <path d="M64 34 C92 18 122 38 120 74 C118 106 94 122 64 122 C34 122 10 106 8 74 C6 38 36 18 64 34Z" fill={hex} />
+      <path d="M110 44 C118 82 96 112 50 121 C54 122 59 122 64 122 C94 122 118 106 120 74 C121 62 117 51 110 44Z" {...VEIL} />
+      <path d="M64 40 L42 54 L46 38 L26 32 L48 26 L58 12 L64 26 L70 12 L80 26 L102 32 L82 38 L86 54Z" fill={LEAF_DARK} />
+      <Stem d="M64 28 q0 -10 4 -18" w={6} />
+      <Shine x={26} y={62} />
+      <Cute x={64} y={78} k={1.15} />
+    </>
+  ),
+  chick: (hex) => (
+    <>
+      <path d="M48 108 v12 M80 108 v12 M38 122 h18 M72 122 h18" stroke="#FF9130" strokeWidth={5} strokeLinecap="round" fill="none" />
+      <path d="M58 22 q2 -16 14 -16 q-4 8 0 16z" fill={hex} />
+      <ellipse cx={64} cy={66} rx={46} ry={48} fill={hex} />
+      <path d="M20 62 q-16 16 -8 30 q18 0 24 -16z M108 62 q16 16 8 30 q-18 0 -24 -16z" fill={hex} />
+      <path d="M20 62 q-16 16 -8 30 q18 0 24 -16z M108 62 q16 16 8 30 q-18 0 -24 -16z" {...VEIL} />
+      {[46, 82].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={54} rx={5} ry={6.2} fill={INK} />
+          <circle cx={x + 1.6} cy={51.6} r={1.9} fill="#FFFFFF" />
+        </g>
+      ))}
+      <path d="M52 66 Q64 54 76 66 Q64 82 52 66Z" fill="#FF9130" />
+      <ellipse cx={34} cy={68} rx={7} ry={5} fill="#FF8D8D" opacity={0.6} />
+      <ellipse cx={94} cy={68} rx={7} ry={5} fill="#FF8D8D" opacity={0.6} />
+    </>
+  ),
+  drop: (hex) => (
+    <>
+      <path d="M64 6 C82 36 108 58 108 84 A44 40 0 0 1 20 84 C20 58 46 36 64 6Z" fill={hex} />
+      <path d="M97 58 C104 92 82 116 48 121 A44 40 0 0 0 108 84 C108 75 104 66 97 58Z" {...VEIL} />
+      <Shine x={38} y={70} rx={6} ry={12} />
+      <Cute x={64} y={84} k={1.15} />
+    </>
+  ),
+  jeans: (hex) => (
+    <>
+      <path d="M28 10 H100 L114 120 H74 L64 56 L54 120 H14Z" fill={hex} />
+      <path d="M90 26 L104 120 H114 L102 26Z M42 60 L30 120 H54 L62 68Z" {...VEIL} />
+      <path d="M28 10 H100 L102 26 H26Z" fill="#000000" opacity={0.2} />
+      <path d="M31 32 q2 16 20 16 M97 32 q-2 16 -20 16 M64 28 V50" stroke="#FFD85C" strokeWidth={3} strokeLinecap="round" strokeDasharray="5 5" fill="none" />
+      <circle cx={64} cy={18} r={4.5} fill="#FFD85C" />
+      <path d="M15 108 H56 L54 120 H14Z M72 108 H113 L114 120 H74Z" fill="#FFFFFF" opacity={0.35} />
+    </>
+  ),
+  leaf: (hex) => (
+    <>
+      <Stem d="M64 98 V124" w={7} />
+      <path d="M64 4 C104 26 118 62 100 88 C90 102 76 106 64 106 C52 106 38 102 28 88 C10 62 24 26 64 4Z" fill={hex} />
+      <path d="M64 4 C104 26 118 62 100 88 C90 102 76 106 64 106Z" {...VEIL} />
+      <path d="M64 20 V104 M64 42 L44 30 M64 42 L84 30 M64 98 L42 88 M64 98 L86 88" stroke="#FFFFFF" strokeWidth={3.5} strokeLinecap="round" opacity={0.5} fill="none" />
+      <Cute x={64} y={64} k={1.05} />
+    </>
+  ),
+  pumpkin: (hex) => (
+    <>
+      <path d="M58 34 C58 20 62 10 76 6 L82 16 C74 20 72 26 72 34Z" fill={LEAF_DARK} />
+      <ellipse cx={34} cy={76} rx={28} ry={40} fill={hex} />
+      <ellipse cx={94} cy={76} rx={28} ry={40} fill={hex} />
+      <ellipse cx={34} cy={76} rx={28} ry={40} {...VEIL} />
+      <ellipse cx={94} cy={76} rx={28} ry={40} {...VEIL} />
+      <ellipse cx={64} cy={76} rx={34} ry={45} fill={hex} />
+      <path d="M48 38 C34 58 34 94 48 114 M80 38 C94 58 94 94 80 114" stroke="#000000" strokeWidth={3} strokeLinecap="round" opacity={0.12} fill="none" />
+      <Shine x={18} y={62} />
+      <Cute x={64} y={76} k={1.15} />
+    </>
+  ),
+  fox: (hex) => (
+    <>
+      {[1, -1].map((side) => (
+        <g key={side} transform={side < 0 ? "translate(128 0) scale(-1 1)" : undefined}>
+          <path d="M18 58 C8 28 14 8 24 8 C38 12 52 26 56 36Z" fill={hex} />
+          <path d="M24 42 C20 28 22 20 27 20 C34 24 40 31 44 36Z" fill="#6B3D26" />
+        </g>
+      ))}
+      <path d="M64 26 C100 26 116 48 112 68 C104 94 80 118 64 118 C48 118 24 94 16 68 C12 48 28 26 64 26Z" fill={hex} />
+      <path d="M16 70 C32 62 56 68 64 92 C72 68 96 62 112 70 C104 94 80 118 64 118 C48 118 24 94 16 70Z" fill="#FFF6E6" />
+      <ellipse cx={64} cy={110} rx={8} ry={6} fill={INK} />
+      {[42, 86].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={72} rx={4.8} ry={6} fill={INK} />
+          <circle cx={x + 1.6} cy={69.6} r={1.8} fill="#FFFFFF" />
+        </g>
+      ))}
+    </>
+  ),
+  lavender: (hex) => (
+    <>
+      <path d="M64 62 V126" stroke={LEAF_DARK} strokeWidth={6} strokeLinecap="round" />
+      <path d="M64 122 C44 120 34 108 32 92 C50 94 62 106 64 122Z M64 122 C84 120 94 108 96 92 C78 94 66 106 64 122Z" fill={LEAF} />
+      {[[82, 22], [64, 26], [46, 24], [30, 18]].map(([y, dx]) => (
+        <g key={y}>
+          <ellipse cx={64 - dx} cy={y} rx={15} ry={11} fill={hex} transform={`rotate(28 ${64 - dx} ${y})`} />
+          <ellipse cx={64 + dx} cy={y} rx={15} ry={11} fill={hex} transform={`rotate(-28 ${64 + dx} ${y})`} />
+          <ellipse cx={64 + dx} cy={y} rx={15} ry={11} {...VEIL} transform={`rotate(-28 ${64 + dx} ${y})`} />
+        </g>
+      ))}
+      <ellipse cx={64} cy={52} rx={24} ry={42} fill={hex} />
+      <ellipse cx={64} cy={13} rx={10} ry={11} fill={hex} />
+      <Cute x={64} y={54} k={0.9} />
+    </>
+  ),
+  flamingo: (hex) => (
+    <>
+      <path d="M70 90 V122 M70 122 h-12 M84 90 L92 104 L80 112" stroke="#E8608F" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M50 78 C20 72 52 48 42 32" stroke={hex} strokeWidth={15} strokeLinecap="round" fill="none" />
+      <path d="M38 74 C46 50 84 44 122 62 C116 88 92 100 68 98 C50 96 36 88 38 74Z" fill={hex} />
+      <path d="M62 70 C80 58 104 60 122 62 C116 80 96 90 78 86 C68 84 62 78 62 70Z" {...VEIL} />
+      <circle cx={38} cy={26} r={19} fill={hex} />
+      <path d="M22 20 C8 20 2 32 8 46 C14 46 18 40 26 38Z" fill="#FFF1DC" />
+      <path d="M5 34 C4 40 6 44 8 46 C13 46 16 42 20 39Z" fill={INK} />
+      <ellipse cx={38} cy={22} rx={4.4} ry={5.4} fill={INK} />
+      <circle cx={39.4} cy={20} r={1.7} fill="#FFFFFF" />
+      <ellipse cx={42} cy={34} rx={5.5} ry={3.8} fill="#FF8D8D" opacity={0.7} />
+    </>
+  ),
 };
 
 export const OBJECT_ART_IDS = Object.keys(ART);

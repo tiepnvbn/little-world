@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import type { Rng } from "@/game-engine/random";
 
 /**
  * "Find it" game played inside the picture-word lessons: hear an English word,
@@ -22,15 +23,8 @@ export function findPool(ids: string[], age: PlayLevel, easy?: string[]): string
 }
 
 /** `n` targets from the pool, no word twice in a row and none repeated until the pool runs out. */
-export function buildFindTargets(pool: string[], n: number, rng: Rng = Math.random): string[] {
-  if (pool.length === 0) return [];
-  const out: string[] = [];
-  while (out.length < n) {
-    let next = shuffle(pool, rng);
-    if (next.length > 1 && next[0] === out[out.length - 1]) next = [...next.slice(1), next[0]];
-    out.push(...next);
-  }
-  return out.slice(0, n);
+export function buildFindTargets(pool: string[], n: number, rng: Rng = Math.random, asked: Asked = []): string[] {
+  return pool.length === 0 ? [] : deal(pool, n, (id) => id, asked, rng);
 }
 
 /** Never fewer than one star: a small child is never punished. */

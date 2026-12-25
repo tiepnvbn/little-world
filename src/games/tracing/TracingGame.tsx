@@ -23,7 +23,8 @@ export default function TracingGame({ age, paused, savedState, api, reducedMotio
   const { t, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next } = useRoundGame({
-    build: () => buildTraceRounds(cfg),
+    build: (asked) => buildTraceRounds(cfg, Math.random, asked),
+    keysOf: (glyph) => glyph,
     savedState,
     api,
     starsFor,

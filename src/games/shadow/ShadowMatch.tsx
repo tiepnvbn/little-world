@@ -21,7 +21,8 @@ export default function ShadowMatch({ age, paused, savedState, api, reducedMotio
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildShadowRounds(cfg),
+    build: (asked) => buildShadowRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.answer,
     savedState,
     api,
     starsFor,

@@ -1,5 +1,6 @@
 import type { Species } from "@/games/episodes/Critter";
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { pick, sample, shuffle, type Rng } from "@/game-engine/random";
 import { line, type Line } from "@/voice/lines";
 
@@ -40,10 +41,10 @@ export interface PopRound {
   color?: string;
 }
 
-export function popRounds(level: PlayLevel, rng: Rng = Math.random): PopRound[] {
+export function popRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): PopRound[] {
   const sizes = level <= 2 ? [3, 4, 5] : level === 3 ? [4, 6, 6, 6] : [6, 8, 8, 9];
   const free = level <= 2 ? 3 : 1;
-  const targets = shuffle(BUBBLES.map((b) => b.id), rng);
+  const targets = deal(BUBBLES.map((b) => b.id), BUBBLES.length, (id) => id, asked, rng);
   return sizes.map((n, i) => {
     if (i < free) return { bubbles: Array.from({ length: n }, () => pick(BUBBLES, rng).id) };
     const color = targets[i % targets.length];
@@ -113,8 +114,8 @@ export interface BallRound {
   stand: { id: Species; at: 0 | 1 | 2 }[];
 }
 
-export function ballRounds(level: PlayLevel, rng: Rng = Math.random): BallRound[] {
-  const friends = sample(BALL_FRIENDS, level <= 2 ? 4 : 5, rng).map((f) => f.id);
+export function ballRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): BallRound[] {
+  const friends = deal(BALL_FRIENDS, level <= 2 ? 4 : 5, (f) => f.id, asked, rng).map((f) => f.id);
   return friends.map((friend) => {
     if (level <= 2) return { friend, stand: [{ id: friend, at: 1 }] };
     if (level === 3) return { friend, stand: [{ id: friend, at: pick([0, 1, 2] as const, rng) }] };
@@ -175,9 +176,9 @@ export interface ComfortRound {
   options: string[];
 }
 
-export function comfortRounds(level: PlayLevel, rng: Rng = Math.random): ComfortRound[] {
+export function comfortRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): ComfortRound[] {
   const n = level <= 2 ? 2 : level === 3 ? 3 : 4;
-  return sample(SORROWS, level <= 2 ? 4 : 5, rng).map((s) => ({
+  return deal(SORROWS, level <= 2 ? 4 : 5, (s) => s.id, asked, rng).map((s) => ({
     answer: s.id,
     options: shuffle([s.id, ...sample(SORROWS.filter((x) => x.id !== s.id && !s.also.includes(x.id) && !x.also.includes(s.id)), n - 1, rng).map((x) => x.id)], rng),
   }));

@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { pick, randInt, sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { COLORS, OBJECTS } from "@/games/color-matching/data";
 import { PIE_THEMES } from "./pies";
 import { SCENES } from "./scenes";
@@ -42,13 +43,17 @@ export interface SliceRound {
   options: number[];
 }
 
-export function buildSliceRounds(cfg: SliceConfig, rng: Rng = Math.random): SliceRound[] {
-  const themes: string[] = [];
-  while (themes.length < cfg.rounds) themes.push(...shuffle(PIE_THEMES.map((t) => t.id), rng));
-  return themes.slice(0, cfg.rounds).map((theme) => {
-    const slices = pick(cfg.wholes, rng);
+const cutKey = (theme: string, slices: number, missing: number) => `${theme}/${slices}/${missing}`;
+/** What a round is remembered by: the very cut, then the food. */
+export const sliceKeys = (r: SliceRound) => [cutKey(r.theme, r.slices, r.missing), r.theme];
+
+export function buildSliceRounds(cfg: SliceConfig, rng: Rng = Math.random, asked: Asked = []): SliceRound[] {
+  return deal(PIE_THEMES.map((t) => t.id), cfg.rounds, (id) => id, asked, rng).map((theme) => {
+    // The same cake may come back, cut another way.
+    const cuts = cfg.wholes.flatMap((slices) => Array.from({ length: slices }, (_, missing) => ({ slices, missing })));
+    const [{ slices, missing }] = deal(cuts, 1, (c) => cutKey(theme, c.slices, c.missing), asked, rng);
     const others = sample(cfg.pool.filter((n) => n !== slices), cfg.options - 1, rng);
-    return { theme, slices, missing: randInt(0, slices - 1, rng), options: shuffle([slices, ...others], rng) };
+    return { theme, slices, missing, options: shuffle([slices, ...others], rng) };
   });
 }
 
@@ -97,10 +102,8 @@ export function objectHex(id: string) {
   return COLORS.find((c) => c.id === o.color)!.hex;
 }
 
-export function buildHalvesRounds(cfg: HalvesConfig, rng: Rng = Math.random): HalvesRound[] {
-  const answers: string[] = [];
-  while (answers.length < cfg.rounds) answers.push(...shuffle(OBJECTS.map((o) => o.id), rng));
-  return answers.slice(0, cfg.rounds).map((object) => {
+export function buildHalvesRounds(cfg: HalvesConfig, rng: Rng = Math.random, asked: Asked = []): HalvesRound[] {
+  return deal(OBJECTS.map((o) => o.id), cfg.rounds, (id) => id, asked, rng).map((object) => {
     const color = objectById(object).color;
     let pool = OBJECTS.filter((o) => o.id !== object);
     if (cfg.distinctColors) {
@@ -152,12 +155,14 @@ export interface PieceRound {
   options: Piece[];
 }
 
-export function buildPieceRounds(cfg: PieceConfig, rng: Rng = Math.random): PieceRound[] {
-  const scenes: string[] = [];
-  while (scenes.length < cfg.rounds) scenes.push(...shuffle(SCENES.map((s) => s.id), rng));
+const cellKey = (scene: string, grid: number, cell: number) => `${scene}/${grid}/${cell}`;
+/** What a round is remembered by: the very hole, then the picture. */
+export const pieceKeys = (r: PieceRound) => [cellKey(r.scene, r.grid, r.missing), r.scene];
+
+export function buildPieceRounds(cfg: PieceConfig, rng: Rng = Math.random, asked: Asked = []): PieceRound[] {
   const cells = cfg.grid * cfg.grid;
-  return scenes.slice(0, cfg.rounds).map((scene) => {
-    const missing = randInt(0, cells - 1, rng);
+  return deal(SCENES.map((s) => s.id), cfg.rounds, (id) => id, asked, rng).map((scene) => {
+    const [missing] = deal(Array.from({ length: cells }, (_, i) => i), 1, (cell) => cellKey(scene, cfg.grid, cell), asked, rng);
     const alike = cfg.grid === 3 ? (SCENES.find((s) => s.id === scene)?.alike ?? []).filter((g) => g.includes(missing)).flat() : [];
     const same = sample(
       Array.from({ length: cells }, (_, i) => i).filter((i) => i !== missing && !alike.includes(i)),
