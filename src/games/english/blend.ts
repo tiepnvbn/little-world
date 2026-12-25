@@ -23,6 +23,12 @@ export const BLEND_WORDS: BlendWord[] = [
   { word: "box", vi: "cái hộp", emoji: "📦" },
   { word: "pen", vi: "cái bút", emoji: "🖊️" },
   { word: "web", vi: "mạng nhện", emoji: "🕸️" },
+  { word: "bag", vi: "cái cặp", emoji: "🎒" },
+  { word: "map", vi: "bản đồ", emoji: "🗺️" },
+  { word: "leg", vi: "cái chân", emoji: "🦵" },
+  { word: "van", vi: "xe van", emoji: "🚐" },
+  { word: "nut", vi: "hạt dẻ", emoji: "🌰" },
+  { word: "fan", vi: "cái quạt", emoji: "🪭" },
 ];
 
 export const blendByWord = (word: string) => BLEND_WORDS.find((b) => b.word === word) ?? BLEND_WORDS[0];

@@ -126,6 +126,13 @@ describe("play again", () => {
         }
     });
 
+  it("has enough for two plays without a repeat, at every level", () => {
+    for (const id of ["animal-sounds", "shadow", "halves", "blending", "calm", "mirror", "compare", "rhyme", "give", "pack"])
+      for (const l of LEVELS) expect(GAMES[id].pool(l), `${id}, level ${l}`).toBeGreaterThanOrEqual(2 * GAMES[id].play(l, seeded(1), []).length);
+    // From age 4 the colour game sorts things; before that it is plain balloons in seven colours.
+    for (const l of [4, 5, 6] as const) expect(GAMES.colors.pool(l), `colors, level ${l}`).toBeGreaterThanOrEqual(2 * GAMES.colors.play(l, seeded(1), []).length);
+  });
+
   it("never opens with the question the last play ended on", () => {
     for (const id of ["dots", "animal-sounds", "find-letter", "calm", "halves"])
       for (const l of LEVELS) {

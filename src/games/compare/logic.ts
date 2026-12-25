@@ -30,7 +30,7 @@ export function compareConfig(age: PlayLevel): CompareConfig {
   }
 }
 
-export const COMPARE_EMOJI = ["🐘", "🐻", "🐱", "🐶", "🍎", "⭐", "🎈", "🐟", "🚗", "🌸", "🐢", "🍓", "🐥", "⚽"];
+export const COMPARE_EMOJI = ["🐘", "🐻", "🐱", "🐶", "🍎", "⭐", "🎈", "🐟", "🚗", "🌸", "🐢", "🍓", "🐥", "⚽", "🐰", "🦋", "🌻", "🍌", "🚌", "🎁"];
 
 export interface SizeRound {
   kind: "big" | "small" | "order";

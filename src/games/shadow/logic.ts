@@ -3,8 +3,8 @@ import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
 
-/** Animals whose shadows are easy to tell apart (the chick looks like the duck). */
-export const SHADOW_ANIMALS: Animal[] = ANIMALS.filter((a) => a.id !== "chick");
+/** Animals whose shadows are easy to tell apart (the chick looks like the duck, the mouse like the frog). */
+export const SHADOW_ANIMALS: Animal[] = ANIMALS.filter((a) => a.id !== "chick" && a.id !== "mouse");
 
 export interface ShadowConfig {
   options: number;

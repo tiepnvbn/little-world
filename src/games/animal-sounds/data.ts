@@ -9,6 +9,8 @@ export interface Animal {
   en: { name: string; sound: string };
   /** Real recording, played before the spoken question. Sources: public/sounds/animals/CREDITS.md */
   clip?: string;
+  /** Animals that sound much the same: never offered beside each other as an answer. */
+  near?: string[];
 }
 
 export const ANIMALS: Animal[] = [
@@ -24,4 +26,12 @@ export const ANIMALS: Animal[] = [
   { id: "horse", emoji: "🐴", name: "con ngựa", sound: "hí hí", en: { name: "horse", sound: "neigh" }, clip: "/sounds/animals/horse.mp3" },
   { id: "bee", emoji: "🐝", name: "con ong", sound: "vo ve", en: { name: "bee", sound: "buzz buzz" }, clip: "/sounds/animals/bee.mp3" },
   { id: "lion", emoji: "🦁", name: "con sư tử", sound: "gừ gừ, gầm", en: { name: "lion", sound: "roar" }, clip: "/sounds/animals/lion.mp3" },
+  { id: "elephant", emoji: "🐘", name: "con voi", sound: "tò te", en: { name: "elephant", sound: "toot toot" }, clip: "/sounds/animals/elephant.mp3" },
+  { id: "owl", emoji: "🦉", name: "con cú", sound: "cú cú", en: { name: "owl", sound: "hoo hoo" }, clip: "/sounds/animals/owl.mp3" },
+  { id: "monkey", emoji: "🐵", name: "con khỉ", sound: "khẹc khẹc", en: { name: "monkey", sound: "ooh ooh ah ah" }, clip: "/sounds/animals/monkey.mp3" },
+  { id: "mouse", emoji: "🐭", name: "con chuột", sound: "chít chít", en: { name: "mouse", sound: "squeak squeak" }, clip: "/sounds/animals/mouse.mp3", near: ["chick", "bird"] },
+  { id: "snake", emoji: "🐍", name: "con rắn", sound: "xì xì", en: { name: "snake", sound: "hiss" }, clip: "/sounds/animals/snake.mp3" },
+  { id: "cricket", emoji: "🦗", name: "con dế", sound: "ri ri", en: { name: "cricket", sound: "chirp chirp" }, clip: "/sounds/animals/cricket.mp3", near: ["bee", "bird"] },
+  { id: "bird", emoji: "🐦", name: "con chim", sound: "líu lo", en: { name: "bird", sound: "tweet tweet" }, clip: "/sounds/animals/bird.mp3", near: ["chick"] },
+  { id: "wolf", emoji: "🐺", name: "con sói", sound: "hú hú", en: { name: "wolf", sound: "ah-woo" }, clip: "/sounds/animals/wolf.mp3", near: ["dog"] },
 ];

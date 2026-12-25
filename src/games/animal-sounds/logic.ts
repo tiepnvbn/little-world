@@ -34,7 +34,7 @@ export interface AnimalRound {
 export function buildAnimalRounds(cfg: AnimalConfig, rng: Rng = Math.random, asked: Asked = []): AnimalRound[] {
   return deal(ANIMALS, cfg.rounds, (a) => a.id, asked, rng).map((a) => {
     const others = sample(
-      ANIMALS.filter((x) => x.id !== a.id),
+      ANIMALS.filter((x) => x.id !== a.id && !a.near?.includes(x.id) && !x.near?.includes(a.id)),
       cfg.options - 1,
       rng,
     );

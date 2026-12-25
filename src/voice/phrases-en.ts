@@ -45,6 +45,9 @@ export const name = (l: Pick<Letter, "id">) => `{name:${l.id}}`;
 const example = (l: Letter) =>
   l.word.toUpperCase().startsWith(l.id) ? `${name(l)} is for ${l.word}!` : `${cap(l.word)} ends with ${name(l)}!`;
 
+/** Animals whose plural is not just an added "s". */
+const ODD_PLURALS: Record<string, string> = { sheep: "sheep", fox: "foxes", mouse: "mice", wolf: "wolves" };
+
 export const E = {
   greeting: "Hello! What shall we play today?",
   hello: "Hi",
@@ -122,7 +125,7 @@ export const E = {
   traceNumber: (n: number) => `Number ${num(n)}.`,
   traceNumberDone: (n: number) => `Great job! Number ${num(n)}!`,
   memoryMatchThing: (p: Pick<PlacePicture, "enPlural">) => `A match! Two ${p.enPlural}!`,
-  memoryMatch: (a: Pick<Animal, "en">) => `A match! Two ${a.en.name === "sheep" ? "sheep" : a.en.name === "fox" ? "foxes" : `${a.en.name}s`}!`,
+  memoryMatch: (a: Pick<Animal, "en">) => `A match! Two ${ODD_PLURALS[a.en.name] ?? `${a.en.name}s`}!`,
 
   colorPrompt: (color: string, object: string | null) =>
     `${object ? `The ${object} is ${color}.` : `A ${color} balloon.`} Put it in the ${color} basket!`,

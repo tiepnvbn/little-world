@@ -82,6 +82,14 @@ export const GIFTS: Thing[] = [
   T("book", "📖", "quyển sách", "the book"),
   T("hat", "👒", "cái mũ", "the hat"),
   T("flower", "🌷", "bông hoa", "the flower"),
+  T("cake", "🍰", "miếng bánh kem", "the cake"),
+  T("car", "🚗", "ô tô đồ chơi", "the toy car"),
+  T("teddy", "🧸", "con gấu bông", "the teddy bear"),
+  T("carrot", "🥕", "củ cà rốt", "the carrot"),
+  T("spoon", "🥄", "cái thìa", "the spoon"),
+  T("umbrella", "☂️", "cái ô", "the umbrella"),
+  T("crayon", "🖍️", "cái bút màu", "the crayon"),
+  T("drum", "🥁", "cái trống", "the drum"),
 ];
 export const giftById = (id: string) => GIFTS.find((g) => g.id === id) ?? GIFTS[0];
 /** Friends who ask for something. */
@@ -178,6 +186,30 @@ export const PACK_THINGS: Thing[] = [
   T("kite", "🪁", "cái diều", "a kite"),
   T("apple", "🍎", "quả táo", "an apple"),
   T("scarf", "🧣", "cái khăn", "a scarf"),
+  T("sunglasses", "🕶️", "cái kính râm", "sunglasses"),
+  T("gloves", "🧤", "đôi găng tay", "gloves"),
+  T("shoes", "👟", "đôi giày", "shoes"),
+  T("coat", "🧥", "cái áo khoác", "a coat"),
+  T("map", "🗺️", "tấm bản đồ", "a map"),
+  T("tent", "⛺", "cái lều", "a tent"),
+  T("key", "🔑", "cái chìa khoá", "a key"),
+  T("soap", "🧼", "bánh xà phòng", "soap"),
+  T("clock", "⏰", "cái đồng hồ", "a clock"),
+  T("bucket", "🪣", "cái xô", "a bucket"),
+  T("spoon", "🥄", "cái thìa", "a spoon"),
+  T("drum", "🥁", "cái trống", "a drum"),
+  T("guitar", "🎸", "cây đàn", "a guitar"),
+  T("crayon", "🖍️", "cái bút màu", "a crayon"),
+  T("puzzle", "🧩", "bộ xếp hình", "a puzzle"),
+  T("car", "🚗", "ô tô đồ chơi", "a toy car"),
+  T("carrot", "🥕", "củ cà rốt", "a carrot"),
+  T("grapes", "🍇", "chùm nho", "grapes"),
+  T("orange", "🍊", "quả cam", "an orange"),
+  T("corn", "🌽", "bắp ngô", "corn"),
+  T("egg", "🥚", "quả trứng", "an egg"),
+  T("milk", "🥛", "cốc sữa", "milk"),
+  T("cookie", "🍪", "cái bánh quy", "a cookie"),
+  T("candy", "🍬", "cái kẹo", "candy"),
 ];
 export const packThing = (id: string) => PACK_THINGS.find((x) => x.id === id) ?? PACK_THINGS[0];
 export const PACK_SAY: Record<string, Line> = Object.fromEntries(PACK_THINGS.map((x) => [x.id, line(`${cap(x.name.vi)}.`, `${cap(x.name.en)}.`)]));
@@ -309,6 +341,8 @@ export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
     R("en", "cái_đèn:💡 cái_kèn:🎺"),
     R("u", "cái_mũ:👒 con_cú:🦉"),
     R("ê", "con_dê:🐐 quả_lê:🍐"),
+    R("âu", "con_trâu:🐃 quả_dâu:🍓", ["ây", "ao"]),
+    R("ân", "bàn_chân:🦶 cái_cân:⚖️", ["ăng", "en"]),
   ],
   en: [
     R("at", "cat:🐱 hat:👒"),
@@ -323,6 +357,10 @@ export const RHYMES: Record<"vi" | "en", RhymeGroup[]> = {
     R("ain", "rain:🌧️ train:🚂", ["ake"]),
     R("ock", "clock:⏰ sock:🧦", ["og"]),
     R("ake", "cake:🎂 snake:🐍", ["ain"]),
+    R("ell", "bell:🔔 shell:🐚", ["en"]),
+    R("en", "hen:🐔 pen:🖊️"),
+    R("ish", "fish:🐟 dish:🍽️"),
+    R("ook", "book:📖 cook:👩‍🍳"),
   ],
 };
 export const rhymeGroupOf = (lang: "vi" | "en", word: string) => RHYMES[lang].find((g) => g.words.some((w) => w.word === word))!;
@@ -420,6 +458,12 @@ export const UPSETS: Upset[] = [
   U("home", "frog", "🎠", "Ếch chưa muốn về nhà, Ếch giậm chân rồi! Bé giúp Ếch bình tĩnh nhé!", "Froggy doesn't want to go home and stamps a foot! Help Froggy calm down!"),
   U("wait", "cat", "🍦", "Mèo phải chờ kem lâu quá, Mèo sốt ruột rồi! Bé giúp Mèo bình tĩnh nhé!", "Kitty has to wait for ice cream and is getting cross! Help Kitty calm down!"),
   U("rain", "panda", "🌧️", "Trời mưa, Gấu Trúc không được đi chơi, bực quá! Bé giúp bạn bình tĩnh nhé!", "It's raining, Panda can't go out and is grumpy! Help Panda calm down!"),
+  U("drawing", "bear", "🖍️", "Tranh của Gấu bị rách, Gấu tức quá! Bé giúp Gấu bình tĩnh nhé!", "Bear's drawing got torn and Bear is so angry! Help Bear calm down!"),
+  U("balloon", "rabbit", "🎈", "Bóng bay của Thỏ bị nổ, Thỏ bực quá! Bé giúp Thỏ bình tĩnh nhé!", "Bunny's balloon popped and Bunny is so upset! Help Bunny calm down!"),
+  U("spill", "dog", "🥛", "Cún làm đổ cốc sữa, Cún cáu quá! Bé giúp Cún bình tĩnh nhé!", "Puppy spilled the milk and is so cross! Help Puppy calm down!"),
+  U("noise", "frog", "🥁", "Ồn quá, Ếch không ngủ được, Ếch cáu rồi! Bé giúp Ếch bình tĩnh nhé!", "It's too noisy, Froggy can't sleep and is getting cross! Help Froggy calm down!"),
+  U("puzzle", "cat", "🧩", "Mèo ghép hình mãi không xong, Mèo bực quá! Bé giúp Mèo bình tĩnh nhé!", "Kitty can't finish the puzzle and is so cross! Help Kitty calm down!"),
+  U("shoe", "panda", "👟", "Gấu Trúc đi giày mãi không được, bực quá! Bé giúp bạn bình tĩnh nhé!", "Panda can't get the shoes on and is so grumpy! Help Panda calm down!"),
 ];
 export const upsetById = (id: string) => UPSETS.find((u) => u.id === id) ?? UPSETS[0];
 
@@ -510,6 +554,10 @@ export const MIRROR_PICS: MirrorPic[] = [
   M("frog", true, "Con ếch", "A frog", ["GG..", "GKG.", "GGGG", "GRRR", ".GGG"]),
   M("cat", true, "Con mèo", "A cat", ["O...", "OO..", "OOOO", "OKOO", "OOOR", ".OOO"]),
   M("robot", true, "Người máy", "A robot", ["...R", ".BBB", ".BYB", ".BBR", "BB.B"]),
+  M("owl", true, "Con cú", "An owl", ["N...", "NNNN", "NYKN", "NYYO", ".NNN", "..O."]),
+  M("crab", true, "Con cua", "A crab", ["RR..", "R.K.", ".RRR", "RRRR", ".RRR", "R.R."]),
+  M("flower", true, "Bông hoa", "A flower", ["..VV", ".VVY", ".VVY", "..VV", "G..G", ".GGG"]),
+  M("crown", true, "Vương miện", "A crown", ["Y..Y", "YY.Y", "YYYY", "YRYB", "YYYY"]),
 ];
 export const mirrorById = (id: string) => MIRROR_PICS.find((x) => x.id === id) ?? MIRROR_PICS[0];
 export const MIRROR_TEXT = {
