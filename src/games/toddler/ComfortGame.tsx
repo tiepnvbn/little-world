@@ -16,7 +16,7 @@ const ACCENT = "#EC4899";
 
 /** Dỗ bạn nín khóc: a friend cries and says why; the child gives what helps. */
 export default function ComfortGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => comfortRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => comfortRounds(age, Math.random, asked), keysOf: (r) => r.answer, savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={sorrowById(round.answer).ask} quiet={paused || done}>
       <Friend key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

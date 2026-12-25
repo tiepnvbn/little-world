@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deck, hand, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { ANIMALS, type Animal } from "@/games/animal-sounds/data";
 import { PLACE_PICTURES, type PlacePicture } from "@/games/shared/placePictures";
 
@@ -48,10 +49,13 @@ export interface MemoryBoard {
  * `met`: pictures of place words the child has met. When there are enough,
  * the last board uses them, so words from the map come back here.
  */
-export function buildBoards(cfg: MemoryConfig, rng: Rng = Math.random, met: PlacePicture[] = []): MemoryBoard[] {
+export function buildBoards(cfg: MemoryConfig, rng: Rng = Math.random, met: PlacePicture[] = [], asked: Asked = []): MemoryBoard[] {
+  // Boards of one play, and of the next, turn over other pictures while there are any.
+  const cards = (ids: string[], boards: number) => deck(ids, cfg.pairs * boards, (id) => id, asked, rng);
+  const animals = cards(ANIMALS.map((a) => a.id), cfg.boards);
   return Array.from({ length: cfg.boards }, (_, i) => {
     const words = i === cfg.boards - 1 && met.length >= cfg.pairs;
-    const ids = words ? sample(met, cfg.pairs, rng).map((p) => WORD + p.word) : sample(ANIMALS, cfg.pairs, rng).map((a) => a.id);
+    const ids = hand(words ? cards(met.map((p) => WORD + p.word), 1) : animals, cfg.pairs);
     return { cards: shuffle([...ids, ...ids], rng) };
   });
 }

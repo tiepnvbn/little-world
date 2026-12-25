@@ -11,7 +11,7 @@ import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { Critter } from "@/games/episodes/Critter";
 import { Shell } from "@/games/toddler/Shell";
-import { BEAT_TEXT, beatRounds, PADS, type BeatRound } from "./data";
+import { BEAT_TEXT, beatRounds, beatKey, PADS, type BeatRound } from "./data";
 import type { AgainHandle, RoundProps } from "./shared";
 
 const ACCENT = "#F08A24";
@@ -19,7 +19,7 @@ const BEAT_MS = 750;
 
 /** Gõ theo Gấu: Bear plays a few sounds, the child plays them back in the same order. */
 export default function BeatGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => beatRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => beatRounds(age, Math.random, asked), keysOf: beatKey, savedState, api, starsFor });
   const field = useRef<AgainHandle>(null);
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={BEAT_TEXT.listen} quiet={paused || done} onAgain={() => field.current?.again()}>

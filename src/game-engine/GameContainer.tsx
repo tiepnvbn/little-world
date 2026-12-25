@@ -10,6 +10,7 @@ import { useI18n, useReducedMotion, useSettings } from "./settings";
 import { getProgress, updateGameProgress, useProgress } from "./progress";
 import { afterStage, currentStage, isStaged, stageLevel, stagePath, stickerFor } from "./stages";
 import { afterGame, playAge } from "./adaptive";
+import { getAsked, markAsked } from "./asked";
 import { trackEvent } from "./events";
 import { getActivity, giveBonus, recordLearned, recordPlayTime, secondsLeft } from "@/services/parent/activity";
 import { recordAnswer } from "@/services/parent/mastery";
@@ -348,6 +349,8 @@ export function GameContainer({ gameId, lesson = null }: { gameId: string; lesso
         updateGameProgress(childId, gameId, (p) => ({ ...p, savedState: undefined }));
       },
       speak: (text: string) => speak(text),
+      asked: () => getAsked(childId, gameId),
+      markAsked: (keys) => markAsked(childId, gameId, keys),
     };
     return self;
   }, [childId, gameId, flushTime, track, t, lane, pathStep, bookPlay]);

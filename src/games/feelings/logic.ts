@@ -1,4 +1,5 @@
 import type { PlayLevel } from "@/game-engine/types";
+import { deal, type Asked } from "@/game-engine/deck";
 import { sample, shuffle, type Rng } from "@/game-engine/random";
 import { FEELINGS, SITUATIONS, situationById } from "./data";
 
@@ -35,13 +36,15 @@ export interface FeelingsRound {
   story?: string;
 }
 
-export function buildFeelingsRounds(cfg: FeelingsConfig, rng: Rng = Math.random): FeelingsRound[] {
+const storyKey = (id: string) => `story:${id}`;
+/** What a round is remembered by: the story, or the face to find. */
+export const feelingsKey = (r: FeelingsRound) => (r.story ? storyKey(r.story) : r.answer);
+
+export function buildFeelingsRounds(cfg: FeelingsConfig, rng: Rng = Math.random, asked: Asked = []): FeelingsRound[] {
   // Only stories about a feeling this age is learning.
-  const stories = sample(SITUATIONS.filter((s) => cfg.feelings.includes(s.feeling)), cfg.stories, rng);
-  const finds: string[] = [];
-  while (finds.length < cfg.rounds - stories.length) finds.push(...shuffle(cfg.feelings, rng));
+  const stories = deal(SITUATIONS.filter((s) => cfg.feelings.includes(s.feeling)), cfg.stories, (s) => storyKey(s.id), asked, rng);
   const asks = [
-    ...finds.slice(0, cfg.rounds - stories.length).map((answer) => ({ answer, story: undefined as string | undefined })),
+    ...deal(cfg.feelings, cfg.rounds - stories.length, (f) => f, asked, rng).map((answer) => ({ answer, story: undefined as string | undefined })),
     ...stories.map((s) => ({ answer: s.feeling, story: s.id })),
   ];
   // Faces first, stories mixed in after.

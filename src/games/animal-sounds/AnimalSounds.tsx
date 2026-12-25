@@ -19,7 +19,8 @@ export default function AnimalSounds({ age, paused, savedState, api, reducedMoti
   const { t, lang, ui, mode } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildAnimalRounds(cfg),
+    build: (asked) => buildAnimalRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.answer,
     savedState,
     api,
     starsFor,

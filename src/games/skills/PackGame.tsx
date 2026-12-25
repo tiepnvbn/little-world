@@ -18,7 +18,7 @@ const ACCENT = "#E8508F";
 
 /** Nhớ hộ Gấu: Bear names a few things, they go out of sight, and the child packs them from memory. */
 export default function PackGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => packRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => packRounds(age, Math.random, asked), keysOf: (r) => r.need, savedState, api, starsFor });
   const [packFor, setPackFor] = useState(-1);
   const packing = packFor === index;
   const field = useRef<AgainHandle>(null);

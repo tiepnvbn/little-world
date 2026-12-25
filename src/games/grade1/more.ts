@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { pick, sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, deck, type Asked } from "@/game-engine/deck";
+import { pick, shuffle, type Rng } from "@/game-engine/random";
 import type { PickRound } from "@/games/shared/PickGame";
 import { NUMBER_VI } from "./data";
 
@@ -50,9 +51,9 @@ export interface ReadRound extends PickRound {
   word: string;
 }
 
-export function readRounds(level: PlayLevel, rng: Rng = Math.random): ReadRound[] {
+export function readRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): ReadRound[] {
   const options = level <= 4 ? 3 : 4;
-  return sample(READ_WORDS, level <= 4 ? 6 : 8, rng).map((w) => {
+  return deal(READ_WORDS, level <= 4 ? 6 : 8, (w) => w.id, asked, rng).map((w) => {
     const twins = level >= 5 ? (LOOKS_LIKE.find((g) => g.includes(w.id)) ?? []).filter((x) => x !== w.id) : [];
     const rest = shuffle(READ_WORDS.filter((x) => x.id !== w.id && !twins.includes(x.id)), rng).map((x) => x.id);
     return { word: w.id, answer: w.id, options: shuffle([w.id, ...[...twins, ...rest].slice(0, options - 1)], rng) };
@@ -79,25 +80,23 @@ export interface SumRound extends PickRound {
   op: "+" | "-";
 }
 
+/** What a sum is remembered by: "2+3". */
+export const sumKey = (r: Pick<SumRound, "a" | "op" | "b">) => `${r.a}${r.op}${r.b}`;
+
 /** Within 5 at four, within 10 at five; taking away from five years old. */
-export function sumRounds(level: PlayLevel, rng: Rng = Math.random): SumRound[] {
+export function sumRounds(level: PlayLevel, rng: Rng = Math.random, asked: Asked = []): SumRound[] {
   const max = level <= 4 ? 5 : 10;
   const ops: ("+" | "-")[] = level <= 4 ? ["+"] : ["+", "-"];
-  let last = "";
-  return Array.from({ length: level <= 4 ? 5 : 7 }, () => {
-    let a: number, b: number, op: "+" | "-", key: string;
-    do {
-      op = pick(ops, rng);
-      if (op === "+") {
-        a = 1 + Math.floor(rng() * (max - 1));
-        b = 1 + Math.floor(rng() * (max - a));
-      } else {
-        a = 2 + Math.floor(rng() * (max - 1));
-        b = 1 + Math.floor(rng() * (a - 1));
-      }
-      key = `${a}${op}${b}`;
-    } while (key === last);
-    last = key;
+  const rounds = level <= 4 ? 5 : 7;
+  const sums = { "+": [] as { a: number; op: "+" | "-"; b: number }[], "-": [] as { a: number; op: "+" | "-"; b: number }[] };
+  for (let a = 1; a <= max; a++)
+    for (let b = 1; b <= max; b++) {
+      if (a + b <= max) sums["+"].push({ a, op: "+", b });
+      if (b < a) sums["-"].push({ a, op: "-", b });
+    }
+  const decks = { "+": deck(sums["+"], rounds, sumKey, asked, rng), "-": deck(sums["-"], rounds, sumKey, asked, rng) };
+  return Array.from({ length: rounds }, () => {
+    const { a, b, op } = decks[pick(ops, rng)].draw();
     const n = op === "+" ? a + b : a - b;
     const near = shuffle([n - 2, n - 1, n + 1, n + 2].filter((x) => x >= 0 && x <= max), rng).slice(0, level <= 4 ? 2 : 3);
     return { a, b, op, answer: String(n), options: [n, ...near].sort((x, y) => x - y).map(String) };

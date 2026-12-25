@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GAMES } from "@/game-engine/registry";
 import { useProgress, resetProgress } from "@/game-engine/progress";
+import { resetAsked } from "@/game-engine/asked";
 import { SESSION_LIMITS } from "@/game-engine/session";
 import { clearEvents } from "@/game-engine/events";
 import { DAILY_LIMITS, VOICE_SPEEDS, updateSettings, useI18n, useSettings, type MotionPref } from "@/game-engine/settings";
@@ -430,6 +431,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={() => {
                     resetProgress(s.child.id);
+                    resetAsked(s.child.id);
                     clearActivity(s.child.id);
                     clearMastery(s.child.id);
                     clearRoadmap(s.child.id);

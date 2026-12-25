@@ -1,5 +1,6 @@
 import type { PlayLevel } from "@/game-engine/types";
-import { sample, shuffle, type Rng } from "@/game-engine/random";
+import { deal, type Asked } from "@/game-engine/deck";
+import { shuffle, type Rng } from "@/game-engine/random";
 import { SEQ_STORIES } from "./data";
 
 export interface SeqConfig {
@@ -18,9 +19,9 @@ export interface SeqRound {
   deck: number[];
 }
 
-export function buildSeqRounds(cfg: SeqConfig, rng: Rng = Math.random): SeqRound[] {
+export function buildSeqRounds(cfg: SeqConfig, rng: Rng = Math.random, asked: Asked = []): SeqRound[] {
   const pool = SEQ_STORIES.filter((s) => s.steps.length <= cfg.maxSteps);
-  return sample(pool, Math.min(cfg.rounds, pool.length), rng)
+  return deal(pool, Math.min(cfg.rounds, pool.length), (s) => s.id, asked, rng)
     .sort((a, b) => a.steps.length - b.steps.length)
     .map((st) => {
       const order = st.steps.map((_, i) => i);

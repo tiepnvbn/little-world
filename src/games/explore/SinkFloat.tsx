@@ -13,7 +13,8 @@ export default function SinkFloat(props: GameProps) {
   const spec = useMemo<PickSpec<FloatRound>>(
     () => ({
       accent: "#0284C7",
-      build: (level) => floatRounds(level),
+      build: (level, asked) => floatRounds(level, Math.random, asked),
+      keyOf: (r) => r.thing,
       prompt: (r) => t.line(floatAsk(thingById(r.thing))),
       right: (r) => t.line(floatRight(thingById(r.thing))),
       wrong: () => t.line(FLOAT_TEXT.wrong),

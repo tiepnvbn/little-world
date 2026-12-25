@@ -32,7 +32,7 @@ export default function PathWrite({ paused, savedState, api, reducedMotion, less
   const timers = usePausableTimers(paused);
   const [saved] = useState(() => ((savedState as { rounds?: Round[] } | undefined)?.rounds?.[0]?.lesson === lesson ? savedState : undefined));
   const build = () => UNITS[lessonPlace(lesson).lastUnit - 1].trace.map((id) => ({ id, lesson }));
-  const { round, index, total, done, next } = useRoundGame<Round>({ build, savedState: saved, api, starsFor: () => 3 });
+  const { round, index, total, done, next } = useRoundGame<Round>({ build, keysOf: () => [], savedState: saved, api, starsFor: () => 3 });
   const glyph = pathGlyph(round.id);
 
   const prompt = useCallback(() => void speakParts(index === 0 ? [T.writeIntro, say(round.id)] : [say(round.id)]), [index, round.id]);

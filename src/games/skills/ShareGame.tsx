@@ -10,14 +10,14 @@ import { Icon3D } from "@/components/kids-ui/Icon3D";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { Critter } from "@/games/episodes/Critter";
 import { Shell } from "@/games/toddler/Shell";
-import { friendName, SHARE_TEXT, shareRounds, treatAsk, type ShareRound } from "./data";
+import { friendName, SHARE_TEXT, shareRounds, shareKeys, treatAsk, type ShareRound } from "./data";
 import { useBox, type RoundProps } from "./shared";
 
 const ACCENT = "#DB2777";
 
 /** Chia đều cho bạn: hand the treats round until everyone has the same. */
 export default function ShareGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => shareRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => shareRounds(age, Math.random, asked), keysOf: shareKeys, savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={treatAsk(round.treat)} quiet={paused || done}>
       <Party key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

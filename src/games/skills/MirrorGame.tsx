@@ -20,7 +20,7 @@ const stars = (mistakes: number, rounds: number) => (mistakes <= rounds * 2 ? 3 
 
 /** Tô nửa còn lại: half a picture is painted; the child paints the other half as in a mirror. */
 export default function MirrorGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => mirrorRounds(age), savedState, api, starsFor: stars });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => mirrorRounds(age, Math.random, asked), keysOf: (r) => r.pic, savedState, api, starsFor: stars });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={MIRROR_TEXT.ask} quiet={paused || done}>
       <Canvas key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

@@ -21,7 +21,8 @@ export default function SequenceGame({ age, paused, savedState, api, reducedMoti
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildSeqRounds(cfg),
+    build: (asked) => buildSeqRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.story,
     savedState,
     api,
     starsFor,

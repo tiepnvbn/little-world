@@ -6,7 +6,7 @@ import { useRoundGame } from "@/game-engine/useRoundGame";
 import { useI18n } from "@/game-engine/settings";
 import { MatchShell } from "./MatchShell";
 import { Pie, Slice, sliceFrame } from "./PieArt";
-import { buildSliceRounds, matchStars, sliceConfig } from "./logic";
+import { buildSliceRounds, sliceKeys, matchStars, sliceConfig } from "./logic";
 
 const ACCENT = "#F08C2E";
 
@@ -15,7 +15,8 @@ export default function MissingPart({ age, paused, savedState, api, reducedMotio
   const cfg = useMemo(() => sliceConfig(age), [age]);
   const { t, ui } = useI18n();
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildSliceRounds(cfg),
+    build: (asked) => buildSliceRounds(cfg, Math.random, asked),
+    keysOf: sliceKeys,
     savedState,
     api,
     starsFor: matchStars,

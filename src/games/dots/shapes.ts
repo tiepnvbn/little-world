@@ -35,6 +35,15 @@ export const DOT_SHAPES: DotShape[] = [
   { id: "rocket", emoji: "🚀", vi: "tên lửa", en: "rocket", color: "#DDD6FE", dots: [[50, 6], [66, 30], [66, 70], [82, 90], [50, 80], [18, 90], [34, 70], [34, 30]] },
   { id: "mushroom", emoji: "🍄", vi: "cây nấm", en: "mushroom", color: "#FCA5A5", dots: [[10, 52], [24, 26], [50, 12], [76, 26], [90, 52], [62, 52], [64, 90], [36, 90], [38, 52]] },
   { id: "trophy", emoji: "🏆", vi: "chiếc cúp", en: "trophy", color: "#FEF08A", dots: [[22, 12], [78, 12], [70, 48], [56, 58], [60, 80], [72, 92], [28, 92], [40, 80], [44, 58], [30, 48]] },
+  { id: "pizza", emoji: "🍕", vi: "miếng pizza", en: "pizza", color: "#FDE68A", dots: [[12, 18], [88, 18], [50, 90]] },
+  { id: "cup", emoji: "🥤", vi: "cốc nước", en: "cup", color: "#BAE6FD", dots: [[18, 12], [82, 12], [70, 90], [30, 90]] },
+  { id: "watermelon", emoji: "🍉", vi: "miếng dưa hấu", en: "watermelon", color: "#FCA5A5", dots: [[8, 28], [92, 28], [78, 64], [50, 80], [22, 64]] },
+  { id: "carrot", emoji: "🥕", vi: "củ cà rốt", en: "carrot", color: "#FED7AA", dots: [[32, 14], [68, 14], [76, 34], [50, 92], [24, 34]] },
+  { id: "crown", emoji: "👑", vi: "cái vương miện", en: "crown", color: "#FEF08A", dots: [[16, 84], [8, 28], [32, 52], [50, 14], [68, 52], [92, 28], [84, 84]] },
+  { id: "moon", emoji: "🌙", vi: "mặt trăng", en: "moon", color: "#FEF9C3", dots: [[64, 8], [34, 18], [16, 50], [34, 82], [64, 92], [46, 72], [40, 50], [46, 28]] },
+  { id: "cat", emoji: "🐱", vi: "con mèo", en: "cat", color: "#FED7AA", dots: [[14, 10], [36, 26], [64, 26], [86, 10], [90, 56], [70, 86], [30, 86], [10, 56]] },
+  { id: "shirt", emoji: "👕", vi: "cái áo", en: "shirt", color: "#BAE6FD", dots: [[34, 14], [66, 14], [92, 36], [78, 52], [70, 42], [70, 88], [30, 88], [30, 42], [22, 52], [8, 36]] },
+  { id: "car", emoji: "🚗", vi: "chiếc ô tô", en: "car", color: "#FECACA", dots: [[6, 72], [8, 50], [26, 46], [38, 24], [66, 24], [78, 46], [94, 52], [94, 72], [74, 80], [26, 80]] },
 ];
 
 export const shapeById = (id: string) => DOT_SHAPES.find((s) => s.id === id)!;

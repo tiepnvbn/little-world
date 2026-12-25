@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { wearById, weatherById } from "./data";
-import { buildWeatherRounds, weatherConfig } from "./logic";
+import { buildWeatherRounds, weatherKeys, weatherConfig } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#0284C7";
@@ -22,7 +22,8 @@ export default function WeatherGame({ age, paused, savedState, api, reducedMotio
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildWeatherRounds(cfg),
+    build: (asked) => buildWeatherRounds(cfg, Math.random, asked),
+    keysOf: weatherKeys,
     savedState,
     api,
     starsFor,

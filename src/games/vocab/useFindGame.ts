@@ -52,7 +52,7 @@ export function useFindGame({
 
   const start = () => {
     const pool = findPool(words.map((w) => w.id), age, easy);
-    setTargets(buildFindTargets(pool, findRoundLength(age)));
+    setTargets(buildFindTargets(pool, findRoundLength(age), Math.random, api.asked()));
     setIndex(0);
     setMistakes(0);
     setMisses(0);
@@ -76,6 +76,10 @@ export function useFindGame({
   const prompt = useCallback(() => {
     if (target) void speakParts(t.vocabFind(target));
   }, [target, t]);
+
+  useEffect(() => {
+    if (target) api.markAsked([target.id]);
+  }, [target, api]);
 
   // Ask each word (with the how-to-play line before the first one).
   useEffect(() => {

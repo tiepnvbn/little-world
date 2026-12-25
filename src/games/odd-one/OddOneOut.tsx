@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { findItem } from "@/games/sorting/logic";
-import { buildOddRounds, oddConfig } from "./logic";
+import { buildOddRounds, oddKeys, oddConfig } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#E4572E";
@@ -22,7 +22,8 @@ export default function OddOneOut({ age, paused, savedState, api, reducedMotion 
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildOddRounds(cfg),
+    build: (asked) => buildOddRounds(cfg, Math.random, asked),
+    keysOf: oddKeys,
     savedState,
     api,
     starsFor,

@@ -18,7 +18,7 @@ const POUR_MS = 650;
 
 /** Tưới hoa cho nở: each touch waters a pot; a few drops and the flower opens. Nothing can go wrong. */
 export default function WaterFlowersGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next } = useRoundGame({ build: () => waterRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next } = useRoundGame({ build: () => waterRounds(age), keysOf: () => [], savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={WATER_TEXT.ask} quiet={paused || done}>
       <Garden key={index} round={round} paused={paused} still={reducedMotion} api={api} onDone={next} />

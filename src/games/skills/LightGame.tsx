@@ -18,7 +18,7 @@ type Lamp = "off" | "green" | "yellow" | "red";
 
 /** Đèn xanh, đèn đỏ: tap to walk at green, keep the hand still at red. Nobody is in a hurry; only a tap at red counts. */
 export default function LightGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => lightRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => lightRounds(age, Math.random, asked), keysOf: (r) => [r.goal, r.who], savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={index === 0 ? LIGHT_TEXT.ask : LIGHT_TEXT.green} quiet={paused || done}>
       <Street key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

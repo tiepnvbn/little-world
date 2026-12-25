@@ -22,7 +22,8 @@ export default function PairsGame({ age, paused, savedState, api, reducedMotion 
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildPairsRounds(cfg),
+    build: (asked) => buildPairsRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.pair,
     savedState,
     api,
     starsFor,

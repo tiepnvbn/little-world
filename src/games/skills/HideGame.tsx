@@ -20,7 +20,7 @@ const PEEP_MS = 1600;
 
 /** Ú òa, ai trốn đấy?: a friend ducks behind a bush; the child finds them. */
 export default function HideGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => hideRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => hideRounds(age, Math.random, asked), keysOf: (r) => r.who, savedState, api, starsFor });
   const [hiddenFor, setHiddenFor] = useState(-1);
   const hidden = hiddenFor === index;
   const field = useRef<AgainHandle>(null);

@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { feelingById, situationById } from "./data";
-import { buildFeelingsRounds, feelingsConfig } from "./logic";
+import { buildFeelingsRounds, feelingsKey, feelingsConfig } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#E0A800";
@@ -22,7 +22,8 @@ export default function FeelingsGame({ age, paused, savedState, api, reducedMoti
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildFeelingsRounds(cfg),
+    build: (asked) => buildFeelingsRounds(cfg, Math.random, asked),
+    keysOf: feelingsKey,
     savedState,
     api,
     starsFor,

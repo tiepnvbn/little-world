@@ -9,7 +9,7 @@ import { useI18n } from "@/game-engine/settings";
 import { SpeakerButton } from "@/components/kids-ui/SpeakerButton";
 import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { starsFor } from "@/games/animal-sounds/logic";
-import { buildSortRounds, findItem, setOfGroup, sortConfig } from "./logic";
+import { buildSortRounds, sortKeys, findItem, setOfGroup, sortConfig } from "./logic";
 import { Icon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#3FB466";
@@ -20,7 +20,8 @@ export default function SortingGame({ age, paused, savedState, api, reducedMotio
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildSortRounds(cfg),
+    build: (asked) => buildSortRounds(cfg, Math.random, asked),
+    keysOf: sortKeys,
     savedState,
     api,
     starsFor,

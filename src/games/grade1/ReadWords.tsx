@@ -11,7 +11,8 @@ export default function ReadWords(props: GameProps) {
   const spec = useMemo<PickSpec<ReadRound>>(
     () => ({
       accent: "#0EA5E9",
-      build: (level) => readRounds(level),
+      build: (level, asked) => readRounds(level, Math.random, asked),
+      keyOf: (r) => r.word,
       prompt: () => [READ_TEXT.find],
       right: (r) => [READ_TEXT.right(readWord(r.word)!)],
       wrong: (_, id) => [READ_TEXT.wrong(id)],

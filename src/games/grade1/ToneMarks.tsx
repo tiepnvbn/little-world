@@ -10,7 +10,8 @@ export default function ToneMarks(props: GameProps) {
   const spec = useMemo<PickSpec<ToneRound>>(
     () => ({
       accent: "#2E86DE",
-      build: (level) => toneRounds(level),
+      build: (level, asked) => toneRounds(level, Math.random, asked),
+      keyOf: (r) => r.answer,
       prompt: (r) => [TONE_TEXT.find(r.answer)],
       right: (r) => [TONE_TEXT.right(baseOf(r.base), toneOf(r.tone))],
       wrong: (_, id) => [TONE_TEXT.wrong(id)],

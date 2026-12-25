@@ -26,7 +26,8 @@ export default function BearSaysGame({ age, paused, savedState, api, reducedMoti
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildBearRounds(cfg),
+    build: (asked) => buildBearRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.move,
     savedState,
     api,
     starsFor,

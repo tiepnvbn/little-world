@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Asked } from "@/game-engine/deck";
 import type { GameProps, PlayLevel } from "@/game-engine/types";
 import { usePausableTimers } from "@/game-engine/lifecycle";
 import { useRoundGame } from "@/game-engine/useRoundGame";
@@ -18,7 +19,9 @@ export interface PickRound {
 
 export interface PickSpec<R extends PickRound> {
   accent: string;
-  build(level: PlayLevel): R[];
+  build(level: PlayLevel, asked: Asked): R[];
+  /** What a question is remembered by, so a replay asks others (deck.ts). */
+  keyOf(round: R): string;
   prompt(round: R): SpeechPart[];
   right(round: R): SpeechPart[];
   wrong(round: R, picked: string): SpeechPart[];
@@ -38,8 +41,8 @@ const starsFor = (mistakes: number, rounds: number) => (mistakes <= rounds * 0.2
 export function PickGame<R extends PickRound>({ spec, age, paused, savedState, api, reducedMotion }: GameProps & { spec: PickSpec<R> }) {
   const { ui } = useI18n();
   const timers = usePausableTimers(paused);
-  const build = useMemo(() => () => spec.build(age), [spec, age]);
-  const { round, index, total, done, next, addMistake } = useRoundGame<R>({ build, savedState, api, starsFor });
+  const build = useMemo(() => (asked: Asked) => spec.build(age, asked), [spec, age]);
+  const { round, index, total, done, next, addMistake } = useRoundGame<R>({ build, keysOf: spec.keyOf, savedState, api, starsFor });
   const [picked, setPicked] = useState<{ id: string; ok: boolean } | null>(null);
 
   const prompt = useCallback(() => void speakParts(spec.prompt(round)), [spec, round]);

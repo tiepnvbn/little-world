@@ -60,7 +60,7 @@ export default function PathCards({ paused, savedState, api, reducedMotion, game
   const results = useRef<Result[]>(saved?.results ?? []);
   const keep = useMemo<GameApi>(() => ({ ...api, saveState: (s) => api.saveState({ ...(s as object), results: results.current }) }), [api]);
   const build = () => cardsFor(step, lesson, getMastery(childId));
-  const { round: card, index, total, done, next, addMistake } = useRoundGame<Card>({ build, savedState: saved, api: keep, starsFor: step === "path-test" ? () => 3 : starsFor });
+  const { round: card, index, total, done, next, addMistake } = useRoundGame<Card>({ build, keysOf: () => [], savedState: saved, api: keep, starsFor: step === "path-test" ? () => 3 : starsFor });
 
   const intro = index === 0 ? [INTRO[step]] : [];
   const report = (area: Area, ok: boolean) => {

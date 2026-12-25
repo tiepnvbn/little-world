@@ -22,7 +22,8 @@ export default function RiddleGame({ age, paused, savedState, api, reducedMotion
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildRiddleRounds(cfg),
+    build: (asked) => buildRiddleRounds(cfg, Math.random, asked),
+    keysOf: (r) => r.answer,
     savedState,
     api,
     starsFor,

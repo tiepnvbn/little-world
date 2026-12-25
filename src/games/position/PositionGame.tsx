@@ -11,7 +11,7 @@ import { RoundDots } from "@/components/kids-ui/RoundDots";
 import { useFitGrid } from "@/components/kids-ui/useFitGrid";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { friendById, spotById, type Spot, type Thing } from "./data";
-import { buildPositionRounds, positionConfig } from "./logic";
+import { buildPositionRounds, positionKey, positionConfig } from "./logic";
 import { Icon3D, SvgIcon3D } from "@/components/kids-ui/Icon3D";
 
 const ACCENT = "#B45309";
@@ -67,7 +67,8 @@ export default function PositionGame({ age, paused, savedState, api, reducedMoti
   const { t, lang, ui } = useI18n();
   const timers = usePausableTimers(paused);
   const { round, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildPositionRounds(cfg),
+    build: (asked) => buildPositionRounds(cfg, Math.random, asked),
+    keysOf: positionKey,
     savedState,
     api,
     starsFor,

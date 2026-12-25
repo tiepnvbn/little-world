@@ -15,7 +15,7 @@ const ACCENT = "#0EA5E9";
 
 /** Chạm vỡ bong bóng: every touch pops one and counts it; older children pop one colour. */
 export default function PopBubblesGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => popRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => popRounds(age, Math.random, asked), keysOf: (r) => r.color ?? [], savedState, api, starsFor });
   return (
     <Shell total={total} index={index} accent={ACCENT} ask={round.color ? bubbleById(round.color).ask : POP_TEXT.all} quiet={paused || done}>
       <Bubbles key={index} round={round} paused={paused} still={reducedMotion} api={api} onMiss={addMistake} onDone={next} />

@@ -39,7 +39,8 @@ export default function ShapePuzzle({ age, paused, savedState, api, reducedMotio
   const shapeLabel = (id: string) => (lang === "en" ? shapeById(id).en : shapeById(id).name);
   const timers = usePausableTimers(paused);
   const { round: board, index, total, done, next, addMistake } = useRoundGame({
-    build: () => buildBoards(cfg),
+    build: (asked) => buildBoards(cfg, Math.random, asked),
+    keysOf: (b) => b.slots,
     savedState,
     api,
     starsFor: puzzleStars,

@@ -8,7 +8,7 @@ import { speakParts } from "@/game-engine/audio";
 import { useI18n } from "@/game-engine/settings";
 import { starsFor } from "@/games/animal-sounds/logic";
 import { Shell } from "@/games/toddler/Shell";
-import { basketFor, RULE_COLORS, RULE_TEXT, ruleRounds, type Rule, type RuleCard, type RuleRound } from "./data";
+import { basketFor, RULE_COLORS, RULE_TEXT, ruleRounds, ruleKeys, type Rule, type RuleCard, type RuleRound } from "./data";
 import type { RoundProps } from "./shared";
 
 const ACCENT = "#7C3AED";
@@ -47,7 +47,7 @@ function RuleSign({ rule }: { rule: Rule }) {
 
 /** Đổi luật rồi!: sort by colour, then the rule changes to shape (and back). */
 export default function RuleGame({ age, paused, savedState, api, reducedMotion }: GameProps) {
-  const { round, index, total, done, next, addMistake } = useRoundGame({ build: () => ruleRounds(age), savedState, api, starsFor });
+  const { round, index, total, done, next, addMistake } = useRoundGame({ build: (asked) => ruleRounds(age, Math.random, asked), keysOf: ruleKeys, savedState, api, starsFor });
   const say = round.rule === "color" ? (round.switched ? RULE_TEXT.toColor : RULE_TEXT.color) : round.switched ? RULE_TEXT.toShape : RULE_TEXT.shape;
   return (
     // The rule is said when it starts and when it changes; the speaker button says it again.
