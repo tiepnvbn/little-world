@@ -117,6 +117,23 @@ describe("cards", () => {
     // Every lesson twelve times over: slow on a busy machine.
   }, 30_000);
 
+  it("has fair questions for every lesson when the review is opened by its address", () => {
+    // Lessons 1 and 2 leave the review out, but /games/path-review opens it at lesson 1.
+    const lines = new Set(pathLines());
+    for (let lesson = 1; lesson <= LESSON_COUNT; lesson++) {
+      const cards = cardsFor("path-review", lesson, null, seeded(lesson));
+      expect(cards.length, `lesson ${lesson}`).toBeGreaterThanOrEqual(6);
+      for (const c of cards) {
+        if (c.k !== "pick") throw new Error(`lesson ${lesson}: ${c.k}`);
+        const at = `lesson ${lesson} ${JSON.stringify(c)}`;
+        expect(c.options, at).toContain(c.answer);
+        expect(new Set(c.options).size, at).toBe(c.options.length);
+        expect(c.options.length, at).toBeGreaterThanOrEqual(2);
+        for (const s of [...c.say, ...c.right, c.wrong]) expect(lines.has(s) || known(s), `${at}: ${s}`).toBe(true);
+      }
+    }
+  });
+
   it("never has the same answer twice running when something new is learned", () => {
     for (let lesson = 1; lesson <= LESSON_COUNT; lesson++) {
       if (!lessonStops(lesson).some((s) => s.id === "path-sound")) continue;
