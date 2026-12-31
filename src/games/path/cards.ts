@@ -270,7 +270,8 @@ function need(state: MasteryState | null, skill: "vnletters" | "reading", item: 
 }
 
 function reviewCards(unit: number, state: MasteryState | null, rng: Rng): PickCard[] {
-  const before = unit - 1;
+  // Lesson 1 has no day behind it (only its address opens the review there): its own letters are asked.
+  const before = Math.max(1, unit - 1);
   const sounds = UNITS.slice(0, before)
     .flatMap((u) => u.graphemes.map((g) => ({ g, age: before - u.n })))
     .sort((x, y) => need(state, y.g.length === 1 ? "vnletters" : "reading", y.g, y.age, rng) - need(state, x.g.length === 1 ? "vnletters" : "reading", x.g, x.age, rng))
