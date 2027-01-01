@@ -14,14 +14,14 @@ describe("story films", () => {
     }
   });
 
-  it("draws every moment, also long after the voice is done", () => {
-    for (const [id, { shots }] of Object.entries(FILMS))
-      shots.forEach((shot, i) => {
-        for (let t = 0; t < shot.min + 12; t += 0.31) {
-          const svg = renderToStaticMarkup(createElement(Fragment, null, shot.draw(t)));
-          expect(svg.length, `${id} ${i + 1} at ${t}`).toBeGreaterThan(500);
-          expect(svg, `${id} ${i + 1} at ${t}`).not.toMatch(/NaN|undefined|Infinity/);
-        }
-      });
+  // One test per story: rendering them all takes about as long as one test may.
+  it.each(Object.entries(FILMS))("draws every moment of %s, also long after the voice is done", (id, { shots }) => {
+    shots.forEach((shot, i) => {
+      for (let t = 0; t < shot.min + 12; t += 0.31) {
+        const svg = renderToStaticMarkup(createElement(Fragment, null, shot.draw(t)));
+        expect(svg.length, `${id} ${i + 1} at ${t}`).toBeGreaterThan(500);
+        expect(svg, `${id} ${i + 1} at ${t}`).not.toMatch(/NaN|undefined|Infinity/);
+      }
+    });
   });
 });
